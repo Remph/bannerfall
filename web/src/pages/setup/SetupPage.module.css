@@ -205,22 +205,34 @@
 }
 
 /* 2.0: small facts as plain words with a dot between them, no pills */
+/*
+ * The facts with a dot between them. Each dot hangs in the gap left of its fact, and the row clips
+ * what lies left of its own edge, so a fact that wraps to a new line starts without a stray dot
+ * (2.1.1: "· 20 lords" at 320 px in English).
+ */
 .chips {
+  --chip-gap: calc(2 * var(--space-2) + 0.3em);
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-2);
+  gap: 0 var(--chip-gap);
   margin-top: var(--space-1);
+  overflow: hidden;
 }
 
 .chip {
+  position: relative;
   font-size: var(--font-size-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.chip + .chip::before {
+.chip::before {
   content: '·';
-  margin-right: var(--space-2);
+  content: '·' / '';
+  position: absolute;
+  right: 100%;
+  width: var(--chip-gap);
+  text-align: center;
   color: var(--color-text-muted);
 }
 

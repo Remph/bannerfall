@@ -3,16 +3,19 @@ package de.bannerfall.npc;
 import de.bannerfall.chronicle.Chronicle;
 import de.bannerfall.chronicle.ChronicleFacts;
 import de.bannerfall.chronicle.ChronicleKind;
+import de.bannerfall.guild.GuildLeaderChanged;
 import de.bannerfall.guild.GuildService;
 import de.bannerfall.message.LordLetter;
 import de.bannerfall.message.MessageService;
 import de.bannerfall.world.WorldService;
 import de.bannerfall.world.WorldSettings;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -37,6 +40,7 @@ class NpcAllies {
     private final NpcContacts contacts;
     private final Chronicle chronicle;
     private final NpcHelpSettings helpSettings;
+    private final Clock clock;
 
     NpcAllies(
             JdbcClient jdbc,
@@ -47,8 +51,10 @@ class NpcAllies {
             NpcBrainRepository brains,
             NpcContacts contacts,
             NpcHelpSettings helpSettings,
-            Chronicle chronicle) {
+            Chronicle chronicle,
+            Clock clock) {
         this.chronicle = chronicle;
+        this.clock = clock;
         this.jdbc = jdbc;
         this.worldService = worldService;
         this.guildService = guildService;
@@ -137,6 +143,34 @@ class NpcAllies {
                 case NONE -> {}
             }
         }
+    }
+
+    /**
+     * A new leader of a guild with allies (2.1.1): an ally's stay now hangs on its trust in him
+     * ({@link #leaveIfDistrusted}), so its warning letter is ready for him, as it is for the
+     * inviter at the join. A lord that never dealt with him starts at 0 and writes at its next
+     * round; one that warned him before writes again, now that it matters.
+     */
+    @EventListener
+    void onLeaderChanged(GuildLeaderChanged changed) {
+        if (!worldService.settings().soloMode() || !trust.active()) {
+            return;
+        }
+        Instant now = worldService.gameTime(clock.instant());
+        for (long lordId : lordsOf(changed.guildId())) {
+            trust.warned(lordId, changed.leaderId(), false, now);
+        }
+    }
+
+    private List<Long> lordsOf(long guildId) {
+        return jdbc.sql(
+                        """
+                        select m.player_id from guild_member m join player p on p.id = m.player_id
+                        where m.guild_id = :guild and p.npc
+                        """)
+                .param("guild", guildId)
+                .query(Long.class)
+                .list();
     }
 
     /**

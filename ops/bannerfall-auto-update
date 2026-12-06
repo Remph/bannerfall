@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bannerfall-auto-update – installs a new patch release of the version this world runs, by itself
-# (docs/hosting.md §10, README "Deploying"). Meant for a nightly cron line:
+# (docs/hosting.md §10). Meant for a nightly cron line:
 #   0 4 * * * /opt/bannerfall/ops/bannerfall-auto-update >> /opt/bannerfall/backups/auto-update.log 2>&1
 #
 # It asks the origin for the release tags, and when a higher patch of the running minor version

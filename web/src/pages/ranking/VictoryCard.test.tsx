@@ -170,7 +170,7 @@ describe('VictoryCard', () => {
     expect(screen.getByRole('heading', { name: 'Victory condition' })).toBeTruthy();
     expect(screen.getByText(/^\[IW\] Iron Wolves holds 62\.5\s?% of the villages$/)).toBeTruthy();
     expect(screen.getByText('Wins in')).toBeTruthy();
-    expect(screen.getByText('Whoever holds 60 % of all villages for 48 hours in a row wins.')).toBeTruthy();
+    expect(screen.getByText('Whoever holds 60% of all villages for 48 hours in a row wins.')).toBeTruthy();
     expect(screen.getByText('Rules')).toBeTruthy();
     expect(screen.getByText(/A side wins once it holds 60% of all villages on the map/)).toBeTruthy();
     expect(screen.getByText(/A guild counts as one side with all its members/)).toBeTruthy();
@@ -239,7 +239,7 @@ describe('VictoryCard', () => {
       winsAt: null,
     });
 
-    expect(screen.getByText(/^Level at the top: 2 sides with 25\s?% of 60 % each\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Level at the top: 2 sides with 25% of 60% each\.$/)).toBeTruthy();
     expect(screen.queryByText(/Closest/)).toBeNull();
   });
 

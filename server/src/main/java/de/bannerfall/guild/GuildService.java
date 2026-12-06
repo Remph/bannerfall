@@ -347,6 +347,7 @@ public class GuildService {
         members.saveAndFlush(locked.me);
         successor.setRole(GuildRole.LEADER);
         members.saveAndFlush(successor);
+        events.publishEvent(new GuildLeaderChanged(locked.guild.getId(), newLeaderId));
         notifyAll(members.playerIdsOf(locked.guild.getId()));
         return myGuild(leaderId);
     }
@@ -411,6 +412,10 @@ public class GuildService {
                 GuildMember successor = others.getFirst();
                 successor.setRole(GuildRole.LEADER);
                 members.saveAndFlush(successor);
+                if (isHuman(successor.getPlayerId())) {
+                    events.publishEvent(
+                            new GuildLeaderChanged(locked.guild.getId(), successor.getPlayerId()));
+                }
                 notifyAll(members.playerIdsOf(locked.guild.getId()));
                 return;
             }

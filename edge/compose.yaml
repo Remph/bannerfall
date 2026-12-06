@@ -10,7 +10,7 @@ name: bannerfall-edge
 
 services:
   caddy:
-    image: caddy:2.11.7
+    image: caddy:2.11.9
     restart: unless-stopped
     # Same limits as compose.prod.yaml: three files of 10 MB at most.
     logging:

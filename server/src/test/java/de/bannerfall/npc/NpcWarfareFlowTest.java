@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import de.bannerfall.FixedRandomSource;
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.MutableClock;
+import de.bannerfall.TestFields;
 import de.bannerfall.TestPlayer;
 import de.bannerfall.TestRandomSource;
 import de.bannerfall.common.Coordinates;
@@ -122,11 +123,11 @@ class NpcWarfareFlowTest {
                                         + " and home_village_id <> location_village_id")
                                 .formatted(scene))
                 .update();
+        // back to their old fields, or the nearest free one (see TestFields)
         for (long[] moved : movedHumans) {
+            int[] field = TestFields.freeFieldNear(jdbc, (int) moved[1], (int) moved[2]);
             jdbc.sql("update village set x = ?, y = ? where id = ?")
-                    .param(moved[1])
-                    .param(moved[2])
-                    .param(moved[0])
+                    .params(field[0], field[1], moved[0])
                     .update();
         }
         String lordVillages =
@@ -1111,6 +1112,10 @@ class NpcWarfareFlowTest {
         units(village, Map.of(UnitType.SPEARMAN, 100));
         long first = barbarian(3, 0, 0);
         long second = barbarian(0, 3, 0);
+        // the budget grows with the lord's production factor, which each round sets from the
+        // rubber band against every human in the database; humans left by other test classes
+        // could boost it and lift the pace above the raid's carry (flaky in full runs, 2.1.1)
+        double factor = productionFactorOf(lord);
         clock.set(nextBerlin(LocalTime.NOON));
         knows(lord, first, barbarianIntel(clock.instant()));
         round(lord);
@@ -1121,6 +1126,7 @@ class NpcWarfareFlowTest {
         units(village, Map.of(UnitType.SPEARMAN, 100));
         clock.advance(Duration.ofMinutes(1));
         knows(lord, second, barbarianIntel(clock.instant()));
+        productionFactor(lord, factor);
         round(lord);
         assertThat(farmRaidsTo(lord, second)).isEmpty();
 
@@ -1128,6 +1134,7 @@ class NpcWarfareFlowTest {
         deleteMovementsOf(lord);
         clock.advance(Duration.ofMinutes(1));
         knows(lord, second, barbarianIntel(clock.instant()));
+        productionFactor(lord, factor);
         round(lord);
         assertThat(farmRaidsTo(lord, second)).hasSize(1);
     }
@@ -1610,6 +1617,20 @@ class NpcWarfareFlowTest {
 
     private long villageOf(long playerId) {
         return villages.findIdsByPlayerId(playerId).getFirst();
+    }
+
+    private double productionFactorOf(long playerId) {
+        return jdbc.sql("select production_factor from player where id = ?")
+                .param(playerId)
+                .query(Double.class)
+                .single();
+    }
+
+    private void productionFactor(long playerId, double factor) {
+        jdbc.sql("update player set production_factor = ?, version = version + 1 where id = ?")
+                .param(factor)
+                .param(playerId)
+                .update();
     }
 
     private void place(long villageId, int dx, int dy) {

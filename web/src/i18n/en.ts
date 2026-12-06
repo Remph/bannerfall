@@ -408,12 +408,12 @@ export const en = {
     /** 1.6 UI review: the range in the hint, so the label fits on one line on a phone */
     moraleFloor: 'Lowest morale (%)',
     moraleFloorHint: '30 to 100',
-    moraleValue: (floor: string) => `on, at least ${floor} %`,
+    moraleValue: (floor: string) => `on, at least ${floor}%`,
     noblePrice: 'Rising noble price',
     noblePriceShort: 'Noble price',
-    noblePriceValue: (percent: string) => `+${percent} % per village and noble`,
+    noblePriceValue: (percent: string) => `+${percent}% per village and noble`,
     noblePriceHint: (percent: string) =>
-      `Each village and noble beyond four adds ${percent} % of the base price to the next noble, so big players don’t snowball.`,
+      `Each village and noble beyond four adds ${percent}% of the base price to the next noble, so big players don’t snowball.`,
     unitLevels: 'Unit levels',
     unitLevelsHint: 'The smithy can raise units to higher levels.',
     archers: 'Archers',
@@ -525,7 +525,7 @@ export const en = {
     bannersValue: 'Banner Hall, equip and swap banners',
     /** 1.6 (02-game-rules §5.7): "25" */
     noblePrice: 'Noble price',
-    noblePriceValue: (percent: string) => `+${percent} % for every village and noble beyond four`,
+    noblePriceValue: (percent: string) => `+${percent}% for every village and noble beyond four`,
     noblePriceFlat: 'the same for every noble',
     /** 1.4 (02-game-rules §8.1): "23:00–07:00", "2" */
     nightBonus: 'Night bonus',
@@ -1107,7 +1107,7 @@ export const en = {
     tier: (tier: number) => `Tier ${tierName(tier)}`,
     /** Identical banners of the stash in one row (1.3): "× 3". */
     count: (count: number) => `× ${count}`,
-    /** What a banner does at a tier; the percent is already formatted ("10 %"). */
+    /** What a banner does at a tier; the percent is already formatted ("10%"). */
     effects: {
       HARVEST: (percent: string) => `Wood, clay and iron production +${percent}`,
       BUILDERS: (percent: string) => `Build time of new orders −${percent}`,
@@ -1663,7 +1663,7 @@ export const en = {
     bannerHall: 'Banner Hall level',
     bannerHallHint: 'Caps the Bulwark and the Oath and makes theft harder.',
     noBanner: 'none',
-    /** "Tier II (+6 %)"; the percent comes with its sign */
+    /** "Tier II (+6%)"; the percent comes with its sign */
     bannerTierOption: (tier: number, percent: string) => `Tier ${tierName(tier)} (${percent})`,
     bulwarkCapped: (tier: number) =>
       tier === 0 ? 'Without a Banner Hall the banner sleeps.' : `The hall lets it work as tier ${tierName(tier)}.`,
@@ -1684,7 +1684,7 @@ export const en = {
     standardTier: 'Its tier',
     standardHint:
       'A standard works only with a paladin on that side, at most at his level; the defenders’ needs a Banner Hall.',
-    /** The result: "Axe standard: +5 % (works as tier I)" */
+    /** The result: "Axe standard: +5% (works as tier I)" */
     standardWorks: (percent: string, tier: number) => `${percent} (works as tier ${tierName(tier)})`,
     standardAsleep: 'asleep',
     /** 1.4 (02-game-rules §8.1): the switch in the defenders' card, "×2" */
@@ -2168,6 +2168,8 @@ export const en = {
   /** Private messages and the block list (M17). */
   messages: {
     title: 'Messages',
+    /** 2.1.1: the inbox card under the page title, which no longer repeats "Messages". */
+    conversationsTitle: 'Conversations',
     /** Desktop (1.3): next to the inbox until a conversation is opened, and the column's name for screen readers. */
     pickConversation: 'Pick a conversation on the left, or open a player’s profile to write to them.',
     openConversation: 'Open conversation',
@@ -2202,6 +2204,8 @@ export const en = {
     write: 'Write a message',
     /** 2.1 S2b: a conversation with an NPC lord holds only its letters. */
     lordLetters: 'Lords answer by letter only. Invite them on the Diplomacy page.',
+    /** 2.1.1: the same note once the world has ended, when nobody can be invited any more. */
+    lordLettersEnded: 'Lords answer by letter only. The world has ended, so they can no longer be invited.',
     toDiplomacy: 'Diplomacy',
     /** The letters of NPC lords (12-solo-and-allies §5), written in the reader's language. */
     letters: enLetters,
@@ -2378,7 +2382,7 @@ export const en = {
     courtHeading: 'The court',
     /** "[CORVI] Ordo Corvi · 3 lords" */
     courtGuild: (guild: string, members: number) => `${guild} · ${members === 1 ? '1 lord' : `${members} lords`}`,
-    goalDomination: (court: string, percent: number) => `${court} wants ${percent} % of the land.`,
+    goalDomination: (court: string, percent: number) => `${court} wants ${percent}% of the land.`,
     goalKeeps: (court: string, needed: number, count: number) =>
       `${court} wants ${needed} of the ${count} banner keeps.`,
     goalEndDate: (court: string, date: string) => `${court} wants the most points by ${date}.`,
@@ -2388,7 +2392,7 @@ export const en = {
     yourGuild: 'Your guild',
     ahead: 'Ahead',
     /** The bars' figures: the share of the land, the keeps, the points. */
-    share: (share: string, target: number) => `${share} of ${target} %`,
+    share: (share: string, target: number) => `${share} of ${target}%`,
     keeps: (keeps: number, needed: number) => `${keeps} of ${needed} keeps`,
     points: (points: string) => `${points} points`,
     allies: 'Your allies',
@@ -2611,15 +2615,15 @@ export const en = {
     noLeaderYet: 'Nobody leads yet',
     closestKeeps: (side: string, keeps: number, needed: number) =>
       `Closest: ${side} with ${keeps} of the ${needed} keeps needed.`,
-    closestShare: (side: string, share: string, needed: number) => `Closest: ${side} with ${share} of ${needed} %.`,
+    closestShare: (side: string, share: string, needed: number) => `Closest: ${side} with ${share} of ${needed}%.`,
     levelKeeps: (sides: number, keeps: number, needed: number) =>
       `Level at the top: ${sides} sides with ${keeps} of the ${needed} keeps needed each.`,
     levelShare: (sides: number, share: string, needed: number) =>
-      `Level at the top: ${sides} sides with ${share} of ${needed} % each.`,
+      `Level at the top: ${sides} sides with ${share} of ${needed}% each.`,
     ruleShortKeeps: (needed: number, count: number, hours: number) =>
       `Whoever holds ${needed} of the ${count} banner keeps for ${hours} hours in a row wins.`,
     ruleShortDomination: (percent: number, hours: number) =>
-      `Whoever holds ${percent} % of all villages for ${hours} hours in a row wins.`,
+      `Whoever holds ${percent}% of all villages for ${hours} hours in a row wins.`,
     rules: 'Rules',
     pips: (keeps: number, count: number, needed: number) => `${keeps} of ${count} keeps, ${needed} needed`,
     guildTag: 'your guild',
@@ -3144,7 +3148,7 @@ export const en = {
         'Lords from 850 points team up with a lord within 15 fields (more on a wider map): they never attack each other, help defend each other and avenge each other. You can rearrange them in the NPC lords tab.',
       npcGuildsOff: 'Saving this ends every lord guild and clears your placements.',
       npcLearningHint:
-        'Lords shift up to 35 % of their troops towards what counters the attacks on them and towards the mix of human attacks that won against villages of players or lords, and build their wall up after rams and catapults. Their economy stays the same.',
+        'Lords shift up to 35% of their troops towards what counters the attacks on them and towards the mix of human attacks that won against villages of players or lords, and build their wall up after rams and catapults. Their economy stays the same.',
       mapSize: 'Map size (fields per side)',
       /** 1.6: how far apart the sides start. */
       mapSpread: 'Map spread',
@@ -3387,7 +3391,7 @@ export const en = {
       worksAt: (tier: string) => `works at ${tier}`,
       bannersOff: 'Lord banners are off (world settings): what lords hold sleeps.',
       /** Learning lords (09-npc-lords §15.5). */
-      /** 1.6 UI review: the troop shifts first ("Learned: Light cavalry +4 %, Archer −4 %") */
+      /** 1.6 UI review: the troop shifts first ("Learned: Light cavalry +4%, Archer −4%") */
       learned: (changes: string) => `Learned: ${changes}`,
       learnedNoChange: 'Learned: no noticeable change to the troops yet',
       learnedInfo: 'What the lord has learned',

@@ -226,12 +226,12 @@ class StandardFlowTest {
 
     @Test
     void anAttackWithAPaladinCarriesItsVillagesStandard() throws Exception {
-        // 100 axemen and a paladin (4 120) against 250 spearmen (3 770): 88 axemen die without a
-        // standard, 82 with an Axe Standard at I (4 320), 71 at III (4 720)
+        // 100 axemen and a paladin (4 150) against 250 spearmen (3 770): 87 axemen die without a
+        // standard, 81 with an Axe Standard at I (4 350), 70 at III (4 765)
         setUnits(defender, Map.of(UnitType.SPEARMAN, 250));
         setUnits(attacker, Map.of(UnitType.AXEMAN, 100, UnitType.PALADIN, 1));
         arriveAt(attack(attacker, defender, "{\"AXEMAN\":100,\"PALADIN\":1}"));
-        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 88);
+        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 87);
 
         fly(attacker, attacker.villageId, BannerType.AXE_STANDARD, 3);
         setUnits(defender, Map.of(UnitType.SPEARMAN, 250));
@@ -239,7 +239,7 @@ class StandardFlowTest {
         arriveAt(attack(attacker, defender, "{\"AXEMAN\":100,\"PALADIN\":1}"));
         String report = attacker.newestReport("ATTACK");
         // paladin level 1: the tier III standard works at I
-        assertThat(losses(report)).containsEntry("AXEMAN", 82);
+        assertThat(losses(report)).containsEntry("AXEMAN", 81);
         assertThat(JsonPath.<Map<String, Object>>read(report, "$.payload.banners.attackStandard"))
                 .isEqualTo(Map.of("type", "AXE_STANDARD", "tier", 3, "effectiveTier", 1));
         assertThat(
@@ -253,7 +253,7 @@ class StandardFlowTest {
         setUnits(defender, Map.of(UnitType.SPEARMAN, 250));
         setUnits(attacker, Map.of(UnitType.AXEMAN, 100, UnitType.PALADIN, 1));
         arriveAt(attack(attacker, defender, "{\"AXEMAN\":100,\"PALADIN\":1}"));
-        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 71);
+        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 70);
 
         // without the paladin the axemen fight alone, standard or not
         setUnits(defender, Map.of(UnitType.SPEARMAN, 250));
@@ -265,14 +265,14 @@ class StandardFlowTest {
 
     @Test
     void aDefendingStackCarriesItsOwnVillagesStandard() throws Exception {
-        // 100 axemen (4 000) against a paladin and 100 spearmen: D = 1 670 without a standard,
-        // 1 745 with a Spear Standard I; the axemen lose 27, or 29
+        // 100 axemen (4 000) against a paladin and 100 spearmen: D = 1 770 without a standard,
+        // 1 845 with a Spear Standard I; the axemen lose 29, or 31
         fly(defender, defender.villageId, BannerType.SPEAR_STANDARD, 1);
         setUnits(defender, Map.of(UnitType.SPEARMAN, 100, UnitType.PALADIN, 1));
         setUnits(attacker, Map.of(UnitType.AXEMAN, 100));
         arriveAt(attack(attacker, defender, "{\"AXEMAN\":100}"));
 
-        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 29);
+        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 31);
         String defense = defender.newestReport("DEFENSE");
         assertThat(
                         JsonPath.<Map<String, Object>>read(
@@ -310,8 +310,8 @@ class StandardFlowTest {
 
         arriveAt(attack(attacker, defender, "{\"AXEMAN\":100}"));
 
-        // D = 750 + 750 × 1.05 + 150 + 20 = 1 707.5: 28 axemen die
-        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 28);
+        // D = 750 + 750 × 1.05 + 250 + 20 = 1 807.5: 30 axemen die
+        assertThat(losses(attacker.newestReport("ATTACK"))).containsEntry("AXEMAN", 30);
         String defense = defender.newestReport("DEFENSE");
         assertThat((Object) JsonPath.read(defense, "$.payload.defenderSide.stacks[0].standard"))
                 .isNull();

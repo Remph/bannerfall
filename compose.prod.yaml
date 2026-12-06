@@ -1,4 +1,4 @@
-# Bannerfall production (docs/plan/01-architecture.md §8, README "Deploying").
+# Bannerfall production (docs/plan/01-architecture.md §8, docs/hosting.md).
 #   docker compose -f compose.prod.yaml pull && docker compose -f compose.prod.yaml up -d
 # All settings come from .env (copy .env.example). With COMPOSE_PROFILES=caddy in .env the Caddy
 # service runs too (vServer: automatic HTTPS); without it only app and db run and another reverse
@@ -61,7 +61,7 @@ services:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8461}:8080"
 
   db:
-    image: postgres:18.6
+    image: postgres:18.7
     restart: unless-stopped
     logging: *logging
     mem_limit: 512m
@@ -80,7 +80,7 @@ services:
       retries: 10
 
   caddy:
-    image: caddy:2.11.7
+    image: caddy:2.11.9
     profiles: ["caddy"]
     restart: unless-stopped
     logging: *logging

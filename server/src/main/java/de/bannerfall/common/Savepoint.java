@@ -17,10 +17,11 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * JPA changes are flushed first so they stay outside it. The step itself should write through JDBC
  * (entities it changed would still be flushed at commit).
  *
- * <p>Not covered: an error that leaves a {@code @Transactional} bean inside the step (the {@code
- * Chronicle}, a repository) has already marked the whole transaction rollback-only on its way out,
+ * <p>Not covered: an error that leaves a {@code @Transactional} bean inside the step (a repository,
+ * {@code MessageService}) has already marked the whole transaction rollback-only on its way out,
  * and the commit then fails anyway (checked in the review of finding 11). So the step's calls into
- * such beans must be ones that can't fail but for a database outage.
+ * such beans must be ones that can't fail but for a database outage. The {@code Chronicle}'s writes
+ * are not transactional for this reason (2.1.1).
  */
 @Component
 public class Savepoint {

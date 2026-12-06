@@ -216,31 +216,32 @@ gamedata:
       carry: 0
       base-seconds: 10800
     # 1.4 (02-game-rules §5.5): trained in the Banner Hall, no longer in the Barracks (6 h base before). Small level
-    # steps on purpose (+5 % and +10 %); level cost 5x and 15x his recruit cost.
+    # steps on purpose (+5 % and +10 %); level cost 5x and 15x his recruit cost. 2.1.1: attack 150, defence 250 /
+    # 400 / 150 (Tribal Wars' paladin; he was the weakest buy per resource with 120 / 150 / 150 / 150).
     PALADIN:
       building: BANNER_HALL
       requires: { BANNER_HALL: 1 }
       cost: { wood: 1000, clay: 1000, iron: 1000 }
       pop: 10
-      attack: 120
-      defense-infantry: 150
-      defense-cavalry: 150
+      attack: 150
+      defense-infantry: 250
+      defense-cavalry: 400
       defense-archer: 150
       attack-type: INFANTRY
       minutes-per-field: 14
       carry: 0
       base-seconds: 10800
       levels:
-        - attack: 126
-          defense-infantry: 158
-          defense-cavalry: 158
+        - attack: 158
+          defense-infantry: 263
+          defense-cavalry: 420
           defense-archer: 158
           cost: { wood: 5000, clay: 5000, iron: 5000 }
           base-seconds: 43200
           requires: { BANNER_HALL: 2 }
-        - attack: 132
-          defense-infantry: 165
-          defense-cavalry: 165
+        - attack: 165
+          defense-infantry: 275
+          defense-cavalry: 440
           defense-archer: 165
           cost: { wood: 15000, clay: 15000, iron: 15000 }
           base-seconds: 108000

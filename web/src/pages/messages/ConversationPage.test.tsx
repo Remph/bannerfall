@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { blocksQueryKey, conversationQueryKey } from '../../api/queries/messages';
 import { playerQueryKey } from '../../api/queries/ranking';
+import { worldQueryKey } from '../../api/queries/world';
 import { renderPage } from '../../testing/renderPage';
 import { ConversationPage } from './ConversationPage';
 
@@ -80,5 +81,24 @@ describe('ConversationPage', () => {
     expect(screen.getByText(/Von heute an weht mein Banner für \[IW\] Iron Wolves/)).toBeTruthy();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.getByRole('link', { name: 'Diplomatie' }).getAttribute('href')).toBe('/diplomacy');
+  });
+
+  it("drops the invitation from a lord's note once the world has ended (2.1.1)", () => {
+    const LORD = 9;
+    renderPage({
+      path: '/messages/:playerId',
+      url: `/messages/${LORD}`,
+      element: <ConversationPage />,
+      data: [
+        [[...playerQueryKey, LORD], { id: LORD, name: 'Adalbert', npc: true }],
+        [conversationQueryKey(LORD), []],
+        [blocksQueryKey, []],
+        [worldQueryKey, { phase: 'ENDED' }],
+      ],
+    });
+
+    expect(screen.getByText(/The world has ended, so they can no longer be invited\./)).toBeTruthy();
+    expect(screen.queryByText(/Invite them on the Diplomacy page/)).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Diplomacy' })).toBeNull();
   });
 });

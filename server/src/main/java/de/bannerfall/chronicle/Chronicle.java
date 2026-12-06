@@ -9,8 +9,10 @@ import java.time.Instant;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -37,9 +39,14 @@ public class Chronicle {
     /**
      * Keeps a moment that happened at {@code gameAt} (game time: it decides the day; the row keeps
      * the real time as history).
+     *
+     * <p>Not {@code @Transactional} on purpose (2.1.1, the rest of 2.1 feature review finding 11):
+     * a transactional method that fails marks the caller's whole transaction rollback-only on its
+     * way out, so a listener's savepoint couldn't keep the battle around it. It checks that a
+     * transaction is open instead, as {@code MANDATORY} did.
      */
-    @Transactional(propagation = Propagation.MANDATORY)
     public void record(ChronicleKind kind, Instant gameAt, ChronicleFacts facts) {
+        requireTransaction();
         jdbc.sql(
                         """
                         insert into chronicle_event (at, day, kind, data)
@@ -53,9 +60,16 @@ public class Chronicle {
     }
 
     /** {@link #record} at the current game time. */
-    @Transactional(propagation = Propagation.MANDATORY)
     public void recordNow(ChronicleKind kind, ChronicleFacts facts) {
         record(kind, worldService.gameTime(clock.instant()), facts);
+    }
+
+    /** What {@code Propagation.MANDATORY} checked: a moment is kept only with what it tells. */
+    private static void requireTransaction() {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalTransactionStateException(
+                    "The chronicle writes only inside the transaction of what it tells");
+        }
     }
 
     /**

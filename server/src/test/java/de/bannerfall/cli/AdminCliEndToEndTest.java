@@ -90,7 +90,7 @@ class AdminCliEndToEndTest {
 
         assertThat(cli("--json", "status")).isZero();
         assertThat(out.toString()).contains("\"databaseOk\" : true");
-        // after the command too, as the README writes it
+        // after the command too, as docs/operating.md writes it
         assertThat(cli("status", "--json")).isZero();
         assertThat(out.toString()).contains("\"databaseOk\" : true");
         assertThat(cli("npc", "difficulty", "--json")).isZero();

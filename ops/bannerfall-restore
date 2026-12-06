@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bannerfall-restore <dump.sql.gz> [--yes] – replaces the production database with a backup
-# (docs/plan/01-architecture.md §8, README "Restoring a backup").
+# (docs/plan/01-architecture.md §8, docs/operating.md "Restoring a backup").
 #
 # Stops the app, dumps the current database to backups/pre-restore/ (a way back if the wrong file
 # was picked), drops and recreates the database `bannerfall`, loads the dump, starts the app.

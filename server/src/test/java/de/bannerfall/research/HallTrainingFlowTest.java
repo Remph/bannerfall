@@ -77,9 +77,9 @@ class HallTrainingFlowTest {
                 .containsOnly("BANNER_HALL");
         String paladin = "$.units[0]";
         assertThat(JsonPath.<List<Integer>>read(hall, paladin + ".stats[*].attack"))
-                .containsExactly(120, 126, 132);
-        assertThat(JsonPath.<List<Integer>>read(hall, paladin + ".stats[*].defenseCavalry"))
                 .containsExactly(150, 158, 165);
+        assertThat(JsonPath.<List<Integer>>read(hall, paladin + ".stats[*].defenseCavalry"))
+                .containsExactly(400, 420, 440);
         assertThat(JsonPath.<Integer>read(hall, paladin + ".next.level")).isEqualTo(2);
         assertThat(JsonPath.<Integer>read(hall, paladin + ".next.cost.wood")).isEqualTo(5000);
         // 12 h at Banner Hall 1, shortened by the hall's level like a research by the smithy's

@@ -1961,6 +1961,7 @@ export const de: Dictionary = {
   /** Private Nachrichten und die Sperrliste (M17). */
   messages: {
     title: 'Nachrichten',
+    conversationsTitle: 'Gespräche',
     pickConversation: 'Wähle links ein Gespräch, oder öffne das Profil eines Spielers, um ihm zu schreiben.',
     openConversation: 'Geöffnetes Gespräch',
     explainer: 'Schreibe einem anderen Spieler. Nur ihr beide könnt es lesen.',
@@ -1991,6 +1992,7 @@ export const de: Dictionary = {
     blockPlayer: 'Diesen Spieler sperren',
     write: 'Nachricht schreiben',
     lordLetters: 'Fürsten antworten nur per Brief. Einladen kannst du sie auf der Seite Diplomatie.',
+    lordLettersEnded: 'Fürsten antworten nur per Brief. Die Welt ist beendet, einladen kannst du sie nicht mehr.',
     toDiplomacy: 'Diplomatie',
     letters: deLetters,
     yourGuild: 'deine Gilde',
@@ -2165,7 +2167,7 @@ export const de: Dictionary = {
     you: 'Du',
     yourGuild: 'Deine Gilde',
     ahead: 'Vorn',
-    share: (share: string, target: number) => `${share} von ${target} %`,
+    share: (share: string, target: number) => `${share} von ${target}\u00a0%`,
     keeps: (keeps: number, needed: number) => `${keeps} von ${needed} Festen`,
     points: (points: string) => `${points} Punkte`,
     allies: 'Deine Verbündeten',
@@ -2372,11 +2374,11 @@ export const de: Dictionary = {
     closestKeeps: (side: string, keeps: number, needed: number) =>
       `Am nächsten dran: ${side} mit ${keeps} von ${needed} nötigen Festen.`,
     closestShare: (side: string, share: string, needed: number) =>
-      `Am nächsten dran: ${side} mit ${share} von ${needed} %.`,
+      `Am nächsten dran: ${side} mit ${share} von ${needed}\u00a0%.`,
     levelKeeps: (sides: number, keeps: number, needed: number) =>
       `Gleichauf vorn: ${sides} Seiten mit je ${keeps} von ${needed} nötigen Festen.`,
     levelShare: (sides: number, share: string, needed: number) =>
-      `Gleichauf vorn: ${sides} Seiten mit je ${share} von ${needed} %.`,
+      `Gleichauf vorn: ${sides} Seiten mit je ${share} von ${needed}\u00a0%.`,
     ruleShortKeeps: (needed: number, count: number, hours: number) =>
       `Gewinnt, wer ${needed} der ${count} Bannerfesten ${hours} Stunden am Stück hält.`,
     ruleShortDomination: (percent: number, hours: number) =>

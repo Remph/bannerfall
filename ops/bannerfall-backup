@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # bannerfall-backup – dumps the production database into backups/bannerfall-<date>-<time>.sql.gz
-# and deletes dumps older than 14 days (docs/plan/01-architecture.md §8, README "Backups").
+# and deletes dumps older than 14 days (docs/plan/01-architecture.md §8, docs/hosting.md §8).
 #
 # Run it from anywhere on the server; it works in the folder that holds compose.prod.yaml. Daily
-# via cron (see the README):
+# via cron (docs/hosting.md §8):
 #   17 3 * * * /opt/bannerfall/ops/bannerfall-backup >> /opt/bannerfall/backups/backup.log 2>&1
 #
 # BACKUP_DIR: where the dumps go (default: backups/ next to compose.prod.yaml)
 # KEEP_DAYS:  how long to keep them (default 14)
 # BACKUP_AGE_RECIPIENT and BACKUP_OFFSITE_CMD: optional, an encrypted copy of every dump in a
-#   second place, for a server that dies with its disk (README "Backups"). The dump is encrypted
+#   second place, for a server that dies with its disk (docs/hosting.md §8). The dump is encrypted
 #   with age (https://age-encryption.org, `apt install age`) to the PUBLIC key in
 #   BACKUP_AGE_RECIPIENT ("age1…", from `age-keygen`; the server never holds the key that opens
 #   it), and BACKUP_OFFSITE_CMD is run with the encrypted file as its argument "$1", for example

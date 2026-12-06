@@ -1,5 +1,6 @@
 /* The chronicle's replay map (2.1 I1): the picture lies on the page (no frame), its controls below. */
 .replay {
+  container: replay / inline-size;
   display: grid;
   gap: var(--space-2);
   min-width: 0;
@@ -62,6 +63,21 @@
   font-weight: 800;
   font-variant-numeric: lining-nums tabular-nums;
   text-align: right;
+  white-space: nowrap;
+}
+
+/*
+ * The day stays on one line (2.1.1: "Tag 15 von 15" wrapped at 320 px). Where the row is as narrow
+ * as on a 320 px phone, the day's text and the gaps get smaller, so "Tag 100 von 100" fits too.
+ */
+@container replay (max-width: 19.5rem) {
+  .controls {
+    gap: var(--space-1);
+  }
+
+  .day {
+    font-size: var(--font-size-base);
+  }
 }
 
 .slider {

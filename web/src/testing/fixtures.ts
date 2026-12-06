@@ -610,9 +610,9 @@ export const smithy: Smithy = {
       level: 2,
       maxLevel: 3,
       stats: [
-        { attack: 120, defenseInfantry: 150, defenseCavalry: 150, defenseArcher: 150 },
-        { attack: 126, defenseInfantry: 158, defenseCavalry: 158, defenseArcher: 158 },
-        { attack: 132, defenseInfantry: 165, defenseCavalry: 165, defenseArcher: 165 },
+        { attack: 150, defenseInfantry: 250, defenseCavalry: 400, defenseArcher: 150 },
+        { attack: 158, defenseInfantry: 263, defenseCavalry: 420, defenseArcher: 158 },
+        { attack: 165, defenseInfantry: 275, defenseCavalry: 440, defenseArcher: 165 },
       ],
       researching: null,
       next: null,
@@ -657,9 +657,9 @@ export const hallTraining: HallTraining = {
       level: 2,
       maxLevel: 3,
       stats: [
-        { attack: 120, defenseInfantry: 150, defenseCavalry: 150, defenseArcher: 150 },
-        { attack: 126, defenseInfantry: 158, defenseCavalry: 158, defenseArcher: 158 },
-        { attack: 132, defenseInfantry: 165, defenseCavalry: 165, defenseArcher: 165 },
+        { attack: 150, defenseInfantry: 250, defenseCavalry: 400, defenseArcher: 150 },
+        { attack: 158, defenseInfantry: 263, defenseCavalry: 420, defenseArcher: 158 },
+        { attack: 165, defenseInfantry: 275, defenseCavalry: 440, defenseArcher: 165 },
       ],
       researching: {
         id: 7,

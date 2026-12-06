@@ -64,6 +64,9 @@ describe('MessagesPage on desktop', () => {
     open('/messages');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Messages' })).toBeTruthy();
+    // the inbox card under it doesn't say "Messages" a second time (2.1.1)
+    expect(screen.getByRole('heading', { level: 2, name: 'Conversations' })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { name: 'Messages' })).toHaveLength(1);
     expect(
       screen.getByText('Pick a conversation on the left, or open a player’s profile to write to them.'),
     ).toBeTruthy();

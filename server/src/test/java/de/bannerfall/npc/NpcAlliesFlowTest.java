@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.MutableClock;
 import de.bannerfall.SentMessages;
+import de.bannerfall.TestFields;
 import de.bannerfall.TestPlayer;
 import de.bannerfall.common.Coordinates;
 import de.bannerfall.event.EventProcessor;
@@ -127,9 +128,11 @@ class NpcAlliesFlowTest {
                                         + " and home_village_id <> location_village_id")
                                 .formatted(scene))
                 .update();
+        // back to their old fields, or the nearest free one (see TestFields)
         for (long[] moved : movedHumans) {
+            int[] field = TestFields.freeFieldNear(jdbc, (int) moved[1], (int) moved[2]);
             jdbc.sql("update village set x = ?, y = ? where id = ?")
-                    .params(moved[1], moved[2], moved[0])
+                    .params(field[0], field[1], moved[0])
                     .update();
         }
         String lordVillages =
@@ -522,6 +525,35 @@ class NpcAlliesFlowTest {
         setTrust(lord, friend.playerId, 15);
         round(lord);
         assertThat(letters(friend, lord)).containsExactly("WARNING");
+    }
+
+    @Test
+    void afterALeadHandoverTheAllyWarnsTheNewLeaderBeforeItLeaves() throws Exception {
+        long lord = lord(NpcPersonality.BALANCED);
+        TestPlayer leader = human(3, 0);
+        TestPlayer friend = human(6, 0);
+        long guild = guildOf(leader);
+        ally(lord, leader);
+        joinGuild(friend, guild);
+        setTrust(lord, friend.playerId, 15);
+
+        // a guild mate it never dealt with gets no warning while the leader keeps the ally
+        round(lord);
+        assertThat(letters(friend, lord)).isEmpty();
+
+        // 2.1.1 (parked from the 2.1 feature review): the lead passes to him, so the ally's stay
+        // hangs on its trust in him now and its warning is ready for him
+        leader.browser
+                .post("/api/guilds/mine/leader", "{\"playerId\":" + friend.playerId + "}")
+                .andExpect(status().isOk());
+        round(lord);
+        assertThat(letters(friend, lord)).containsExactly("WARNING");
+
+        setTrust(lord, friend.playerId, -3);
+        round(lord);
+        assertThat(guildIdOf(lord)).isNull();
+        assertThat(letters(friend, lord)).containsExactly("WARNING", "LEFT_TRUST");
+        assertThat(letters(leader, lord)).containsExactly("LEFT_TRUST");
     }
 
     @Test

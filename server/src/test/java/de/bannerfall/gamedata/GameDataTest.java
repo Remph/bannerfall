@@ -86,7 +86,7 @@ class GameDataTest {
                     RAM           | WORKSHOP | WORKSHOP:1           |   300 |   200 |   200 |   5 |   2 |  20 |  50 |  20 | INFANTRY | 30 |  0 |  4800
                     CATAPULT      | WORKSHOP | WORKSHOP:2;SMITHY:12 |   320 |   400 |   100 |   8 | 100 | 100 |  50 | 100 | INFANTRY | 30 |  0 |  7200
                     NOBLE         | ACADEMY  | ACADEMY:1            | 40000 | 50000 | 50000 | 100 |  30 | 100 |  50 | 100 | INFANTRY | 35 |  0 | 10800
-                    PALADIN       | BANNER_HALL | BANNER_HALL:1     |  1000 |  1000 |  1000 |  10 | 120 | 150 | 150 | 150 | INFANTRY | 14 |  0 | 10800
+                    PALADIN       | BANNER_HALL | BANNER_HALL:1     |  1000 |  1000 |  1000 |  10 | 150 | 250 | 400 | 150 | INFANTRY | 14 |  0 | 10800
                     BANNER_THIEF  | BANNER_HALL | BANNER_HALL:1     |   100 |   120 |   150 |   2 |   0 |   3 |   3 |   3 | INFANTRY | 18 |  0 |  1500
                     ARCHER        | BARRACKS | BARRACKS:5;SMITHY:5  |    80 |    40 |    70 |   1 |  15 |  50 |  40 |   5 | ARCHER   | 18 | 10 |  1600
                     MOUNTED_ARCHER | STABLE  | STABLE:5;SMITHY:10   |   220 |   130 |   150 |   5 | 110 |  40 |  30 |  50 | ARCHER   | 10 | 50 |  2700
@@ -184,8 +184,8 @@ class GameDataTest {
         var def = data.unit(UnitType.PALADIN);
 
         // Hall training (1.4, 02-game-rules §5.4): +5 % and +10 %, 5 and 15 times his cost
-        assertThat(def.stats(2)).isEqualTo(new UnitStats(126, 158, 158, 158));
-        assertThat(def.stats(3)).isEqualTo(new UnitStats(132, 165, 165, 165));
+        assertThat(def.stats(2)).isEqualTo(new UnitStats(158, 263, 420, 158));
+        assertThat(def.stats(3)).isEqualTo(new UnitStats(165, 275, 440, 165));
         assertThat(def.levelDef(2).cost()).isEqualTo(def.cost().times(5));
         assertThat(def.levelDef(3).cost()).isEqualTo(def.cost().times(15));
         assertThat(def.levelDef(2).baseSeconds()).isEqualTo(12 * 3600);

@@ -145,12 +145,12 @@ describe('DiplomacyPage', () => {
   it('names the court, its goal and the race against it', () => {
     open();
     expect(screen.getByRole('heading', { level: 2, name: 'The Raven Court' })).toBeTruthy();
-    expect(screen.getByText('The Raven Court wants 60 % of the land.')).toBeTruthy();
+    expect(screen.getByText('The Raven Court wants 60% of the land.')).toBeTruthy();
     const race = screen.getByRole('heading', { name: 'The race' }).parentElement!;
     expect(within(race).getByText('Your guild')).toBeTruthy();
     // the court holds 30 % against 12 %: it is ahead
     expect(within(race).getAllByText('Ahead')).toHaveLength(1);
-    expect(within(race).getByText(/^30.*% of 60 %$/)).toBeTruthy();
+    expect(within(race).getByText(/^30(\.0)?% of 60%$/)).toBeTruthy();
   });
 
   it('lists the allies with their trust and last change', () => {

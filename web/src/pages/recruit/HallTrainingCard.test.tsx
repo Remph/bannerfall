@@ -43,7 +43,7 @@ describe('HallTrainingCard', () => {
     expect(screen.getByText('3%')).toBeTruthy();
     expect(screen.getByText('5%')).toBeTruthy();
     // the paladin keeps his values per level
-    expect(screen.getByText('132')).toBeTruthy();
+    expect(screen.getByText('440')).toBeTruthy();
   });
 
   it('names only the paladin in a world without banners', () => {

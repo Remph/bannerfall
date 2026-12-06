@@ -152,13 +152,13 @@ class BattleFlowTest {
         setLevelsEnabled(true);
         setUnits(attacker, Map.of(UnitType.AXEMAN, 6));
         setUnits(defender, Map.of(UnitType.PALADIN, 2));
-        // A = 6 × 40 = 240, D = 2 × 150 + 20 = 320 (M31: no levels, so the base values count)
+        // A = 6 × 40 = 240, D = 2 × 250 + 20 = 520 (no hall training, so the base values count)
 
         arriveAt(attack("{\"AXEMAN\":6}"));
 
         String report = attacker.newestReport("ATTACK");
         assertThat(JsonPath.<String>read(report, "$.payload.outcome")).isEqualTo("DEFENDER_WON");
-        // the defender loses round(2 × (240 / 320)^1.5) = 1 of the two
+        // the defender loses round(2 × (240 / 520)^1.5) = round(0.63) = 1 of the two
         defender.village().andExpect(jsonPath("$.unitsHome.PALADIN").value(1));
         String defense = defender.newestReport("DEFENSE");
         assertThat(units(defense, "$.payload.defenderSide.stacks[0].levels")).isEmpty();

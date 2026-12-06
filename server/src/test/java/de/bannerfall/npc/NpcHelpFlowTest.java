@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.MutableClock;
+import de.bannerfall.TestFields;
 import de.bannerfall.TestPlayer;
 import de.bannerfall.common.Coordinates;
 import de.bannerfall.event.EventProcessor;
@@ -139,9 +140,11 @@ class NpcHelpFlowTest {
                     .params(village[1], village[2])
                     .update();
         }
+        // back to their old fields, or the nearest free one (see TestFields)
         for (long[] moved : movedHumans) {
+            int[] field = TestFields.freeFieldNear(jdbc, (int) moved[1], (int) moved[2]);
             jdbc.sql("update village set x = ?, y = ? where id = ?")
-                    .params(moved[1], moved[2], moved[0])
+                    .params(field[0], field[1], moved[0])
                     .update();
         }
         String lordVillages =
@@ -404,6 +407,44 @@ class NpcHelpFlowTest {
                                 .query(Long.class)
                                 .single())
                 .isEqualTo(1);
+        assertThat(requestState(lord)).isEqualTo("OPEN");
+    }
+
+    @Test
+    void anErrorInTheChronicleBehindTheHelpListenerDoesNotRollTheBattleBack() throws Exception {
+        long lord = lord(NpcPersonality.BALANCED);
+        TestPlayer human = human(5, 0);
+        TestPlayer enemy = human(-8, 0);
+        guildOf(human);
+        ally(lord, human, 40);
+        units(human.villageId, Map.of(UnitType.SPEARMAN, 3000, UnitType.SWORDSMAN, 3000));
+        Instant lands = threat(lord, enemy);
+        round(lord);
+        support(human, villageOf(lord), Map.of(UnitType.SPEARMAN, 3000, UnitType.SWORDSMAN, 3000));
+
+        // the parked rest of review finding 11 (2.1.1): the error comes from inside the chronicle,
+        // a bean of its own, which must not mark the battle's transaction rollback-only
+        jdbc.sql(
+                        "alter table chronicle_event add constraint review_11 check (kind <>"
+                                + " 'HELP_ANSWERED') not valid")
+                .update();
+        try {
+            clock.set(lands.plusSeconds(1));
+            processor.processDue(clock.instant());
+        } finally {
+            jdbc.sql("alter table chronicle_event drop constraint review_11").update();
+        }
+
+        assertThat(failedEvents()).isZero();
+        assertThat(
+                        jdbc.sql(
+                                        "select count(*) from report where player_id = ? and kind"
+                                                + " = 'DEFENSE'")
+                                .param(lord)
+                                .query(Long.class)
+                                .single())
+                .isEqualTo(1);
+        // the savepoint took the whole answer back: the request waits for the lord's next round
         assertThat(requestState(lord)).isEqualTo("OPEN");
     }
 

@@ -14,6 +14,7 @@ import {
 } from '../../api/queries/messages';
 import { useHelpRequests, type HelpRequest } from '../../api/queries/diplomacy';
 import { usePlayerProfile } from '../../api/queries/ranking';
+import { useWorld } from '../../api/queries/world';
 import { BackLink } from '../../components/BackLink';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -303,13 +304,23 @@ function Composer({ playerId }: { playerId: number }) {
   );
 }
 
-/** Instead of the composer in a lord's conversation: where lords are asked instead. */
+/**
+ * Instead of the composer in a lord's conversation: where lords are asked instead. Once the world
+ * has ended nobody can be invited any more, so the note says so and drops the link (2.1.1).
+ */
 function LordNote() {
   const { t } = useI18n();
+  const ended = useWorld().data?.phase === 'ENDED';
   return (
     <div className={styles.composer}>
       <p className={styles.note}>
-        {t.messages.lordLetters} <Link to="/diplomacy">{t.messages.toDiplomacy}</Link>
+        {ended ? (
+          t.messages.lordLettersEnded
+        ) : (
+          <>
+            {t.messages.lordLetters} <Link to="/diplomacy">{t.messages.toDiplomacy}</Link>
+          </>
+        )}
       </p>
     </div>
   );

@@ -60,7 +60,7 @@ function Inbox({ openId }: { openId: number | undefined }) {
   const { t } = useI18n();
   const conversations = useConversations();
   return (
-    <Card title={t.messages.title}>
+    <Card title={t.messages.conversationsTitle}>
       {conversations.isError ? (
         <div className={styles.body}>
           <ErrorMessage>{errorMessage(t, conversations.error)}</ErrorMessage>

@@ -96,16 +96,28 @@ class SimulatorTest {
     @Test
     void thePaladinsLevelCountsAlsoWithUnitLevelsOff() throws Exception {
         setLuckRange(0);
-        // Hall training (1.4): level 3 is attack 132 and defence 165, the spearmen's level is
-        // ignored with unit levels off; 20 is the village's base defence
+        // Hall training (1.4; 2.1.1 values): level 3 is attack 165 and infantry defence 275, the
+        // spearmen's level is ignored with unit levels off; 20 is the village's base defence
         String levels =
                 ",\"attackerLevels\":{\"PALADIN\":3},"
                         + "\"defenderLevels\":{\"PALADIN\":3,\"SPEARMAN\":3}";
         String body =
                 post(request("{\"PALADIN\":2}", "{\"PALADIN\":2,\"SPEARMAN\":10}", 0, levels));
-        assertThat(JsonPath.<Double>read(body, "$.scenarios[0].attack")).isEqualTo(264.0);
+        assertThat(JsonPath.<Double>read(body, "$.scenarios[0].attack")).isEqualTo(330.0);
         assertThat(JsonPath.<Double>read(body, "$.scenarios[0].defense"))
-                .isEqualTo(2 * 165 + 10 * 15 + 20.0);
+                .isEqualTo(2 * 275 + 10 * 15 + 20.0);
+    }
+
+    /** 2.1.1: the paladin defends 250 against infantry and 400 against cavalry. */
+    @Test
+    void thePaladinDefendsWithTheValueForTheAttackersType() throws Exception {
+        setLuckRange(0);
+        String infantry = post(request("{\"AXEMAN\":20}", "{\"PALADIN\":2}", 0, ""));
+        assertThat(JsonPath.<Double>read(infantry, "$.scenarios[0].defense"))
+                .isEqualTo(2 * 250 + 20.0);
+        String cavalry = post(request("{\"LIGHT_CAVALRY\":20}", "{\"PALADIN\":2}", 0, ""));
+        assertThat(JsonPath.<Double>read(cavalry, "$.scenarios[0].defense"))
+                .isEqualTo(2 * 400 + 20.0);
     }
 
     @Test

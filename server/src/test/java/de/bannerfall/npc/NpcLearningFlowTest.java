@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.MutableClock;
+import de.bannerfall.TestFields;
 import de.bannerfall.TestPlayer;
 import de.bannerfall.common.Coordinates;
 import de.bannerfall.event.EventProcessor;
@@ -115,11 +116,11 @@ class NpcLearningFlowTest {
                                         + " and home_village_id <> location_village_id")
                                 .formatted(scene))
                 .update();
+        // back to their old fields, or the nearest free one (see TestFields)
         for (long[] moved : movedHumans) {
+            int[] field = TestFields.freeFieldNear(jdbc, (int) moved[1], (int) moved[2]);
             jdbc.sql("update village set x = ?, y = ? where id = ?")
-                    .param(moved[1])
-                    .param(moved[2])
-                    .param(moved[0])
+                    .params(field[0], field[1], moved[0])
                     .update();
             jdbc.sql(
                             "delete from report where player_id = (select player_id from village"

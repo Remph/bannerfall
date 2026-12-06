@@ -80,7 +80,7 @@ describe('SetupPage: the 1.6 settings', () => {
     expect(noblePrice.checked).toBe(false);
     fireEvent.click(noblePrice);
     // back on: the stored step again
-    expect(screen.getByText(/adds 25 % of the base price/)).toBeTruthy();
+    expect(screen.getByText(/adds 25% of the base price/)).toBeTruthy();
     // starting together only means something with guilds
     expect(screen.queryByRole('switch', { name: /^Guild mates start/ })).toBeNull();
     fireEvent.click(screen.getByRole('switch', { name: /^Guilds/ }));
@@ -101,8 +101,8 @@ describe('SetupPage: the summary (1.6)', () => {
     expect(fact('Map spread')).toBe('Normal');
     expect(fact('Map size (fields per side)')).toBe('100 × 100');
     expect(fact('Noble range (fields)')).toBe('70');
-    expect(fact('Morale')).toBe('on, at least 30 %');
-    expect(fact('Noble price')).toBe('+25 % per village and noble');
+    expect(fact('Morale')).toBe('on, at least 30%');
+    expect(fact('Noble price')).toBe('+25% per village and noble');
     expect(fact('Archers')).toBe('off');
   });
 });
