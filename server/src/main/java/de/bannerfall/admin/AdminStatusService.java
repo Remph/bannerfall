@@ -121,17 +121,16 @@ class AdminStatusService {
                                count(*) filter (where status = 'FAILED') as failed
                         from game_event where status in ('PENDING', 'FAILED')
                         """)
-                .query(
-                        (rs, row) -> {
-                            Timestamp next = rs.getTimestamp("next_due");
-                            Instant nextDue = next == null ? null : next.toInstant();
-                            long lag =
-                                    nextDue == null || !nextDue.isBefore(now)
-                                            ? 0
-                                            : Duration.between(nextDue, now).toSeconds();
-                            return new EventQueueDto(
-                                    rs.getLong("pending"), nextDue, lag, rs.getLong("failed"));
-                        })
+                .query((rs, row) -> {
+                    Timestamp next = rs.getTimestamp("next_due");
+                    Instant nextDue = next == null ? null : next.toInstant();
+                    long lag =
+                            nextDue == null || !nextDue.isBefore(now)
+                                    ? 0
+                                    : Duration.between(nextDue, now).toSeconds();
+                    return new EventQueueDto(
+                            rs.getLong("pending"), nextDue, lag, rs.getLong("failed"));
+                })
                 .single();
     }
 

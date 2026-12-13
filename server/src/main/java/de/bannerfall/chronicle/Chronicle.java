@@ -158,14 +158,13 @@ public class Chronicle {
                         where p.id = :id
                         """)
                 .param("id", playerId)
-                .query(
-                        (rs, row) ->
-                                new ChroniclePlayer(
-                                        rs.getLong("id"),
-                                        rs.getString("name"),
-                                        rs.getBoolean("npc"),
-                                        rs.getObject("guild_id", Long.class),
-                                        rs.getString("tag")))
+                .query((rs, row) ->
+                        new ChroniclePlayer(
+                                rs.getLong("id"),
+                                rs.getString("name"),
+                                rs.getBoolean("npc"),
+                                rs.getObject("guild_id", Long.class),
+                                rs.getString("tag")))
                 .optional()
                 .orElse(null);
     }
@@ -174,12 +173,9 @@ public class Chronicle {
     public ChronicleSide guild(long guildId) {
         return jdbc.sql("select id, name, tag from guild where id = :id")
                 .param("id", guildId)
-                .query(
-                        (rs, row) ->
-                                ChronicleSide.guild(
-                                        rs.getLong("id"),
-                                        rs.getString("name"),
-                                        rs.getString("tag")))
+                .query((rs, row) ->
+                        ChronicleSide.guild(
+                                rs.getLong("id"), rs.getString("name"), rs.getString("tag")))
                 .optional()
                 .orElse(null);
     }
@@ -192,12 +188,9 @@ public class Chronicle {
                         join guild_member m on m.guild_id = g.id where m.player_id = :player
                         """)
                 .param("player", playerId)
-                .query(
-                        (rs, row) ->
-                                ChronicleSide.guild(
-                                        rs.getLong("id"),
-                                        rs.getString("name"),
-                                        rs.getString("tag")))
+                .query((rs, row) ->
+                        ChronicleSide.guild(
+                                rs.getLong("id"), rs.getString("name"), rs.getString("tag")))
                 .optional()
                 .orElse(null);
     }
@@ -218,13 +211,12 @@ public class Chronicle {
     public ChronicleVillage village(long villageId) {
         return jdbc.sql("select id, name, x, y from village where id = :id")
                 .param("id", villageId)
-                .query(
-                        (rs, row) ->
-                                new ChronicleVillage(
-                                        rs.getLong("id"),
-                                        rs.getString("name"),
-                                        rs.getInt("x"),
-                                        rs.getInt("y")))
+                .query((rs, row) ->
+                        new ChronicleVillage(
+                                rs.getLong("id"),
+                                rs.getString("name"),
+                                rs.getInt("x"),
+                                rs.getInt("y")))
                 .optional()
                 .orElse(null);
     }

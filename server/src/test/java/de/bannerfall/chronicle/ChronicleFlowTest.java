@@ -216,35 +216,34 @@ class ChronicleFlowTest {
      */
     private void frameAt(int day, Map<Long, Long> points) {
         StringBuilder players = new StringBuilder("[");
-        points.forEach(
-                (id, value) -> {
-                    Map<String, Object> row =
-                            jdbc.sql(
-                                            """
-                                            select p.name, g.id as gid, g.name as gname, g.tag
-                                            from player p
-                                            left join guild_member m on m.player_id = p.id
-                                            left join guild g on g.id = m.guild_id where p.id = ?
-                                            """)
-                                    .param(id)
-                                    .query()
-                                    .singleRow();
-                    if (players.length() > 1) {
-                        players.append(',');
-                    }
-                    players.append(
-                            String.format(
-                                    Locale.ROOT,
-                                    "{\"id\":%d,\"name\":\"%s\",\"npc\":false,\"guildId\":%s,"
-                                            + "\"guildName\":\"%s\",\"guildTag\":\"%s\","
-                                            + "\"points\":%d}",
-                                    id,
-                                    row.get("name"),
-                                    row.get("gid"),
-                                    row.get("gname"),
-                                    row.get("tag"),
-                                    value));
-                });
+        points.forEach((id, value) -> {
+            Map<String, Object> row =
+                    jdbc.sql(
+                                    """
+                                    select p.name, g.id as gid, g.name as gname, g.tag
+                                    from player p
+                                    left join guild_member m on m.player_id = p.id
+                                    left join guild g on g.id = m.guild_id where p.id = ?
+                                    """)
+                            .param(id)
+                            .query()
+                            .singleRow();
+            if (players.length() > 1) {
+                players.append(',');
+            }
+            players.append(
+                    String.format(
+                            Locale.ROOT,
+                            "{\"id\":%d,\"name\":\"%s\",\"npc\":false,\"guildId\":%s,"
+                                    + "\"guildName\":\"%s\",\"guildTag\":\"%s\","
+                                    + "\"points\":%d}",
+                            id,
+                            row.get("name"),
+                            row.get("gid"),
+                            row.get("gname"),
+                            row.get("tag"),
+                            value));
+        });
         players.append(']');
         jdbc.sql(
                         """
@@ -281,17 +280,16 @@ class ChronicleFlowTest {
     /** Puts the units at home first (on top of what is there), then sends them. */
     private Instant attack(TestPlayer from, TestPlayer to, String unitsJson) throws Exception {
         Map<String, Integer> units = JsonPath.read(unitsJson, "$");
-        units.forEach(
-                (type, count) ->
-                        jdbc.sql(
-                                        "update unit_stack set "
-                                                + column(UnitType.valueOf(type))
-                                                + " = greatest("
-                                                + column(UnitType.valueOf(type))
-                                                + ", ?) where home_village_id = ?"
-                                                + " and location_village_id = ?")
-                                .params(count, from.villageId, from.villageId)
-                                .update());
+        units.forEach((type, count) ->
+                jdbc.sql(
+                                "update unit_stack set "
+                                        + column(UnitType.valueOf(type))
+                                        + " = greatest("
+                                        + column(UnitType.valueOf(type))
+                                        + ", ?) where home_village_id = ?"
+                                        + " and location_village_id = ?")
+                        .params(count, from.villageId, from.villageId)
+                        .update());
         String sent =
                 body(
                         from.command("ATTACK", coordinates(to.villageId), unitsJson)

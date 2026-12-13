@@ -31,11 +31,8 @@ class ResearchOrderConstraintsTest {
                                  and kcu.constraint_schema = rc.constraint_schema
                                 where kcu.table_name = 'research_order'
                                 """)
-                        .query(
-                                (rs, row) ->
-                                        Map.entry(
-                                                rs.getString("column_name"),
-                                                rs.getString("delete_rule")))
+                        .query((rs, row) ->
+                                Map.entry(rs.getString("column_name"), rs.getString("delete_rule")))
                         .list()
                         .stream()
                         .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));

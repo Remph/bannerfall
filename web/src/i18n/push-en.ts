@@ -54,7 +54,7 @@ export const enPushTexts = {
       WORLD_END: 'When a side starts or stops the victory clock, and when the world ends.',
       BUILDS_DONE: 'When the last building in a village’s build queue is done.',
       ATTACK_RETURNED:
-        'When attacks you asked about are home again: one attack, a train or a farm list run. You choose when you send them, or with the bell.',
+        'When attacks you asked about are home again: one attack, a wave or a raid list run. You choose when you send them, or with the bell.',
       STORAGE_FULL: 'When wood, clay or iron reaches the warehouse limit in a village. Once, until it drops again.',
       HELP_REQUEST: 'When an allied lord asks you for defenders or resources, with how long you have.',
     } satisfies Record<PushKind, string>,
@@ -149,11 +149,11 @@ export const enPushTexts = {
       const attacks = count === 1 ? '1 attack' : `${count} attacks`;
       if (lost === count) {
         return from === null
-          ? `Farm run from ${village}: nobody came back from ${count === 1 ? 'the attack' : `the ${attacks}`}.`
+          ? `Raid run from ${village}: nobody came back from ${count === 1 ? 'the attack' : `the ${attacks}`}.`
           : `Nobody came back from the ${attacks} on ${from}.`;
       }
       const head =
-        from === null ? `Farm run back in ${village}: ${attacks}` : `${attacks} on ${from} back in ${village}`;
+        from === null ? `Raid run back in ${village}: ${attacks}` : `${attacks} on ${from} back in ${village}`;
       return `${head}${loot === null ? '' : `, ${loot} resources`}${lost === 0 ? '' : `, ${lost} lost`}.`;
     },
     /** 1.6: `resources` is "wood, clay". */

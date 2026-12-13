@@ -95,13 +95,12 @@ class VillageBannersTest {
         lordId = lord.playerId;
         jdbc.sql("update player set npc = true where id = ?").param(lord.playerId).update();
 
-        tx.executeWithoutResult(
-                status -> {
-                    Village village = villages.findById(owner.villageId).orElseThrow();
-                    Player npc = players.findById(lord.playerId).orElseThrow();
-                    village.conquer(npc, "Lord", Instant.now());
-                    bannerService.villageConquered(village, npc, Instant.now());
-                });
+        tx.executeWithoutResult(status -> {
+            Village village = villages.findById(owner.villageId).orElseThrow();
+            Player npc = players.findById(lord.playerId).orElseThrow();
+            village.conquer(npc, "Lord", Instant.now());
+            bannerService.villageConquered(village, npc, Instant.now());
+        });
 
         // still in the village, now the lord's: it neither works nor reaches a stash
         assertThat(bannerOwner()).isEqualTo(lord.playerId);
@@ -113,13 +112,12 @@ class VillageBannersTest {
     void aHumanConquerorGetsTheBannerIntoTheStash() {
         TestPlayer winner = registerPlayer();
 
-        tx.executeWithoutResult(
-                status -> {
-                    Village village = villages.findById(owner.villageId).orElseThrow();
-                    Player human = players.findById(winner.playerId).orElseThrow();
-                    village.conquer(human, "Winner", Instant.now());
-                    bannerService.villageConquered(village, human, Instant.now());
-                });
+        tx.executeWithoutResult(status -> {
+            Village village = villages.findById(owner.villageId).orElseThrow();
+            Player human = players.findById(winner.playerId).orElseThrow();
+            village.conquer(human, "Winner", Instant.now());
+            bannerService.villageConquered(village, human, Instant.now());
+        });
 
         assertThat(bannerOwner()).isEqualTo(winner.playerId);
         assertThat(flyingIn()).isNull();
@@ -130,15 +128,14 @@ class VillageBannersTest {
         TestPlayer winner = registerPlayer();
         setBanners(false);
 
-        tx.executeWithoutResult(
-                status -> {
-                    Village village = villages.findById(owner.villageId).orElseThrow();
-                    Player human = players.findById(winner.playerId).orElseThrow();
-                    village.conquer(human, "Winner", Instant.now());
-                    bannerService.villageConquered(village, human, Instant.now());
-                    // it sleeps, and the village page says so
-                    assertThat(villageBanners.flying(village).effectiveTier()).isZero();
-                });
+        tx.executeWithoutResult(status -> {
+            Village village = villages.findById(owner.villageId).orElseThrow();
+            Player human = players.findById(winner.playerId).orElseThrow();
+            village.conquer(human, "Winner", Instant.now());
+            bannerService.villageConquered(village, human, Instant.now());
+            // it sleeps, and the village page says so
+            assertThat(villageBanners.flying(village).effectiveTier()).isZero();
+        });
 
         // §21.9: no theft while banners are off, the banner goes with the village
         assertThat(bannerOwner()).isEqualTo(winner.playerId);
@@ -154,13 +151,12 @@ class VillageBannersTest {
         jdbc.sql("delete from banner where id = ?").param(banner).update();
         assertThat(effectOf(owner.villageId)).isEqualTo(BannerEffect.NONE);
 
-        tx.executeWithoutResult(
-                status -> {
-                    Village village = villages.findById(owner.villageId).orElseThrow();
-                    village.becomeBarbarian();
-                    assertThat(villageBanners.effectOf(village)).isEqualTo(BannerEffect.NONE);
-                    assertThat(villageBanners.flying(village)).isNull();
-                });
+        tx.executeWithoutResult(status -> {
+            Village village = villages.findById(owner.villageId).orElseThrow();
+            village.becomeBarbarian();
+            assertThat(villageBanners.effectOf(village)).isEqualTo(BannerEffect.NONE);
+            assertThat(villageBanners.flying(village)).isNull();
+        });
     }
 
     @Test

@@ -15,6 +15,12 @@ public final class TutorialRules {
     /** How many spearmen the recruiting step asks for. */
     static final int SPEARMEN_ASKED = 5;
 
+    /**
+     * How far the barbarian village the first attack points at may be, in fields: farther and the
+     * walk takes too long for a first lesson, so the card points at none.
+     */
+    static final int TARGET_MAX_DISTANCE = 12;
+
     /** Town Hall level the Barracks and the Market need. */
     static final int HEADQUARTERS_ASKED = 3;
 
@@ -27,6 +33,9 @@ public final class TutorialRules {
     public static boolean inWorld(TutorialStep step, WorldSettings world) {
         return switch (step) {
             case GUILD -> world.guildsEnabled();
+            // trust and allies exist only in a solo world with guilds and lord guilds (§28, §29)
+            case TRUST, ALLY ->
+                    world.soloMode() && world.guildsEnabled() && world.npcGuildsEnabled();
             case MAP_BARBARIAN -> hasBarbarians(world);
             case LESSON_UNIT_LEVELS -> world.unitLevelsEnabled();
             case LESSON_AUTOMATION -> world.automationVillages() > 0;
@@ -73,6 +82,8 @@ public final class TutorialRules {
             case FARM_LIST -> facts.farmListEntries() > 0;
             case MARKET -> facts.market() >= 1;
             case GUILD -> facts.inGuild();
+            case TRUST -> facts.trustRaised();
+            case ALLY -> facts.allyAsked();
             default -> false;
         };
     }

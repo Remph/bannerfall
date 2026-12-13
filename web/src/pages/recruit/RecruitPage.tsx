@@ -17,6 +17,8 @@ import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { CostList } from '../../components/CostList';
+import { NotBuilt } from '../../components/NotBuilt';
+import { VillagePlace } from '../../components/VillagePlace';
 import { DevCheats } from '../../components/DevCheats';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
@@ -105,12 +107,12 @@ function Recruit({ villageId, building }: { villageId: number; building: Recruit
     <div className={styles.page}>
       <header className={styles.head}>
         <h1>{t.recruit.title}</h1>
-        <p className={styles.meta}>{village.data.name}</p>
+        <VillagePlace village={village.data} />
         <TutorialHint steps={['SPEARMEN']} />
       </header>
       {/* recruit templates (1.4): the same row above every building's tab */}
       <RecruitTemplates village={village.data} buildings={recruitment.data} away={away} queueSize={queueSize} />
-      <BuildingTabs villageId={villageId} buildings={recruitment.data} />
+      <BuildingTabs villageId={villageId} buildings={recruitment.data} current={building} />
       <div className={styles.layout}>
         <div className={styles.queue}>
           {info.level === 0 && <NotBuilt villageId={villageId} building={building} />}
@@ -146,55 +148,68 @@ function Recruit({ villageId, building }: { villageId: number; building: Recruit
  * Barracks, Stable, Workshop and Academy, and the Banner Hall while banners or the paladin are on (M32b,
  * 1.4). `replace`: switching tabs doesn't fill the browser history, "back" leaves the screen.
  */
-function BuildingTabs(props: { villageId: number; buildings: readonly RecruitBuilding[] }) {
-  const { villageId, buildings } = props;
+/**
+ * A tab per recruiting building the village has, or has orders in, or that is open; the ones not built
+ * yet are named in one quiet line below, so day 1 doesn't show a row of "not built" tabs (newcomer
+ * review 2026-12, finding 06).
+ */
+function BuildingTabs(props: {
+  villageId: number;
+  buildings: readonly RecruitBuilding[];
+  current: RecruitingBuilding;
+}) {
+  const { villageId, buildings, current } = props;
   const t = useT();
+  const shown = (info: RecruitBuilding) => info.level > 0 || info.queue.length > 0 || info.building === current;
+  const later = recruitingBuildings.filter((type) => {
+    const info = buildings.find((entry) => entry.building === type);
+    return info !== undefined && !shown(info);
+  });
   return (
-    <nav className={styles.tabs} aria-label={t.recruit.buildingsLabel}>
-      {recruitingBuildings.map((type) => {
-        const info = buildings.find((entry) => entry.building === type);
-        if (info === undefined) {
-          return null;
-        }
-        const level = info.level;
-        const orders = info.queue.length;
-        return (
-          <NavLink
-            key={type}
-            to={recruitPath(villageId, type)}
-            replace
-            className={level === 0 ? `${styles.tab} ${styles.tabEmpty}` : styles.tab}
-          >
-            <span className={styles.tabIcon}>
-              <Icon name={type} />
-            </span>
-            <span className={styles.tabName}>
-              {type === 'BANNER_HALL' ? t.recruit.bannerHallTab : t.buildings[type]}
-            </span>
-            <span className={styles.tabLevel}>{level === 0 ? t.village.notBuilt : t.village.level(level)}</span>
-            {orders > 0 && (
-              <span className={styles.tabBadge}>
-                <span aria-hidden="true">{orders}</span>
-                <span className="sr-only">{t.recruit.ordersInQueue(orders)}</span>
+    <>
+      <nav className={styles.tabs} aria-label={t.recruit.buildingsLabel}>
+        {recruitingBuildings.map((type) => {
+          const info = buildings.find((entry) => entry.building === type);
+          if (info === undefined || !shown(info)) {
+            return null;
+          }
+          const level = info.level;
+          const orders = info.queue.length;
+          return (
+            <NavLink
+              key={type}
+              to={recruitPath(villageId, type)}
+              replace
+              className={level === 0 ? `${styles.tab} ${styles.tabEmpty}` : styles.tab}
+            >
+              <span className={styles.tabIcon}>
+                <Icon name={type} />
               </span>
-            )}
-          </NavLink>
-        );
-      })}
-    </nav>
-  );
-}
-
-/** Instead of the queue while the building doesn't exist: where to build it. */
-function NotBuilt({ villageId, building }: { villageId: number; building: RecruitingBuilding }) {
-  const t = useT();
-  return (
-    <p className={styles.notBuilt}>
-      <span>{t.recruit.notBuilt(t.buildings[building])}</span>
-      <Link className={styles.link} to={{ pathname: `/v/${villageId}/hq`, hash: building }}>
-        {t.recruit.toTownHall}
-      </Link>
-    </p>
+              <span className={styles.tabName}>
+                {type === 'BANNER_HALL' ? t.recruit.bannerHallTab : t.buildings[type]}
+              </span>
+              <span className={styles.tabLevel}>{level === 0 ? t.village.notBuilt : t.village.level(level)}</span>
+              {orders > 0 && (
+                <span className={styles.tabBadge}>
+                  <span aria-hidden="true">{orders}</span>
+                  <span className="sr-only">{t.recruit.ordersInQueue(orders)}</span>
+                </span>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+      {later.length > 0 && (
+        <p className={styles.later}>
+          {t.recruit.later(
+            later.map((type) => (type === 'BANNER_HALL' ? t.recruit.bannerHallTab : t.buildings[type])).join(', '),
+          )}{' '}
+          <Link className={styles.laterLink} to={`/v/${villageId}/hq`}>
+            {t.nav.townHall}
+          </Link>
+        </p>
+      )}
+    </>
   );
 }
 
@@ -378,7 +393,8 @@ function RecruitAll(props: RecruitAllProps) {
             ? t.recruit.recruiting
             : rows.length > 1
               ? `${t.recruit.recruitAll} (${formatNumber(rows.length, language)})`
-              : t.recruit.recruitAll}
+              : // one unit, or none yet: "Recruit" (newcomer review 2026-12, finding 07)
+                t.recruit.recruit}
         </Button>
       </div>
       {error !== null && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}

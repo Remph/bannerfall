@@ -18,12 +18,11 @@ final class ReportMaps {
     static Map<UnitType, Integer> units(Map<UnitType, Integer> units) {
         var copy = new EnumMap<UnitType, Integer>(UnitType.class);
         if (units != null) {
-            units.forEach(
-                    (type, count) -> {
-                        if (count != null && count > 0) {
-                            copy.put(type, count);
-                        }
-                    });
+            units.forEach((type, count) -> {
+                if (count != null && count > 0) {
+                    copy.put(type, count);
+                }
+            });
         }
         return Collections.unmodifiableMap(copy);
     }

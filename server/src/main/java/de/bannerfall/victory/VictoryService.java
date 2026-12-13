@@ -205,23 +205,21 @@ public class VictoryService {
             case DOMINATION ->
                     standings
                             .aloneAhead(VictorySide::villages)
-                            .filter(
-                                    side ->
-                                            Victory.dominates(
-                                                    side.villages(),
-                                                    standings.allVillages(),
-                                                    world.dominationPercent()));
+                            .filter(side ->
+                                    Victory.dominates(
+                                            side.villages(),
+                                            standings.allVillages(),
+                                            world.dominationPercent()));
             case KEEPS ->
                     standings.allKeeps() == 0
                             ? Optional.empty()
                             : standings
                                     .aloneAhead(VictorySide::keeps)
-                                    .filter(
-                                            side ->
-                                                    side.keeps()
-                                                            >= Victory.keepsNeeded(
-                                                                    standings.allKeeps(),
-                                                                    world.keepPercent()));
+                                    .filter(side ->
+                                            side.keeps()
+                                                    >= Victory.keepsNeeded(
+                                                            standings.allKeeps(),
+                                                            world.keepPercent()));
             case NONE -> Optional.empty();
         };
     }
@@ -401,9 +399,8 @@ public class VictoryService {
                         left join guild_member m on m.player_id = p.id
                         where p.npc = false order by p.id
                         """)
-                .query(
-                        (rs, row) ->
-                                new Human(rs.getLong("id"), rs.getObject("guild_id", Long.class)))
+                .query((rs, row) ->
+                        new Human(rs.getLong("id"), rs.getObject("guild_id", Long.class)))
                 .list();
     }
 

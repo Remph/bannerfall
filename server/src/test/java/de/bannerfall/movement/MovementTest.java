@@ -92,17 +92,16 @@ class MovementTest {
 
     @Test
     void aReturnIsNoCommand() {
-        assertThatThrownBy(
-                        () ->
-                                Movement.command(
-                                        MovementKind.RETURN,
-                                        home,
-                                        target,
-                                        1,
-                                        units(),
-                                        null,
-                                        DEPART,
-                                        DEPART.plusSeconds(60)))
+        assertThatThrownBy(() ->
+                        Movement.command(
+                                MovementKind.RETURN,
+                                home,
+                                target,
+                                1,
+                                units(),
+                                null,
+                                DEPART,
+                                DEPART.plusSeconds(60)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

@@ -75,10 +75,9 @@ public class SpawnService {
 
     private Village createStartingVillage(Player player, boolean nearGuild) {
         return tryCreateStartingVillage(player, nearGuild)
-                .orElseThrow(
-                        () ->
-                                new GameRuleException(
-                                        ErrorCode.WORLD_FULL, "No free spot for a new village"));
+                .orElseThrow(() ->
+                        new GameRuleException(
+                                ErrorCode.WORLD_FULL, "No free spot for a new village"));
     }
 
     /**
@@ -97,10 +96,9 @@ public class SpawnService {
         Set<Coordinates> occupied = new HashSet<>(villages.findAllCoordinates());
         Optional<Coordinates> found =
                 (nearGuild ? guildMateVillage(player.getId()) : Optional.<Coordinates>empty())
-                        .flatMap(
-                                mate ->
-                                        MapPlacement.findSpotNearGuildMate(
-                                                mate, world.mapSize(), occupied::contains, random));
+                        .flatMap(mate ->
+                                MapPlacement.findSpotNearGuildMate(
+                                        mate, world.mapSize(), occupied::contains, random));
         if (found.isEmpty()) {
             int playerVillages = Math.toIntExact(villages.countByPlayerIsNotNull());
             found =
@@ -149,10 +147,8 @@ public class SpawnService {
         }
         return guildMembers
                 .findGuildIdOf(playerId)
-                .flatMap(
-                        guildId ->
-                                villages.findGuildMateCoordinates(guildId, playerId).stream()
-                                        .findFirst());
+                .flatMap(guildId ->
+                        villages.findGuildMateCoordinates(guildId, playerId).stream().findFirst());
     }
 
     /**

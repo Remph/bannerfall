@@ -72,17 +72,16 @@ class WorldResultStore {
                                 select kind, ref_id, name, tag, npc, villages, points, keeps
                                 from world_result_side order by rank
                                 """)
-                        .query(
-                                (rs, rowNum) ->
-                                        new VictorySide(
-                                                SideKind.valueOf(rs.getString("kind")),
-                                                rs.getLong("ref_id"),
-                                                rs.getString("name"),
-                                                rs.getString("tag"),
-                                                rs.getBoolean("npc"),
-                                                rs.getInt("villages"),
-                                                rs.getLong("points"),
-                                                rs.getInt("keeps")))
+                        .query((rs, rowNum) ->
+                                new VictorySide(
+                                        SideKind.valueOf(rs.getString("kind")),
+                                        rs.getLong("ref_id"),
+                                        rs.getString("name"),
+                                        rs.getString("tag"),
+                                        rs.getBoolean("npc"),
+                                        rs.getInt("villages"),
+                                        rs.getLong("points"),
+                                        rs.getInt("keeps")))
                         .list();
         return jdbc.sql("select * from world_result where id = 1")
                 .query((rs, rowNum) -> result(rs, sides))

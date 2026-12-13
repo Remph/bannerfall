@@ -877,14 +877,10 @@ class BattleFlowTest {
                         .params(from.villageId, in.villageId)
                         .query(Long.class)
                         .single();
-        units.forEach(
-                (type, count) ->
-                        jdbc.sql(
-                                        "update unit_stack set "
-                                                + column("u_", type)
-                                                + " = ? where id = ?")
-                                .params(count, stackId)
-                                .update());
+        units.forEach((type, count) ->
+                jdbc.sql("update unit_stack set " + column("u_", type) + " = ? where id = ?")
+                        .params(count, stackId)
+                        .update());
     }
 
     private void setLevel(TestPlayer player, BuildingType building, int level) {

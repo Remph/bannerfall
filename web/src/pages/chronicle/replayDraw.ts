@@ -27,8 +27,8 @@ export interface ReplayScene {
   highlight: number | null;
 }
 
-/** Hues this close to the own red (about 6°) would read as the reader's own villages. */
-const OWN_HUE = 6;
+/** Hues this close to the own yellow (about 45°) would read as the reader's own villages. */
+const OWN_HUE = 45;
 const OWN_HUE_GAP = 32;
 
 function hueOf(color: string): number {
@@ -36,7 +36,7 @@ function hueOf(color: string): number {
   return match === null ? 180 : Number(match[1]);
 }
 
-/** guildColor for `seed`, stepped on to the next seed while it lands near the own red. */
+/** guildColor for `seed`, stepped on to the next seed while it lands near the own yellow. */
 function awayFromOwn(seed: number, theme: 'light' | 'dark'): string {
   let color = guildColor(seed, theme);
   for (let step = 1; step <= 12; step++) {
@@ -50,8 +50,8 @@ function awayFromOwn(seed: number, theme: 'light' | 'dark'): string {
 }
 
 /**
- * A side's colour: the player's own in the own red (as on every map), guilds in their colour and
- * players without a guild each in a hue of their own, both kept away from the own red, lords in
+ * A side's colour: the player's own in the own yellow (as on every map), guilds in their colour and
+ * players without a guild each in a hue of their own, both kept away from the own yellow, lords in
  * the lords' colour.
  */
 export function sideColor(side: ChronicleMapSide, colors: MapColors, theme: 'light' | 'dark'): string {

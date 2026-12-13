@@ -42,10 +42,15 @@ function lit(): string[] {
 describe('the bars light the open page (1.5.1)', () => {
   afterEach(cleanup);
 
-  it('lights Village in both bars on the warehouse, and nothing behind More', () => {
-    show('/v/9/warehouse');
+  it('lights Village in both bars on the village, and nothing behind More', () => {
+    show('/v/9');
     expect(lit()).toEqual(['Village', 'Village']);
     expect(screen.getByRole('button', { name: 'More' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('lights the Town Hall on the warehouse, as on the Town Hall itself (newcomer review 2026-12)', () => {
+    show('/v/9/warehouse');
+    expect(lit()).toEqual(['Town Hall', 'More']);
   });
 
   it('lights Ranking on somebody else’s profile, and More on the phone', () => {

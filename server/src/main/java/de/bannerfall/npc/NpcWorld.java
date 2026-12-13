@@ -101,12 +101,11 @@ class NpcWorld {
     private static final String HUMAN_WINS =
             "select r.happened_at, "
                     + Arrays.stream(UnitType.values())
-                            .map(
-                                    t ->
-                                            "coalesce((r.payload -> 'attackerUnits' ->> '"
-                                                    + t.name()
-                                                    + "')::int, 0) as u_"
-                                                    + t.name().toLowerCase())
+                            .map(t ->
+                                    "coalesce((r.payload -> 'attackerUnits' ->> '"
+                                            + t.name()
+                                            + "')::int, 0) as u_"
+                                            + t.name().toLowerCase())
                             .collect(Collectors.joining(", "))
                     + " from report r join player p on p.id = r.player_id"
                     + " where r.kind = 'ATTACK' and r.shared_by_id is null"
@@ -131,27 +130,25 @@ class NpcWorld {
         double regenPerHour = Loyalty.regenPerHour(world);
         return jdbc
                 .sql(VILLAGES)
-                .query(
-                        (rs, n) -> {
-                            var protectedUntil = rs.getTimestamp("protected_until");
-                            return new MapVillage(
-                                    rs.getLong("id"),
-                                    rs.getInt("x"),
-                                    rs.getInt("y"),
-                                    rs.getObject("player_id", Long.class),
-                                    rs.getBoolean("npc"),
-                                    rs.getInt("points"),
-                                    Loyalty.shown(
-                                            Loyalty.regen(
-                                                    rs.getDouble("loyalty"),
-                                                    regenPerHour,
-                                                    rs.getTimestamp("loyalty_updated_at")
-                                                            .toInstant(),
-                                                    now)),
-                                    rs.getInt("owner_points"),
-                                    rs.getInt("owner_villages"),
-                                    protectedUntil == null ? null : protectedUntil.toInstant());
-                        })
+                .query((rs, n) -> {
+                    var protectedUntil = rs.getTimestamp("protected_until");
+                    return new MapVillage(
+                            rs.getLong("id"),
+                            rs.getInt("x"),
+                            rs.getInt("y"),
+                            rs.getObject("player_id", Long.class),
+                            rs.getBoolean("npc"),
+                            rs.getInt("points"),
+                            Loyalty.shown(
+                                    Loyalty.regen(
+                                            rs.getDouble("loyalty"),
+                                            regenPerHour,
+                                            rs.getTimestamp("loyalty_updated_at").toInstant(),
+                                            now)),
+                            rs.getInt("owner_points"),
+                            rs.getInt("owner_villages"),
+                            protectedUntil == null ? null : protectedUntil.toInstant());
+                })
                 .list()
                 .stream()
                 .collect(Collectors.toMap(MapVillage::id, Function.identity()));
@@ -165,18 +162,16 @@ class NpcWorld {
     List<Incoming> incomingAttacks(Collection<Long> playerIds) {
         return jdbc.sql(INCOMING)
                 .param("playerIds", playerIds)
-                .query(
-                        (rs, n) ->
-                                new Incoming(
-                                        rs.getLong("id"),
-                                        rs.getLong("target_village_id"),
-                                        rs.getLong("source_village_id"),
-                                        new Coordinates(rs.getInt("sx"), rs.getInt("sy"))
-                                                .distanceTo(
-                                                        new Coordinates(
-                                                                rs.getInt("tx"), rs.getInt("ty"))),
-                                        rs.getTimestamp("depart_at").toInstant(),
-                                        rs.getTimestamp("arrive_at").toInstant()))
+                .query((rs, n) ->
+                        new Incoming(
+                                rs.getLong("id"),
+                                rs.getLong("target_village_id"),
+                                rs.getLong("source_village_id"),
+                                new Coordinates(rs.getInt("sx"), rs.getInt("sy"))
+                                        .distanceTo(
+                                                new Coordinates(rs.getInt("tx"), rs.getInt("ty"))),
+                                rs.getTimestamp("depart_at").toInstant(),
+                                rs.getTimestamp("arrive_at").toInstant()))
                 .list();
     }
 
@@ -209,18 +204,16 @@ class NpcWorld {
     List<NpcLearning.Win> humanWins(Instant since) {
         return jdbc.sql(HUMAN_WINS)
                 .param("since", Timestamp.from(since))
-                .query(
-                        (rs, n) -> {
-                            Map<UnitType, Integer> units = new EnumMap<>(UnitType.class);
-                            for (UnitType type : UnitType.values()) {
-                                int count = rs.getInt("u_" + type.name().toLowerCase());
-                                if (count > 0) {
-                                    units.put(type, count);
-                                }
-                            }
-                            return new NpcLearning.Win(
-                                    rs.getTimestamp("happened_at").toInstant(), units);
-                        })
+                .query((rs, n) -> {
+                    Map<UnitType, Integer> units = new EnumMap<>(UnitType.class);
+                    for (UnitType type : UnitType.values()) {
+                        int count = rs.getInt("u_" + type.name().toLowerCase());
+                        if (count > 0) {
+                            units.put(type, count);
+                        }
+                    }
+                    return new NpcLearning.Win(rs.getTimestamp("happened_at").toInstant(), units);
+                })
                 .list();
     }
 

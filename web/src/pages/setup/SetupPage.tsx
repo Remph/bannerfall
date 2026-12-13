@@ -6,6 +6,7 @@ import {
   useAdminWorldSettings,
   useSetNpcDifficulty,
   useSetWorldEnd,
+  useOpenWorldNow,
   useSetWorldOpening,
   useUpdateWorldSettings,
   type AdminWorldSettings,
@@ -147,7 +148,11 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
   const saveDifficulty = useSetNpcDifficulty();
   const saveOpening = useSetWorldOpening();
   const saveEnd = useSetWorldEnd();
+  const openNow = useOpenWorldNow();
   const done = useSetupDone();
+  // a solo world without an opening time opens when the setup is finished (newcomer review 2026-12):
+  // its only player is the host, who is right here
+  const opensAtOnce = form.soloMode && form.opensAt.trim() === '' && settings.phase === 'PREGAME';
 
   function go(index: number) {
     const next: Record<string, string> = { step: setupSteps[index] ?? 'start' };
@@ -231,6 +236,9 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
           await saveOpening.mutateAsync(opensAt);
         }
         await done.mutateAsync(true);
+        if (opensAtOnce) {
+          await openNow.mutateAsync();
+        }
         leave();
       } catch (failure) {
         setError(failure);
@@ -311,7 +319,7 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
             </button>
           )}
           <Button disabled={busy} onClick={() => void (last ? finish() : goTo(stepIndex + 1))}>
-            {last ? t.setup.finish : t.setup.next}
+            {last ? (opensAtOnce ? t.setup.finishOpen : t.setup.finish) : t.setup.next}
           </Button>
         </footer>
       </section>
@@ -829,7 +837,7 @@ function OpeningStep({
     <>
       <TextField
         label={t.setup.opensAt}
-        hint={t.setup.opensAtHint}
+        hint={form.soloMode ? t.setup.opensAtHintSolo : t.setup.opensAtHint}
         type="datetime-local"
         value={form.opensAt}
         onChange={(event) => update({ opensAt: event.target.value })}

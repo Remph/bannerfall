@@ -131,22 +131,20 @@ public class ReturnWatchService {
     @Transactional(propagation = Propagation.MANDATORY)
     void arrived(Movement back) {
         watchOf(back)
-                .ifPresent(
-                        watch -> {
-                            watch.cameBack(back.getLoot());
-                            finishIfLast(watch, back);
-                        });
+                .ifPresent(watch -> {
+                    watch.cameBack(back.getLoot());
+                    finishIfLast(watch, back);
+                });
     }
 
     /** An attack's battle left no survivors: nothing walks home. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void nobodyBack(Movement attack) {
         watchOf(attack)
-                .ifPresent(
-                        watch -> {
-                            watch.lostOne();
-                            finishIfLast(watch, attack);
-                        });
+                .ifPresent(watch -> {
+                    watch.lostOne();
+                    finishIfLast(watch, attack);
+                });
     }
 
     /**

@@ -237,14 +237,12 @@ public class ExternalLoginService {
     public void backchannelLogout(String logoutToken) {
         String subject = client.subjectOfLogoutToken(logoutToken);
         accounts.findByExternalIssuerAndExternalSubject(settings.issuer(), subject)
-                .ifPresent(
-                        account -> {
-                            account.endSessions();
-                            accountService.sessionsEnded(account);
-                            log.info(
-                                    "The account server ended the sessions of '{}'",
-                                    account.getUsername());
-                        });
+                .ifPresent(account -> {
+                    account.endSessions();
+                    accountService.sessionsEnded(account);
+                    log.info(
+                            "The account server ended the sessions of '{}'", account.getUsername());
+                });
     }
 
     private String link(

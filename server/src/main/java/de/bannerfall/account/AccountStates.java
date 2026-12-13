@@ -95,16 +95,15 @@ public class AccountStates {
                         from account where id = ?
                         """)
                 .param(accountId)
-                .query(
-                        (rs, row) ->
-                                new State(
-                                        true,
-                                        rs.getBoolean("disabled"),
-                                        rs.getTimestamp("banned_until") == null
-                                                ? null
-                                                : rs.getTimestamp("banned_until").toInstant(),
-                                        rs.getString("ban_reason"),
-                                        rs.getInt("session_version")))
+                .query((rs, row) ->
+                        new State(
+                                true,
+                                rs.getBoolean("disabled"),
+                                rs.getTimestamp("banned_until") == null
+                                        ? null
+                                        : rs.getTimestamp("banned_until").toInstant(),
+                                rs.getString("ban_reason"),
+                                rs.getInt("session_version")))
                 .optional()
                 .orElse(State.MISSING);
     }

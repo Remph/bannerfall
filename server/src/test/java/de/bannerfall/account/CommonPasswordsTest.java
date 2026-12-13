@@ -40,11 +40,10 @@ class CommonPasswordsTest {
 
             assertThat(entries).hasSizeGreaterThan(200);
             assertThat(entries)
-                    .allSatisfy(
-                            entry -> {
-                                assertThat(entry).isEqualTo(entry.toLowerCase());
-                                assertThat(entry.length()).isGreaterThanOrEqualTo(8);
-                            });
+                    .allSatisfy(entry -> {
+                        assertThat(entry).isEqualTo(entry.toLowerCase());
+                        assertThat(entry.length()).isGreaterThanOrEqualTo(8);
+                    });
         }
     }
 }

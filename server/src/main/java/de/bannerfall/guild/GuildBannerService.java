@@ -239,14 +239,13 @@ public class GuildBannerService {
     private Row row(long guildId) {
         return jdbc.sql("select level, fund, locked_until from guild_banner where guild_id = :g")
                 .param("g", guildId)
-                .query(
-                        (rs, n) -> {
-                            Timestamp until = rs.getTimestamp("locked_until");
-                            return new Row(
-                                    rs.getInt("level"),
-                                    rs.getLong("fund"),
-                                    until == null ? null : until.toInstant());
-                        })
+                .query((rs, n) -> {
+                    Timestamp until = rs.getTimestamp("locked_until");
+                    return new Row(
+                            rs.getInt("level"),
+                            rs.getLong("fund"),
+                            until == null ? null : until.toInstant());
+                })
                 .optional()
                 .orElse(new Row(0, 0, null));
     }
@@ -307,12 +306,11 @@ public class GuildBannerService {
                                 order by d.amount desc, p.name
                                 """)
                         .param("guild", guildId)
-                        .query(
-                                (rs, n) ->
-                                        new DonorDto(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getLong("amount")))
+                        .query((rs, n) ->
+                                new DonorDto(
+                                        rs.getLong("id"),
+                                        rs.getString("name"),
+                                        rs.getLong("amount")))
                         .list();
         return new GuildBannerDto(
                 GuildBannerLevels.on(worldService.settings()),

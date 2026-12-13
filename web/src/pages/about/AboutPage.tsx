@@ -1,3 +1,4 @@
+import { useSoloWorld } from '../../api/queries/world';
 import { BackLink } from '../../components/BackLink';
 import { Card } from '../../components/Card';
 import { useI18n } from '../../i18n';
@@ -14,11 +15,12 @@ const CC_BY_3_URL = 'https://creativecommons.org/licenses/by/3.0/';
 export function AboutPage() {
   const { t } = useI18n();
   const about = t.about;
+  const solo = useSoloWorld();
   return (
     <div className={styles.page}>
       <BackLink to="/">{about.back}</BackLink>
       <h1>{about.title}</h1>
-      <p className={styles.intro}>{about.intro}</p>
+      <p className={styles.intro}>{solo ? about.introSolo : about.intro}</p>
       <Card title={about.testersTitle}>
         <p className={styles.text}>{about.testers}</p>
         <p className={`${styles.text} ${styles.signature}`}>{about.testersSignature}</p>

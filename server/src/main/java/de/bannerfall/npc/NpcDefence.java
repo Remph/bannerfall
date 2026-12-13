@@ -56,10 +56,9 @@ class NpcDefence {
     void run(NpcTurn turn) {
         boolean threatenedHere =
                 turn.view.incoming().stream()
-                        .anyMatch(
-                                a ->
-                                        a.targetVillageId() == turn.villageId()
-                                                && isThreat(turn, a, maxHaste(turn)));
+                        .anyMatch(a ->
+                                a.targetVillageId() == turn.villageId()
+                                        && isThreat(turn, a, maxHaste(turn)));
         turn.threatened = threatenedHere;
         if (threatenedHere) {
             return; // a village under attack keeps its units and its supports
@@ -179,13 +178,10 @@ class NpcDefence {
         }
         movements.findByHomeVillageId(villageId).stream()
                 .filter(m -> m.getKind() == MovementKind.SUPPORT)
-                .forEach(
-                        m ->
-                                m.getUnits()
-                                        .toMap()
-                                        .forEach(
-                                                (type, count) ->
-                                                        out.merge(type, count, Integer::sum)));
+                .forEach(m ->
+                        m.getUnits()
+                                .toMap()
+                                .forEach((type, count) -> out.merge(type, count, Integer::sum)));
         return out;
     }
 
@@ -199,16 +195,15 @@ class NpcDefence {
             Map<UnitType, Integer> out,
             double share) {
         Map<UnitType, Integer> result = new EnumMap<>(UnitType.class);
-        wanted.forEach(
-                (type, count) -> {
-                    int outCount = out.getOrDefault(type, 0);
-                    int total = home.getOrDefault(type, 0) + outCount;
-                    int budget = (int) Math.floor(total * share) - outCount;
-                    int send = Math.min(count, budget);
-                    if (send > 0) {
-                        result.put(type, send);
-                    }
-                });
+        wanted.forEach((type, count) -> {
+            int outCount = out.getOrDefault(type, 0);
+            int total = home.getOrDefault(type, 0) + outCount;
+            int budget = (int) Math.floor(total * share) - outCount;
+            int send = Math.min(count, budget);
+            if (send > 0) {
+                result.put(type, send);
+            }
+        });
         return result;
     }
 
@@ -236,10 +231,9 @@ class NpcDefence {
                 MapVillage there = turn.view.villages().get(location.getId());
                 boolean due =
                         turn.view.incoming().stream()
-                                .anyMatch(
-                                        a ->
-                                                a.targetVillageId() == location.getId()
-                                                        && isThreat(turn, a, maxHaste));
+                                .anyMatch(a ->
+                                        a.targetVillageId() == location.getId()
+                                                && isThreat(turn, a, maxHaste));
                 if (due || there == null || there.loyalty() < SETTLED_LOYALTY) {
                     continue;
                 }

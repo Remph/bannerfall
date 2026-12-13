@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { useInvitePlayer, useWithdrawInvitation, type Guild } from '../../api/queries/guilds';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { TextField } from '../../components/TextField';
+import { useSoloWorld } from '../../api/queries/world';
 import { useI18n } from '../../i18n';
 import styles from './Guild.module.css';
 
@@ -16,6 +18,9 @@ export function InvitePlayerCard({ guild }: { guild: Guild }) {
   const withdraw = useWithdrawInvitation();
   const [name, setName] = useState('');
   const pending = guild.invitations ?? [];
+  // a solo world (newcomer review 2026-12): the lords are invited on the Diplomacy page; this card is for
+  // a friend who joins later
+  const solo = useSoloWorld();
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -25,8 +30,13 @@ export function InvitePlayerCard({ guild }: { guild: Guild }) {
   }
 
   return (
-    <Card title={labels.inviteTitle}>
+    <Card title={solo ? labels.inviteTitleSolo : labels.inviteTitle}>
       <form className={`${styles.body} ${styles.form}`} onSubmit={submit}>
+        {solo && (
+          <p className={styles.hint}>
+            {labels.inviteLords} <Link to="/diplomacy">{labels.toDiplomacy}</Link>
+          </p>
+        )}
         <TextField
           label={labels.inviteName}
           value={name}

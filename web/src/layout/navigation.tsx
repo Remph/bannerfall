@@ -5,7 +5,9 @@ import { useUnreadMessages } from '../api/queries/messages';
 import { useNow } from '../api/queries/now';
 import { useUnreadReports } from '../api/queries/reports';
 import { useMyGuild } from '../api/queries/guilds';
+import { useVillage } from '../api/queries/villages';
 import { useWorld } from '../api/queries/world';
+import type { BuildingType } from '../game/gameData';
 import { Icon } from '../components/Icon';
 import { bannerHallAvailable } from '../game/banners';
 import { badgeText } from '../game/reports';
@@ -45,6 +47,22 @@ function useOptionalSections(): OptionalSections {
   };
 }
 
+/**
+ * The sections that are one building (newcomer review 2026-12, finding 06): while the village has not
+ * built it, its entry is quiet, so day 1 doesn't offer the Market and the Banner Hall as loudly as the
+ * pages that work. It stays a link (its page says what the building needs).
+ */
+const SECTION_BUILDINGS: Partial<Record<SectionKey, BuildingType>> = {
+  market: 'MARKET',
+  bannerHall: 'BANNER_HALL',
+};
+
+function useNotBuilt(sectionKey: SectionKey, villageId: number | undefined): boolean {
+  const building = SECTION_BUILDINGS[sectionKey];
+  const levels = useVillage(villageId).data?.buildings;
+  return building !== undefined && levels !== undefined && (levels[building] ?? 0) === 0;
+}
+
 interface SectionLinkProps {
   sectionKey: SectionKey;
   villageId: number | undefined;
@@ -76,6 +94,7 @@ function SectionLink({
   const t = useT();
   const bannersOn = useWorld().data?.bannersEnabled !== false;
   const current = useNavEntry() === sectionKey;
+  const notBuilt = useNotBuilt(sectionKey, villageId);
   const { pathname } = useLocation();
   const section = sections[sectionKey];
   const target =
@@ -104,6 +123,7 @@ function SectionLink({
       className={className}
       title={title}
       aria-current={current ? 'page' : undefined}
+      data-not-built={notBuilt || undefined}
       onClick={onNavigate}
     >
       {children}
@@ -224,7 +244,7 @@ export function DesktopNav({ villageId, chatOpen, onToggleChat, chatEntryRef }: 
         <Icon name={sections[key].icon} className={styles.railIcon} />
         <span className={styles.railLabel}>{t.nav[key]}</span>
         {key === 'reports' && <UnreadBadge className={styles.railBadge} />}
-        {key === 'messages' && <MessagesBadge className={`${styles.railBadge} ${styles.badgeQuiet}`} />}
+        {key === 'messages' && <MessagesBadge className={`${styles.railBadge} ${styles.badgeAction}`} />}
       </SectionLink>
     </li>
   );
@@ -257,7 +277,7 @@ export function DesktopNav({ villageId, chatOpen, onToggleChat, chatEntryRef }: 
                     >
                       <Icon name="chat" className={styles.railIcon} />
                       <span className={styles.railLabel}>{t.nav.chat}</span>
-                      <ChatBadge className={`${styles.railBadge} ${styles.badgeQuiet}`} />
+                      <ChatBadge className={`${styles.railBadge} ${styles.badgeAction}`} />
                     </button>
                   </li>,
                 ]

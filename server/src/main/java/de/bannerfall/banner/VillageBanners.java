@@ -108,12 +108,11 @@ public class VillageBanners {
                         ? village.getBuildings().get(BuildingType.BANNER_HALL)
                         : 0;
         return banners.findFlying(village.getId())
-                .map(
-                        banner ->
-                                new VillageBannerDto(
-                                        banner.getType(),
-                                        banner.getTier(),
-                                        BannerRules.effectiveTier(banner.getTier(), hall)))
+                .map(banner ->
+                        new VillageBannerDto(
+                                banner.getType(),
+                                banner.getTier(),
+                                BannerRules.effectiveTier(banner.getTier(), hall)))
                 .orElse(null);
     }
 
@@ -134,18 +133,15 @@ public class VillageBanners {
         int hall = village.getBuildings().get(BuildingType.BANNER_HALL);
         return banners.findStandard(village.getId())
                 .filter(standard -> standard.getOwnerId() == owner.getId())
-                .map(
-                        standard ->
-                                new CommandBanner.Standard(
-                                        standard.getId(),
-                                        standard.getType(),
+                .map(standard ->
+                        new CommandBanner.Standard(
+                                standard.getId(),
+                                standard.getType(),
+                                standard.getTier(),
+                                BannerRules.standardTier(
                                         standard.getTier(),
-                                        BannerRules.standardTier(
-                                                standard.getTier(),
-                                                unitLevels
-                                                        .levelsOf(owner, at)
-                                                        .get(UnitType.PALADIN),
-                                                hall)));
+                                        unitLevels.levelsOf(owner, at).get(UnitType.PALADIN),
+                                        hall)));
     }
 
     /**

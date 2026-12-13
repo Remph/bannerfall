@@ -32,13 +32,12 @@ class NotificationPublisherTest {
         long playerId = nextPlayerId.incrementAndGet();
 
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status -> {
-                            publish(playerId, new GameNotification.VillageUpdated(7));
-                            publish(playerId, new GameNotification.SupportArrived(8));
-                            // still inside: nothing has left yet
-                            assertThat(sent.toPlayer(playerId)).isEmpty();
-                        });
+                .executeWithoutResult(status -> {
+                    publish(playerId, new GameNotification.VillageUpdated(7));
+                    publish(playerId, new GameNotification.SupportArrived(8));
+                    // still inside: nothing has left yet
+                    assertThat(sent.toPlayer(playerId)).isEmpty();
+                });
 
         assertThat(sent.toPlayer(playerId))
                 .containsExactly(
@@ -51,11 +50,10 @@ class NotificationPublisherTest {
         long playerId = nextPlayerId.incrementAndGet();
 
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status -> {
-                            publish(playerId, new GameNotification.VillageUpdated(7));
-                            status.setRollbackOnly();
-                        });
+                .executeWithoutResult(status -> {
+                    publish(playerId, new GameNotification.VillageUpdated(7));
+                    status.setRollbackOnly();
+                });
 
         assertThat(sent.toPlayer(playerId)).isEmpty();
     }
@@ -64,16 +62,12 @@ class NotificationPublisherTest {
     void aTransactionThatFailsSendsNothing() {
         long playerId = nextPlayerId.incrementAndGet();
 
-        assertThatThrownBy(
-                        () ->
-                                new TransactionTemplate(transactionManager)
-                                        .executeWithoutResult(
-                                                status -> {
-                                                    publish(
-                                                            playerId,
-                                                            new GameNotification.VillageUpdated(7));
-                                                    throw new IllegalStateException("boom");
-                                                }))
+        assertThatThrownBy(() ->
+                        new TransactionTemplate(transactionManager)
+                                .executeWithoutResult(status -> {
+                                    publish(playerId, new GameNotification.VillageUpdated(7));
+                                    throw new IllegalStateException("boom");
+                                }))
                 .isInstanceOf(IllegalStateException.class);
 
         assertThat(sent.toPlayer(playerId)).isEmpty();

@@ -83,15 +83,14 @@ public class ChronicleService {
 
     private List<Stored> events() {
         return jdbc.sql("select id, at, day, kind, data from chronicle_event order by at, id")
-                .query(
-                        (rs, row) ->
-                                new Stored(
-                                        rs.getLong("id"),
-                                        rs.getTimestamp("at").toInstant(),
-                                        rs.getInt("day"),
-                                        ChronicleKind.valueOf(rs.getString("kind")),
-                                        Chronicle.JSON.readValue(
-                                                rs.getString("data"), ChronicleFacts.class)))
+                .query((rs, row) ->
+                        new Stored(
+                                rs.getLong("id"),
+                                rs.getTimestamp("at").toInstant(),
+                                rs.getInt("day"),
+                                ChronicleKind.valueOf(rs.getString("kind")),
+                                Chronicle.JSON.readValue(
+                                        rs.getString("data"), ChronicleFacts.class)))
                 .list();
     }
 
@@ -112,14 +111,11 @@ public class ChronicleService {
             WorldSettings world, List<Frame> all, boolean guilds, Viewer viewer) {
         Map<Long, ChronicleDto.Dot> places = new HashMap<>();
         jdbc.sql("select id, x, y, keep from village")
-                .query(
-                        (rs, row) ->
-                                places.put(
-                                        rs.getLong("id"),
-                                        new ChronicleDto.Dot(
-                                                rs.getInt("x"),
-                                                rs.getInt("y"),
-                                                rs.getBoolean("keep"))))
+                .query((rs, row) ->
+                        places.put(
+                                rs.getLong("id"),
+                                new ChronicleDto.Dot(
+                                        rs.getInt("x"), rs.getInt("y"), rs.getBoolean("keep"))))
                 .list();
         Map<Long, Integer> villageIndex = new LinkedHashMap<>();
         List<ChronicleDto.Dot> villages = new ArrayList<>();
@@ -166,21 +162,19 @@ public class ChronicleService {
                 next.put((long) index, code);
             }
             List<Integer> changes = new ArrayList<>();
-            next.forEach(
-                    (index, code) -> {
-                        if (!Objects.equals(state.get(index), code)) {
-                            changes.add(index.intValue());
-                            changes.add(code);
-                        }
-                    });
+            next.forEach((index, code) -> {
+                if (!Objects.equals(state.get(index), code)) {
+                    changes.add(index.intValue());
+                    changes.add(code);
+                }
+            });
             state.keySet().stream()
                     .filter(index -> !next.containsKey(index) && state.get(index) != -1)
-                    .forEach(
-                            index -> {
-                                changes.add(index.intValue());
-                                changes.add(-1);
-                                next.put(index, -1);
-                            });
+                    .forEach(index -> {
+                        changes.add(index.intValue());
+                        changes.add(-1);
+                        next.put(index, -1);
+                    });
             state.putAll(next);
             out.add(new ChronicleDto.FrameDto(frame.day(), frame.at(), sorted(changes)));
         }
@@ -195,11 +189,10 @@ public class ChronicleService {
         }
         list.sort((a, b) -> Integer.compare(a[0], b[0]));
         List<Integer> flat = new ArrayList<>(pairs.size());
-        list.forEach(
-                pair -> {
-                    flat.add(pair[0]);
-                    flat.add(pair[1]);
-                });
+        list.forEach(pair -> {
+            flat.add(pair[0]);
+            flat.add(pair[1]);
+        });
         return flat;
     }
 

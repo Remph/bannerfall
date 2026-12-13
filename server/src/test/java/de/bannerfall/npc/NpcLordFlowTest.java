@@ -120,11 +120,8 @@ class NpcLordFlowTest {
         // personalities: BALANCED, OFFENSIVE, DEFENSIVE, BALANCED
         assertThat(
                         lords.stream()
-                                .map(
-                                        l ->
-                                                brains.findById(l.getId())
-                                                        .orElseThrow()
-                                                        .getPersonality()))
+                                .map(l ->
+                                        brains.findById(l.getId()).orElseThrow().getPersonality()))
                 .containsExactly(
                         NpcPersonality.BALANCED,
                         NpcPersonality.OFFENSIVE,
@@ -133,32 +130,25 @@ class NpcLordFlowTest {
         // names: from the list, unique, every one has a space (09 §2)
         assertThat(lords).extracting(Player::getName).doesNotHaveDuplicates();
         assertThat(lords)
-                .allSatisfy(
-                        lord -> {
-                            assertThat(lord.getName()).contains(" ");
-                            assertThat(NpcLordService.NAMES).contains(lord.getName());
-                            // no beginner protection, the difficulty's production factor (NORMAL)
-                            assertThat(lord.getProtectedUntil()).isEqualTo(lord.getCreatedAt());
-                            assertThat(lord.getProductionFactor()).isEqualTo(0.9);
-                            assertThat(lord.getVillageCount()).isEqualTo(1);
-                            Village village =
-                                    villages.findById(
-                                                    villages.findIdsByPlayerId(lord.getId())
-                                                            .getFirst())
-                                            .orElseThrow();
-                            assertThat(village.getBuildings().get(BuildingType.WOODCUTTER))
-                                    .isEqualTo(1);
-                            assertThat(village.getWood()).isEqualTo(500);
-                        });
+                .allSatisfy(lord -> {
+                    assertThat(lord.getName()).contains(" ");
+                    assertThat(NpcLordService.NAMES).contains(lord.getName());
+                    // no beginner protection, the difficulty's production factor (NORMAL)
+                    assertThat(lord.getProtectedUntil()).isEqualTo(lord.getCreatedAt());
+                    assertThat(lord.getProductionFactor()).isEqualTo(0.9);
+                    assertThat(lord.getVillageCount()).isEqualTo(1);
+                    Village village =
+                            villages.findById(villages.findIdsByPlayerId(lord.getId()).getFirst())
+                                    .orElseThrow();
+                    assertThat(village.getBuildings().get(BuildingType.WOODCUTTER)).isEqualTo(1);
+                    assertThat(village.getWood()).isEqualTo(500);
+                });
         // every lord has exactly one pending round, within one interval from now
         assertThat(pendingRounds()).hasSize(4);
         pendingRounds()
-                .forEach(
-                        due ->
-                                assertThat(due)
-                                        .isBetween(
-                                                clock.instant(),
-                                                clock.instant().plusSeconds(1200)));
+                .forEach(due ->
+                        assertThat(due)
+                                .isBetween(clock.instant(), clock.instant().plusSeconds(1200)));
 
         // a restart: no new lords, no second round
         clock.advance(Duration.ofMinutes(1));
@@ -376,13 +366,12 @@ class NpcLordFlowTest {
         spawnAtWorldStart(1);
         long lordId = lords().getFirst().getId();
         var ref = new VillageRefDto(1, "A", 1, 1, 7L, "A");
-        transaction.executeWithoutResult(
-                status ->
-                        reportService.create(
-                                ReportKind.SUPPORT_ARRIVED,
-                                clock.instant(),
-                                new SupportReport(ref, ref, Map.of(UnitType.SPEARMAN, 1)),
-                                lordId));
+        transaction.executeWithoutResult(status ->
+                reportService.create(
+                        ReportKind.SUPPORT_ARRIVED,
+                        clock.instant(),
+                        new SupportReport(ref, ref, Map.of(UnitType.SPEARMAN, 1)),
+                        lordId));
         assertThat(reportService.unreadCount(lordId)).isEqualTo(1);
         clock.advance(Duration.ofMinutes(21));
 
@@ -526,14 +515,13 @@ class NpcLordFlowTest {
                                 + " b_barracks = 5, b_banner_hall = 1, points = ? where id = ?")
                 .params(points, villageId)
                 .update();
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lordId).orElseThrow();
-                    NpcMemory.Draft memory = brain.getMemory().draft();
-                    memory.ledger.put(villageId, new NpcMemory.Ledger(200_000, 0));
-                    brain.setMemory(memory.build());
-                    brains.save(brain);
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lordId).orElseThrow();
+            NpcMemory.Draft memory = brain.getMemory().draft();
+            memory.ledger.put(villageId, new NpcMemory.Ledger(200_000, 0));
+            brain.setMemory(memory.build());
+            brains.save(brain);
+        });
         jdbc.sql("delete from game_event").update();
         schedule(lordId, clock.instant());
         processor.processDue(clock.instant());
@@ -564,20 +552,19 @@ class NpcLordFlowTest {
         }
         builtThroughAcademy(villageId, NpcPersonality.BALANCED);
 
-        transaction.executeWithoutResult(
-                status -> {
-                    Village village = locker.lock(villageId).getFirst();
-                    economy.run(
-                            village,
-                            lordId,
-                            clock.instant(),
-                            templates.of(NpcPersonality.BALANCED),
-                            NpcMemory.Ledger.ZERO,
-                            true,
-                            0,
-                            NpcLearning.Lesson.NONE,
-                            null);
-                });
+        transaction.executeWithoutResult(status -> {
+            Village village = locker.lock(villageId).getFirst();
+            economy.run(
+                    village,
+                    lordId,
+                    clock.instant(),
+                    templates.of(NpcPersonality.BALANCED),
+                    NpcMemory.Ledger.ZERO,
+                    true,
+                    0,
+                    NpcLearning.Lesson.NONE,
+                    null);
+        });
 
         // six villages and no noble: rank 2, one and a half times the price
         assertThat(
@@ -600,20 +587,19 @@ class NpcLordFlowTest {
         builtThroughAcademy(villageId, NpcPersonality.BALANCED);
         jdbc.sql("update village set b_barracks = 0 where id = ?").param(villageId).update();
 
-        transaction.executeWithoutResult(
-                status -> {
-                    Village village = locker.lock(villageId).getFirst();
-                    economy.run(
-                            village,
-                            lordId,
-                            clock.instant(),
-                            templates.of(NpcPersonality.BALANCED),
-                            NpcMemory.Ledger.ZERO,
-                            true,
-                            0,
-                            NpcLearning.Lesson.NONE,
-                            null);
-                });
+        transaction.executeWithoutResult(status -> {
+            Village village = locker.lock(villageId).getFirst();
+            economy.run(
+                    village,
+                    lordId,
+                    clock.instant(),
+                    templates.of(NpcPersonality.BALANCED),
+                    NpcMemory.Ledger.ZERO,
+                    true,
+                    0,
+                    NpcLearning.Lesson.NONE,
+                    null);
+        });
 
         assertThat(
                         jdbc.sql("select building from build_order where village_id = ?")
@@ -640,21 +626,20 @@ class NpcLordFlowTest {
         long villageId = villages.findIdsByPlayerId(lordId).getFirst();
         builtThroughAcademy(villageId, NpcPersonality.BALANCED);
 
-        transaction.executeWithoutResult(
-                status -> {
-                    Village village = locker.lock(villageId).getFirst();
-                    assertThat(village.getBuildings().get(BuildingType.WALL)).isLessThan(20);
-                    economy.run(
-                            village,
-                            lordId,
-                            clock.instant(),
-                            templates.of(NpcPersonality.BALANCED),
-                            NpcMemory.Ledger.ZERO,
-                            true,
-                            0,
-                            NpcLearning.Lesson.NONE,
-                            20);
-                });
+        transaction.executeWithoutResult(status -> {
+            Village village = locker.lock(villageId).getFirst();
+            assertThat(village.getBuildings().get(BuildingType.WALL)).isLessThan(20);
+            economy.run(
+                    village,
+                    lordId,
+                    clock.instant(),
+                    templates.of(NpcPersonality.BALANCED),
+                    NpcMemory.Ledger.ZERO,
+                    true,
+                    0,
+                    NpcLearning.Lesson.NONE,
+                    20);
+        });
 
         assertThat(
                         jdbc.sql(
@@ -686,13 +671,12 @@ class NpcLordFlowTest {
         levels.merge(BuildingType.WAREHOUSE, 30, Math::max);
         levels.merge(BuildingType.FARM, 30, Math::max);
         StringBuilder set = new StringBuilder();
-        levels.forEach(
-                (type, level) ->
-                        set.append("b_")
-                                .append(type.name().toLowerCase(java.util.Locale.ROOT))
-                                .append(" = ")
-                                .append(level)
-                                .append(", "));
+        levels.forEach((type, level) ->
+                set.append("b_")
+                        .append(type.name().toLowerCase(java.util.Locale.ROOT))
+                        .append(" = ")
+                        .append(level)
+                        .append(", "));
         jdbc.sql(
                         "update village set "
                                 + set
@@ -1038,35 +1022,28 @@ class NpcLordFlowTest {
 
     /** Another village for the lord on a free field, with the start levels and a home stack. */
     private long addVillage(long lordId) {
-        return transaction.execute(
-                status -> {
-                    Set<Coordinates> occupied = new HashSet<>(villages.findAllCoordinates());
-                    Coordinates spot = null;
-                    for (int x = 20; spot == null; x += 3) {
-                        if (!occupied.contains(new Coordinates(x, 20))) {
-                            spot = new Coordinates(x, 20);
-                        }
-                    }
-                    var levels = new BuildingLevels();
-                    for (BuildingType type : BuildingType.values()) {
-                        levels.set(type, gameData.building(type).startLevel());
-                    }
-                    Player lord = players.findById(lordId).orElseThrow();
-                    int points = BuildRules.villagePoints(gameData, levels.toMap());
-                    Village village =
-                            villages.save(
-                                    new Village(
-                                            lord,
-                                            "Second",
-                                            spot,
-                                            500,
-                                            levels,
-                                            points,
-                                            clock.instant()));
-                    stacks.save(UnitStack.homeOf(village));
-                    lord.addVillage(points);
-                    return village.getId();
-                });
+        return transaction.execute(status -> {
+            Set<Coordinates> occupied = new HashSet<>(villages.findAllCoordinates());
+            Coordinates spot = null;
+            for (int x = 20; spot == null; x += 3) {
+                if (!occupied.contains(new Coordinates(x, 20))) {
+                    spot = new Coordinates(x, 20);
+                }
+            }
+            var levels = new BuildingLevels();
+            for (BuildingType type : BuildingType.values()) {
+                levels.set(type, gameData.building(type).startLevel());
+            }
+            Player lord = players.findById(lordId).orElseThrow();
+            int points = BuildRules.villagePoints(gameData, levels.toMap());
+            Village village =
+                    villages.save(
+                            new Village(
+                                    lord, "Second", spot, 500, levels, points, clock.instant()));
+            stacks.save(UnitStack.homeOf(village));
+            lord.addVillage(points);
+            return village.getId();
+        });
     }
 
     private void deleteBarbariansAfter(long countBefore) {

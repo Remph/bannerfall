@@ -40,38 +40,36 @@ class StandingsQuery {
     Standings read(boolean guildsCount) {
         Map<String, VictorySide> sides = new LinkedHashMap<>();
         jdbc.sql(PER_PLAYER)
-                .query(
-                        rs -> {
-                            Long guildId = rs.getObject("guild_id", Long.class);
-                            VictorySide part =
-                                    guildsCount && guildId != null
-                                            ? new VictorySide(
-                                                    SideKind.GUILD,
-                                                    guildId,
-                                                    rs.getString("guild_name"),
-                                                    rs.getString("guild_tag"),
-                                                    false,
-                                                    rs.getInt("villages"),
-                                                    rs.getLong("points"),
-                                                    rs.getInt("keeps"))
-                                            : new VictorySide(
-                                                    SideKind.PLAYER,
-                                                    rs.getLong("player_id"),
-                                                    rs.getString("player_name"),
-                                                    null,
-                                                    rs.getBoolean("npc"),
-                                                    rs.getInt("villages"),
-                                                    rs.getLong("points"),
-                                                    rs.getInt("keeps"));
-                            sides.merge(part.key(), part, StandingsQuery::add);
-                        });
+                .query(rs -> {
+                    Long guildId = rs.getObject("guild_id", Long.class);
+                    VictorySide part =
+                            guildsCount && guildId != null
+                                    ? new VictorySide(
+                                            SideKind.GUILD,
+                                            guildId,
+                                            rs.getString("guild_name"),
+                                            rs.getString("guild_tag"),
+                                            false,
+                                            rs.getInt("villages"),
+                                            rs.getLong("points"),
+                                            rs.getInt("keeps"))
+                                    : new VictorySide(
+                                            SideKind.PLAYER,
+                                            rs.getLong("player_id"),
+                                            rs.getString("player_name"),
+                                            null,
+                                            rs.getBoolean("npc"),
+                                            rs.getInt("villages"),
+                                            rs.getLong("points"),
+                                            rs.getInt("keeps"));
+                    sides.merge(part.key(), part, StandingsQuery::add);
+                });
         int[] totals = new int[2];
         jdbc.sql(TOTALS)
-                .query(
-                        rs -> {
-                            totals[0] = rs.getInt("villages");
-                            totals[1] = rs.getInt("keeps");
-                        });
+                .query(rs -> {
+                    totals[0] = rs.getInt("villages");
+                    totals[1] = rs.getInt("keeps");
+                });
         List<VictorySide> ranked = new ArrayList<>(sides.values());
         ranked.sort(Standings.BY_POINTS);
         return new Standings(List.copyOf(ranked), totals[0], totals[1]);

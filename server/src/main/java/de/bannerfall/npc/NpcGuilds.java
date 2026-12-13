@@ -120,15 +120,14 @@ class NpcGuilds {
         Map<String, Long> points = new HashMap<>();
         Map<String, Integer> members = new HashMap<>();
         jdbc.sql(HUMANS)
-                .query(
-                        (rs, n) -> {
-                            long id = rs.getLong("id");
-                            Long guild = rs.getObject("guild_id", Long.class);
-                            String side = guilds && guild != null ? "G" + guild : "P" + id;
-                            points.merge(side, rs.getLong("points"), Long::sum);
-                            members.merge(side, 1, Integer::sum);
-                            return id;
-                        })
+                .query((rs, n) -> {
+                    long id = rs.getLong("id");
+                    Long guild = rs.getObject("guild_id", Long.class);
+                    String side = guilds && guild != null ? "G" + guild : "P" + id;
+                    points.merge(side, rs.getLong("points"), Long::sum);
+                    members.merge(side, 1, Integer::sum);
+                    return id;
+                })
                 .list();
         return points.entrySet().stream()
                 .mapToDouble(e -> (double) e.getValue() / members.get(e.getKey()))
@@ -188,12 +187,11 @@ class NpcGuilds {
         Set<String> names = new HashSet<>();
         Set<String> tags = new HashSet<>();
         jdbc.sql("select lower(name) as name, lower(tag) as tag from guild")
-                .query(
-                        (rs, n) -> {
-                            names.add(rs.getString("name"));
-                            tags.add(rs.getString("tag"));
-                            return n;
-                        })
+                .query((rs, n) -> {
+                    names.add(rs.getString("name"));
+                    tags.add(rs.getString("tag"));
+                    return n;
+                })
                 .list();
         return NpcGuildForming.nextName(names, tags);
     }
@@ -204,29 +202,26 @@ class NpcGuilds {
         jdbc.sql(
                         "select v.player_id, v.x, v.y from village v join player p on p.id ="
                                 + " v.player_id where p.npc")
-                .query(
-                        (rs, n) -> {
-                            villages.computeIfAbsent(
-                                            rs.getLong("player_id"), k -> new ArrayList<>())
-                                    .add(new Coordinates(rs.getInt("x"), rs.getInt("y")));
-                            return n;
-                        })
+                .query((rs, n) -> {
+                    villages.computeIfAbsent(rs.getLong("player_id"), k -> new ArrayList<>())
+                            .add(new Coordinates(rs.getInt("x"), rs.getInt("y")));
+                    return n;
+                })
                 .list();
         return jdbc.sql(LORDS)
-                .query(
-                        (rs, n) -> {
-                            long id = rs.getLong("id");
-                            NpcPersonality personality =
-                                    NpcPersonality.valueOf(rs.getString("personality"));
-                            return new NpcGuildForming.Lord(
-                                    id,
-                                    rs.getInt("points"),
-                                    rs.getObject("guild_id", Long.class),
-                                    rs.getInt("size"),
-                                    rs.getBoolean("guild_by_admin"),
-                                    midPoints(templates.of(personality)),
-                                    villages.getOrDefault(id, List.of()));
-                        })
+                .query((rs, n) -> {
+                    long id = rs.getLong("id");
+                    NpcPersonality personality =
+                            NpcPersonality.valueOf(rs.getString("personality"));
+                    return new NpcGuildForming.Lord(
+                            id,
+                            rs.getInt("points"),
+                            rs.getObject("guild_id", Long.class),
+                            rs.getInt("size"),
+                            rs.getBoolean("guild_by_admin"),
+                            midPoints(templates.of(personality)),
+                            villages.getOrDefault(id, List.of()));
+                })
                 .list();
     }
 

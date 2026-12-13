@@ -3837,7 +3837,7 @@ export interface components {
         };
         TutorialCurrentDto: {
             /** @enum {string} */
-            key: "WOODCUTTER" | "HEADQUARTERS" | "BARRACKS" | "SPEARMEN" | "MAP_BARBARIAN" | "ATTACK" | "REPORT" | "SIMULATOR" | "FARM_LIST" | "MARKET" | "GUILD" | "LESSON_UNIT_LEVELS" | "LESSON_CONQUEST" | "LESSON_AUTOMATION" | "LESSON_BANNER_HALL";
+            key: "WOODCUTTER" | "HEADQUARTERS" | "BARRACKS" | "SPEARMEN" | "MAP_BARBARIAN" | "ATTACK" | "REPORT" | "SIMULATOR" | "FARM_LIST" | "MARKET" | "GUILD" | "TRUST" | "ALLY" | "LESSON_UNIT_LEVELS" | "LESSON_CONQUEST" | "LESSON_AUTOMATION" | "LESSON_BANNER_HALL" | "LESSON_WHAT_NOW";
             /** @enum {string} */
             kind: "STEP" | "LESSON";
             /** Format: int32 */
@@ -3845,6 +3845,7 @@ export interface components {
             /** Format: int32 */
             total: number;
             refund: components["schemas"]["ResourceAmounts"] | null;
+            target: components["schemas"]["TutorialTargetDto"] | null;
         };
         TutorialDto: {
             enabled: boolean;
@@ -3855,18 +3856,26 @@ export interface components {
         };
         TutorialRefundDto: {
             /** @enum {string} */
-            key: "WOODCUTTER" | "HEADQUARTERS" | "BARRACKS" | "SPEARMEN" | "MAP_BARBARIAN" | "ATTACK" | "REPORT" | "SIMULATOR" | "FARM_LIST" | "MARKET" | "GUILD" | "LESSON_UNIT_LEVELS" | "LESSON_CONQUEST" | "LESSON_AUTOMATION" | "LESSON_BANNER_HALL";
+            key: "WOODCUTTER" | "HEADQUARTERS" | "BARRACKS" | "SPEARMEN" | "MAP_BARBARIAN" | "ATTACK" | "REPORT" | "SIMULATOR" | "FARM_LIST" | "MARKET" | "GUILD" | "TRUST" | "ALLY" | "LESSON_UNIT_LEVELS" | "LESSON_CONQUEST" | "LESSON_AUTOMATION" | "LESSON_BANNER_HALL" | "LESSON_WHAT_NOW";
             /** Format: int64 */
             villageId: number;
             amount: components["schemas"]["ResourceAmounts"];
         };
         TutorialStepDto: {
             /** @enum {string} */
-            key: "WOODCUTTER" | "HEADQUARTERS" | "BARRACKS" | "SPEARMEN" | "MAP_BARBARIAN" | "ATTACK" | "REPORT" | "SIMULATOR" | "FARM_LIST" | "MARKET" | "GUILD" | "LESSON_UNIT_LEVELS" | "LESSON_CONQUEST" | "LESSON_AUTOMATION" | "LESSON_BANNER_HALL";
+            key: "WOODCUTTER" | "HEADQUARTERS" | "BARRACKS" | "SPEARMEN" | "MAP_BARBARIAN" | "ATTACK" | "REPORT" | "SIMULATOR" | "FARM_LIST" | "MARKET" | "GUILD" | "TRUST" | "ALLY" | "LESSON_UNIT_LEVELS" | "LESSON_CONQUEST" | "LESSON_AUTOMATION" | "LESSON_BANNER_HALL" | "LESSON_WHAT_NOW";
             /** @enum {string} */
             kind: "STEP" | "LESSON";
             /** @enum {string} */
             status: "DONE" | "SKIPPED" | "OPEN" | "UPCOMING";
+        };
+        TutorialTargetDto: {
+            /** Format: int64 */
+            villageId: number;
+            /** Format: int32 */
+            x: number;
+            /** Format: int32 */
+            y: number;
         };
         StackReturnRequest: {
             units: {

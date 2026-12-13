@@ -71,7 +71,10 @@ export default defineConfig({
   test: {
     environment: 'node',
     // Vitest hands tests empty CSS; these are read as text by src/theme/palettes.test.ts (1.6; the
-    // Diplomacy page's race bars since the 2.1 UI review)
-    css: { include: [/styles\/(tokens|palettes|looks)\.css/, /DiplomacyPage\.module\.css/] },
+    // Diplomacy page's race bars since the 2.1 UI review; the navigation's quiet entries as `?raw` only, so the
+    // navigation tests keep empty styles)
+    css: {
+      include: [/styles\/(tokens|palettes|looks)\.css/, /DiplomacyPage\.module\.css/, /navigation\.module\.css\?raw/],
+    },
   },
 });

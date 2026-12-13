@@ -199,19 +199,14 @@ class ReportControllerTest {
     void barbariansGetNothingAndAPlayerNamedTwiceGetsOneReport() throws Exception {
         Long[] recipients = {null, player.playerId, other.playerId, player.playerId, null};
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status ->
-                                reportService.create(
-                                        ReportKind.DEFENSE, clock.instant(), battle(), recipients));
+                .executeWithoutResult(status ->
+                        reportService.create(
+                                ReportKind.DEFENSE, clock.instant(), battle(), recipients));
         // only nulls: nothing, and no error
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status ->
-                                reportService.create(
-                                        ReportKind.DEFENSE,
-                                        clock.instant(),
-                                        battle(),
-                                        (Long) null));
+                .executeWithoutResult(status ->
+                        reportService.create(
+                                ReportKind.DEFENSE, clock.instant(), battle(), (Long) null));
 
         player.reports().andExpect(jsonPath("$.total").value(1));
         other.reports().andExpect(jsonPath("$.total").value(1));

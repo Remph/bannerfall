@@ -136,11 +136,10 @@ public class Browser {
             request.session(session);
         }
         if (address != null) {
-            request.with(
-                    sent -> {
-                        sent.setRemoteAddr(address);
-                        return sent;
-                    });
+            request.with(sent -> {
+                sent.setRemoteAddr(address);
+                return sent;
+            });
         }
         if (csrfToken != null) {
             request.cookie(new Cookie("XSRF-TOKEN", csrfToken));

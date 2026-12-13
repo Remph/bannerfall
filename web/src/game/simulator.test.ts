@@ -12,7 +12,9 @@ import {
   simulatedMaxLevel,
   sumUnits,
   toRequest,
+  unknownBarbarian,
   withBannerTier,
+  worstBarbarianWall,
   withCatapultTarget,
 } from './simulator';
 
@@ -191,6 +193,34 @@ describe('canSimulate', () => {
 
 /** A report's banner part without the paladin standards of 1.4. */
 const noStandards = { attackStandard: null, foundStandard: null, standardTheft: null, guildDefenceBonus: null };
+
+describe('reportToForm after a lost attack on a barbarian village (newcomer review 2026-12)', () => {
+  const lost = battle({
+    outcome: 'DEFENDER_WON',
+    attackerUnits: { SPEARMAN: 5 },
+    attackerLosses: { SPEARMAN: 5 },
+    defender: { ...village, playerId: null, playerName: null },
+    defenderSide: null,
+  });
+
+  it('knows a barbarian village whose wall nobody saw', () => {
+    expect(unknownBarbarian(lost)).toBe(true);
+    expect(unknownBarbarian(battle({}))).toBe(false);
+    expect(unknownBarbarian({ ...lost, defender: village })).toBe(false);
+  });
+
+  it('assumes the highest wall the village can have, not wall 0', () => {
+    expect(reportToForm(lost, undefined, 2)).toMatchObject({ attacker: { SPEARMAN: 5 }, defender: {}, wall: 2 });
+    // without the world's cap the form keeps the old behaviour
+    expect(reportToForm(lost).wall).toBeUndefined();
+  });
+
+  it('takes the host’s cap for barbarian walls when it is higher than the spawn walls', () => {
+    expect(worstBarbarianWall({ barbarianWallsEnabled: false, barbarianWallMaxLevel: 10 })).toBe(2);
+    expect(worstBarbarianWall({ barbarianWallsEnabled: true, barbarianWallMaxLevel: 10 })).toBe(10);
+    expect(worstBarbarianWall({ barbarianWallsEnabled: true, barbarianWallMaxLevel: 1 })).toBe(2);
+  });
+});
 
 describe('reportToForm with banners (M32c)', () => {
   const effects = { WAR: [0.03, 0.06, 0.1], BULWARK: [0.03, 0.06, 0.1] };

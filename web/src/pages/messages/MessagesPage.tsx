@@ -1,6 +1,7 @@
 import { Link, useMatch, useOutlet } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { useBlocks, useConversations, useUnblockPlayer, type Conversation } from '../../api/queries/messages';
+import { useSoloWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
@@ -9,6 +10,7 @@ import { formatRecent } from '../../game/format';
 import { serverNow } from '../../game/serverTime';
 import { bracketTag } from '../../game/guilds';
 import { letterText } from '../../game/letters';
+import { badgeText } from '../../game/reports';
 import { useI18n } from '../../i18n';
 import { DESKTOP_QUERY, useMediaQuery } from '../../layout/useMediaQuery';
 import { playerPath } from '../ranking/rankingPaths';
@@ -43,11 +45,12 @@ export function MessagesPage() {
 /** The inbox: the players you talked to, and the players you blocked (02-game-rules §17). */
 function InboxPage({ openId }: { openId: number | undefined }) {
   const { t } = useI18n();
+  const solo = useSoloWorld();
   return (
     <div className={styles.page}>
       <header className={styles.head}>
         <h1>{t.messages.title}</h1>
-        <p className={styles.hint}>{t.messages.explainer}</p>
+        <p className={styles.hint}>{solo ? t.messages.explainerSolo : t.messages.explainer}</p>
       </header>
       <Inbox openId={openId} />
       <BlockedPlayers />
@@ -107,7 +110,12 @@ function ConversationLine({ conversation, open }: { conversation: Conversation; 
           {conversation.lastMine && `${t.messages.you}: `}
           {conversation.lastLetter != null ? letterText(t, conversation.lastLetter, language) : conversation.lastText}
         </span>
-        {unread > 0 && <span className={styles.unread}>{t.messages.unreadFrom(unread)}</span>}
+        {unread > 0 && (
+          <span className={styles.unread}>
+            <span aria-hidden="true">{badgeText(unread)}</span>
+            <span className="sr-only">{t.messages.unreadFrom(unread)}</span>
+          </span>
+        )}
       </span>
     </Link>
   );

@@ -54,13 +54,12 @@ public final class NpcTemplates {
         this.variants =
                 Collections.unmodifiableMap(variants == null ? Map.of() : new TreeMap<>(variants));
         Map<String, Template> byKey = new HashMap<>();
-        this.variants.forEach(
-                (key, variant) -> {
-                    Template base = variant.base() == null ? null : copy.get(variant.base());
-                    if (base != null) {
-                        byKey.put(key, variant.applyTo(base));
-                    }
-                });
+        this.variants.forEach((key, variant) -> {
+            Template base = variant.base() == null ? null : copy.get(variant.base());
+            if (base != null) {
+                byKey.put(key, variant.applyTo(base));
+            }
+        });
         this.resolved = Collections.unmodifiableMap(byKey);
     }
 

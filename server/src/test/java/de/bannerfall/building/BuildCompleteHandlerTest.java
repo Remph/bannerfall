@@ -81,12 +81,11 @@ class BuildCompleteHandlerTest {
         long missingOrder = 987_654_321L;
         long eventId =
                 transaction
-                        .execute(
-                                status ->
-                                        scheduler.schedule(
-                                                GameEventKind.BUILD_COMPLETE,
-                                                missingOrder,
-                                                clock.instant()))
+                        .execute(status ->
+                                scheduler.schedule(
+                                        GameEventKind.BUILD_COMPLETE,
+                                        missingOrder,
+                                        clock.instant()))
                         .getId();
 
         assertThat(processor.processDue(clock.instant())).isEqualTo(1);
@@ -135,14 +134,12 @@ class BuildCompleteHandlerTest {
         ExecutorService pool = Executors.newSingleThreadExecutor();
         // plays the worker: holds the event row and does not let go
         Future<?> worker =
-                pool.submit(
-                        () ->
-                                transaction.executeWithoutResult(
-                                        status -> {
-                                            events.findByIdForUpdate(eventId).orElseThrow();
-                                            locked.countDown();
-                                            awaitQuietly(release);
-                                        }));
+                pool.submit(() ->
+                        transaction.executeWithoutResult(status -> {
+                            events.findByIdForUpdate(eventId).orElseThrow();
+                            locked.countDown();
+                            awaitQuietly(release);
+                        }));
         try {
             assertThat(locked.await(30, TimeUnit.SECONDS)).isTrue();
 
@@ -189,26 +186,22 @@ class BuildCompleteHandlerTest {
         ExecutorService pool = Executors.newSingleThreadExecutor();
         try {
             Future<Integer> worker =
-                    transaction.execute(
-                            status -> {
-                                // the "request": holds the village lock ...
-                                locker.lockOwned(player.villageId, player.playerId);
-                                Future<Integer> started =
-                                        pool.submit(() -> processor.processDue(clock.instant()));
-                                // ... until the worker holds the event and waits for the village
-                                waitUntilSomebodyWaitsForALock();
-                                // ... and tries to cancel the order: too late, it is due
-                                assertThatThrownBy(
-                                                () ->
-                                                        buildService.cancel(
-                                                                player.villageId,
-                                                                order,
-                                                                player.playerId))
-                                        .isInstanceOf(NotFoundException.class);
-                                // the failed cancel marked the transaction; end it quietly
-                                status.setRollbackOnly();
-                                return started;
-                            });
+                    transaction.execute(status -> {
+                        // the "request": holds the village lock ...
+                        locker.lockOwned(player.villageId, player.playerId);
+                        Future<Integer> started =
+                                pool.submit(() -> processor.processDue(clock.instant()));
+                        // ... until the worker holds the event and waits for the village
+                        waitUntilSomebodyWaitsForALock();
+                        // ... and tries to cancel the order: too late, it is due
+                        assertThatThrownBy(() ->
+                                        buildService.cancel(
+                                                player.villageId, order, player.playerId))
+                                .isInstanceOf(NotFoundException.class);
+                        // the failed cancel marked the transaction; end it quietly
+                        status.setRollbackOnly();
+                        return started;
+                    });
 
             assertThat(worker.get(30, TimeUnit.SECONDS)).isEqualTo(1);
         } finally {

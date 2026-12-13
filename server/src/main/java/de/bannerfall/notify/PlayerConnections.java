@@ -84,10 +84,9 @@ public class PlayerConnections implements HttpSessionListener {
         String player = String.valueOf(playerService.idOf(event.accountId()));
         close(
                 open.values().stream()
-                        .filter(
-                                session ->
-                                        session.getPrincipal() != null
-                                                && player.equals(session.getPrincipal().getName()))
+                        .filter(session ->
+                                session.getPrincipal() != null
+                                        && player.equals(session.getPrincipal().getName()))
                         .toList());
     }
 
@@ -96,13 +95,12 @@ public class PlayerConnections implements HttpSessionListener {
         String id = event.getSession().getId();
         close(
                 open.values().stream()
-                        .filter(
-                                session ->
-                                        id.equals(
-                                                session.getAttributes()
-                                                        .get(
-                                                                HttpSessionHandshakeInterceptor
-                                                                        .HTTP_SESSION_ID_ATTR_NAME)))
+                        .filter(session ->
+                                id.equals(
+                                        session.getAttributes()
+                                                .get(
+                                                        HttpSessionHandshakeInterceptor
+                                                                .HTTP_SESSION_ID_ATTR_NAME)))
                         .toList());
     }
 

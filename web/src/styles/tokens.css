@@ -141,7 +141,7 @@
   --map-grid-strong: rgba(43, 69, 55, 0.3);
   --map-outside: var(--color-well);
   --map-edge: #2f4a3c;
-  --map-own: #a8372a; /* own villages keep their red, also with the green accent */
+  --map-own: #f6c843; /* own villages in the sun's yellow, the same in every palette, always with the dark outline (newcomer review 2026-12); red stays for war */
   --map-mate: #1f8a5b; /* guild mates (1.6.3) */
   --map-player: #2f5f8f;
   --map-npc: #7b4a93;
@@ -299,7 +299,7 @@
     --map-grid: rgba(255, 255, 255, 0.06);
     --map-grid-strong: rgba(255, 255, 255, 0.14);
     --map-outside: var(--color-well);
-    --map-own: #e39a63;
+    --map-own: #f2c75c;
     --map-edge: #8ea596;
     --map-mate: #6fcf9a;
     --map-player: #79a9dc;
@@ -451,7 +451,7 @@
   --map-grid: rgba(255, 255, 255, 0.06);
   --map-grid-strong: rgba(255, 255, 255, 0.14);
   --map-outside: var(--color-well);
-  --map-own: #e39a63;
+  --map-own: #f2c75c;
   --map-edge: #8ea596;
   --map-mate: #6fcf9a;
   --map-player: #79a9dc;

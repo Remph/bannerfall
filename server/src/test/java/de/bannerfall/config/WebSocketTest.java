@@ -336,10 +336,8 @@ class WebSocketTest {
 
     private void notify(long playerId, GameNotification notification) {
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status ->
-                                events.publishEvent(
-                                        new PlayerNotification(playerId, notification)));
+                .executeWithoutResult(status ->
+                        events.publishEvent(new PlayerNotification(playerId, notification)));
     }
 
     /** A registered, logged-in account (real HTTP: the handshake needs a real session). */

@@ -30,6 +30,8 @@ class TutorialRulesTest {
                 false,
                 false,
                 0,
+                false,
+                false,
                 false);
     }
 
@@ -54,12 +56,14 @@ class TutorialRulesTest {
     }
 
     private static TutorialFacts withSpearmen(int spearmen) {
-        return new TutorialFacts(1, 3, 1, 0, 1, 0, 0, 0, 1, spearmen, false, false, 0, false);
+        return new TutorialFacts(
+                1, 3, 1, 0, 1, 0, 0, 0, 1, spearmen, false, false, 0, false, false, false);
     }
 
     @Test
     void attackReportFarmListAndGuildComeFromTheirFacts() {
-        TutorialFacts f = new TutorialFacts(1, 1, 0, 0, 1, 0, 0, 0, 1, 0, true, true, 2, true);
+        TutorialFacts f =
+                new TutorialFacts(1, 1, 0, 0, 1, 0, 0, 0, 1, 0, true, true, 2, true, false, false);
         assertThat(TutorialRules.done(TutorialStep.ATTACK, f)).isTrue();
         assertThat(TutorialRules.done(TutorialStep.REPORT, f)).isTrue();
         assertThat(TutorialRules.done(TutorialStep.FARM_LIST, f)).isTrue();
@@ -69,10 +73,39 @@ class TutorialRulesTest {
 
     @Test
     void stepsThatTheClientTicksAndLessonsAreNeverDoneByTheState() {
-        TutorialFacts all = new TutorialFacts(9, 9, 9, 9, 9, 9, 9, 9, 9, 99, true, true, 9, true);
+        TutorialFacts all =
+                new TutorialFacts(9, 9, 9, 9, 9, 9, 9, 9, 9, 99, true, true, 9, true, true, true);
         assertThat(TutorialRules.done(TutorialStep.MAP_BARBARIAN, all)).isFalse();
         assertThat(TutorialRules.done(TutorialStep.SIMULATOR, all)).isFalse();
         assertThat(TutorialRules.done(TutorialStep.LESSON_CONQUEST, all)).isFalse();
+        assertThat(TutorialRules.done(TutorialStep.LESSON_WHAT_NOW, all)).isFalse();
+    }
+
+    @Test
+    void trustAndAllyComeFromTheirFacts() {
+        TutorialFacts trusted =
+                new TutorialFacts(1, 1, 0, 0, 1, 0, 0, 0, 1, 0, false, false, 0, true, true, false);
+        assertThat(TutorialRules.done(TutorialStep.TRUST, trusted)).isTrue();
+        assertThat(TutorialRules.done(TutorialStep.ALLY, trusted)).isFalse();
+        TutorialFacts asked =
+                new TutorialFacts(1, 1, 0, 0, 1, 0, 0, 0, 1, 0, false, false, 0, true, true, true);
+        assertThat(TutorialRules.done(TutorialStep.ALLY, asked)).isTrue();
+        assertThat(TutorialRules.done(TutorialStep.TRUST, none())).isFalse();
+    }
+
+    @Test
+    void trustAndAllyAreStepsOfASoloWorldWithLordGuildsOnly() {
+        WorldSettings solo =
+                WORLD.toBuilder().soloMode(true).guildsEnabled(true).npcGuildsEnabled(true).build();
+        assertThat(TutorialRules.inWorld(TutorialStep.TRUST, solo)).isTrue();
+        assertThat(TutorialRules.inWorld(TutorialStep.ALLY, solo)).isTrue();
+        WorldSettings shared = solo.toBuilder().soloMode(false).build();
+        assertThat(TutorialRules.inWorld(TutorialStep.TRUST, shared)).isFalse();
+        assertThat(TutorialRules.inWorld(TutorialStep.ALLY, shared)).isFalse();
+        WorldSettings noLordGuilds = solo.toBuilder().npcGuildsEnabled(false).build();
+        assertThat(TutorialRules.inWorld(TutorialStep.TRUST, noLordGuilds)).isFalse();
+        // the closing card is in every world
+        assertThat(TutorialRules.inWorld(TutorialStep.LESSON_WHAT_NOW, shared)).isTrue();
     }
 
     @Test
@@ -95,14 +128,18 @@ class TutorialRulesTest {
     void lessonsOpenWithTheirThing() {
         WorldSettings world =
                 WORLD.toBuilder().unitLevelsEnabled(true).bannersEnabled(true).build();
-        TutorialFacts f = new TutorialFacts(1, 1, 0, 0, 1, 1, 1, 1, 3, 0, false, false, 0, false);
+        TutorialFacts f =
+                new TutorialFacts(
+                        1, 1, 0, 0, 1, 1, 1, 1, 3, 0, false, false, 0, false, false, false);
         assertThat(TutorialRules.available(TutorialStep.LESSON_UNIT_LEVELS, f, world)).isTrue();
         assertThat(TutorialRules.available(TutorialStep.LESSON_CONQUEST, f, world)).isTrue();
         assertThat(TutorialRules.available(TutorialStep.LESSON_BANNER_HALL, f, world)).isTrue();
         assertThat(TutorialRules.available(TutorialStep.LESSON_AUTOMATION, f, world)).isTrue();
         assertThat(TutorialRules.available(TutorialStep.LESSON_CONQUEST, none(), world)).isFalse();
         // the automation lesson waits for the village that unlocks it (3 by default)
-        TutorialFacts two = new TutorialFacts(1, 1, 0, 0, 1, 0, 0, 0, 2, 0, false, false, 0, false);
+        TutorialFacts two =
+                new TutorialFacts(
+                        1, 1, 0, 0, 1, 0, 0, 0, 2, 0, false, false, 0, false, false, false);
         assertThat(TutorialRules.available(TutorialStep.LESSON_AUTOMATION, two, world)).isFalse();
     }
 

@@ -332,17 +332,16 @@ class NpcOrdersFlowTest {
         units(villageOf(lord), Map.of(UnitType.AXEMAN, 500));
         seen(lord, enemy, FEW);
         // NORMAL: a lord sends at most 4 commands a day to one player
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    for (int i = 0; i < 4; i++) {
-                        draft.attacksSent.add(
-                                new NpcMemory.SentAttack(
-                                        enemy.playerId, clock.instant().minusSeconds(60L * i)));
-                    }
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            for (int i = 0; i < 4; i++) {
+                draft.attacksSent.add(
+                        new NpcMemory.SentAttack(
+                                enemy.playerId, clock.instant().minusSeconds(60L * i)));
+            }
+            brain.setMemory(draft.build());
+        });
 
         give(human, "ATTACK", enemy.villageId, lord);
         round(lord);
@@ -719,42 +718,40 @@ class NpcOrdersFlowTest {
     /** The human's attack on the target, sent now; its arrival. */
     private Instant humanAttack(TestPlayer human, TestPlayer target) {
         Village to = villages.findById(target.villageId).orElseThrow();
-        return transaction.execute(
-                status ->
-                        commands.send(
-                                        human.villageId,
-                                        human.playerId,
-                                        new CommandRequest(
-                                                CommandKind.ATTACK,
-                                                new Coordinates(to.getX(), to.getY()),
-                                                Map.of(UnitType.AXEMAN, 50),
-                                                null))
-                                .arriveAt());
+        return transaction.execute(status ->
+                commands.send(
+                                human.villageId,
+                                human.playerId,
+                                new CommandRequest(
+                                        CommandKind.ATTACK,
+                                        new Coordinates(to.getX(), to.getY()),
+                                        Map.of(UnitType.AXEMAN, 50),
+                                        null))
+                        .arriveAt());
     }
 
     /** The lord saw the target a minute ago with these defenders, wall 0. */
     private void seen(long lord, TestPlayer target, Map<UnitType, Integer> defenders) {
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    draft.intel.put(
-                            target.villageId,
-                            new NpcMemory.Intel(
-                                    clock.instant().minusSeconds(60),
-                                    target.playerId,
-                                    defenders,
-                                    0,
-                                    Map.of(),
-                                    null,
-                                    null,
-                                    false,
-                                    null,
-                                    0,
-                                    null,
-                                    null));
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            draft.intel.put(
+                    target.villageId,
+                    new NpcMemory.Intel(
+                            clock.instant().minusSeconds(60),
+                            target.playerId,
+                            defenders,
+                            0,
+                            Map.of(),
+                            null,
+                            null,
+                            false,
+                            null,
+                            0,
+                            null,
+                            null));
+            brain.setMemory(draft.build());
+        });
     }
 
     private String orderState(long lord) {

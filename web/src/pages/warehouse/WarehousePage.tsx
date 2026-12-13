@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router';
 import type { Village } from '../../api/queries/villages';
 import { useVillage } from '../../api/queries/villages';
-import { BackLink } from '../../components/BackLink';
+import { VillagePlace } from '../../components/VillagePlace';
 import { BuildOrderLine, BuildOrderList } from '../../components/BuildOrderLine';
 import { Card } from '../../components/Card';
 import { Icon } from '../../components/Icon';
@@ -41,11 +41,9 @@ function Warehouse({ villageId }: { villageId: number }) {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <BackLink to={`/v/${data.id}`}>{t.warehouse.back}</BackLink>
         <h1>{t.warehouse.title}</h1>
-        <p className={styles.hint}>
-          {t.warehouse.holds(t.village.level(level), formatNumber(data.storageCapacity, language))}
-        </p>
+        <VillagePlace village={data} level={level} />
+        <p className={styles.hint}>{t.warehouse.holds(formatNumber(data.storageCapacity, language))}</p>
       </header>
       <Card title={t.warehouse.fullTitle}>
         <ul className={styles.list}>

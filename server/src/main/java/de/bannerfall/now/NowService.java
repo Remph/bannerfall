@@ -127,18 +127,17 @@ public class NowService {
 
         return new NowDto(
                 own.stream()
-                        .map(
-                                village ->
-                                        new NowDto.NowVillageDto(
-                                                VillageRefDto.of(village),
-                                                of(builds, village),
-                                                of(training, village),
-                                                of(dismissals, village),
-                                                of(research, village),
-                                                of(outgoing, village),
-                                                of(incoming, village),
-                                                of(merchants, village),
-                                                of(incomingMerchants, village)))
+                        .map(village ->
+                                new NowDto.NowVillageDto(
+                                        VillageRefDto.of(village),
+                                        of(builds, village),
+                                        of(training, village),
+                                        of(dismissals, village),
+                                        of(research, village),
+                                        of(outgoing, village),
+                                        of(incoming, village),
+                                        of(merchants, village),
+                                        of(incomingMerchants, village)))
                         .toList());
     }
 

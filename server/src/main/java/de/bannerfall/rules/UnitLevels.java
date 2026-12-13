@@ -18,16 +18,15 @@ public record UnitLevels(Map<UnitType, Integer> levels) {
 
     public UnitLevels {
         var copy = new EnumMap<UnitType, Integer>(UnitType.class);
-        levels.forEach(
-                (type, level) -> {
-                    if (level < 1) {
-                        throw new IllegalArgumentException(
-                                "level must be at least 1: " + type + " " + level);
-                    }
-                    if (level > 1) {
-                        copy.put(type, level);
-                    }
-                });
+        levels.forEach((type, level) -> {
+            if (level < 1) {
+                throw new IllegalArgumentException(
+                        "level must be at least 1: " + type + " " + level);
+            }
+            if (level > 1) {
+                copy.put(type, level);
+            }
+        });
         levels = Collections.unmodifiableMap(copy);
     }
 
@@ -39,12 +38,11 @@ public record UnitLevels(Map<UnitType, Integer> levels) {
     /** The levels of the unit types that pass {@code keep}; every other type is level 1. */
     public UnitLevels only(Predicate<UnitType> keep) {
         var kept = new EnumMap<UnitType, Integer>(UnitType.class);
-        levels.forEach(
-                (type, level) -> {
-                    if (keep.test(type)) {
-                        kept.put(type, level);
-                    }
-                });
+        levels.forEach((type, level) -> {
+            if (keep.test(type)) {
+                kept.put(type, level);
+            }
+        });
         return new UnitLevels(kept);
     }
 

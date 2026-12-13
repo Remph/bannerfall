@@ -213,12 +213,11 @@ public class BattleService {
         StandardEffect attackStandard = villageBanners.effectOf(trip.standard());
         List<StandardEffect> defenderStandards =
                 defenders.stream()
-                        .map(
-                                stack ->
-                                        villageBanners.standardEffectOf(
-                                                stack.getHomeVillage(),
-                                                stack.getUnits().get(UnitType.PALADIN) > 0,
-                                                at))
+                        .map(stack ->
+                                villageBanners.standardEffectOf(
+                                        stack.getHomeVillage(),
+                                        stack.getUnits().get(UnitType.PALADIN) > 0,
+                                        at))
                         .toList();
 
         BattleInput input =
@@ -232,11 +231,9 @@ public class BattleService {
                         .attackerLevels(unitLevels.levelsOf(home.getPlayer(), at))
                         .defenderLevels(
                                 defenders.stream()
-                                        .map(
-                                                stack ->
-                                                        unitLevels.levelsOf(
-                                                                stack.getHomeVillage().getPlayer(),
-                                                                at))
+                                        .map(stack ->
+                                                unitLevels.levelsOf(
+                                                        stack.getHomeVillage().getPlayer(), at))
                                         .toList())
                         .attackBonus(trip.attack())
                         .defenceBonus(targetBanner.defence())

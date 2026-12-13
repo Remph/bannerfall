@@ -35,6 +35,11 @@ export function useWorld() {
   });
 }
 
+/** Whether this is a solo world (2.1): some texts say things their own way there (newcomer review 2026-12). */
+export function useSoloWorld(): boolean {
+  return useWorld().data?.soloMode === true;
+}
+
 export const fetchPublicWorld = () => expectData(api.GET('/api/world/status'));
 
 /** GET /api/world/status: the phase and the opening time for the login page (no login needed, M14g). */

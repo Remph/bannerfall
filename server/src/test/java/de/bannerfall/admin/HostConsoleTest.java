@@ -412,13 +412,10 @@ class HostConsoleTest {
         assertThat(sent.chat()).hasSize(chatBefore);
         assertThat(sent.broadcasts().subList(popupsBefore, sent.broadcasts().size()))
                 .singleElement()
-                .satisfies(
-                        json -> {
-                            assertThat(JsonPath.<Number>read(json, "$.id").longValue())
-                                    .isEqualTo(id);
-                            assertThat(JsonPath.<String>read(json, "$.text"))
-                                    .isEqualTo("Restart at 22:00");
-                        });
+                .satisfies(json -> {
+                    assertThat(JsonPath.<Number>read(json, "$.id").longValue()).isEqualTo(id);
+                    assertThat(JsonPath.<String>read(json, "$.text")).isEqualTo("Restart at 22:00");
+                });
         TestPlayer player = TestPlayer.register(mockMvc);
         player.browser
                 .get("/api/chat/messages")

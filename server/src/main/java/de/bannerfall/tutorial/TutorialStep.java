@@ -22,10 +22,14 @@ public enum TutorialStep {
     FARM_LIST(STEP, STATE, SIMULATOR),
     MARKET(STEP, STATE, null),
     GUILD(STEP, STATE, null),
+    TRUST(STEP, STATE, GUILD),
+    ALLY(STEP, STATE, TRUST),
     LESSON_UNIT_LEVELS(LESSON, ACK, null),
     LESSON_CONQUEST(LESSON, ACK, null),
     LESSON_AUTOMATION(LESSON, ACK, null),
-    LESSON_BANNER_HALL(LESSON, ACK, null);
+    LESSON_BANNER_HALL(LESSON, ACK, null),
+    /** The closing card ("What now"): comes up once every step is done or skipped. */
+    LESSON_WHAT_NOW(LESSON, ACK, null);
 
     /** A step is ticked off by the player; a lesson is only read. */
     public enum Kind {

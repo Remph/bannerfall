@@ -234,12 +234,11 @@ public class GuildEnemyService {
                                 order by e.created_at, g.id
                                 """)
                         .param("guild", guildId)
-                        .query(
-                                (rs, n) ->
-                                        new EnemyGuildDto(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getString("tag")))
+                        .query((rs, n) ->
+                                new EnemyGuildDto(
+                                        rs.getLong("id"),
+                                        rs.getString("name"),
+                                        rs.getString("tag")))
                         .list();
         List<EnemyPlayerDto> enemyPlayers =
                 jdbc.sql(
@@ -257,14 +256,13 @@ public class GuildEnemyService {
                                 order by e.created_at, p.id
                                 """)
                         .param("guild", guildId)
-                        .query(
-                                (rs, n) ->
-                                        new EnemyPlayerDto(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getBoolean("npc"),
-                                                (Long) rs.getObject("guild_id"),
-                                                rs.getString("tag")))
+                        .query((rs, n) ->
+                                new EnemyPlayerDto(
+                                        rs.getLong("id"),
+                                        rs.getString("name"),
+                                        rs.getBoolean("npc"),
+                                        (Long) rs.getObject("guild_id"),
+                                        rs.getString("tag")))
                         .list();
         List<EnemyVillageDto> enemyVillages =
                 jdbc.sql(
@@ -280,16 +278,15 @@ public class GuildEnemyService {
                                 order by e.created_at, v.id
                                 """)
                         .param("guild", guildId)
-                        .query(
-                                (rs, n) ->
-                                        new EnemyVillageDto(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getInt("x"),
-                                                rs.getInt("y"),
-                                                rs.getLong("owner_id"),
-                                                rs.getString("owner_name"),
-                                                rs.getBoolean("npc")))
+                        .query((rs, n) ->
+                                new EnemyVillageDto(
+                                        rs.getLong("id"),
+                                        rs.getString("name"),
+                                        rs.getInt("x"),
+                                        rs.getInt("y"),
+                                        rs.getLong("owner_id"),
+                                        rs.getString("owner_name"),
+                                        rs.getBoolean("npc")))
                         .list();
         return new EnemiesDto(enemyGuilds, enemyPlayers, enemyVillages, ENEMY_MAX);
     }

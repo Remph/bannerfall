@@ -13,10 +13,11 @@ import styles from './HelpRequestStrip.module.css';
 
 /**
  * While an ally asks for help (2.1 S4, 12-solo-and-allies §9), every page says so under the sky: the
- * lord and what it needs, the time left in the war colour as the biggest thing, a dot in the action
- * colour. With two open, the nearer deadline and "+1". A tap opens the request sheet; so does
- * `?help=` (a push or a toast) on any page. On a phone it keeps one line, the lord and the time; the
- * place is in the sheet (UI review 2.1, finding 07).
+ * lord and what it needs, the time left as the biggest thing, a dot in the action colour. The time
+ * is in ink: red is an attack on you, and this is a friend's request (newcomer review 2026-12,
+ * finding 09). With two open, the nearer deadline and "+1". A tap opens the request sheet; so does
+ * `?help=` (a push or a toast) on any page. On a phone it keeps one line, "Lady Adelheid asks for
+ * help" and the time; the place is in the sheet (UI review 2.1, finding 07).
  */
 export function HelpRequestStrip() {
   const world = useWorld().data;
@@ -68,6 +69,9 @@ function Strip({ request, more, onOpen }: { request: HelpRequest; more: number; 
         <span className={styles.text} aria-hidden="true">
           <strong className={styles.lord}>{request.lordName}</strong>
           <span className={styles.need}>{need}</span>
+          {/* a phone says what the strip is under the name, on a line of its own, so a long name
+              never cuts it off (newcomer review 2026-12, finding 09) */}
+          <span className={styles.asks}>{texts.asksForHelp}</span>
         </span>
         <Countdown until={request.deadline} className={styles.time} />
         {more > 0 && (

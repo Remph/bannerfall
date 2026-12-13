@@ -74,7 +74,10 @@ describe('SmithyPage', () => {
   it('without a smithy points to the Town Hall', () => {
     open({ ...smithy, smithyLevel: 0 }, { ...village, buildings: { ...village.buildings, SMITHY: 0 } });
 
-    expect(screen.getByText('The smithy is not built in this village yet. Research needs it.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Build the smithy in the Town Hall' })).toBeTruthy();
+    expect(screen.getByText('Smithy: not built yet.')).toBeTruthy();
+    expect(screen.getByText(/Research needs it\./)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /in the Town Hall/ }).getAttribute('href')).toBe(
+      `/v/${village.id}/hq#SMITHY`,
+    );
   });
 });

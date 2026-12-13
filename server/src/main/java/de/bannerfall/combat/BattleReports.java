@@ -425,12 +425,11 @@ final class BattleReports {
             Map<UnitType, Integer> units, UnitLevels levels) {
         var result = new EnumMap<UnitType, Integer>(UnitType.class);
         units.keySet()
-                .forEach(
-                        type -> {
-                            if (levels.get(type) > 1) {
-                                result.put(type, levels.get(type));
-                            }
-                        });
+                .forEach(type -> {
+                    if (levels.get(type) > 1) {
+                        result.put(type, levels.get(type));
+                    }
+                });
         return result;
     }
 

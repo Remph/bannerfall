@@ -9,6 +9,7 @@ import { Card } from '../../components/Card';
 import { MoreMenu } from '../../components/MoreMenu';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { SegmentedControl } from '../../components/SegmentedControl';
+import { VillagePlace } from '../../components/VillagePlace';
 import { TutorialHint } from '../../components/TutorialHint';
 import {
   FARM_LIST_MAX,
@@ -106,6 +107,7 @@ function Farm({ villageId }: { villageId: number }) {
     <div className={styles.page}>
       <header className={styles.head}>
         <h1>{t.farm.title}</h1>
+        <VillagePlace village={village.data} />
         <p className={styles.hint}>{t.farm.explainer}</p>
         <TutorialHint steps={['FARM_LIST']} />
       </header>

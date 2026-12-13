@@ -13,7 +13,7 @@ import { Sheet } from '../components/Sheet';
 import { SwitchRow } from '../components/SwitchRow';
 import { VersionTag } from '../components/VersionTag';
 import { useI18n } from '../i18n';
-import { SOURCE_URL } from '../game/version';
+import { guideUrl, SOURCE_URL } from '../game/version';
 import { languageNames, languages } from '../i18n/language';
 import { playerPath } from '../pages/ranking/rankingPaths';
 import {
@@ -180,6 +180,14 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
             <span>{t.settings.changePassword}</span>
             <Icon name="chevronRight" className={styles.rowChevron} />
           </NavLink>
+        </li>
+        <li>
+          {/* the beginner guide on bannerfall.de, in the player's language (newcomer review 2026-12, finding 11) */}
+          <a className={styles.row} href={guideUrl(language)} target="_blank" rel="noopener" title={t.guide.linkTitle}>
+            <Icon name="reports" className={styles.rowIcon} />
+            <span>{t.guide.link}</span>
+            <Icon name="external" className={styles.rowChevron} />
+          </a>
         </li>
         <li>
           <NavLink end className={styles.row} to="/about" onClick={onNavigate}>

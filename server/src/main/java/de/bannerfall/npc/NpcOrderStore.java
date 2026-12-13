@@ -179,14 +179,13 @@ public class NpcOrderStore {
      */
     boolean lockUnchanged(Order seen) {
         return lock(seen.lordId())
-                .filter(
-                        now ->
-                                now.playerId() == seen.playerId()
-                                        && now.kind() == seen.kind()
-                                        && now.targetVillageId() == seen.targetVillageId()
-                                        && now.givenAt().equals(seen.givenAt())
-                                        && now.state() == seen.state()
-                                        && now.scoutTries() == seen.scoutTries())
+                .filter(now ->
+                        now.playerId() == seen.playerId()
+                                && now.kind() == seen.kind()
+                                && now.targetVillageId() == seen.targetVillageId()
+                                && now.givenAt().equals(seen.givenAt())
+                                && now.state() == seen.state()
+                                && now.scoutTries() == seen.scoutTries())
                 .isPresent();
     }
 

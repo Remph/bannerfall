@@ -30,27 +30,13 @@ class DismissOrderTest {
 
     @Test
     void anOrderNeedsUnitsAndTime() {
-        assertThatThrownBy(
-                        () ->
-                                DismissOrder.create(
-                                        7,
-                                        BuildingType.BARRACKS,
-                                        UnitType.SPEARMAN,
-                                        0,
-                                        20,
-                                        NOW,
-                                        NOW))
+        assertThatThrownBy(() ->
+                        DismissOrder.create(
+                                7, BuildingType.BARRACKS, UnitType.SPEARMAN, 0, 20, NOW, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(
-                        () ->
-                                DismissOrder.create(
-                                        7,
-                                        BuildingType.BARRACKS,
-                                        UnitType.SPEARMAN,
-                                        1,
-                                        0,
-                                        NOW,
-                                        NOW))
+        assertThatThrownBy(() ->
+                        DismissOrder.create(
+                                7, BuildingType.BARRACKS, UnitType.SPEARMAN, 1, 0, NOW, NOW))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

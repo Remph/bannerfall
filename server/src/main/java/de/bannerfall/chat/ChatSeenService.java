@@ -33,11 +33,9 @@ public class ChatSeenService {
     public List<ChatSeenDto> markers(long playerId) {
         return jdbc.sql("select guild_id, last_seen_id from chat_seen where player_id = ?")
                 .param(playerId)
-                .query(
-                        (rs, row) ->
-                                new ChatSeenDto(
-                                        rs.getObject("guild_id", Long.class),
-                                        rs.getLong("last_seen_id")))
+                .query((rs, row) ->
+                        new ChatSeenDto(
+                                rs.getObject("guild_id", Long.class), rs.getLong("last_seen_id")))
                 .list();
     }
 

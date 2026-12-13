@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { useMarket, useRefreshWhenTransportsChange } from '../../api/queries/market';
 import { useVillage } from '../../api/queries/villages';
 import { DevCheats } from '../../components/DevCheats';
+import { NotBuilt } from '../../components/NotBuilt';
+import { VillagePlace } from '../../components/VillagePlace';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { formatCoords, formatNumber } from '../../game/format';
+import { formatNumber } from '../../game/format';
 import { useI18n } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
 import { VillageError } from '../village/VillageError';
@@ -62,25 +64,22 @@ function Market({ villageId }: { villageId: number }) {
   // the admin can turn the exchange off while the tab is open
   const shown: Tab = tab === 'exchange' && !exchangeOn ? 'send' : tab;
 
+  const marketLevel = village.data.buildings.MARKET ?? 0;
   return (
     <div className={styles.page}>
       <header className={styles.head}>
         <h1>{t.market.title}</h1>
-        <p className={styles.meta}>
-          {village.data.name} {formatCoords(village.data.x, village.data.y)}
-          {' · '}
-          {t.market.merchants}:{' '}
-          {t.market.ofFree(formatNumber(merchants.free, language), formatNumber(merchants.total, language))}
-        </p>
+        <VillagePlace village={village.data} level={marketLevel === 0 ? undefined : marketLevel} />
+        {merchants.total > 0 && (
+          <p className={styles.meta}>
+            {t.market.merchants}:{' '}
+            {t.market.ofFree(formatNumber(merchants.free, language), formatNumber(merchants.total, language))}
+          </p>
+        )}
       </header>
       {merchants.total === 0 ? (
         <>
-          <p className={styles.notice}>
-            <span>{t.market.noMarket}</span>
-            <Link className={styles.noticeLink} to={{ pathname: `/v/${villageId}/hq`, hash: 'MARKET' }}>
-              {t.market.toTownHall}
-            </Link>
-          </p>
+          {marketLevel === 0 && <NotBuilt villageId={villageId} building="MARKET" why={t.market.notBuiltWhy} />}
           {/* a village without a market still receives goods, and catapults can raze a market
               while its merchants are away: what is on the way stays visible. So do open offers:
               the server still lets them be cancelled (no new ones without merchants) */}

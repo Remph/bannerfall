@@ -122,12 +122,8 @@ public class NpcContacts {
      */
     public Optional<LordVariantDto> variantFor(long viewerId, long lordId) {
         return brains.findById(lordId)
-                .flatMap(
-                        brain ->
-                                since(viewerId, lordId)
-                                        .map(
-                                                at ->
-                                                        new LordVariantDto(
-                                                                templates.variantKey(brain), at)));
+                .flatMap(brain ->
+                        since(viewerId, lordId)
+                                .map(at -> new LordVariantDto(templates.variantKey(brain), at)));
     }
 }

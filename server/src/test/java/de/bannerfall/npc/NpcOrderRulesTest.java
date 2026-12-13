@@ -125,17 +125,9 @@ class NpcOrderRulesTest {
 
     @Test
     void invalidSettingsStopTheStart() {
-        assertThatThrownBy(
-                        () ->
-                                new NpcOrderSettings(
-                                        Map.of(NpcPersonality.OFFENSIVE, 0.8),
-                                        2.0,
-                                        1.5,
-                                        20,
-                                        90,
-                                        60,
-                                        2,
-                                        0))
+        assertThatThrownBy(() ->
+                        new NpcOrderSettings(
+                                Map.of(NpcPersonality.OFFENSIVE, 0.8), 2.0, 1.5, 20, 90, 60, 2, 0))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("attack-share.DEFENSIVE")
                 .hasMessageContaining("support-min-share")

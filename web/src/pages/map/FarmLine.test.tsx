@@ -236,7 +236,7 @@ describe('FarmLine', () => {
     };
     open({ targets: [listed] });
 
-    expect(screen.getByText('On the farm list').closest('a')).toBeTruthy();
+    expect(screen.getByText('On the raid list').closest('a')).toBeTruthy();
     expect(screen.getByText('Template B')).toBeTruthy();
   });
 });

@@ -95,13 +95,12 @@ class AdminController {
      */
     @PutMapping("/debug-logging")
     DebugLoggingDto setDebugLogging(@Valid @RequestBody DebugLoggingRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    boolean enabled = Boolean.TRUE.equals(body.enabled());
-                    debugLogging.set(enabled);
-                    audit.record("DEBUG_LOGGING", "server", null, Map.of("enabled", enabled));
-                    return new DebugLoggingDto(enabled);
-                });
+        return audit.inTransaction(() -> {
+            boolean enabled = Boolean.TRUE.equals(body.enabled());
+            debugLogging.set(enabled);
+            audit.record("DEBUG_LOGGING", "server", null, Map.of("enabled", enabled));
+            return new DebugLoggingDto(enabled);
+        });
     }
 
     @GetMapping("/world-settings")
@@ -111,20 +110,15 @@ class AdminController {
 
     @PutMapping("/world-settings")
     AdminWorldSettingsDto setWorldSettings(@Valid @RequestBody WorldSettingsUpdateRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    AdminWorldSettingsDto before = world.adminSettings();
-                    AdminWorldSettingsDto after = world.updateSettings(body);
-                    if (before.npcGuildsEnabled() && !after.npcGuildsEnabled()) {
-                        npcAdmin.disbandLordGuilds(); // 09-npc-lords §13: off ends them
-                    }
-                    audit.record(
-                            "WORLD_SETTINGS",
-                            "world",
-                            null,
-                            AdminAuditService.changes(before, after));
-                    return after;
-                });
+        return audit.inTransaction(() -> {
+            AdminWorldSettingsDto before = world.adminSettings();
+            AdminWorldSettingsDto after = world.updateSettings(body);
+            if (before.npcGuildsEnabled() && !after.npcGuildsEnabled()) {
+                npcAdmin.disbandLordGuilds(); // 09-npc-lords §13: off ends them
+            }
+            audit.record("WORLD_SETTINGS", "world", null, AdminAuditService.changes(before, after));
+            return after;
+        });
     }
 
     /**
@@ -133,35 +127,25 @@ class AdminController {
      */
     @PutMapping("/world-opening")
     AdminWorldSettingsDto setWorldOpening(@Valid @RequestBody WorldOpeningRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    AdminWorldSettingsDto before = world.adminSettings();
-                    opening.schedule(body.opensAt());
-                    AdminWorldSettingsDto after = world.adminSettings();
-                    audit.record(
-                            "WORLD_OPENING",
-                            "world",
-                            null,
-                            AdminAuditService.changes(before, after));
-                    return after;
-                });
+        return audit.inTransaction(() -> {
+            AdminWorldSettingsDto before = world.adminSettings();
+            opening.schedule(body.opensAt());
+            AdminWorldSettingsDto after = world.adminSettings();
+            audit.record("WORLD_OPENING", "world", null, AdminAuditService.changes(before, after));
+            return after;
+        });
     }
 
     /** Pre-game only (M14g): opens the world now. */
     @PostMapping("/world-opening/now")
     AdminWorldSettingsDto openWorldNow() {
-        return audit.inTransaction(
-                () -> {
-                    AdminWorldSettingsDto before = world.adminSettings();
-                    opening.openNow();
-                    AdminWorldSettingsDto after = world.adminSettings();
-                    audit.record(
-                            "WORLD_OPENING",
-                            "world",
-                            null,
-                            AdminAuditService.changes(before, after));
-                    return after;
-                });
+        return audit.inTransaction(() -> {
+            AdminWorldSettingsDto before = world.adminSettings();
+            opening.openNow();
+            AdminWorldSettingsDto after = world.adminSettings();
+            audit.record("WORLD_OPENING", "world", null, AdminAuditService.changes(before, after));
+            return after;
+        });
     }
 
     /**
@@ -186,50 +170,44 @@ class AdminController {
     }
 
     private AdminWorldSettingsDto worldEndChange(Runnable change) {
-        return audit.inTransaction(
-                () -> {
-                    AdminWorldSettingsDto before = world.adminSettings();
-                    change.run();
-                    AdminWorldSettingsDto after = world.adminSettings();
-                    audit.record(
-                            "WORLD_END", "world", null, AdminAuditService.changes(before, after));
-                    return after;
-                });
+        return audit.inTransaction(() -> {
+            AdminWorldSettingsDto before = world.adminSettings();
+            change.run();
+            AdminWorldSettingsDto after = world.adminSettings();
+            audit.record("WORLD_END", "world", null, AdminAuditService.changes(before, after));
+            return after;
+        });
     }
 
     @DeleteMapping("/chat/{messageId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void hideChatMessage(@PathVariable long messageId) {
-        audit.inTransaction(
-                () -> {
-                    chat.hide(messageId);
-                    audit.record("HIDE_CHAT_MESSAGE", "chat", messageId, Map.of());
-                });
+        audit.inTransaction(() -> {
+            chat.hide(messageId);
+            audit.record("HIDE_CHAT_MESSAGE", "chat", messageId, Map.of());
+        });
     }
 
     /** A message from the host that pops up for everybody connected (1.7); not in the chat. */
     @PostMapping("/broadcast")
     @ResponseStatus(HttpStatus.CREATED)
     BroadcastDto broadcast(@RequestBody BroadcastRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    BroadcastDto message = broadcasts.send(body.text());
-                    audit.record(
-                            "BROADCAST", "broadcast", message.id(), Map.of("text", message.text()));
-                    return message;
-                });
+        return audit.inTransaction(() -> {
+            BroadcastDto message = broadcasts.send(body.text());
+            audit.record("BROADCAST", "broadcast", message.id(), Map.of("text", message.text()));
+            return message;
+        });
     }
 
     /** A message from the host in everybody's chat, without an author (M14d). */
     @PostMapping("/chat")
     @ResponseStatus(HttpStatus.CREATED)
     ChatMessageDto chatSay(@RequestBody BroadcastRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    ChatMessageDto message = chat.postAsHost(body.text());
-                    audit.record("CHAT_SAY", "chat", message.id(), Map.of("text", message.text()));
-                    return message;
-                });
+        return audit.inTransaction(() -> {
+            ChatMessageDto message = chat.postAsHost(body.text());
+            audit.record("CHAT_SAY", "chat", message.id(), Map.of("text", message.text()));
+            return message;
+        });
     }
 
     @GetMapping("/events/failed")
@@ -240,11 +218,10 @@ class AdminController {
     @PostMapping("/events/{id}/retry")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void retryEvent(@PathVariable long id) {
-        audit.inTransaction(
-                () -> {
-                    eventAdmin.retry(id);
-                    audit.record("RETRY_EVENT", "event", id, Map.of());
-                });
+        audit.inTransaction(() -> {
+            eventAdmin.retry(id);
+            audit.record("RETRY_EVENT", "event", id, Map.of());
+        });
     }
 
     /**
@@ -256,16 +233,15 @@ class AdminController {
     @ResponseStatus(HttpStatus.CREATED)
     VillageRefDto spawnBarbarian(@Valid @RequestBody SpawnBarbarianRequest body) {
         world.requireOpen();
-        return audit.inTransaction(
-                () -> {
-                    Village village = barbarians.spawnAt(new Coordinates(body.x(), body.y()));
-                    audit.record(
-                            "SPAWN_BARBARIAN",
-                            "village",
-                            village.getId(),
-                            Map.of("x", body.x(), "y", body.y()));
-                    return VillageRefDto.of(village);
-                });
+        return audit.inTransaction(() -> {
+            Village village = barbarians.spawnAt(new Coordinates(body.x(), body.y()));
+            audit.record(
+                    "SPAWN_BARBARIAN",
+                    "village",
+                    village.getId(),
+                    Map.of("x", body.x(), "y", body.y()));
+            return VillageRefDto.of(village);
+        });
     }
 
     /** The newest admin actions, newest first (08 §6). */

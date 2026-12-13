@@ -145,21 +145,20 @@ class PushNotifier {
             return;
         }
         try {
-            executor.execute(
-                    () -> {
-                        Waiting next = waiting.remove(key);
-                        if (next == null) {
-                            return;
-                        }
-                        if (next.notification() == null) {
-                            sendToDevices(
-                                    next.playerId(),
-                                    PushMessage.selfTest(),
-                                    new PushSender.Delivery(Duration.ofMinutes(5), "high", "test"));
-                        } else {
-                            deliver(next.playerId(), next.notification());
-                        }
-                    });
+            executor.execute(() -> {
+                Waiting next = waiting.remove(key);
+                if (next == null) {
+                    return;
+                }
+                if (next.notification() == null) {
+                    sendToDevices(
+                            next.playerId(),
+                            PushMessage.selfTest(),
+                            new PushSender.Delivery(Duration.ofMinutes(5), "high", "test"));
+                } else {
+                    deliver(next.playerId(), next.notification());
+                }
+            });
         } catch (RejectedExecutionException e) {
             waiting.remove(key);
             log.warn("Push queue full, a push was dropped");
@@ -303,15 +302,14 @@ class PushNotifier {
                           and (t.player_id is null or m.owner_player_id <> t.player_id)
                         """)
                 .param("village", villageId)
-                .query(
-                        (rs, row) -> {
-                            Timestamp first = rs.getTimestamp("first");
-                            Timestamp last = rs.getTimestamp("last");
-                            return new Incoming(
-                                    rs.getInt("count"),
-                                    first == null ? null : first.toInstant(),
-                                    last == null ? null : last.toInstant());
-                        })
+                .query((rs, row) -> {
+                    Timestamp first = rs.getTimestamp("first");
+                    Timestamp last = rs.getTimestamp("last");
+                    return new Incoming(
+                            rs.getInt("count"),
+                            first == null ? null : first.toInstant(),
+                            last == null ? null : last.toInstant());
+                })
                 .single();
     }
 
@@ -332,15 +330,14 @@ class PushNotifier {
                                 where v.id = :village
                                 """)
                         .param("village", villageId)
-                        .query(
-                                (rs, row) ->
-                                        new VillageRefDto(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getInt("x"),
-                                                rs.getInt("y"),
-                                                rs.getObject("player_id", Long.class),
-                                                rs.getString("player_name")))
+                        .query((rs, row) ->
+                                new VillageRefDto(
+                                        rs.getLong("id"),
+                                        rs.getString("name"),
+                                        rs.getInt("x"),
+                                        rs.getInt("y"),
+                                        rs.getObject("player_id", Long.class),
+                                        rs.getString("player_name")))
                         .list();
         return found.isEmpty() ? null : found.get(0);
     }

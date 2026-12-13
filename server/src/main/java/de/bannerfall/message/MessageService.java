@@ -195,13 +195,12 @@ public class MessageService {
                 .param("player", playerId)
                 .query(String.class)
                 .optional()
-                .map(
-                        personality ->
-                                switch (personality) {
-                                    case "DEFENSIVE" -> LordLetter.Voice.CAREFUL;
-                                    case "OFFENSIVE" -> LordLetter.Voice.BOLD;
-                                    default -> LordLetter.Voice.STEADY;
-                                })
+                .map(personality ->
+                        switch (personality) {
+                            case "DEFENSIVE" -> LordLetter.Voice.CAREFUL;
+                            case "OFFENSIVE" -> LordLetter.Voice.BOLD;
+                            default -> LordLetter.Voice.STEADY;
+                        })
                 .orElse(null);
     }
 
@@ -241,14 +240,13 @@ public class MessageService {
                         .param("other", other)
                         .param("before", before == null ? Long.MAX_VALUE : before)
                         .param("limit", HISTORY_SIZE)
-                        .query(
-                                (rs, n) ->
-                                        new MessageDto(
-                                                rs.getLong("id"),
-                                                rs.getBoolean("mine"),
-                                                rs.getString("text"),
-                                                rs.getTimestamp("created_at").toInstant(),
-                                                letter(rs.getString("letter"))))
+                        .query((rs, n) ->
+                                new MessageDto(
+                                        rs.getLong("id"),
+                                        rs.getBoolean("mine"),
+                                        rs.getString("text"),
+                                        rs.getTimestamp("created_at").toInstant(),
+                                        letter(rs.getString("letter"))))
                         .list();
         return page.reversed();
     }
@@ -287,18 +285,17 @@ public class MessageService {
                         """)
                 .param("me", me)
                 .param("limit", CONVERSATIONS)
-                .query(
-                        (rs, n) ->
-                                new ConversationDto(
-                                        rs.getLong("partner"),
-                                        rs.getString("name"),
-                                        rs.getString("tag"),
-                                        rs.getString("text"),
-                                        rs.getTimestamp("created_at").toInstant(),
-                                        rs.getBoolean("mine"),
-                                        rs.getInt("unread"),
-                                        rs.getBoolean("npc"),
-                                        letter(rs.getString("letter"))))
+                .query((rs, n) ->
+                        new ConversationDto(
+                                rs.getLong("partner"),
+                                rs.getString("name"),
+                                rs.getString("tag"),
+                                rs.getString("text"),
+                                rs.getTimestamp("created_at").toInstant(),
+                                rs.getBoolean("mine"),
+                                rs.getInt("unread"),
+                                rs.getBoolean("npc"),
+                                letter(rs.getString("letter"))))
                 .list();
     }
 

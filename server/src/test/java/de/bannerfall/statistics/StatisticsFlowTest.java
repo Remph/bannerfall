@@ -340,12 +340,9 @@ class StatisticsFlowTest {
                         .query(Long.class)
                         .single();
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status ->
-                                scheduler.schedule(
-                                        GameEventKind.BUILD_COMPLETE,
-                                        id,
-                                        start.plusSeconds(seconds)));
+                .executeWithoutResult(status ->
+                        scheduler.schedule(
+                                GameEventKind.BUILD_COMPLETE, id, start.plusSeconds(seconds)));
     }
 
     /** A recruit order that makes one unit per second, free of cost. */

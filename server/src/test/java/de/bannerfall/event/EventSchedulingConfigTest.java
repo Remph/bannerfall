@@ -27,13 +27,11 @@ class EventSchedulingConfigTest {
         new WebApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(TaskSchedulingAutoConfiguration.class))
                 .withUserConfiguration(Broker.class, EventSchedulingConfig.class, Probe.class)
-                .run(
-                        context -> {
-                            assertThat(context).hasNotFailed();
-                            String thread =
-                                    context.getBean(Probe.class).thread.get(5, TimeUnit.SECONDS);
-                            assertThat(thread).startsWith("scheduling-");
-                        });
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    String thread = context.getBean(Probe.class).thread.get(5, TimeUnit.SECONDS);
+                    assertThat(thread).startsWith("scheduling-");
+                });
     }
 
     /** A broker like {@code WebSocketConfig}'s, which brings the "MessageBroker-N" scheduler. */

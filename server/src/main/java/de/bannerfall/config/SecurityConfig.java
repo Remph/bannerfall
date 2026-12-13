@@ -106,47 +106,40 @@ class SecurityConfig {
             ExternalLoginService externalLogins)
             throws Exception {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource))
-                .authorizeHttpRequests(
-                        auth ->
-                                auth.requestMatchers(
-                                                "/api/ping",
-                                                "/api/auth/**",
-                                                "/api/world/status",
-                                                "/api/world/operator",
-                                                "/actuator/health/**",
-                                                "/error")
-                                        .permitAll()
-                                        // springdoc is switched off in prod (application-prod.yml)
-                                        .requestMatchers(
-                                                "/v3/api-docs/**",
-                                                "/swagger-ui.html",
-                                                "/swagger-ui/**")
-                                        .permitAll()
-                                        // the host token, or an account that is ADMIN now
-                                        .requestMatchers("/api/admin/**")
-                                        .access(
-                                                (authentication, context) ->
-                                                        new AuthorizationDecision(
-                                                                adminAccess.isAdmin(
-                                                                        authentication.get())))
-                                        .requestMatchers("/api/**", "/ws/**")
-                                        .authenticated()
-                                        // everything else is the static web app (M14b)
-                                        .anyRequest()
-                                        .permitAll())
+                .authorizeHttpRequests(auth ->
+                        auth.requestMatchers(
+                                        "/api/ping",
+                                        "/api/auth/**",
+                                        "/api/world/status",
+                                        "/api/world/operator",
+                                        "/actuator/health/**",
+                                        "/error")
+                                .permitAll()
+                                // springdoc is switched off in prod (application-prod.yml)
+                                .requestMatchers(
+                                        "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
+                                .permitAll()
+                                // the host token, or an account that is ADMIN now
+                                .requestMatchers("/api/admin/**")
+                                .access((authentication, context) ->
+                                        new AuthorizationDecision(
+                                                adminAccess.isAdmin(authentication.get())))
+                                .requestMatchers("/api/**", "/ws/**")
+                                .authenticated()
+                                // everything else is the static web app (M14b)
+                                .anyRequest()
+                                .permitAll())
                 // spa(): cookie token repository + a request handler that accepts the raw cookie
                 // value in the header. Our own repository bean so LoginService can renew tokens.
                 // Requests with the host token carry no cookie, so there is nothing to forge.
-                .csrf(
-                        csrf ->
-                                csrf.spa()
-                                        .csrfTokenRepository(csrfTokens)
-                                        .ignoringRequestMatchers(AdminTokenFilter::isTokenRequest)
-                                        // server to server, with a signed token instead
-                                        .ignoringRequestMatchers(
-                                                request ->
-                                                        "/api/auth/backchannel-logout"
-                                                                .equals(RequestPaths.of(request))))
+                .csrf(csrf ->
+                        csrf.spa()
+                                .csrfTokenRepository(csrfTokens)
+                                .ignoringRequestMatchers(AdminTokenFilter::isTokenRequest)
+                                // server to server, with a signed token instead
+                                .ignoringRequestMatchers(request ->
+                                        "/api/auth/backchannel-logout"
+                                                .equals(RequestPaths.of(request))))
                 .addFilterBefore(
                         new AdminTokenFilter(adminToken, adminTokenLimiter), CsrfFilter.class)
                 // Right after the session's login is loaded, before CSRF and authorization.
@@ -165,30 +158,25 @@ class SecurityConfig {
                 // (2.1); a paused one refuses writes.
                 .addFilterAfter(
                         new WorldSleepFilter(worldSleep, worldService), StartupGateFilter.class)
-                .exceptionHandling(
-                        ex ->
-                                ex.authenticationEntryPoint(
-                                                (request, response, e) ->
-                                                        ProblemResponses.write(
-                                                                response,
-                                                                HttpStatus.UNAUTHORIZED,
-                                                                ErrorCode.UNAUTHENTICATED))
-                                        .accessDeniedHandler(
-                                                (request, response, e) -> {
-                                                    boolean csrf = e instanceof CsrfException;
-                                                    if (csrf) {
-                                                        abuse.suspect(
-                                                                request,
-                                                                AbuseKind.CSRF_FAILED,
-                                                                e.getMessage());
-                                                    }
-                                                    ProblemResponses.write(
-                                                            response,
-                                                            HttpStatus.FORBIDDEN,
-                                                            csrf
-                                                                    ? ErrorCode.CSRF_TOKEN_INVALID
-                                                                    : ErrorCode.FORBIDDEN);
-                                                }))
+                .exceptionHandling(ex ->
+                        ex.authenticationEntryPoint((request, response, e) ->
+                                        ProblemResponses.write(
+                                                response,
+                                                HttpStatus.UNAUTHORIZED,
+                                                ErrorCode.UNAUTHENTICATED))
+                                .accessDeniedHandler((request, response, e) -> {
+                                    boolean csrf = e instanceof CsrfException;
+                                    if (csrf) {
+                                        abuse.suspect(
+                                                request, AbuseKind.CSRF_FAILED, e.getMessage());
+                                    }
+                                    ProblemResponses.write(
+                                            response,
+                                            HttpStatus.FORBIDDEN,
+                                            csrf
+                                                    ? ErrorCode.CSRF_TOKEN_INVALID
+                                                    : ErrorCode.FORBIDDEN);
+                                }))
                 // Logout is POST /api/auth/logout in AuthController.
                 .logout(AbstractHttpConfigurer::disable)
                 // Don't create sessions for anonymous requests to remember "where to go after
@@ -221,64 +209,50 @@ class SecurityConfig {
         // The name comes from the ID token (preferred_username): no second call to the provider.
         OidcUserService users = new OidcUserService();
         users.setRetrieveUserInfo(request -> false);
-        http.oauth2Login(
-                        login ->
-                                login
-                                        // the web app's page: no generated login page
-                                        .loginPage("/login")
-                                        .clientRegistrationRepository(client)
-                                        .authorizedClientRepository(new NoAuthorizedClients())
-                                        .withObjectPostProcessor(
-                                                // Not the session: ExternalLoginService stores
-                                                // the world's own login there. (The configurer's
-                                                // securityContextRepository() doesn't reach the
-                                                // filter.)
-                                                new ObjectPostProcessor<
-                                                        OAuth2LoginAuthenticationFilter>() {
-                                                    @Override
-                                                    public <
-                                                                    O extends
-                                                                            OAuth2LoginAuthenticationFilter>
-                                                            O postProcess(O filter) {
-                                                        filter.setSecurityContextRepository(
-                                                                new RequestAttributeSecurityContextRepository());
-                                                        return filter;
-                                                    }
-                                                })
-                                        .authorizationEndpoint(
-                                                endpoint ->
-                                                        endpoint.authorizationRequestResolver(
-                                                                requests))
-                                        .userInfoEndpoint(info -> info.oidcUserService(users))
-                                        .successHandler(
-                                                (request, response, authentication) -> {
-                                                    String next =
-                                                            authentication.getPrincipal()
-                                                                            instanceof OidcUser user
-                                                                    ? externalLogins.loggedIn(
-                                                                            accountServer.issuer(),
-                                                                            user.getSubject(),
-                                                                            user
-                                                                                    .getPreferredUsername(),
-                                                                            request,
-                                                                            response)
-                                                                    : externalLogins.failed(
-                                                                            request,
-                                                                            ExternalLoginProblem
-                                                                                    .FAILED);
-                                                    response.sendRedirect(next);
-                                                })
-                                        .failureHandler(
-                                                (request, response, e) -> {
-                                                    log.info(
-                                                            "Login through the account server"
-                                                                    + " failed: {}",
-                                                            loginFailure(e));
-                                                    response.sendRedirect(
-                                                            externalLogins.failed(
-                                                                    request,
-                                                                    ExternalLoginProblem.FAILED));
-                                                }))
+        http.oauth2Login(login ->
+                        login
+                                // the web app's page: no generated login page
+                                .loginPage("/login")
+                                .clientRegistrationRepository(client)
+                                .authorizedClientRepository(new NoAuthorizedClients())
+                                .withObjectPostProcessor(
+                                        // Not the session: ExternalLoginService stores
+                                        // the world's own login there. (The configurer's
+                                        // securityContextRepository() doesn't reach the
+                                        // filter.)
+                                        new ObjectPostProcessor<OAuth2LoginAuthenticationFilter>() {
+                                            @Override
+                                            public <O extends OAuth2LoginAuthenticationFilter>
+                                                    O postProcess(O filter) {
+                                                filter.setSecurityContextRepository(
+                                                        new RequestAttributeSecurityContextRepository());
+                                                return filter;
+                                            }
+                                        })
+                                .authorizationEndpoint(
+                                        endpoint -> endpoint.authorizationRequestResolver(requests))
+                                .userInfoEndpoint(info -> info.oidcUserService(users))
+                                .successHandler((request, response, authentication) -> {
+                                    String next =
+                                            authentication.getPrincipal() instanceof OidcUser user
+                                                    ? externalLogins.loggedIn(
+                                                            accountServer.issuer(),
+                                                            user.getSubject(),
+                                                            user.getPreferredUsername(),
+                                                            request,
+                                                            response)
+                                                    : externalLogins.failed(
+                                                            request, ExternalLoginProblem.FAILED);
+                                    response.sendRedirect(next);
+                                })
+                                .failureHandler((request, response, e) -> {
+                                    log.info(
+                                            "Login through the account server" + " failed: {}",
+                                            loginFailure(e));
+                                    response.sendRedirect(
+                                            externalLogins.failed(
+                                                    request, ExternalLoginProblem.FAILED));
+                                }))
                 .addFilterBefore(
                         new AccountServerGateFilter(accountServer, client, externalLogins),
                         OAuth2AuthorizationRequestRedirectFilter.class);

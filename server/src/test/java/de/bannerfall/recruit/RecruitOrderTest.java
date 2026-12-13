@@ -47,31 +47,29 @@ class RecruitOrderTest {
 
     @Test
     void anOrderNeedsUnitsAndTime() {
-        assertThatThrownBy(
-                        () ->
-                                RecruitOrder.create(
-                                        7,
-                                        BuildingType.BARRACKS,
-                                        UnitType.SPEARMAN,
-                                        0,
-                                        100,
-                                        NOW,
-                                        SPEARMAN_COST,
-                                        1,
-                                        NOW))
+        assertThatThrownBy(() ->
+                        RecruitOrder.create(
+                                7,
+                                BuildingType.BARRACKS,
+                                UnitType.SPEARMAN,
+                                0,
+                                100,
+                                NOW,
+                                SPEARMAN_COST,
+                                1,
+                                NOW))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(
-                        () ->
-                                RecruitOrder.create(
-                                        7,
-                                        BuildingType.BARRACKS,
-                                        UnitType.SPEARMAN,
-                                        5,
-                                        0,
-                                        NOW,
-                                        SPEARMAN_COST,
-                                        1,
-                                        NOW))
+        assertThatThrownBy(() ->
+                        RecruitOrder.create(
+                                7,
+                                BuildingType.BARRACKS,
+                                UnitType.SPEARMAN,
+                                5,
+                                0,
+                                NOW,
+                                SPEARMAN_COST,
+                                1,
+                                NOW))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

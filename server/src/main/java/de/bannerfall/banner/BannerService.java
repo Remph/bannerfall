@@ -157,20 +157,12 @@ public class BannerService {
             requireNoPaladinAttack(villageId);
         }
 
-        equipped.ifPresent(
-                current -> {
-                    current.unequip();
-                    // flushed so the slot is free when the new banner takes it (unique)
-                    banners.saveAndFlush(current);
-                    log(
-                            current,
-                            BannerEventKind.UNEQUIPPED,
-                            playerId,
-                            playerId,
-                            villageId,
-                            now,
-                            null);
-                });
+        equipped.ifPresent(current -> {
+            current.unequip();
+            // flushed so the slot is free when the new banner takes it (unique)
+            banners.saveAndFlush(current);
+            log(current, BannerEventKind.UNEQUIPPED, playerId, playerId, villageId, now, null);
+        });
         banner.equip(villageId, now);
         log(banner, BannerEventKind.EQUIPPED, playerId, playerId, villageId, now, null);
         if (!standard) {
@@ -225,13 +217,12 @@ public class BannerService {
         Banner banner =
                 (standard ? banners.findStandard(villageId) : banners.findFlying(villageId))
                         .filter(b -> b.getOwnerId() == playerId)
-                        .orElseThrow(
-                                () ->
-                                        new GameRuleException(
-                                                ErrorCode.NO_BANNER_EQUIPPED,
-                                                standard
-                                                        ? "No standard is equipped in this village"
-                                                        : "No banner flies in this village"));
+                        .orElseThrow(() ->
+                                new GameRuleException(
+                                        ErrorCode.NO_BANNER_EQUIPPED,
+                                        standard
+                                                ? "No standard is equipped in this village"
+                                                : "No banner flies in this village"));
         requireNoIncomingAttack(villageId);
         if (standard) {
             requireNoPaladinAttack(villageId);
@@ -494,37 +485,34 @@ public class BannerService {
                                         own.stream().map(Village::getId).toList()));
         List<BannersDto.BannerVillageDto> rows =
                 own.stream()
-                        .map(
-                                village -> {
-                                    VillageSummaryDto summary = summaries.get(village.getId());
-                                    int hall = village.getBuildings().get(BuildingType.BANNER_HALL);
-                                    Banner banner = inVillage.get(village.getId());
-                                    BannerEffect effect =
-                                            banner == null || !enabled
-                                                    ? BannerEffect.NONE
-                                                    : villageBanners.effectOf(banner, hall);
-                                    Banner standard = standards.get(village.getId());
-                                    boolean incoming =
-                                            summary != null && summary.incomingAttacks() > 0;
-                                    return new BannersDto.BannerVillageDto(
-                                            village.getId(),
-                                            village.getName(),
-                                            village.getX(),
-                                            village.getY(),
-                                            hall,
-                                            banner == null ? null : banner.getId(),
-                                            effect.effectiveTier(),
-                                            incoming,
-                                            standard == null ? null : standard.getId(),
-                                            standard == null || !enabled || !paladins
-                                                    ? 0
-                                                    : BannerRules.standardTier(
-                                                            standard.getTier(), paladinLevel, hall),
-                                            incoming
-                                                    || standard != null
-                                                            && paladinAttacks.contains(
-                                                                    village.getId()));
-                                })
+                        .map(village -> {
+                            VillageSummaryDto summary = summaries.get(village.getId());
+                            int hall = village.getBuildings().get(BuildingType.BANNER_HALL);
+                            Banner banner = inVillage.get(village.getId());
+                            BannerEffect effect =
+                                    banner == null || !enabled
+                                            ? BannerEffect.NONE
+                                            : villageBanners.effectOf(banner, hall);
+                            Banner standard = standards.get(village.getId());
+                            boolean incoming = summary != null && summary.incomingAttacks() > 0;
+                            return new BannersDto.BannerVillageDto(
+                                    village.getId(),
+                                    village.getName(),
+                                    village.getX(),
+                                    village.getY(),
+                                    hall,
+                                    banner == null ? null : banner.getId(),
+                                    effect.effectiveTier(),
+                                    incoming,
+                                    standard == null ? null : standard.getId(),
+                                    standard == null || !enabled || !paladins
+                                            ? 0
+                                            : BannerRules.standardTier(
+                                                    standard.getTier(), paladinLevel, hall),
+                                    incoming
+                                            || standard != null
+                                                    && paladinAttacks.contains(village.getId()));
+                        })
                         .toList();
         return new BannersDto(
                 enabled,

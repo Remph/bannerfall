@@ -16,16 +16,19 @@ const KEYS: TutorialStepKey[] = [
   'FARM_LIST',
   'MARKET',
   'GUILD',
+  'TRUST',
+  'ALLY',
   'LESSON_UNIT_LEVELS',
   'LESSON_CONQUEST',
   'LESSON_AUTOMATION',
   'LESSON_BANNER_HALL',
+  'LESSON_WHAT_NOW',
 ];
 
 describe('tutorialPath', () => {
   it('leads every step and lesson to the page it is about', () => {
-    expect(tutorialPath('WOODCUTTER', 7)).toBe('/v/7/hq');
-    expect(tutorialPath('BARRACKS', 7)).toBe('/v/7/hq');
+    expect(tutorialPath('WOODCUTTER', 7)).toBe('/v/7/hq#WOODCUTTER');
+    expect(tutorialPath('BARRACKS', 7)).toBe('/v/7/hq#BARRACKS');
     expect(tutorialPath('SPEARMEN', 7)).toBe('/v/7/recruit/barracks');
     expect(tutorialPath('MAP_BARBARIAN', 7)).toBe('/v/7/map');
     expect(tutorialPath('ATTACK', 7)).toBe('/v/7/rally');
@@ -37,6 +40,18 @@ describe('tutorialPath', () => {
     expect(tutorialPath('LESSON_CONQUEST', 7)).toBe('/v/7/recruit/academy');
     expect(tutorialPath('LESSON_AUTOMATION', 7)).toBe('/v/7/automation');
     expect(tutorialPath('LESSON_BANNER_HALL', 7)).toBe('/v/7/banners');
+    expect(tutorialPath('TRUST', 7)).toBe('/diplomacy');
+    expect(tutorialPath('ALLY', 7)).toBe('/diplomacy');
+    expect(tutorialPath('LESSON_WHAT_NOW', 7)).toBe('/v/7');
+  });
+
+  it('leads the map and the first attack to the barbarian village the server picked', () => {
+    const target = { villageId: 42, x: 103, y: 98 };
+    expect(tutorialPath('MAP_BARBARIAN', 7, target)).toContain('/v/7/map');
+    expect(tutorialPath('MAP_BARBARIAN', 7, target)).toContain('103');
+    const attack = tutorialPath('ATTACK', 7, target);
+    expect(attack).toContain('/v/7/rally');
+    expect(attack).toContain('SPEARMAN');
   });
 });
 

@@ -281,12 +281,11 @@ class NpcLearningFlowTest {
         assertThat(wins)
                 .filteredOn(w -> w.units().containsKey(UnitType.AXEMAN))
                 .singleElement()
-                .satisfies(
-                        w ->
-                                assertThat(w.units())
-                                        .containsOnly(
-                                                Map.entry(UnitType.AXEMAN, 30),
-                                                Map.entry(UnitType.LIGHT_CAVALRY, 10)));
+                .satisfies(w ->
+                        assertThat(w.units())
+                                .containsOnly(
+                                        Map.entry(UnitType.AXEMAN, 30),
+                                        Map.entry(UnitType.LIGHT_CAVALRY, 10)));
         NpcLearning.Wins faded = NpcLearning.winsOf(wins, clock.instant(), 24, gameData);
         assertThat(faded.count()).isCloseTo(1, within(0.01));
         assertThat(faded.population()).containsOnlyKeys(UnitType.AXEMAN, UnitType.LIGHT_CAVALRY);
@@ -370,27 +369,26 @@ class NpcLearningFlowTest {
     }
 
     private long barbarian(int dx, int dy) {
-        return transaction.execute(
-                status -> {
-                    BuildingLevels levels = new BuildingLevels();
-                    for (BuildingType type : BuildingType.values()) {
-                        levels.set(type, gameData.building(type).startLevel());
-                    }
-                    levels.set(BuildingType.WAREHOUSE, 5);
-                    int points = BuildRules.villagePoints(gameData, levels.toMap());
-                    Village village =
-                            villages.save(
-                                    new Village(
-                                            null,
-                                            null,
-                                            new Coordinates(baseX + dx, baseY + dy),
-                                            1000,
-                                            levels,
-                                            points,
-                                            clock.instant()));
-                    stacks.save(UnitStack.homeOf(village));
-                    return village.getId();
-                });
+        return transaction.execute(status -> {
+            BuildingLevels levels = new BuildingLevels();
+            for (BuildingType type : BuildingType.values()) {
+                levels.set(type, gameData.building(type).startLevel());
+            }
+            levels.set(BuildingType.WAREHOUSE, 5);
+            int points = BuildRules.villagePoints(gameData, levels.toMap());
+            Village village =
+                    villages.save(
+                            new Village(
+                                    null,
+                                    null,
+                                    new Coordinates(baseX + dx, baseY + dy),
+                                    1000,
+                                    levels,
+                                    points,
+                                    clock.instant()));
+            stacks.save(UnitStack.homeOf(village));
+            return village.getId();
+        });
     }
 
     /** Sets the village's own units at home (all other types 0). */
@@ -408,14 +406,13 @@ class NpcLearningFlowTest {
     }
 
     private void buildings(long villageId, Map<BuildingType, Integer> levels) {
-        levels.forEach(
-                (type, level) ->
-                        jdbc.sql(
-                                        "update village set b_%s = ? where id = ?"
-                                                .formatted(type.name().toLowerCase(Locale.ROOT)))
-                                .param(level)
-                                .param(villageId)
-                                .update());
+        levels.forEach((type, level) ->
+                jdbc.sql(
+                                "update village set b_%s = ? where id = ?"
+                                        .formatted(type.name().toLowerCase(Locale.ROOT)))
+                        .param(level)
+                        .param(villageId)
+                        .update());
     }
 
     private String firstRecruitOrder(long villageId) {

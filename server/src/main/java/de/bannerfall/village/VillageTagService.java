@@ -97,10 +97,9 @@ public class VillageTagService {
                         where t.player_id = :player
                         """)
                 .param("player", playerId)
-                .query(
-                        rs -> {
-                            tags.put(rs.getLong("village_id"), rs.getString("tag"));
-                        });
+                .query(rs -> {
+                    tags.put(rs.getLong("village_id"), rs.getString("tag"));
+                });
         return tags;
     }
 

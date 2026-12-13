@@ -220,23 +220,17 @@ class NpcHelpRulesTest {
 
     @Test
     void invalidNumbersStopTheStart() {
-        assertThatThrownBy(
-                        () ->
-                                new NpcHelpSettings(
-                                        0, 12, 12, 15, -5, -10, 24, 0.5, 100, 5000, 10, 25))
+        assertThatThrownBy(() ->
+                        new NpcHelpSettings(0, 12, 12, 15, -5, -10, 24, 0.5, 100, 5000, 10, 25))
                 .hasMessageContaining("per-day");
-        assertThatThrownBy(
-                        () ->
-                                new NpcHelpSettings(
-                                        3, 12, 12, 15, 5, -10, 24, 0.5, 100, 5000, 10, 25))
+        assertThatThrownBy(() ->
+                        new NpcHelpSettings(3, 12, 12, 15, 5, -10, 24, 0.5, 100, 5000, 10, 25))
                 .hasMessageContaining("declined");
         assertThatThrownBy(
                         () -> new NpcHelpSettings(3, 12, 12, 15, -5, -10, 24, 0.5, 100, 50, 10, 25))
                 .hasMessageContaining("min-defenders");
-        assertThatThrownBy(
-                        () ->
-                                new NpcHelpSettings(
-                                        3, 12, 12, 15, -5, -10, 24, 0.5, 100, 5000, 30, 25))
+        assertThatThrownBy(() ->
+                        new NpcHelpSettings(3, 12, 12, 15, -5, -10, 24, 0.5, 100, 5000, 30, 25))
                 .hasMessageContaining("warn-below");
     }
 }

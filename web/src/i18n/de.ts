@@ -258,6 +258,13 @@ export const de: Dictionary = {
     guildsTogetherHint:
       'In dieser Welt gibt es Gilden, und Gildenmitglieder starten nebeneinander: Gründe jetzt eine mit deinen Freunden oder warte auf eine Einladung.',
     toGuilds: 'Gilden öffnen',
+    soloHost:
+      'Du bist der Host dieser Solo-Welt: Eröffne sie, wenn du bereit bist. Dein Dorf, die NPC-Fürsten und dein Anfängerschutz starten in diesem Moment.',
+    openNow: 'Welt jetzt eröffnen',
+    explainerSolo:
+      'Dein Konto ist bereit. Bis die Welt öffnet, kannst du unten ihre Einstellungen lesen und sie auf der Admin-Seite ändern.',
+    guildsHintSolo:
+      'Gilden sind eingeschaltet: Sobald die Welt läuft, gründest du deine eigene Gilde, und Fürsten, deren Vertrauen du gewinnst, können ihr als Verbündete beitreten.',
     notice: {
       opensAt: (world: string, when: string) => `${world} öffnet ${when}.`,
       noTime: (world: string) => `${world} ist noch nicht eröffnet. Der Startzeitpunkt wird bekannt gegeben.`,
@@ -270,6 +277,7 @@ export const de: Dictionary = {
     back: 'Zurück',
     next: 'Weiter',
     finish: 'Einrichtung abschließen',
+    finishOpen: 'Abschließen und jetzt eröffnen',
     skip: 'Einrichtung überspringen',
     stepsLabel: 'Schritte',
     steps: {
@@ -415,6 +423,7 @@ export const de: Dictionary = {
     opensAt: 'Eröffnung',
     opensAtHint:
       'Jeder registrierte Spieler bekommt in diesem Moment ein Dorf. Leer lassen, um sie später festzulegen.',
+    opensAtHintSolo: 'Leer lassen, um die Welt gleich beim Abschließen der Einrichtung zu eröffnen.',
     summary: 'Zusammenfassung',
     change: 'Ändern',
     on: 'an',
@@ -583,10 +592,16 @@ export const de: Dictionary = {
     supportTitle: 'Unterstützung aus anderen Dörfern',
     toFirstVillage: 'Zu meinem Dorf',
   },
+  notBuilt: {
+    title: (building: string) => `${building}: noch nicht gebaut.`,
+    needs: (list: string) => `Benötigt ${list}.`,
+    ready: 'Du kannst das Gebäude jetzt bauen.',
+    build: 'Im Rathaus bauen',
+    see: 'Im Rathaus ansehen',
+  },
   warehouse: {
     title: 'Speicher',
-    back: 'Dorfübersicht',
-    holds: (level: string, capacity: string) => `${level} · fasst ${capacity} von jedem Rohstoff`,
+    holds: (capacity: string) => `Fasst ${capacity} von jedem Rohstoff`,
     fullTitle: 'Wann ist er voll?',
     fullIn: (time: string) => `Voll in ${time}`,
     fullAt: (when: string) => `um ${when}`,
@@ -601,9 +616,7 @@ export const de: Dictionary = {
   },
   smithy: {
     title: 'Schmiede',
-    back: 'Dorfübersicht',
-    notBuilt: 'In diesem Dorf gibt es noch keine Schmiede. Für die Erforschung wird sie gebraucht.',
-    toTownHall: 'Schmiede im Rathaus bauen',
+    notBuiltWhy: 'Für die Erforschung wird sie gebraucht.',
     levelsOff: 'Einheitenstufen sind in dieser Welt abgeschaltet: Jede Einheit hat ihre Grundwerte.',
     levelsOn:
       'Jede Einheit beginnt auf Stufe 1. Eine Erforschung hebt eine Einheit in allen deinen Dörfern um eine Stufe, und die besseren Werte zählen in jedem Kampf.',
@@ -672,7 +685,6 @@ export const de: Dictionary = {
 
   townHall: {
     title: 'Rathaus',
-    back: 'Dorfübersicht',
     buildingsTitle: 'Gebäude',
     lockedTitle: 'Noch nicht verfügbar',
     build: 'Bauen',
@@ -777,8 +789,7 @@ export const de: Dictionary = {
     title: 'Rekrutieren',
     buildingsLabel: 'Gebäude zum Rekrutieren',
     ordersInQueue: (count: number) => (count === 1 ? '1 Auftrag in der Schleife' : `${count} Aufträge in der Schleife`),
-    notBuilt: (building: string) => `${building}: noch nicht gebaut.`,
-    toTownHall: 'Im Rathaus bauen',
+    later: (buildings: string) => `Später: ${buildings}`,
     unitsTitle: (building: string) => `Einheiten (${building})`,
     atHome: (amount: string) => `${amount} im Dorf`,
     ofTotal: (total: string) => `(${total} gesamt)`,
@@ -1003,7 +1014,6 @@ export const de: Dictionary = {
   /** Banner und die Bannerhalle (M32a, 02-game-rules §21). */
   banners: {
     title: 'Bannerhalle',
-    back: 'Dorfübersicht',
     types: {
       HARVEST: 'Erntebanner',
       BUILDERS: 'Baumeisterbanner',
@@ -1044,9 +1054,7 @@ export const de: Dictionary = {
       RAM_STANDARD: (percent: string) => `Mauerschaden der Rammböcke, mit denen sie zieht, +${percent}`,
       SIEGE_STANDARD: (percent: string) => `Gebäudeschaden der Katapulte, mit denen sie zieht, +${percent}`,
     },
-    notBuilt: 'In diesem Dorf steht noch keine Bannerhalle. Ein Banner braucht sie, um hier zu wehen.',
-    toTownHall: 'Bannerhalle im Rathaus bauen',
-    hallLevel: (level: number, max: number) => `Bannerhalle, Stufe ${level} von ${max}`,
+    notBuiltWhy: 'Ein Banner braucht sie, um hier zu wehen.',
     hallExplain:
       'Die Halle bestimmt, was ein Banner hier wert ist: Es wirkt in seiner eigenen Stufe, höchstens aber in der Stufe der Halle. Jedes Banner wirkt immer nur in einem Dorf.',
     disabled: 'Banner sind in dieser Welt ausgeschaltet. Deine Banner bleiben dir erhalten, bewirken aber nichts.',
@@ -1234,7 +1242,7 @@ export const de: Dictionary = {
     owner: 'Besitzer',
     noOwner: 'niemand (Barbaren)',
     barbarianHint:
-      'Barbaren greifen nie an, bauen nicht und bilden keine Truppen aus, aber ihre Minen wachsen langsam von selbst – es lohnt sich, sie immer wieder zu plündern.',
+      'Barbaren greifen nie an, bauen nicht und bilden keine Truppen aus, aber ihre Minen wachsen langsam von selbst – es lohnt sich, sie immer wieder zu plündern. Viele haben einen kleinen Wall: Späh sie aus oder simuliere, bevor du mit wenigen Truppen angreifst.',
     youTag: 'du',
     npcTag: 'NPC-Fürst',
     keep: 'Bannerfeste',
@@ -1467,6 +1475,8 @@ export const de: Dictionary = {
       'Zahlen aus dem Bericht übernommen. Ein Spähbericht enthält kein Heer von dir, der Angreifer bleibt deshalb unverändert.',
     reportTakenPartly:
       'Von diesem Angriff ist niemand zurückgekehrt, der Bericht nennt deshalb die Zahlen des Verteidigers nicht.',
+    reportTakenBarbarian: (wall: number) =>
+      `Von diesem Angriff ist niemand zurückgekehrt, der Bericht zeigt deshalb nichts vom Dorf. Barbaren bilden keine Truppen aus, und ihr Wall hat Stufe 0 bis ${wall}: Der Simulator rechnet mit dem schlimmsten, Wall ${wall}.`,
     wall: 'Wallstufe',
     loyalty: 'Zustimmung des Dorfes',
     loyaltyHint: 'Zählt nur, wenn Adlige überleben.',
@@ -1554,8 +1564,7 @@ export const de: Dictionary = {
     title: 'Marktplatz',
     merchants: 'Händler',
     ofFree: (amount: string, total: string) => `${amount} von ${total}`,
-    noMarket: 'Dieses Dorf hat noch keinen Marktplatz, also auch keine Händler.',
-    toTownHall: 'Im Rathaus einen bauen',
+    notBuiltWhy: 'Die Händler wohnen im Marktplatz: Ohne ihn kann dieses Dorf nicht handeln.',
     tabs: {
       label: 'Bereiche des Marktes',
       send: 'Schicken',
@@ -1965,6 +1974,8 @@ export const de: Dictionary = {
     pickConversation: 'Wähle links ein Gespräch, oder öffne das Profil eines Spielers, um ihm zu schreiben.',
     openConversation: 'Geöffnetes Gespräch',
     explainer: 'Schreibe einem anderen Spieler. Nur ihr beide könnt es lesen.',
+    explainerSolo:
+      'Hier schreiben dir die NPC-Fürsten: Antworten auf Einladungen, Bitten um Hilfe, Dank. Nachrichten mit anderen Spielern stehen auch hier.',
     unreadBadge: (count: number) => (count === 1 ? '1 ungelesene Nachricht' : `${count} ungelesene Nachrichten`),
     inboxEmpty: 'Noch keine Nachrichten. Öffne das Profil eines Spielers, um ihm zu schreiben.',
     you: 'Du',
@@ -2032,6 +2043,8 @@ export const de: Dictionary = {
     title: 'Gilde',
     explainer:
       'Eine Gilde ist eine Gruppe von Spielern. Ihr Kürzel steht in eckigen Klammern vor ihren Namen in der Rangliste und auf der Karte. Gründe eine oder warte auf die Einladung eines Anführers.',
+    explainerSolo:
+      'Eine Gilde ist deine Seite in dieser Welt. Gründe eine: NPC-Fürsten, deren Vertrauen du gewinnst, können ihr als Verbündete beitreten; du lädst sie auf der Diplomatie-Seite ein.',
     disabled: 'Der Host hat Gilden in dieser Welt nicht eingeschaltet.',
     startTogether: 'Wer bei der Eröffnung in einer Gilde ist, startet neben ihr.',
     notInGuild: 'Du bist in keiner Gilde.',
@@ -2072,6 +2085,9 @@ export const de: Dictionary = {
       descriptionLabel: 'Beschreibung',
       descriptionHint: (left: number) => `Noch ${left} Zeichen`,
       inviteTitle: 'Einen Spieler einladen',
+      inviteTitleSolo: 'Einen anderen Spieler einladen',
+      inviteLords: 'NPC-Fürsten lädst du auf der Diplomatie-Seite ein.',
+      toDiplomacy: 'Diplomatie öffnen',
       inviteName: 'Spielername',
       invite: 'Einladen',
       pendingTitle: 'Offene Einladungen',
@@ -2210,6 +2226,7 @@ export const de: Dictionary = {
         goal === 'WALL' ? `Rohstoffe für den Wall in ${village}` : `Rohstoffe für einen Adligen in ${village}`,
       stripRegion: 'Bitte um Hilfe',
       stripLabel: (lord: string, need: string, left: string) => `${lord} bittet um ${need}. Noch ${left}. Bitte öffnen`,
+      asksForHelp: 'bittet um Hilfe',
       more: (count: number) => `+${count}`,
       moreLabel: (count: number) => (count === 1 ? 'und 1 weitere Bitte' : `und ${count} weitere Bitten`),
       title: (lord: string) => `${lord} bittet um Hilfe`,
@@ -2656,11 +2673,17 @@ export const de: Dictionary = {
     backToLogin: 'Anmelden',
     backToGame: 'Zurück zum Spiel',
   },
+  guide: {
+    link: 'So wird gespielt',
+    linkTitle: 'Die Anleitung auf bannerfall.de (öffnet in einem neuen Tab)',
+  },
   about: {
     link: 'Über Bannerfall und Danksagung',
     title: 'Über Bannerfall',
     intro:
       'Bannerfall ist ein Browser-Strategiespiel für eine kleine Gruppe von Freunden: Dörfer ausbauen, Truppen ausbilden, sich gegenseitig angreifen und unterstützen, Dörfer erobern, handeln und chatten. Computergesteuerte NPC-Fürsten und Barbarendörfer füllen die Welt, wenn nur wenige mitspielen.',
+    introSolo:
+      'Bannerfall ist ein Browser-Strategiespiel für eine kleine Gruppe von Freunden oder für dich allein: In einer Solo-Welt baust du Dörfer aus, bildest Truppen aus und eroberst gegen computergesteuerte NPC-Fürsten, gewinnst einige von ihnen als Verbündete und wächst über den Hof der rivalisierenden Fürsten hinaus. Die Welt schläft, solange du weg bist.',
     testersTitle: 'Danke',
     testers:
       'Ein großes Dankeschön an die Testspieler Anjum, David und Kai: Ihr habt von der ersten Welt an mitgespielt, Fehler gefunden und Bannerfall mit euren Ideen besser gemacht.',
@@ -3187,6 +3210,9 @@ export const de: Dictionary = {
     lessonTag: 'Gut zu wissen',
     showMe: 'Zeig’s mir',
     gotIt: 'Verstanden',
+    target: (coords: string) =>
+      `„Zeig’s mir“ öffnet das Barbarendorf bei ${coords}: Es hat keinen Wall, dort gewinnen 5 Speerkämpfer.`,
+    openGuide: 'Anleitung öffnen',
     moreLabel: 'Mehr zum Tutorial',
     skipStep: 'Diesen Schritt überspringen',
     skipLesson: 'Diesen Tipp überspringen',
@@ -3222,11 +3248,11 @@ export const de: Dictionary = {
       },
       MAP_BARBARIAN: {
         title: 'Ein Barbarendorf finden',
-        text: 'Barbarendörfer gehören niemandem und sind Freiwild, auch solange du geschützt bist. Öffne eines auf der Karte.',
+        text: 'Barbarendörfer gehören niemandem und sind Freiwild, auch solange du geschützt bist. Viele haben einen kleinen Wall, und 5 Speerkämpfer schlagen nur eines ohne. Öffne eines auf der Karte.',
       },
       ATTACK: {
         title: 'Den ersten Angriff schicken',
-        text: 'Schick einige Truppen gegen ein Dorf auf der Karte. Barbarendörfer sind das sichere erste Ziel, und die Truppen kommen mit Beute zurück.',
+        text: 'Schick deine Speerkämpfer gegen ein Barbarendorf ohne Wall: Dort gewinnen sie und kommen mit Beute zurück.',
       },
       REPORT: {
         title: 'Den Bericht lesen',
@@ -3248,6 +3274,14 @@ export const de: Dictionary = {
         title: 'Einer Gilde beitreten oder eine gründen',
         text: 'Gildenmitglieder haben einen eigenen Chat und stehen auf einer Seite.',
       },
+      TRUST: {
+        title: 'Das Vertrauen eines Fürsten gewinnen',
+        text: 'NPC-Fürsten merken sich, was du für sie tust. Folge einer Bitte um Hilfe oder schick einem Fürsten Rohstoffe vom Marktplatz (1.000 heben sein Vertrauen um 1). Die Diplomatie zeigt, wo du stehst.',
+      },
+      ALLY: {
+        title: 'Einen Verbündeten einladen',
+        text: 'Als Anführer deiner Gilde lädst du auf der Diplomatie-Seite einen Fürsten ein. Er antwortet in seiner nächsten Runde per Brief: Ja, wenn sein Vertrauen hoch genug ist, sonst frag später noch einmal.',
+      },
       LESSON_UNIT_LEVELS: {
         title: 'Einheitenstufen',
         text: 'In der Schmiede kannst du eine Einheit auf Stufe 2 und 3 bringen: etwas mehr Angriff und Verteidigung in allen deinen Dörfern.',
@@ -3263,6 +3297,24 @@ export const de: Dictionary = {
       LESSON_BANNER_HALL: {
         title: 'Banner',
         text: 'Banner fallen in Kämpfen, die du gewinnst: etwa jedes zehnte Mal gegen Spieler und Fürsten, selten gegen Barbaren. Hisse eines pro Dorf; die Stufe der Halle begrenzt seine Stärke; drei gleiche werden zu einem besseren.',
+      },
+      LESSON_WHAT_NOW: {
+        title: 'Wie geht es weiter?',
+        text: 'Du kennst jetzt die Grundlagen. Bau deine Dörfer aus, arbeite mit deiner Gilde zusammen und behalte die Rangliste im Blick. Die Anleitung auf bannerfall.de erklärt jeden Teil des Spiels.',
+      },
+    },
+    stepsSolo: {
+      MARKET: {
+        title: 'Marktplatz bauen',
+        text: 'Tausche Rohstoffe am Marktplatz und schick sie an deine anderen Dörfer oder an einen Fürsten. Er braucht einen Speicher auf Stufe 2.',
+      },
+      GUILD: {
+        title: 'Eine Gilde gründen',
+        text: 'Deine Gilde ist deine Seite: Fürsten, deren Vertrauen du gewinnst, können ihr als Verbündete beitreten.',
+      },
+      LESSON_WHAT_NOW: {
+        title: 'Wie geht es weiter?',
+        text: 'Du kennst jetzt die Grundlagen. Bau deine Dörfer aus, gewinne Fürsten als Verbündete und wachse über den Hof der rivalisierenden Fürsten hinaus, bevor die Welt endet. Die Anleitung auf bannerfall.de erklärt jeden Teil des Spiels.',
       },
     },
   },

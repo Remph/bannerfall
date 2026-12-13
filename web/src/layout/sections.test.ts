@@ -84,9 +84,9 @@ describe('navEntry: what a page lights in the navigation (1.5.1)', () => {
     expect(entry('/guild')).toBe('guild');
   });
 
-  it('lights the parent of a page without an entry, where its back link leads', () => {
-    expect(entry('/v/3/warehouse')).toBe('village');
-    expect(entry('/v/3/smithy')).toBe('village');
+  it('lights the section a page without an entry belongs to', () => {
+    expect(entry('/v/3/warehouse')).toBe('townHall');
+    expect(entry('/v/3/smithy')).toBe('townHall');
     expect(entry('/v/3/rally/simulator')).toBe('rallyPoint');
     expect(entry('/reports/12')).toBe('reports');
     expect(entry('/messages/4')).toBe('messages');

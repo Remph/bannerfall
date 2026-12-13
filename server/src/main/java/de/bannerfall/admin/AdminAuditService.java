@@ -68,12 +68,11 @@ public class AdminAuditService {
     public void recordAs(
             String actor, String action, String targetType, Long targetId, Map<String, ?> details) {
         Map<String, Object> clean = new LinkedHashMap<>();
-        details.forEach(
-                (key, value) -> {
-                    if (value != null) {
-                        clean.put(key, value);
-                    }
-                });
+        details.forEach((key, value) -> {
+            if (value != null) {
+                clean.put(key, value);
+            }
+        });
         actions.save(
                 new AdminAction(
                         clock.instant(),
@@ -126,16 +125,15 @@ public class AdminAuditService {
         return actions
                 .findAllByOrderByAtDescIdDesc(PageRequest.of(0, Math.clamp(limit, 1, MAX_LIMIT)))
                 .stream()
-                .map(
-                        a ->
-                                new AdminActionDto(
-                                        a.getId(),
-                                        a.getAt(),
-                                        a.getActor(),
-                                        a.getAction(),
-                                        a.getTargetType(),
-                                        a.getTargetId(),
-                                        MAPPER.readValue(a.getDetails(), DETAILS)))
+                .map(a ->
+                        new AdminActionDto(
+                                a.getId(),
+                                a.getAt(),
+                                a.getActor(),
+                                a.getAction(),
+                                a.getTargetType(),
+                                a.getTargetId(),
+                                MAPPER.readValue(a.getDetails(), DETAILS)))
                 .toList();
     }
 }

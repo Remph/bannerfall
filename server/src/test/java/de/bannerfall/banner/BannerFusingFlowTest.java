@@ -430,11 +430,10 @@ class BannerFusingFlowTest {
                         "select achievement, max(level) from player_achievement where player_id ="
                                 + " ? group by achievement")
                 .param(player.playerId)
-                .query(
-                        (rs, n) -> {
-                            levels.put(rs.getString(1), rs.getInt(2));
-                            return null;
-                        })
+                .query((rs, n) -> {
+                    levels.put(rs.getString(1), rs.getInt(2));
+                    return null;
+                })
                 .list();
         return levels;
     }

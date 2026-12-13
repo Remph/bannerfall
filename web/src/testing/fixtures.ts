@@ -812,7 +812,14 @@ export const pregameWorldSettings: AdminWorldSettings = adminSettingsFixture();
 export const tutorial: Tutorial = {
   enabled: true,
   active: true,
-  current: { key: 'WOODCUTTER', kind: 'STEP', index: 1, total: 11, refund: { wood: 63, clay: 75, iron: 50 } },
+  current: {
+    key: 'WOODCUTTER',
+    kind: 'STEP',
+    index: 1,
+    total: 11,
+    refund: { wood: 63, clay: 75, iron: 50 },
+    target: null,
+  },
   steps: [
     { key: 'WOODCUTTER', kind: 'STEP', status: 'OPEN' },
     { key: 'HEADQUARTERS', kind: 'STEP', status: 'UPCOMING' },

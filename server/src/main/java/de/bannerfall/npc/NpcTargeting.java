@@ -210,12 +210,11 @@ public final class NpcTargeting {
             return Estimate.NO;
         }
         Map<UnitType, Integer> scaled = new EnumMap<>(UnitType.class);
-        defenders.forEach(
-                (type, count) -> {
-                    if (count > 0) {
-                        scaled.put(type, (int) Math.ceil(count * margin));
-                    }
-                });
+        defenders.forEach((type, count) -> {
+            if (count > 0) {
+                scaled.put(type, (int) Math.ceil(count * margin));
+            }
+        });
         int wall = expected.wall();
         BuildingType target =
                 attackers.getOrDefault(UnitType.CATAPULT, 0) > 0 ? expected.catapultTarget() : null;
@@ -651,16 +650,15 @@ public final class NpcTargeting {
      */
     public static Map<UnitType, Integer> available(Map<UnitType, Integer> home, double homeGuard) {
         Map<UnitType, Integer> result = new EnumMap<>(UnitType.class);
-        home.forEach(
-                (type, count) -> {
-                    int guard =
-                            type == UnitType.SCOUT || type == UnitType.NOBLE
-                                    ? 0
-                                    : (int) Math.ceil(count * homeGuard);
-                    if (count - guard > 0) {
-                        result.put(type, count - guard);
-                    }
-                });
+        home.forEach((type, count) -> {
+            int guard =
+                    type == UnitType.SCOUT || type == UnitType.NOBLE
+                            ? 0
+                            : (int) Math.ceil(count * homeGuard);
+            if (count - guard > 0) {
+                result.put(type, count - guard);
+            }
+        });
         return result;
     }
 
@@ -687,13 +685,12 @@ public final class NpcTargeting {
     /** {@code a − b} per type, dropping what reaches 0. */
     public static Map<UnitType, Integer> minus(Map<UnitType, Integer> a, Map<UnitType, Integer> b) {
         Map<UnitType, Integer> result = new EnumMap<>(UnitType.class);
-        a.forEach(
-                (type, count) -> {
-                    int left = count - b.getOrDefault(type, 0);
-                    if (left > 0) {
-                        result.put(type, left);
-                    }
-                });
+        a.forEach((type, count) -> {
+            int left = count - b.getOrDefault(type, 0);
+            if (left > 0) {
+                result.put(type, left);
+            }
+        });
         return result;
     }
 }

@@ -196,11 +196,10 @@ public class AchievementService {
                         .param("player", playerId)
                         .param("foreman", FOREMAN_LEVEL)
                         .param("since", java.sql.Timestamp.from(player.getCreatedAt()))
-                        .query(
-                                (rs, row) ->
-                                        new boolean[] {
-                                            rs.getBoolean(1), rs.getBoolean(2), rs.getBoolean(3)
-                                        })
+                        .query((rs, row) ->
+                                new boolean[] {
+                                    rs.getBoolean(1), rs.getBoolean(2), rs.getBoolean(3)
+                                })
                         .single();
         if (found[0]) {
             insertLevel(playerId, Achievement.FOREMAN, 1);
@@ -385,12 +384,11 @@ public class AchievementService {
             return;
         }
         counters(player.getId())
-                .forEach(
-                        (achievement, value) -> {
-                            if (achievement.leveled() && catalog.levelFor(achievement, value) > 0) {
-                                reach(player, achievement, value);
-                            }
-                        });
+                .forEach((achievement, value) -> {
+                    if (achievement.leveled() && catalog.levelFor(achievement, value) > 0) {
+                        reach(player, achievement, value);
+                    }
+                });
     }
 
     /** At login: the state-based achievements (Veteran needs a visit to be noticed). */
@@ -427,19 +425,18 @@ public class AchievementService {
                         "select achievement, level, earned_at from player_achievement"
                                 + " where player_id = :player")
                 .param("player", player.getId())
-                .query(
-                        (rs, row) -> {
-                            Achievement a = achievementOf(rs.getString("achievement"));
-                            if (a != null) {
-                                int level = rs.getInt("level");
-                                int[] best = levels.computeIfAbsent(a, k -> new int[1]);
-                                if (level > best[0]) {
-                                    best[0] = level;
-                                    earnedAt.put(a, rs.getTimestamp("earned_at").toInstant());
-                                }
-                            }
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    Achievement a = achievementOf(rs.getString("achievement"));
+                    if (a != null) {
+                        int level = rs.getInt("level");
+                        int[] best = levels.computeIfAbsent(a, k -> new int[1]);
+                        if (level > best[0]) {
+                            best[0] = level;
+                            earnedAt.put(a, rs.getTimestamp("earned_at").toInstant());
+                        }
+                    }
+                    return null;
+                })
                 .list();
         Map<Achievement, Long> counters = counters(player.getId());
         List<AchievementDto> list = new ArrayList<>();
@@ -478,23 +475,22 @@ public class AchievementService {
                         "select achievement, level, earned_at from player_achievement"
                                 + " where player_id = :player")
                 .param("player", playerId)
-                .query(
-                        (rs, row) -> {
-                            Achievement a = achievementOf(rs.getString("achievement"));
-                            int level = rs.getInt("level");
-                            EarnedAchievementDto old = best.get(a);
-                            if (a != null && (old == null || level > old.level())) {
-                                best.put(
-                                        a,
-                                        new EarnedAchievementDto(
-                                                a.name(),
-                                                a.category().name(),
-                                                a.leveled(),
-                                                level,
-                                                rs.getTimestamp("earned_at").toInstant()));
-                            }
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    Achievement a = achievementOf(rs.getString("achievement"));
+                    int level = rs.getInt("level");
+                    EarnedAchievementDto old = best.get(a);
+                    if (a != null && (old == null || level > old.level())) {
+                        best.put(
+                                a,
+                                new EarnedAchievementDto(
+                                        a.name(),
+                                        a.category().name(),
+                                        a.leveled(),
+                                        level,
+                                        rs.getTimestamp("earned_at").toInstant()));
+                    }
+                    return null;
+                })
                 .list();
         List<EarnedAchievementDto> list = new ArrayList<>();
         for (Achievement a : Achievement.values()) {
@@ -560,14 +556,13 @@ public class AchievementService {
                         "select achievement, value from achievement_counter"
                                 + " where player_id = :player")
                 .param("player", playerId)
-                .query(
-                        (rs, row) -> {
-                            Achievement a = achievementOf(rs.getString("achievement"));
-                            if (a != null) {
-                                counters.put(a, rs.getLong("value"));
-                            }
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    Achievement a = achievementOf(rs.getString("achievement"));
+                    if (a != null) {
+                        counters.put(a, rs.getLong("value"));
+                    }
+                    return null;
+                })
                 .list();
         return counters;
     }

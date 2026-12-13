@@ -176,39 +176,38 @@ class NpcHelp {
      * attack has landed) ignored, or late when the human answered too late.
      */
     void review(long lordId, Instant now) {
-        tx.executeWithoutResult(
-                status -> {
-                    Request open = store.openOf(lordId).orElse(null);
-                    if (open == null) {
-                        return;
-                    }
-                    Request request = store.lock(open.id()).orElseThrow();
-                    if (request.state() != NpcHelpState.OPEN) {
-                        return; // answered meanwhile
-                    }
-                    Village village = villages.findById(request.villageId()).orElse(null);
-                    boolean owns =
-                            village != null
-                                    && village.getPlayer() != null
-                                    && village.getPlayer().getId() == lordId;
-                    if (!owns || !allies(lordId, request.playerId())) {
-                        end(request, NpcHelpState.CANCELLED, village, now);
-                        return;
-                    }
-                    boolean attackUnderWay =
-                            request.kind() == NpcHelpKind.SUPPORT
-                                    && attackOnTheWay(request.attackId(), request.villageId());
-                    if (now.isBefore(request.deadline())) {
-                        if (request.kind() == NpcHelpKind.SUPPORT && !attackUnderWay) {
-                            end(request, NpcHelpState.CANCELLED, village, now); // turned back
-                        }
-                        return;
-                    }
-                    if (attackUnderWay) {
-                        return; // not landed yet (the event worker is behind): next round
-                    }
-                    end(request, NpcHelpRules.atDeadline(tried(request)), village, now);
-                });
+        tx.executeWithoutResult(status -> {
+            Request open = store.openOf(lordId).orElse(null);
+            if (open == null) {
+                return;
+            }
+            Request request = store.lock(open.id()).orElseThrow();
+            if (request.state() != NpcHelpState.OPEN) {
+                return; // answered meanwhile
+            }
+            Village village = villages.findById(request.villageId()).orElse(null);
+            boolean owns =
+                    village != null
+                            && village.getPlayer() != null
+                            && village.getPlayer().getId() == lordId;
+            if (!owns || !allies(lordId, request.playerId())) {
+                end(request, NpcHelpState.CANCELLED, village, now);
+                return;
+            }
+            boolean attackUnderWay =
+                    request.kind() == NpcHelpKind.SUPPORT
+                            && attackOnTheWay(request.attackId(), request.villageId());
+            if (now.isBefore(request.deadline())) {
+                if (request.kind() == NpcHelpKind.SUPPORT && !attackUnderWay) {
+                    end(request, NpcHelpState.CANCELLED, village, now); // turned back
+                }
+                return;
+            }
+            if (attackUnderWay) {
+                return; // not landed yet (the event worker is behind): next round
+            }
+            end(request, NpcHelpRules.atDeadline(tried(request)), village, now);
+        });
     }
 
     /** Ends a request with its trust and tells the human's client. */
@@ -518,14 +517,13 @@ class NpcHelp {
      */
     void thank(NpcTurn.View view, Instant now) {
         List<Long> due =
-                tx.execute(
-                        status ->
-                                jdbc.sql(
-                                                "select id from npc_help_request where lord_id ="
-                                                        + " :lord and thanks_due order by id")
-                                        .param("lord", view.lordId())
-                                        .query(Long.class)
-                                        .list());
+                tx.execute(status ->
+                        jdbc.sql(
+                                        "select id from npc_help_request where lord_id ="
+                                                + " :lord and thanks_due order by id")
+                                .param("lord", view.lordId())
+                                .query(Long.class)
+                                .list());
         for (long id : due) {
             tx.executeWithoutResult(status -> thankFor(view, id, now));
         }
@@ -580,10 +578,8 @@ class NpcHelp {
                 view.villages().values().stream()
                         .filter(v -> Objects.equals(v.playerId(), view.lordId()))
                         .sorted(
-                                Comparator.comparingDouble(
-                                                (MapVillage v) ->
-                                                        v.coordinates()
-                                                                .distanceTo(receiver.coordinates()))
+                                Comparator.comparingDouble((MapVillage v) ->
+                                                v.coordinates().distanceTo(receiver.coordinates()))
                                         .thenComparingLong(MapVillage::id))
                         .limit(orderSettings.candidates())
                         .map(MapVillage::id)
@@ -816,12 +812,11 @@ class NpcHelp {
         if (seen != null && seen.units() != null && !seen.units().isEmpty()) {
             Map<UnitType, Integer> army = new EnumMap<>(UnitType.class);
             seen.units()
-                    .forEach(
-                            (type, count) -> {
-                                if (type != UnitType.SCOUT && count > 0) {
-                                    army.put(type, count);
-                                }
-                            });
+                    .forEach((type, count) -> {
+                        if (type != UnitType.SCOUT && count > 0) {
+                            army.put(type, count);
+                        }
+                    });
             if (army.isEmpty()
                     || !NpcHelpRules.cannotHold(gameData, army, standing, wall, margin)) {
                 return 0;
@@ -843,15 +838,13 @@ class NpcHelp {
         double speed = view.world().speed();
         Map.Entry<Long, NpcMemory.Shortage> held =
                 memory.shortages.entrySet().stream()
-                        .filter(
-                                e ->
-                                        NpcHelpRules.shortageHeld(
-                                                e.getValue().since(), now, speed, settings))
+                        .filter(e ->
+                                NpcHelpRules.shortageHeld(
+                                        e.getValue().since(), now, speed, settings))
                         .filter(e -> e.getValue().missing().total() > 0)
                         .min(
-                                Comparator.comparing(
-                                                (Map.Entry<Long, NpcMemory.Shortage> e) ->
-                                                        e.getValue().since())
+                                Comparator.comparing((Map.Entry<Long, NpcMemory.Shortage> e) ->
+                                                e.getValue().since())
                                         .thenComparing(Map.Entry::getKey))
                         .orElse(null);
         if (held == null) {

@@ -117,12 +117,11 @@ class StorageFullCheck implements GameEventHandler {
             }
         }
         // switched off, no device left, or the village changed hands: start afresh next time
-        reported.forEach(
-                (villageId, playerId) -> {
-                    if (!playerId.equals(watched.get(villageId))) {
-                        forget(villageId);
-                    }
-                });
+        reported.forEach((villageId, playerId) -> {
+            if (!playerId.equals(watched.get(villageId))) {
+                forget(villageId);
+            }
+        });
     }
 
     /** The resources at the warehouse limit at {@code t}. */
@@ -173,10 +172,9 @@ class StorageFullCheck implements GameEventHandler {
     private Map<Long, Long> reported() {
         Map<Long, Long> result = new HashMap<>();
         jdbc.sql("select village_id, player_id from storage_full_push")
-                .query(
-                        rs -> {
-                            result.put(rs.getLong("village_id"), rs.getLong("player_id"));
-                        });
+                .query(rs -> {
+                    result.put(rs.getLong("village_id"), rs.getLong("player_id"));
+                });
         return result;
     }
 

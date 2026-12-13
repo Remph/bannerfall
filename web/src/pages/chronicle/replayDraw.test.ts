@@ -79,12 +79,12 @@ describe('the replay map (2.1 I1)', () => {
     expect(rings()).toBeGreaterThan(0);
   });
 
-  it('keeps every other side away from the own red', () => {
+  it('keeps every other side away from the own yellow', () => {
     for (let id = 1; id <= 60; id++) {
       for (const theme of ['light', 'dark'] as const) {
         const color = sideColor({ kind: 'GUILD', id, name: 'G', tag: 'G', npc: false, mine: false }, colors, theme);
         const hue = Number(/hsl\((\d+)/.exec(color)?.[1]);
-        expect(Math.abs(((hue - 6 + 540) % 360) - 180)).toBeGreaterThanOrEqual(32);
+        expect(Math.abs(((hue - 45 + 540) % 360) - 180)).toBeGreaterThanOrEqual(32);
       }
     }
   });

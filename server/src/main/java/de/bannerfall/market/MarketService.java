@@ -219,14 +219,11 @@ public class MarketService {
                         .orElseThrow(() -> new NotFoundException(ErrorCode.VILLAGE_NOT_FOUND));
         var world = worldService.settings();
         return offers.findOpenOffersOfOthers(playerId).stream()
-                .map(
-                        offer -> {
-                            double distance =
-                                    Travel.distance(
-                                            from.coordinates(), offer.getVillage().coordinates());
-                            return OfferDto.of(
-                                    offer, distance, Merchants.travelSeconds(distance, world));
-                        })
+                .map(offer -> {
+                    double distance =
+                            Travel.distance(from.coordinates(), offer.getVillage().coordinates());
+                    return OfferDto.of(offer, distance, Merchants.travelSeconds(distance, world));
+                })
                 .sorted(
                         Comparator.comparingDouble(OfferDto::distance)
                                 .thenComparingLong(OfferDto::id))

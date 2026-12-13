@@ -337,19 +337,18 @@ abstract class NpcSimulationTest {
                                 + " bo.village_id join player p on p.id = v.player_id where p.npc"
                                 + " and bo.id > ? order by bo.id")
                 .param(state[0])
-                .query(
-                        (rs, row) -> {
-                            state[0] = Math.max(state[0], rs.getLong("id"));
-                            Instant at = rs.getTimestamp("created_at").toInstant();
-                            if (NpcPlanning.inQuietWindow(
-                                    at,
-                                    difficulty.buildQuietFromTime(),
-                                    difficulty.buildQuietToTime(),
-                                    BERLIN)) {
-                                state[1]++;
-                            }
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    state[0] = Math.max(state[0], rs.getLong("id"));
+                    Instant at = rs.getTimestamp("created_at").toInstant();
+                    if (NpcPlanning.inQuietWindow(
+                            at,
+                            difficulty.buildQuietFromTime(),
+                            difficulty.buildQuietToTime(),
+                            BERLIN)) {
+                        state[1]++;
+                    }
+                    return null;
+                })
                 .list();
     }
 
@@ -375,25 +374,20 @@ abstract class NpcSimulationTest {
                                 + " m.kind = 'ATTACK' and o.npc and not h.npc and m.id > ? order by"
                                 + " m.id")
                 .param(last[0])
-                .query(
-                        (rs, row) -> {
-                            last[0] = Math.max(last[0], rs.getLong("id"));
-                            Instant at = rs.getTimestamp("depart_at").toInstant();
-                            String train =
-                                    rs.getLong("source_village_id")
-                                            + "/"
-                                            + rs.getLong("target_village_id")
-                                            + "/"
-                                            + at;
-                            if (trains.add(train)) {
-                                sends.add(
-                                        new Send(
-                                                rs.getLong("owner_player_id"),
-                                                rs.getLong("human"),
-                                                at));
-                            }
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    last[0] = Math.max(last[0], rs.getLong("id"));
+                    Instant at = rs.getTimestamp("depart_at").toInstant();
+                    String train =
+                            rs.getLong("source_village_id")
+                                    + "/"
+                                    + rs.getLong("target_village_id")
+                                    + "/"
+                                    + at;
+                    if (trains.add(train)) {
+                        sends.add(new Send(rs.getLong("owner_player_id"), rs.getLong("human"), at));
+                    }
+                    return null;
+                })
                 .list();
     }
 
@@ -433,34 +427,28 @@ abstract class NpcSimulationTest {
                                 + " v.b_woodcutter, v.b_clay_pit, v.b_iron_mine, v.b_warehouse,"
                                 + " p.production_factor from village v join player p on p.id ="
                                 + " v.player_id where p.npc")
-                .query(
-                        (rs, row) -> {
-                            long lord = rs.getLong("player_id");
-                            double factor = rs.getDouble("production_factor");
-                            Instant from = rs.getTimestamp("resources_updated_at").toInstant();
-                            double capacity = Storage.warehouseCapacity(rs.getInt("b_warehouse"));
-                            String[] stock = {"wood", "clay", "iron"};
-                            String[] mine = {"b_woodcutter", "b_clay_pit", "b_iron_mine"};
-                            double[] own = byLord.computeIfAbsent(lord, k -> new double[2]);
-                            for (int i = 0; i < 3; i++) {
-                                double perHour =
-                                        Production.perHour(rs.getInt(mine[i]), SPEED, factor);
-                                double now0 =
-                                        Production.advance(
-                                                rs.getDouble(stock[i]),
-                                                perHour,
-                                                capacity,
-                                                from,
-                                                now);
-                                own[1] += perHour * hours;
-                                total[1] += perHour * hours;
-                                if (now0 >= capacity) {
-                                    own[0] += perHour * hours;
-                                    total[0] += perHour * hours;
-                                }
-                            }
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    long lord = rs.getLong("player_id");
+                    double factor = rs.getDouble("production_factor");
+                    Instant from = rs.getTimestamp("resources_updated_at").toInstant();
+                    double capacity = Storage.warehouseCapacity(rs.getInt("b_warehouse"));
+                    String[] stock = {"wood", "clay", "iron"};
+                    String[] mine = {"b_woodcutter", "b_clay_pit", "b_iron_mine"};
+                    double[] own = byLord.computeIfAbsent(lord, k -> new double[2]);
+                    for (int i = 0; i < 3; i++) {
+                        double perHour = Production.perHour(rs.getInt(mine[i]), SPEED, factor);
+                        double now0 =
+                                Production.advance(
+                                        rs.getDouble(stock[i]), perHour, capacity, from, now);
+                        own[1] += perHour * hours;
+                        total[1] += perHour * hours;
+                        if (now0 >= capacity) {
+                            own[0] += perHour * hours;
+                            total[0] += perHour * hours;
+                        }
+                    }
+                    return null;
+                })
                 .list();
     }
 
@@ -515,31 +503,28 @@ abstract class NpcSimulationTest {
                                 + ") as pop from unit_stack s join village v on v.id ="
                                 + " s.home_village_id where v.player_id is not null group by"
                                 + " v.player_id")
-                .query(
-                        (rs, row) -> {
-                            army.merge(rs.getLong("pid"), rs.getInt("pop"), Integer::sum);
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    army.merge(rs.getLong("pid"), rs.getInt("pop"), Integer::sum);
+                    return null;
+                })
                 .list();
         jdbc.sql(
                         "select owner_player_id as pid, sum("
                                 + popExpr
                                 + ") as pop from movement s group by owner_player_id")
-                .query(
-                        (rs, row) -> {
-                            army.merge(rs.getLong("pid"), rs.getInt("pop"), Integer::sum);
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    army.merge(rs.getLong("pid"), rs.getInt("pop"), Integer::sum);
+                    return null;
+                })
                 .list();
         Map<Long, Integer> rounds = new HashMap<>();
         jdbc.sql(
                         "select ref_id, count(*) as n from game_event where kind = 'NPC_THINK' and"
                                 + " status = 'DONE' group by ref_id")
-                .query(
-                        (rs, row) -> {
-                            rounds.put(rs.getLong("ref_id"), rs.getInt("n"));
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    rounds.put(rs.getLong("ref_id"), rs.getInt("n"));
+                    return null;
+                })
                 .list();
         Map<Long, long[]> battles = new HashMap<>(); // attacks, won, lost, scouts, loot, conq, lost
         Map<Long, Double> firstConquest = new HashMap<>();
@@ -560,28 +545,26 @@ abstract class NpcSimulationTest {
                           min(happened_at) filter (where kind = 'CONQUEST') as first
                         from report group by player_id
                         """)
-                .query(
-                        (rs, row) -> {
-                            battles.put(
-                                    rs.getLong("player_id"),
-                                    new long[] {
-                                        rs.getLong("attacks"),
-                                        rs.getLong("won"),
-                                        rs.getLong("lost"),
-                                        rs.getLong("scouts"),
-                                        rs.getLong("loot"),
-                                        rs.getLong("conquests"),
-                                        rs.getLong("lostv")
-                                    });
-                            Timestamp first = rs.getTimestamp("first");
-                            if (first != null) {
-                                firstConquest.put(
-                                        rs.getLong("player_id"),
-                                        Duration.between(start, first.toInstant()).toMinutes()
-                                                / 1440.0);
-                            }
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    battles.put(
+                            rs.getLong("player_id"),
+                            new long[] {
+                                rs.getLong("attacks"),
+                                rs.getLong("won"),
+                                rs.getLong("lost"),
+                                rs.getLong("scouts"),
+                                rs.getLong("loot"),
+                                rs.getLong("conquests"),
+                                rs.getLong("lostv")
+                            });
+                    Timestamp first = rs.getTimestamp("first");
+                    if (first != null) {
+                        firstConquest.put(
+                                rs.getLong("player_id"),
+                                Duration.between(start, first.toInstant()).toMinutes() / 1440.0);
+                    }
+                    return null;
+                })
                 .list();
         Map<Long, Long> warnsByLord = new HashMap<>();
         long warnsTotal = 0;
@@ -603,37 +586,35 @@ abstract class NpcSimulationTest {
                         "select p.id, p.name, p.points, p.village_count, b.personality, b.template"
                                 + " from player p join npc_brain b on b.player_id = p.id"
                                 + " order by p.id")
-                .query(
-                        (rs, row) -> {
-                            long id = rs.getLong("id");
-                            long[] b = battles.getOrDefault(id, new long[7]);
-                            double[] w = wasteByLord.getOrDefault(id, new double[2]);
-                            rows.add(
-                                    new LordRow(
-                                            id,
-                                            rs.getString("name"),
-                                            NpcPersonality.valueOf(rs.getString("personality")),
-                                            rs.getString("template"),
-                                            rs.getInt("points"),
-                                            rs.getInt("village_count"),
-                                            army.getOrDefault(id, 0),
-                                            (int) b[0],
-                                            (int) b[1],
-                                            (int) b[2],
-                                            (int) b[3],
-                                            b[4],
-                                            (int) b[5],
-                                            (int) b[6],
-                                            academyDay.get(id),
-                                            firstConquest.get(id),
-                                            rounds.getOrDefault(id, 0),
-                                            warnsByLord.getOrDefault(id, 0L),
-                                            w[1] == 0 ? 0 : 100.0 * w[0] / w[1],
-                                            w[1],
-                                            pointsByDay.getOrDefault(
-                                                    id, new int[CHECKPOINTS.length])));
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    long id = rs.getLong("id");
+                    long[] b = battles.getOrDefault(id, new long[7]);
+                    double[] w = wasteByLord.getOrDefault(id, new double[2]);
+                    rows.add(
+                            new LordRow(
+                                    id,
+                                    rs.getString("name"),
+                                    NpcPersonality.valueOf(rs.getString("personality")),
+                                    rs.getString("template"),
+                                    rs.getInt("points"),
+                                    rs.getInt("village_count"),
+                                    army.getOrDefault(id, 0),
+                                    (int) b[0],
+                                    (int) b[1],
+                                    (int) b[2],
+                                    (int) b[3],
+                                    b[4],
+                                    (int) b[5],
+                                    (int) b[6],
+                                    academyDay.get(id),
+                                    firstConquest.get(id),
+                                    rounds.getOrDefault(id, 0),
+                                    warnsByLord.getOrDefault(id, 0L),
+                                    w[1] == 0 ? 0 : 100.0 * w[0] / w[1],
+                                    w[1],
+                                    pointsByDay.getOrDefault(id, new int[CHECKPOINTS.length])));
+                    return null;
+                })
                 .list();
 
         // what the humans went through
@@ -743,45 +724,39 @@ abstract class NpcSimulationTest {
                                 + " player p on p.id = r.player_id where r.kind = 'CONQUEST' and"
                                 + " r.payload->'village'->>'playerId' is not null order by"
                                 + " r.happened_at, r.id")
-                .query(
-                        (rs, row) -> {
-                            Timestamp since = rs.getTimestamp("held_since");
-                            playerConquests.add(
-                                    String.format(
+                .query((rs, row) -> {
+                    Timestamp since = rs.getTimestamp("held_since");
+                    playerConquests.add(
+                            String.format(
+                                            Locale.ROOT,
+                                            "day %.1f: %s took a village of %s",
+                                            Duration.between(
+                                                                    start,
+                                                                    rs.getTimestamp("happened_at")
+                                                                            .toInstant())
+                                                            .toMinutes()
+                                                    / 1440.0,
+                                            rs.getString("winner"),
+                                            rs.getString("loser"))
+                                    + (since == null
+                                            ? ""
+                                            : String.format(
                                                     Locale.ROOT,
-                                                    "day %.1f: %s took a village of %s",
-                                                    Duration.between(
-                                                                            start,
-                                                                            rs.getTimestamp(
-                                                                                            "happened_at")
-                                                                                    .toInstant())
+                                                    " (conquered by them on day %.1f)",
+                                                    Duration.between(start, since.toInstant())
                                                                     .toMinutes()
-                                                            / 1440.0,
-                                                    rs.getString("winner"),
-                                                    rs.getString("loser"))
-                                            + (since == null
-                                                    ? ""
-                                                    : String.format(
-                                                            Locale.ROOT,
-                                                            " (conquered by them on day %.1f)",
-                                                            Duration.between(
-                                                                                    start,
-                                                                                    since
-                                                                                            .toInstant())
-                                                                            .toMinutes()
-                                                                    / 1440.0)));
-                            return null;
-                        })
+                                                            / 1440.0)));
+                    return null;
+                })
                 .list();
         Map<String, Integer> events = new java.util.TreeMap<>();
         jdbc.sql(
                         "select kind, count(*) as n from game_event where status = 'DONE' group by"
                                 + " kind")
-                .query(
-                        (rs, row) -> {
-                            events.put(rs.getString("kind"), rs.getInt("n"));
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    events.put(rs.getString("kind"), rs.getInt("n"));
+                    return null;
+                })
                 .list();
         int braked = 0;
         for (long id : lordIds) {
@@ -840,20 +815,19 @@ abstract class NpcSimulationTest {
                         from player p left join banner b on b.owner_id = p.id
                         where p.npc group by p.id, p.name order by p.id
                         """)
-                .query(
-                        (rs, row) ->
-                                lines.add(
-                                        String.format(
-                                                Locale.ROOT,
-                                                "  %-20s banners I/II/III %d/%d/%d, standards %d,"
-                                                        + " equipped %d, paladin level %d",
-                                                rs.getString("name"),
-                                                rs.getInt("b1"),
-                                                rs.getInt("b2"),
-                                                rs.getInt("b3"),
-                                                rs.getInt("std"),
-                                                rs.getInt("up"),
-                                                rs.getInt("paladin"))))
+                .query((rs, row) ->
+                        lines.add(
+                                String.format(
+                                        Locale.ROOT,
+                                        "  %-20s banners I/II/III %d/%d/%d, standards %d,"
+                                                + " equipped %d, paladin level %d",
+                                        rs.getString("name"),
+                                        rs.getInt("b1"),
+                                        rs.getInt("b2"),
+                                        rs.getInt("b3"),
+                                        rs.getInt("std"),
+                                        rs.getInt("up"),
+                                        rs.getInt("paladin"))))
                 .list();
         Map<String, Integer> kinds = new java.util.TreeMap<>();
         jdbc.sql(
@@ -871,11 +845,10 @@ abstract class NpcSimulationTest {
                           and (f.npc or t.npc)
                         group by k
                         """)
-                .query(
-                        (rs, row) -> {
-                            kinds.put(rs.getString("k"), rs.getInt("n"));
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    kinds.put(rs.getString("k"), rs.getInt("n"));
+                    return null;
+                })
                 .list();
         lines.add("  banner log of lords: " + kinds);
         return lines;
@@ -1207,14 +1180,12 @@ abstract class NpcSimulationTest {
         while (next[0] < CHECKPOINTS.length && day >= CHECKPOINTS[next[0]]) {
             int index = next[0]++;
             jdbc.sql("select id, points from player where npc")
-                    .query(
-                            (rs, row) -> {
-                                byLord.computeIfAbsent(
-                                                        rs.getLong("id"),
-                                                        k -> new int[CHECKPOINTS.length])[index] =
-                                        rs.getInt("points");
-                                return null;
-                            })
+                    .query((rs, row) -> {
+                        byLord.computeIfAbsent(rs.getLong("id"), k -> new int[CHECKPOINTS.length])[
+                                        index] =
+                                rs.getInt("points");
+                        return null;
+                    })
                     .list();
         }
     }
@@ -1362,40 +1333,39 @@ abstract class NpcSimulationTest {
                                 + " from player p left join village v on v.player_id = p.id left"
                                 + " join unit_stack u on u.home_village_id = v.id where p.npc group"
                                 + " by p.id, p.name order by p.id")
-                .query(
-                        (rs, row) -> {
-                            long archer = columns.contains("u_archer") ? rs.getLong("u_archer") : 0;
-                            long mounted =
-                                    columns.contains("u_mounted_archer")
-                                            ? rs.getLong("u_mounted_archer")
-                                            : 0;
-                            archerTotals[3]++;
-                            archerTotals[0] += archer;
-                            archerTotals[1] += mounted;
-                            if (archer + mounted > 0) {
-                                archerTotals[2]++;
-                            }
-                            StringBuilder units = new StringBuilder();
-                            for (String column : columns) {
-                                if (rs.getLong(column) > 0) {
-                                    units.append(
-                                            String.format(
-                                                    Locale.ROOT,
-                                                    "%s %d, ",
-                                                    column.substring(2).toLowerCase(Locale.ROOT),
-                                                    rs.getLong(column)));
-                                }
-                            }
-                            out.append(
+                .query((rs, row) -> {
+                    long archer = columns.contains("u_archer") ? rs.getLong("u_archer") : 0;
+                    long mounted =
+                            columns.contains("u_mounted_archer")
+                                    ? rs.getLong("u_mounted_archer")
+                                    : 0;
+                    archerTotals[3]++;
+                    archerTotals[0] += archer;
+                    archerTotals[1] += mounted;
+                    if (archer + mounted > 0) {
+                        archerTotals[2]++;
+                    }
+                    StringBuilder units = new StringBuilder();
+                    for (String column : columns) {
+                        if (rs.getLong(column) > 0) {
+                            units.append(
                                     String.format(
                                             Locale.ROOT,
-                                            "  %-20s %s%n",
-                                            rs.getString("name"),
-                                            units.isEmpty()
-                                                    ? "none"
-                                                    : units.substring(0, units.length() - 2)));
-                            return null;
-                        })
+                                            "%s %d, ",
+                                            column.substring(2).toLowerCase(Locale.ROOT),
+                                            rs.getLong(column)));
+                        }
+                    }
+                    out.append(
+                            String.format(
+                                    Locale.ROOT,
+                                    "  %-20s %s%n",
+                                    rs.getString("name"),
+                                    units.isEmpty()
+                                            ? "none"
+                                            : units.substring(0, units.length() - 2)));
+                    return null;
+                })
                 .list();
         out.append(
                 String.format(
@@ -1447,15 +1417,11 @@ abstract class NpcSimulationTest {
                             .query()
                             .listOfRows()) {
                 StringBuilder levels = new StringBuilder();
-                village.forEach(
-                        (key, value) -> {
-                            if (key.startsWith("b_") && ((Number) value).intValue() > 0) {
-                                levels.append(key.substring(2))
-                                        .append(' ')
-                                        .append(value)
-                                        .append(", ");
-                            }
-                        });
+                village.forEach((key, value) -> {
+                    if (key.startsWith("b_") && ((Number) value).intValue() > 0) {
+                        levels.append(key.substring(2)).append(' ').append(value).append(", ");
+                    }
+                });
                 out.append(
                         String.format(
                                 Locale.ROOT,
@@ -1574,16 +1540,15 @@ abstract class NpcSimulationTest {
                             + " m.guild_id = g.id join player p on p.id = m.player_id cross join"
                             + " (select min(created_at) as started_at from player) w group by g.id"
                             + " order by g.id")
-                .query(
-                        (rs, n) ->
-                                out.append(
-                                        String.format(
-                                                Locale.ROOT,
-                                                "guild %s [%s] %d points: %s (joined)%n",
-                                                rs.getString("name"),
-                                                rs.getString("tag"),
-                                                rs.getLong("points"),
-                                                rs.getString("members"))))
+                .query((rs, n) ->
+                        out.append(
+                                String.format(
+                                        Locale.ROOT,
+                                        "guild %s [%s] %d points: %s (joined)%n",
+                                        rs.getString("name"),
+                                        rs.getString("tag"),
+                                        rs.getLong("points"),
+                                        rs.getString("members"))))
                 .list();
         return out.toString();
     }

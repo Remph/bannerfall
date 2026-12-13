@@ -245,14 +245,12 @@ public final class Combat {
      */
     static Map<UnitType, Integer> copyUnits(Map<UnitType, Integer> units) {
         var copy = new EnumMap<UnitType, Integer>(UnitType.class);
-        units.forEach(
-                (type, count) -> {
-                    if (count < 0) {
-                        throw new IllegalArgumentException(
-                                "negative count for " + type + ": " + count);
-                    }
-                    putIfPositive(copy, type, count);
-                });
+        units.forEach((type, count) -> {
+            if (count < 0) {
+                throw new IllegalArgumentException("negative count for " + type + ": " + count);
+            }
+            putIfPositive(copy, type, count);
+        });
         return Collections.unmodifiableMap(copy);
     }
 }

@@ -320,13 +320,12 @@ public class SimulatorService {
         Map<UnitType, Integer> defenders = input.defenderStacks().get(0);
         Map<UnitType, Integer> defenderLosses = result.defenderLosses().get(0);
         var defenderSurvivors = new EnumMap<UnitType, Integer>(UnitType.class);
-        defenders.forEach(
-                (type, count) -> {
-                    int left = count - defenderLosses.getOrDefault(type, 0);
-                    if (left > 0) {
-                        defenderSurvivors.put(type, left);
-                    }
-                });
+        defenders.forEach((type, count) -> {
+            int left = count - defenderLosses.getOrDefault(type, 0);
+            if (left > 0) {
+                defenderSurvivors.put(type, left);
+            }
+        });
         BuildingType target = input.catapultTarget();
         BattleResult.Scouting scouting = result.scouting();
         return new SimulationDto.Scenario(
@@ -392,21 +391,18 @@ public class SimulatorService {
         UnitLevels all = new UnitLevels(levels);
         return levelsOn
                 ? all
-                : all.only(
-                        type ->
-                                ResearchRules.building(gameData.unit(type))
-                                        == BuildingType.BANNER_HALL);
+                : all.only(type ->
+                        ResearchRules.building(gameData.unit(type)) == BuildingType.BANNER_HALL);
     }
 
     /** The counts above 0 only, in the canonical order. */
     private static Map<UnitType, Integer> units(Map<UnitType, Integer> counts) {
         var result = new EnumMap<UnitType, Integer>(UnitType.class);
-        counts.forEach(
-                (type, count) -> {
-                    if (count > 0) {
-                        result.put(type, count);
-                    }
-                });
+        counts.forEach((type, count) -> {
+            if (count > 0) {
+                result.put(type, count);
+            }
+        });
         return result;
     }
 

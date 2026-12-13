@@ -722,14 +722,12 @@ class NpcAlliesFlowTest {
         long lord = lord(NpcPersonality.DEFENSIVE);
         TestPlayer human = human(3, 0);
         setTrust(lord, human.playerId, 60);
-        transaction.executeWithoutResult(
-                status ->
-                        reports.create(
-                                ReportKind.CONQUEST,
-                                clock.instant(),
-                                new ConquestReport(
-                                        ref(villageOf(lord)), ref(human.villageId), "Taken"),
-                                human.playerId));
+        transaction.executeWithoutResult(status ->
+                reports.create(
+                        ReportKind.CONQUEST,
+                        clock.instant(),
+                        new ConquestReport(ref(villageOf(lord)), ref(human.villageId), "Taken"),
+                        human.playerId));
 
         assertThat(shownTrust(lord, human.playerId)).isEqualTo(-100);
         assertThat(trust.row(lord, human.playerId).orElseThrow().changes().getFirst())
@@ -785,12 +783,11 @@ class NpcAlliesFlowTest {
         assertThat(sent.toPlayer(human.playerId))
                 .filteredOn(json -> json.contains("COURT_CHANGED"))
                 .singleElement()
-                .satisfies(
-                        json ->
-                                assertThat(json)
-                                        .contains("\"key\":\"BEAR\"")
-                                        .contains("\"numeral\":\"II\"")
-                                        .contains("\"key\":\"RAVEN\""));
+                .satisfies(json ->
+                        assertThat(json)
+                                .contains("\"key\":\"BEAR\"")
+                                .contains("\"numeral\":\"II\"")
+                                .contains("\"key\":\"RAVEN\""));
     }
 
     @Test
@@ -819,11 +816,10 @@ class NpcAlliesFlowTest {
         assertThat(sent.toPlayer(human.playerId))
                 .filteredOn(json -> json.contains("VICTORY_CLOCK"))
                 .last()
-                .satisfies(
-                        json ->
-                                assertThat(json)
-                                        .contains("\"id\":" + ravens)
-                                        .contains("\"court\":{\"key\":\"RAVEN\""));
+                .satisfies(json ->
+                        assertThat(json)
+                                .contains("\"id\":" + ravens)
+                                .contains("\"court\":{\"key\":\"RAVEN\""));
     }
 
     @Test
@@ -979,29 +975,27 @@ class NpcAlliesFlowTest {
     }
 
     private void grudge(long lord, long target, Instant until) {
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    draft.grudges.put(target, new NpcMemory.Grudge(until, 0, false, 0));
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            draft.grudges.put(target, new NpcMemory.Grudge(until, 0, false, 0));
+            brain.setMemory(draft.build());
+        });
     }
 
     private void delivered(TestPlayer human, long lord, int amount) {
         int each = amount / 3;
         ResourceAmounts resources = new ResourceAmounts(each, each, amount - 2 * each);
-        transaction.executeWithoutResult(
-                status ->
-                        reports.create(
-                                ReportKind.TRADE_ARRIVED,
-                                clock.instant(),
-                                new TradeReport(
-                                        ref(human.villageId),
-                                        ref(villageOf(lord)),
-                                        resources,
-                                        ResourceAmounts.ZERO),
-                                lord));
+        transaction.executeWithoutResult(status ->
+                reports.create(
+                        ReportKind.TRADE_ARRIVED,
+                        clock.instant(),
+                        new TradeReport(
+                                ref(human.villageId),
+                                ref(villageOf(lord)),
+                                resources,
+                                ResourceAmounts.ZERO),
+                        lord));
     }
 
     private VillageRefDto ref(long villageId) {
@@ -1079,27 +1073,26 @@ class NpcAlliesFlowTest {
     }
 
     private void addVillage(long playerId, int dx, int dy) {
-        transaction.executeWithoutResult(
-                status -> {
-                    Player player = players.findById(playerId).orElseThrow();
-                    var levels = new BuildingLevels();
-                    for (BuildingType type : BuildingType.values()) {
-                        levels.set(type, gameData.building(type).startLevel());
-                    }
-                    int points = BuildRules.villagePoints(gameData, levels.toMap());
-                    Village village =
-                            villages.save(
-                                    new Village(
-                                            player,
-                                            "Extra",
-                                            new Coordinates(baseX + dx, baseY + dy),
-                                            500,
-                                            levels,
-                                            points,
-                                            clock.instant()));
-                    stacks.save(UnitStack.homeOf(village));
-                    player.addVillage(points);
-                });
+        transaction.executeWithoutResult(status -> {
+            Player player = players.findById(playerId).orElseThrow();
+            var levels = new BuildingLevels();
+            for (BuildingType type : BuildingType.values()) {
+                levels.set(type, gameData.building(type).startLevel());
+            }
+            int points = BuildRules.villagePoints(gameData, levels.toMap());
+            Village village =
+                    villages.save(
+                            new Village(
+                                    player,
+                                    "Extra",
+                                    new Coordinates(baseX + dx, baseY + dy),
+                                    500,
+                                    levels,
+                                    points,
+                                    clock.instant()));
+            stacks.save(UnitStack.homeOf(village));
+            player.addVillage(points);
+        });
     }
 
     private void lordPoints(long lord, int points) {
@@ -1121,14 +1114,13 @@ class NpcAlliesFlowTest {
     }
 
     private void supportStack(long homeId, long locationId, Map<UnitType, Integer> units) {
-        transaction.executeWithoutResult(
-                status -> {
-                    UnitStack stack =
-                            new UnitStack(
-                                    villages.findById(homeId).orElseThrow(),
-                                    villages.findById(locationId).orElseThrow());
-                    units.forEach(stack.getUnits()::set);
-                    stacks.save(stack);
-                });
+        transaction.executeWithoutResult(status -> {
+            UnitStack stack =
+                    new UnitStack(
+                            villages.findById(homeId).orElseThrow(),
+                            villages.findById(locationId).orElseThrow());
+            units.forEach(stack.getUnits()::set);
+            stacks.save(stack);
+        });
     }
 }

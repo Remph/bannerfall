@@ -207,18 +207,17 @@ public class AdminCli implements Callable<Integer> {
         commandLine.setOut(out);
         commandLine.setErr(err);
         commandLine.setCaseInsensitiveEnumValuesAllowed(true);
-        commandLine.setExecutionExceptionHandler(
-                (e, cmd, parsed) -> {
-                    if (e instanceof CliException) {
-                        err.println(e.getMessage());
-                        return EXIT_REFUSED;
-                    }
-                    if (e instanceof UsageException) {
-                        err.println(e.getMessage());
-                        return EXIT_USAGE;
-                    }
-                    throw e;
-                });
+        commandLine.setExecutionExceptionHandler((e, cmd, parsed) -> {
+            if (e instanceof CliException) {
+                err.println(e.getMessage());
+                return EXIT_REFUSED;
+            }
+            if (e instanceof UsageException) {
+                err.println(e.getMessage());
+                return EXIT_USAGE;
+            }
+            throw e;
+        });
         int code = commandLine.execute(args);
         out.flush();
         err.flush();
@@ -390,12 +389,11 @@ public class AdminCli implements Callable<Integer> {
             StringBuilder kinds = new StringBuilder();
             a.path("counts")
                     .properties()
-                    .forEach(
-                            e ->
-                                    kinds.append(kinds.isEmpty() ? "" : ", ")
-                                            .append(e.getKey())
-                                            .append(' ')
-                                            .append(e.getValue().asLong()));
+                    .forEach(e ->
+                            kinds.append(kinds.isEmpty() ? "" : ", ")
+                                    .append(e.getKey())
+                                    .append(' ')
+                                    .append(e.getValue().asLong()));
             table.row(
                     Json.show(a, "name"),
                     a.path("total").asLong(),
@@ -566,13 +564,12 @@ public class AdminCli implements Callable<Integer> {
         }
         Deque<String> last = new ArrayDeque<>(lines);
         try (Stream<String> stream = Files.lines(file, StandardCharsets.UTF_8)) {
-            stream.forEach(
-                    line -> {
-                        if (last.size() == lines) {
-                            last.removeFirst();
-                        }
-                        last.addLast(line);
-                    });
+            stream.forEach(line -> {
+                if (last.size() == lines) {
+                    last.removeFirst();
+                }
+                last.addLast(line);
+            });
         } catch (IOException e) {
             throw new CliException("Can't read " + file + ": " + e.getMessage());
         }

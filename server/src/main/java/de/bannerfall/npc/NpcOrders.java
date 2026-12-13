@@ -233,13 +233,11 @@ class NpcOrders {
     }
 
     private void hold(Order order, Instant now) {
-        tx.executeWithoutResult(
-                status -> {
-                    requireUnchanged(order);
-                    store.save(
-                            order.answered(NpcOrderState.ACTIVE, LordLetter.Kind.ORDER_HOLD, now));
-                    letter(order, LordLetter.order(LordLetter.Kind.ORDER_HOLD, ref(order)));
-                });
+        tx.executeWithoutResult(status -> {
+            requireUnchanged(order);
+            store.save(order.answered(NpcOrderState.ACTIVE, LordLetter.Kind.ORDER_HOLD, now));
+            letter(order, LordLetter.order(LordLetter.Kind.ORDER_HOLD, ref(order)));
+        });
     }
 
     // ---- attack ----
@@ -268,14 +266,13 @@ class NpcOrders {
         }
         // what the lord knows of the target and its caps hold for every one of its villages
         Boolean seenAndAllowed =
-                tx.execute(
-                        status -> {
-                            NpcTurn first = turn(view, unlocked(candidates.getFirst()), now);
-                            if (warfare.usableIntel(first, target) == null) {
-                                return null;
-                            }
-                            return NpcWarfare.capsAllow(first, target, 1);
-                        });
+                tx.execute(status -> {
+                    NpcTurn first = turn(view, unlocked(candidates.getFirst()), now);
+                    if (warfare.usableIntel(first, target) == null) {
+                        return null;
+                    }
+                    return NpcWarfare.capsAllow(first, target, 1);
+                });
         if (seenAndAllowed == null) {
             scoutFirst(order, view, target, candidates, now);
             return;
@@ -417,10 +414,8 @@ class NpcOrders {
             Order order, NpcTurn.View view, MapVillage target, List<Long> candidates, Instant now) {
         boolean underWay =
                 Boolean.TRUE.equals(
-                        tx.execute(
-                                status ->
-                                        world.ownAttackTargets(view.lordId())
-                                                .contains(target.id())));
+                        tx.execute(status ->
+                                world.ownAttackTargets(view.lordId()).contains(target.id())));
         if (underWay) {
             return;
         }
@@ -533,10 +528,8 @@ class NpcOrders {
         for (long villageId : candidates(view, target)) {
             boolean sent =
                     Boolean.TRUE.equals(
-                            tx.execute(
-                                    status ->
-                                            supportFrom(
-                                                    order, view, target, villageId, share, now)));
+                            tx.execute(status ->
+                                    supportFrom(order, view, target, villageId, share, now)));
             if (sent) {
                 return;
             }
@@ -681,9 +674,8 @@ class NpcOrders {
         return view.villages().values().stream()
                 .filter(v -> Objects.equals(v.playerId(), view.lordId()) && v.id() != target.id())
                 .sorted(
-                        Comparator.comparingDouble(
-                                        (MapVillage v) ->
-                                                v.coordinates().distanceTo(target.coordinates()))
+                        Comparator.comparingDouble((MapVillage v) ->
+                                        v.coordinates().distanceTo(target.coordinates()))
                                 .thenComparingLong(MapVillage::id))
                 .limit(settings.candidates())
                 .map(MapVillage::id)
@@ -736,10 +728,9 @@ class NpcOrders {
     private boolean threatened(NpcTurn turn) {
         double maxHaste = defence.maxHaste(turn);
         return turn.view.incoming().stream()
-                .anyMatch(
-                        a ->
-                                a.targetVillageId() == turn.villageId()
-                                        && NpcDefence.isThreat(turn, a, maxHaste));
+                .anyMatch(a ->
+                        a.targetVillageId() == turn.villageId()
+                                && NpcDefence.isThreat(turn, a, maxHaste));
     }
 
     private void refuse(Order order, LordLetter.Kind kind, Instant now) {
@@ -783,12 +774,11 @@ class NpcOrders {
 
     /** Drops an order that can't be carried out, unless the human changed it meanwhile. */
     private void dropIfUnchanged(Order order) {
-        tx.executeWithoutResult(
-                status -> {
-                    if (store.lockUnchanged(order)) {
-                        store.delete(order.lordId());
-                    }
-                });
+        tx.executeWithoutResult(status -> {
+            if (store.lockUnchanged(order)) {
+                store.delete(order.lordId());
+            }
+        });
     }
 
     private VillageRefDto ref(Order order) {

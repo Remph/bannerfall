@@ -119,12 +119,10 @@ class NpcSimulationOrdersTest extends NpcSimulationTest {
                 .update();
         guild = guildService.create(commander, "Bannerbund", "BB").guild().id();
         for (long lord : nearestLords(commander, 4)) {
-            tx.executeWithoutResult(
-                    status -> {
-                        trust.change(
-                                lord, commander, SEEDED_TRUST, TrustReason.SUPPORT, "-", start);
-                        guildService.inviteLord(commander, lord);
-                    });
+            tx.executeWithoutResult(status -> {
+                trust.change(lord, commander, SEEDED_TRUST, TrustReason.SUPPORT, "-", start);
+                guildService.inviteLord(commander, lord);
+            });
             distrusted = lord; // the farthest of the four
         }
         nextOrder = start.plus(Duration.ofHours(1)); // after the lords answered the invitations
@@ -160,27 +158,14 @@ class NpcSimulationOrdersTest extends NpcSimulationTest {
             for (long lord : allies) {
                 if (lord == distrusted) {
                     // its trust stays at 10: no to every order, but it doesn't leave
-                    tx.executeWithoutResult(
-                            status -> {
-                                double value = trust.trust(lord, commander, now);
-                                trust.change(
-                                        lord,
-                                        commander,
-                                        LOW_TRUST - value,
-                                        TrustReason.SUPPORT,
-                                        "-",
-                                        now);
-                            });
+                    tx.executeWithoutResult(status -> {
+                        double value = trust.trust(lord, commander, now);
+                        trust.change(
+                                lord, commander, LOW_TRUST - value, TrustReason.SUPPORT, "-", now);
+                    });
                 } else {
-                    tx.executeWithoutResult(
-                            status ->
-                                    trust.change(
-                                            lord,
-                                            commander,
-                                            SUPPORT,
-                                            TrustReason.SUPPORT,
-                                            "-",
-                                            now));
+                    tx.executeWithoutResult(status ->
+                            trust.change(lord, commander, SUPPORT, TrustReason.SUPPORT, "-", now));
                 }
             }
         }
@@ -248,15 +233,14 @@ class NpcSimulationOrdersTest extends NpcSimulationTest {
                             .query((rs, n) -> new Coordinates(rs.getInt("x"), rs.getInt("y")))
                             .single();
             Map<UnitType, Integer> army = Map.of(UnitType.RAM, 2, UnitType.AXEMAN, 60);
-            army.forEach(
-                    (type, count) ->
-                            jdbc.sql(
-                                            "update unit_stack set u_%s = greatest(u_%s, ?) where home_village_id = ? and location_village_id = ?"
-                                                    .formatted(
-                                                            type.name().toLowerCase(Locale.ROOT),
-                                                            type.name().toLowerCase(Locale.ROOT)))
-                                    .params(count, home, home)
-                                    .update());
+            army.forEach((type, count) ->
+                    jdbc.sql(
+                                    "update unit_stack set u_%s = greatest(u_%s, ?) where home_village_id = ? and location_village_id = ?"
+                                            .formatted(
+                                                    type.name().toLowerCase(Locale.ROOT),
+                                                    type.name().toLowerCase(Locale.ROOT)))
+                            .params(count, home, home)
+                            .update());
             SendAttempt attempt =
                     commands.trySend(
                             home,
@@ -307,16 +291,15 @@ class NpcSimulationOrdersTest extends NpcSimulationTest {
                                 from village v where v.player_id = ? order by v.id
                                 """)
                         .params(Timestamp.from(now), lord)
-                        .query(
-                                (rs, row) ->
-                                        "m"
-                                                + rs.getInt(1)
-                                                + "/o"
-                                                + rs.getInt(2)
-                                                + "/r"
-                                                + rs.getInt(3)
-                                                + "/"
-                                                + rs.getLong(4))
+                        .query((rs, row) ->
+                                "m"
+                                        + rs.getInt(1)
+                                        + "/o"
+                                        + rs.getInt(2)
+                                        + "/r"
+                                        + rs.getInt(3)
+                                        + "/"
+                                        + rs.getLong(4))
                         .list();
         noSurplus.add(now + " " + lord + ": " + String.join(" ", villages));
         if (noSurplus.size() > NO_SURPLUS_SAMPLES) {
@@ -473,16 +456,11 @@ class NpcSimulationOrdersTest extends NpcSimulationTest {
             total.put(type, units);
         }
         order.army()
-                .forEach(
-                        (type, count) -> {
-                            if (count > Math.ceil(share * total.getOrDefault(type, 0)) + 1) {
-                                broken.add(
-                                        "an ordered army above its share: "
-                                                + order
-                                                + " of "
-                                                + total);
-                            }
-                        });
+                .forEach((type, count) -> {
+                    if (count > Math.ceil(share * total.getOrDefault(type, 0)) + 1) {
+                        broken.add("an ordered army above its share: " + order + " of " + total);
+                    }
+                });
     }
 
     /** While a hold stands, its lord sends nothing to that village. */

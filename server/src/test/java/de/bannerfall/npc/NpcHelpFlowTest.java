@@ -289,13 +289,12 @@ class NpcHelpFlowTest {
         assertThat(requests(lord)).isZero();
 
         // without intel the lord only fears an attacker with more points than itself
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    draft.intel.remove(enemy.villageId);
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            draft.intel.remove(enemy.villageId);
+            brain.setMemory(draft.build());
+        });
         units(villageOf(lord), Map.of(UnitType.SPEARMAN, 10));
         jdbc.sql("update player set points = 1 where id = ?").param(enemy.playerId).update();
         jdbc.sql("update player set points = 500 where id = ?").param(lord).update();
@@ -725,21 +724,20 @@ class NpcHelpFlowTest {
 
         round(lord); // the shortage starts
         assertThat(requests(lord)).isZero();
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    NpcMemory.Shortage shortage = draft.shortages.get(village);
-                    assertThat(shortage).isNotNull();
-                    assertThat(shortage.goal()).isEqualTo("WALL:1");
-                    draft.shortages.put(
-                            village,
-                            new NpcMemory.Shortage(
-                                    shortage.goal(),
-                                    clock.instant().minus(Duration.ofHours(13)),
-                                    shortage.missing()));
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            NpcMemory.Shortage shortage = draft.shortages.get(village);
+            assertThat(shortage).isNotNull();
+            assertThat(shortage.goal()).isEqualTo("WALL:1");
+            draft.shortages.put(
+                    village,
+                    new NpcMemory.Shortage(
+                            shortage.goal(),
+                            clock.instant().minus(Duration.ofHours(13)),
+                            shortage.missing()));
+            brain.setMemory(draft.build());
+        });
         round(lord);
 
         assertThat(requestState(lord)).isEqualTo("OPEN");
@@ -869,31 +867,29 @@ class NpcHelpFlowTest {
 
     private Instant attack(TestPlayer from, long villageId, Map<UnitType, Integer> units) {
         Village to = villages.findById(villageId).orElseThrow();
-        return transaction.execute(
-                status ->
-                        commands.send(
-                                        from.villageId,
-                                        from.playerId,
-                                        new CommandRequest(
-                                                CommandKind.ATTACK,
-                                                new Coordinates(to.getX(), to.getY()),
-                                                units,
-                                                null))
-                                .arriveAt());
+        return transaction.execute(status ->
+                commands.send(
+                                from.villageId,
+                                from.playerId,
+                                new CommandRequest(
+                                        CommandKind.ATTACK,
+                                        new Coordinates(to.getX(), to.getY()),
+                                        units,
+                                        null))
+                        .arriveAt());
     }
 
     private void support(TestPlayer human, long villageId, Map<UnitType, Integer> units) {
         Village to = villages.findById(villageId).orElseThrow();
-        transaction.executeWithoutResult(
-                status ->
-                        commands.send(
-                                human.villageId,
-                                human.playerId,
-                                new CommandRequest(
-                                        CommandKind.SUPPORT,
-                                        new Coordinates(to.getX(), to.getY()),
-                                        units,
-                                        null)));
+        transaction.executeWithoutResult(status ->
+                commands.send(
+                        human.villageId,
+                        human.playerId,
+                        new CommandRequest(
+                                CommandKind.SUPPORT,
+                                new Coordinates(to.getX(), to.getY()),
+                                units,
+                                null)));
     }
 
     /** Every step of the BALANCED template before its wall stands; no stock. */
@@ -948,15 +944,14 @@ class NpcHelpFlowTest {
     }
 
     private int trustOf(long lord, TestPlayer human) {
-        return transaction.execute(
-                status ->
-                        NpcTrustRules.shown(
-                                jdbc.sql(
-                                                "select trust from npc_trust where lord_id = ? and"
-                                                        + " player_id = ?")
-                                        .params(lord, human.playerId)
-                                        .query(Double.class)
-                                        .single()));
+        return transaction.execute(status ->
+                NpcTrustRules.shown(
+                        jdbc.sql(
+                                        "select trust from npc_trust where lord_id = ? and"
+                                                + " player_id = ?")
+                                .params(lord, human.playerId)
+                                .query(Double.class)
+                                .single()));
     }
 
     private String changes(long lord, TestPlayer human) {
@@ -981,42 +976,40 @@ class NpcHelpFlowTest {
     /** The human's attack on the target, sent now; its arrival. */
     private Instant humanAttack(TestPlayer human, TestPlayer target) {
         Village to = villages.findById(target.villageId).orElseThrow();
-        return transaction.execute(
-                status ->
-                        commands.send(
-                                        human.villageId,
-                                        human.playerId,
-                                        new CommandRequest(
-                                                CommandKind.ATTACK,
-                                                new Coordinates(to.getX(), to.getY()),
-                                                Map.of(UnitType.AXEMAN, 50),
-                                                null))
-                                .arriveAt());
+        return transaction.execute(status ->
+                commands.send(
+                                human.villageId,
+                                human.playerId,
+                                new CommandRequest(
+                                        CommandKind.ATTACK,
+                                        new Coordinates(to.getX(), to.getY()),
+                                        Map.of(UnitType.AXEMAN, 50),
+                                        null))
+                        .arriveAt());
     }
 
     /** The lord saw the target a minute ago with these defenders, wall 0. */
     private void seen(long lord, TestPlayer target, Map<UnitType, Integer> defenders) {
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    draft.intel.put(
-                            target.villageId,
-                            new NpcMemory.Intel(
-                                    clock.instant().minusSeconds(60),
-                                    target.playerId,
-                                    defenders,
-                                    0,
-                                    Map.of(),
-                                    null,
-                                    null,
-                                    false,
-                                    null,
-                                    0,
-                                    null,
-                                    null));
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            draft.intel.put(
+                    target.villageId,
+                    new NpcMemory.Intel(
+                            clock.instant().minusSeconds(60),
+                            target.playerId,
+                            defenders,
+                            0,
+                            Map.of(),
+                            null,
+                            null,
+                            false,
+                            null,
+                            0,
+                            null,
+                            null));
+            brain.setMemory(draft.build());
+        });
     }
 
     private String orderState(long lord) {

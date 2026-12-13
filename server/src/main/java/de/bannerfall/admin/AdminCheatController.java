@@ -39,28 +39,26 @@ class AdminCheatController {
 
     @PostMapping("/resources")
     void addResources(@PathVariable long villageId, @Valid @RequestBody AddResourcesRequest body) {
-        audit.inTransaction(
-                () -> {
-                    cheats.addResources(
-                            CheatTarget.any(villageId),
-                            new ResourceAmounts(body.wood(), body.clay(), body.iron()));
-                    audit.record(
-                            "CHEAT_RESOURCES",
-                            "village",
-                            villageId,
-                            Map.of("wood", body.wood(), "clay", body.clay(), "iron", body.iron()));
-                });
+        audit.inTransaction(() -> {
+            cheats.addResources(
+                    CheatTarget.any(villageId),
+                    new ResourceAmounts(body.wood(), body.clay(), body.iron()));
+            audit.record(
+                    "CHEAT_RESOURCES",
+                    "village",
+                    villageId,
+                    Map.of("wood", body.wood(), "clay", body.clay(), "iron", body.iron()));
+        });
     }
 
     @PostMapping("/units")
     void addUnits(@PathVariable long villageId, @Valid @RequestBody AddUnitsRequest body) {
-        audit.inTransaction(
-                () -> {
-                    cheats.addUnits(CheatTarget.any(villageId), body.units());
-                    Map<String, Integer> units = new TreeMap<>();
-                    body.units().forEach((unit, count) -> units.put(unit.name(), count));
-                    audit.record("CHEAT_UNITS", "village", villageId, units);
-                });
+        audit.inTransaction(() -> {
+            cheats.addUnits(CheatTarget.any(villageId), body.units());
+            Map<String, Integer> units = new TreeMap<>();
+            body.units().forEach((unit, count) -> units.put(unit.name(), count));
+            audit.record("CHEAT_UNITS", "village", villageId, units);
+        });
     }
 
     /**

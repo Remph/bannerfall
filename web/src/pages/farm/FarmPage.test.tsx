@@ -62,7 +62,7 @@ describe('FarmPage', () => {
 
   it('shows the village’s targets with "Send all", a row per target and the count', () => {
     open();
-    expect(screen.getByRole('heading', { level: 1, name: 'Farm list' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Raid list' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: `Targets of ${village.name}` })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Send all/ })).toBeTruthy();
     // one row per target, in the list's order

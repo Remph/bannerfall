@@ -121,11 +121,10 @@ class ChatTest {
     @Test
     void aRolledBackMessageDoesNotCountForTheRateLimit() {
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        tx -> {
-                            chatService.send(player.playerId, "never sent");
-                            tx.setRollbackOnly();
-                        });
+                .executeWithoutResult(tx -> {
+                    chatService.send(player.playerId, "never sent");
+                    tx.setRollbackOnly();
+                });
         chatService.send(player.playerId, "now");
     }
 

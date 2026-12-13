@@ -1059,3 +1059,22 @@
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+/* the tutorial's map step on a phone (newcomer review 2026-12): floats at the bottom of the map until
+   a village is picked, like the map's other tools on their own surface */
+.mapHint {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* a PC whose panel floats on the map: the hint keeps a readable width at the map's corner */
+@media (min-width: 1024px) {
+  .mapHint {
+    right: auto;
+    max-width: 26rem;
+  }
+}

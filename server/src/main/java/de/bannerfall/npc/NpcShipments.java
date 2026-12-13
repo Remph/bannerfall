@@ -113,10 +113,9 @@ class NpcShipments {
         for (Village village : villages.findByPlayerIdOrderByIdAsc(lordId)) {
             if (village.getId() != turn.villageId()
                     && turn.view.incoming().stream()
-                            .noneMatch(
-                                    a ->
-                                            a.targetVillageId() == village.getId()
-                                                    && NpcDefence.isThreat(turn, a, maxHaste))
+                            .noneMatch(a ->
+                                    a.targetVillageId() == village.getId()
+                                            && NpcDefence.isThreat(turn, a, maxHaste))
                     && stillBuilds(village, turn)) {
                 receivers.add(village);
             }

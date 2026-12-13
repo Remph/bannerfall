@@ -57,18 +57,17 @@ public class RankingService {
                         : players.findStatRankingPage(by.stat().name(), size, offset);
         List<RankingEntryDto> entries =
                 rows.stream()
-                        .map(
-                                row ->
-                                        new RankingEntryDto(
-                                                row.getRank(),
-                                                row.getPlayerId(),
-                                                row.getName(),
-                                                row.getNpc(),
-                                                row.getPoints(),
-                                                row.getVillageCount(),
-                                                row.getValue(),
-                                                row.getGuildId(),
-                                                row.getGuildTag()))
+                        .map(row ->
+                                new RankingEntryDto(
+                                        row.getRank(),
+                                        row.getPlayerId(),
+                                        row.getName(),
+                                        row.getNpc(),
+                                        row.getPoints(),
+                                        row.getVillageCount(),
+                                        row.getValue(),
+                                        row.getGuildId(),
+                                        row.getGuildTag()))
                         .toList();
         return new RankingPageDto(page, size, players.countRanked(), entries);
     }
@@ -119,13 +118,11 @@ public class RankingService {
         }
         return accounts.findById(player.getAccountId())
                 .filter(account -> accountServer.issuer().equals(account.getExternalIssuer()))
-                .map(
-                        account ->
-                                accountServer.issuer()
-                                        + "/career/"
-                                        + UriUtils.encodePathSegment(
-                                                account.getExternalSubject(),
-                                                StandardCharsets.UTF_8))
+                .map(account ->
+                        accountServer.issuer()
+                                + "/career/"
+                                + UriUtils.encodePathSegment(
+                                        account.getExternalSubject(), StandardCharsets.UTF_8))
                 .orElse(null);
     }
 }

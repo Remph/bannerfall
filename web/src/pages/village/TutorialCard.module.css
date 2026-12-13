@@ -26,3 +26,10 @@
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
+
+/* the closing card's link to the guide (newcomer review 2026-12): a quiet button that leaves the game */
+.guide {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

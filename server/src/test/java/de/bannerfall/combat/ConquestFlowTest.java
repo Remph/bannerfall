@@ -184,11 +184,10 @@ class ConquestFlowTest {
         // told live
         List<String> toDefender = sent.toPlayer(defender.playerId);
         assertThat(toDefender.subList(messagesBefore, toDefender.size()))
-                .anySatisfy(
-                        json ->
-                                assertThat(json)
-                                        .contains("\"type\":\"VILLAGE_LOST\"")
-                                        .contains("\"villageId\":" + defender.villageId))
+                .anySatisfy(json ->
+                        assertThat(json)
+                                .contains("\"type\":\"VILLAGE_LOST\"")
+                                .contains("\"villageId\":" + defender.villageId))
                 .noneSatisfy(json -> assertThat(json).contains("VILLAGE_UPDATED"));
         assertThat(sent.toPlayer(attacker.playerId))
                 .anySatisfy(json -> assertThat(json).contains("\"type\":\"VILLAGE_CONQUERED\""));
@@ -806,18 +805,17 @@ class ConquestFlowTest {
     /** Puts the units at home first (on top of what is there), then sends them. */
     private Instant attack(TestPlayer from, Coordinates target, String unitsJson) throws Exception {
         Map<String, Integer> units = JsonPath.read(unitsJson, "$");
-        units.forEach(
-                (type, count) ->
-                        jdbc.sql(
-                                        "update unit_stack set "
-                                                + column(UnitType.valueOf(type))
-                                                + " = greatest("
-                                                + column(UnitType.valueOf(type))
-                                                + ", ?)"
-                                                + " where home_village_id = ?"
-                                                + " and location_village_id = ?")
-                                .params(count, from.villageId, from.villageId)
-                                .update());
+        units.forEach((type, count) ->
+                jdbc.sql(
+                                "update unit_stack set "
+                                        + column(UnitType.valueOf(type))
+                                        + " = greatest("
+                                        + column(UnitType.valueOf(type))
+                                        + ", ?)"
+                                        + " where home_village_id = ?"
+                                        + " and location_village_id = ?")
+                        .params(count, from.villageId, from.villageId)
+                        .update());
         String sent =
                 body(from.command("ATTACK", target, unitsJson).andExpect(status().isCreated()));
         return instant(sent, "$.arriveAt");

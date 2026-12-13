@@ -15,10 +15,10 @@ import org.springframework.stereotype.Component;
  * account server's logout tokens) has its own bucket of {@code …external-limit.per-minute} (default
  * 20): each of them makes a session or asks the account server.
  *
- * <p>The address is the real client's: {@code server.forward-headers-strategy: native} takes it
- * from Caddy's {@code X-Forwarded-For}. Players behind one router share it, which these numbers
- * allow for. An IPv6 address counts by its /64 network ({@link ClientNetwork}): per full address a
- * client with an IPv6 connection would have no limit at all (security review of 1.7).
+ * <p>The address is the real client's: {@code server.request.header.forwarded.strategy: web-server}
+ * takes it from Caddy's {@code X-Forwarded-For}. Players behind one router share it, which these
+ * numbers allow for. An IPv6 address counts by its /64 network ({@link ClientNetwork}): per full
+ * address a client with an IPv6 connection would have no limit at all (security review of 1.7).
  */
 @Component
 public class AuthAddressLimiter {

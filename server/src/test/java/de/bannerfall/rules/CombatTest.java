@@ -79,21 +79,19 @@ class CombatTest {
         @Test
         void bonusesOutsideTheirRangeAreRejected() {
             var levels = List.of(UnitLevels.NONE);
-            assertThatThrownBy(
-                            () ->
-                                    BattleInput.attack(axemen)
-                                            .defenders(spearmen)
-                                            .defenderLevels(levels)
-                                            .attackBonus(-0.1)
-                                            .build())
+            assertThatThrownBy(() ->
+                            BattleInput.attack(axemen)
+                                    .defenders(spearmen)
+                                    .defenderLevels(levels)
+                                    .attackBonus(-0.1)
+                                    .build())
                     .isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(
-                            () ->
-                                    BattleInput.attack(axemen)
-                                            .defenders(spearmen)
-                                            .defenderLevels(levels)
-                                            .defenceBonus(1)
-                                            .build())
+            assertThatThrownBy(() ->
+                            BattleInput.attack(axemen)
+                                    .defenders(spearmen)
+                                    .defenderLevels(levels)
+                                    .defenceBonus(1)
+                                    .build())
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
@@ -360,13 +358,12 @@ class CombatTest {
 
         @Test
         void oneStandardPerDefendingStack() {
-            assertThatThrownBy(
-                            () ->
-                                    BattleInput.attack(Map.of(AXEMAN, 1))
-                                            .defenders(List.of(Map.of(SPEARMAN, 1)))
-                                            .defenderLevels(List.of(UnitLevels.NONE))
-                                            .defenderStandards(List.of())
-                                            .build())
+            assertThatThrownBy(() ->
+                            BattleInput.attack(Map.of(AXEMAN, 1))
+                                    .defenders(List.of(Map.of(SPEARMAN, 1)))
+                                    .defenderLevels(List.of(UnitLevels.NONE))
+                                    .defenderStandards(List.of())
+                                    .build())
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
@@ -485,12 +482,11 @@ class CombatTest {
 
         @Test
         void oneSetOfLevelsPerStack() {
-            assertThatThrownBy(
-                            () ->
-                                    BattleInput.attack(Map.of(AXEMAN, 1))
-                                            .defenders(List.of(Map.of(SPEARMAN, 1)))
-                                            .defenderLevels(List.of())
-                                            .build())
+            assertThatThrownBy(() ->
+                            BattleInput.attack(Map.of(AXEMAN, 1))
+                                    .defenders(List.of(Map.of(SPEARMAN, 1)))
+                                    .defenderLevels(List.of())
+                                    .build())
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
@@ -1090,25 +1086,19 @@ class CombatTest {
                     () -> BattleInput.attack(axemen).defenders(List.of(Map.of(SCOUT, -1))).build());
             assertInvalid(() -> BattleInput.attack(axemen).defenders(noStacks).wall(-1).build());
             assertInvalid(() -> BattleInput.attack(catapults).defenders(noStacks).build());
-            assertInvalid(
-                    () ->
-                            BattleInput.attack(axemen)
-                                    .defenders(noStacks)
-                                    .catapults(null, 3)
-                                    .build());
-            assertInvalid(
-                    () ->
-                            BattleInput.attack(catapults)
-                                    .defenders(noStacks)
-                                    .wall(5)
-                                    .catapults(BuildingType.WALL, 4)
-                                    .build());
-            assertInvalid(
-                    () ->
-                            BattleInput.attack(catapults)
-                                    .defenders(noStacks)
-                                    .catapults(BuildingType.HEADQUARTERS, -1)
-                                    .build());
+            assertInvalid(() ->
+                    BattleInput.attack(axemen).defenders(noStacks).catapults(null, 3).build());
+            assertInvalid(() ->
+                    BattleInput.attack(catapults)
+                            .defenders(noStacks)
+                            .wall(5)
+                            .catapults(BuildingType.WALL, 4)
+                            .build());
+            assertInvalid(() ->
+                    BattleInput.attack(catapults)
+                            .defenders(noStacks)
+                            .catapults(BuildingType.HEADQUARTERS, -1)
+                            .build());
             assertInvalid(() -> BattleInput.attack(axemen).defenders(noStacks).luck(1.01).build());
             assertInvalid(
                     () -> BattleInput.attack(axemen).defenders(noStacks).luck(Double.NaN).build());

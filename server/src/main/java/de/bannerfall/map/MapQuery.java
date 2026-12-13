@@ -76,43 +76,41 @@ class MapQuery {
                         .param("toX", end(x, w, mapSize))
                         .param("fromY", y)
                         .param("toY", end(y, h, mapSize))
-                        .query(
-                                (rs, rowNum) -> {
-                                    Long ownerId = rs.getObject("player_id", Long.class);
-                                    boolean own = ownerId != null && ownerId == me;
-                                    Integer loyalty = null;
-                                    Instant seenAt = null;
-                                    if (own) {
-                                        loyalty =
-                                                Loyalty.shown(
-                                                        Loyalty.regen(
-                                                                rs.getDouble("loyalty"),
-                                                                regenPerHour,
-                                                                rs.getTimestamp(
-                                                                                "loyalty_updated_at")
-                                                                        .toInstant(),
-                                                                now));
-                                    } else if (rs.getObject("seen_loyalty") != null) {
-                                        loyalty = rs.getInt("seen_loyalty");
-                                        seenAt = rs.getTimestamp("loyalty_seen_at").toInstant();
-                                    }
-                                    return new MapVillageDto(
-                                            rs.getLong("id"),
-                                            rs.getInt("x"),
-                                            rs.getInt("y"),
-                                            rs.getString("name"),
-                                            ownerId,
-                                            rs.getString("player_name"),
-                                            rs.getBoolean("npc"),
-                                            rs.getInt("points"),
-                                            loyalty,
-                                            seenAt,
-                                            rs.getObject("guild_id", Long.class),
-                                            rs.getString("guild_tag"),
-                                            null,
-                                            rs.getBoolean("keep"),
-                                            rs.getString("note"));
-                                })
+                        .query((rs, rowNum) -> {
+                            Long ownerId = rs.getObject("player_id", Long.class);
+                            boolean own = ownerId != null && ownerId == me;
+                            Integer loyalty = null;
+                            Instant seenAt = null;
+                            if (own) {
+                                loyalty =
+                                        Loyalty.shown(
+                                                Loyalty.regen(
+                                                        rs.getDouble("loyalty"),
+                                                        regenPerHour,
+                                                        rs.getTimestamp("loyalty_updated_at")
+                                                                .toInstant(),
+                                                        now));
+                            } else if (rs.getObject("seen_loyalty") != null) {
+                                loyalty = rs.getInt("seen_loyalty");
+                                seenAt = rs.getTimestamp("loyalty_seen_at").toInstant();
+                            }
+                            return new MapVillageDto(
+                                    rs.getLong("id"),
+                                    rs.getInt("x"),
+                                    rs.getInt("y"),
+                                    rs.getString("name"),
+                                    ownerId,
+                                    rs.getString("player_name"),
+                                    rs.getBoolean("npc"),
+                                    rs.getInt("points"),
+                                    loyalty,
+                                    seenAt,
+                                    rs.getObject("guild_id", Long.class),
+                                    rs.getString("guild_tag"),
+                                    null,
+                                    rs.getBoolean("keep"),
+                                    rs.getString("note"));
+                        })
                         .list();
         Map<String, Instant> rolls =
                 bannerBattles.nextRolls(

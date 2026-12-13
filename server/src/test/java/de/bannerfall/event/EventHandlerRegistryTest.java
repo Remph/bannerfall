@@ -53,13 +53,12 @@ class EventHandlerRegistryTest {
         assertThatCode(() -> registry.requireHandlersFor(List.of(GameEventKind.BUILD_COMPLETE)))
                 .doesNotThrowAnyException();
         assertThatCode(() -> registry.requireHandlersFor(List.of())).doesNotThrowAnyException();
-        assertThatThrownBy(
-                        () ->
-                                registry.requireHandlersFor(
-                                        List.of(
-                                                GameEventKind.BUILD_COMPLETE,
-                                                GameEventKind.NPC_THINK,
-                                                GameEventKind.TRADE_ARRIVE)))
+        assertThatThrownBy(() ->
+                        registry.requireHandlersFor(
+                                List.of(
+                                        GameEventKind.BUILD_COMPLETE,
+                                        GameEventKind.NPC_THINK,
+                                        GameEventKind.TRADE_ARRIVE)))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("TRADE_ARRIVE")
                 .hasMessageContaining("NPC_THINK")

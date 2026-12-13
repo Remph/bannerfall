@@ -209,15 +209,6 @@
   }
 }
 
-.notBuilt {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-}
-
 .link {
   justify-self: start;
   display: inline-flex;
@@ -654,4 +645,22 @@
 .goalInput:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
+}
+
+/* one or two built buildings (day 1): their tabs keep a tab's width instead of the whole row */
+.tabs:not(:has(> :nth-child(3))) {
+  grid-auto-columns: minmax(0, 11rem);
+  justify-content: start;
+}
+
+/* the recruiting buildings not built yet, in one quiet line under the tabs (newcomer review 2026-12) */
+.later {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.laterLink {
+  color: var(--color-accent);
+  font-weight: 700;
 }

@@ -193,14 +193,13 @@ class GuildEnemyFlowTest {
                 jdbc.sql("select id from village where player_id is null limit 1")
                         .query(Long.class)
                         .optional()
-                        .orElseGet(
-                                () ->
-                                        jdbc.sql(
-                                                        "update village set player_id = null where"
-                                                                + " id = ? returning id")
-                                                .param(foe.villageId)
-                                                .query(Long.class)
-                                                .single());
+                        .orElseGet(() ->
+                                jdbc.sql(
+                                                "update village set player_id = null where"
+                                                        + " id = ? returning id")
+                                        .param(foe.villageId)
+                                        .query(Long.class)
+                                        .single());
         long ownGuildId =
                 jdbc.sql("select guild_id from guild_member where player_id = ?")
                         .param(leader.playerId)

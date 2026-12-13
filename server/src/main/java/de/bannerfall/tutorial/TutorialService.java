@@ -263,7 +263,7 @@ public class TutorialService {
                                 step, step.kind(), status(step, progress, facts, world)));
             }
         }
-        return new TutorialDto(true, true, current(steps, world), steps, paid);
+        return new TutorialDto(true, true, current(playerId, steps), steps, paid);
     }
 
     private TutorialStepStatus status(
@@ -283,10 +283,10 @@ public class TutorialService {
     /**
      * A lesson first (it is short and comes up just when its feature opens), else the next step.
      */
-    private TutorialCurrentDto current(List<TutorialStepDto> steps, WorldSettings world) {
+    private TutorialCurrentDto current(long playerId, List<TutorialStepDto> steps) {
         for (TutorialStepDto line : steps) {
             if (line.kind() == Kind.LESSON && line.status() == TutorialStepStatus.OPEN) {
-                return new TutorialCurrentDto(line.key(), Kind.LESSON, 0, 0, null);
+                return new TutorialCurrentDto(line.key(), Kind.LESSON, 0, 0, null, null);
             }
         }
         List<TutorialStepDto> only = steps.stream().filter(s -> s.kind() == Kind.STEP).toList();
@@ -299,10 +299,50 @@ public class TutorialService {
                         Kind.STEP,
                         i + 1,
                         only.size(),
-                        refund.total() == 0 ? null : refund);
+                        refund.total() == 0 ? null : refund,
+                        pointsAtTarget(line.key()) ? target(playerId).orElse(null) : null);
             }
         }
         return null;
+    }
+
+    private static boolean pointsAtTarget(TutorialStep step) {
+        return step == TutorialStep.MAP_BARBARIAN || step == TutorialStep.ATTACK;
+    }
+
+    /**
+     * The nearest barbarian village without a wall and without troops in it, at most {@link
+     * TutorialRules#TARGET_MAX_DISTANCE} fields from the player's first village: the five spearmen
+     * of the step win there even with the world's worst luck (02-game-rules §8, §27). Empty when
+     * there is none that near.
+     */
+    private Optional<TutorialTargetDto> target(long playerId) {
+        int max = TutorialRules.TARGET_MAX_DISTANCE;
+        return jdbc.sql(
+                        """
+                        select b.id, b.x, b.y
+                          from village b,
+                               (select x, y from village where player_id = :p
+                                 order by id limit 1) home
+                         where b.player_id is null and not b.keep and b.b_wall = 0
+                           and (b.x - home.x) * (b.x - home.x) + (b.y - home.y) * (b.y - home.y)
+                               <= :max
+                           and not exists (select 1 from unit_stack s
+                                            where s.location_village_id = b.id
+                                              and s.u_spearman + s.u_swordsman + s.u_axeman
+                                                  + s.u_archer + s.u_scout + s.u_light_cavalry
+                                                  + s.u_mounted_archer + s.u_heavy_cavalry
+                                                  + s.u_ram + s.u_catapult + s.u_noble
+                                                  + s.u_paladin + s.u_banner_thief > 0)
+                         order by (b.x - home.x) * (b.x - home.x)
+                                  + (b.y - home.y) * (b.y - home.y), b.id
+                         limit 1
+                        """)
+                .param("p", playerId)
+                .param("max", max * max)
+                .query((rs, row) ->
+                        new TutorialTargetDto(rs.getLong("id"), rs.getInt("x"), rs.getInt("y")))
+                .optional();
     }
 
     private boolean isOpen(
@@ -312,7 +352,20 @@ public class TutorialService {
             WorldSettings world) {
         return TutorialRules.inWorld(step, world)
                 && prerequisiteOver(step, progress, world)
-                && TutorialRules.available(step, facts, world);
+                && TutorialRules.available(step, facts, world)
+                && (step != TutorialStep.LESSON_WHAT_NOW || stepsOver(progress, world));
+    }
+
+    /** Whether every step the world has is done or skipped (the closing card waits for it). */
+    private static boolean stepsOver(Map<TutorialStep, Progress> progress, WorldSettings world) {
+        for (TutorialStep step : TutorialStep.values()) {
+            if (step.kind() == Kind.STEP
+                    && TutorialRules.inWorld(step, world)
+                    && !progress.containsKey(step)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -353,18 +406,15 @@ public class TutorialService {
         Map<TutorialStep, Progress> rows = new EnumMap<>(TutorialStep.class);
         jdbc.sql("select step_key, status from tutorial_progress where player_id = :p")
                 .param("p", playerId)
-                .query(
-                        rs -> {
-                            try {
-                                rows.put(
-                                        TutorialStep.valueOf(rs.getString("step_key")),
-                                        new Progress(
-                                                TutorialStepStatus.valueOf(
-                                                        rs.getString("status"))));
-                            } catch (IllegalArgumentException e) {
-                                // a step a later version dropped: nothing to show
-                            }
-                        });
+                .query(rs -> {
+                    try {
+                        rows.put(
+                                TutorialStep.valueOf(rs.getString("step_key")),
+                                new Progress(TutorialStepStatus.valueOf(rs.getString("status"))));
+                    } catch (IllegalArgumentException e) {
+                        // a step a later version dropped: nothing to show
+                    }
+                });
         return rows;
     }
 

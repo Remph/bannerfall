@@ -627,7 +627,7 @@ describe('returning attacks and full warehouses (1.6)', () => {
         now,
         'en',
       )?.text,
-    ).toBe('Farm run from Benhausen: nobody came back from the 2 attacks.');
+    ).toBe('Raid run from Benhausen: nobody came back from the 2 attacks.');
   });
 
   it('name the full resources and lead to the warehouse', () => {

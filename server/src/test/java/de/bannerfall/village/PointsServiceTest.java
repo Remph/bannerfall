@@ -50,25 +50,24 @@ class PointsServiceTest {
     void aPlayerIsWorthTheSumOfHisVillages() throws Exception {
         TestPlayer player = TestPlayer.register(mockMvc);
 
-        transaction.executeWithoutResult(
-                status -> {
-                    Village first = villages.findById(player.villageId).orElseThrow();
-                    Player owner = players.getReferenceById(player.playerId);
-                    // a second village; its stored 100 points are only there to be summed up
-                    villages.save(
-                            new Village(
-                                    owner,
-                                    TEST_VILLAGE_NAME,
-                                    farAway(),
-                                    500,
-                                    new BuildingLevels(),
-                                    100,
-                                    clock.instant()));
-                    // woodcutter 1 → 2: 6 points become 13 (02-game-rules §4.2)
-                    first.getBuildings().add(BuildingType.WOODCUTTER, 1);
+        transaction.executeWithoutResult(status -> {
+            Village first = villages.findById(player.villageId).orElseThrow();
+            Player owner = players.getReferenceById(player.playerId);
+            // a second village; its stored 100 points are only there to be summed up
+            villages.save(
+                    new Village(
+                            owner,
+                            TEST_VILLAGE_NAME,
+                            farAway(),
+                            500,
+                            new BuildingLevels(),
+                            100,
+                            clock.instant()));
+            // woodcutter 1 → 2: 6 points become 13 (02-game-rules §4.2)
+            first.getBuildings().add(BuildingType.WOODCUTTER, 1);
 
-                    pointsService.recalculate(first);
-                });
+            pointsService.recalculate(first);
+        });
 
         assertThat(villages.findById(player.villageId).orElseThrow().getPoints()).isEqualTo(46);
         assertThat(players.findById(player.playerId).orElseThrow().getPoints()).isEqualTo(146);
@@ -78,14 +77,13 @@ class PointsServiceTest {
     void aVillageIsWorthTheSumOfItsBuildings() throws Exception {
         TestPlayer player = TestPlayer.register(mockMvc);
 
-        transaction.executeWithoutResult(
-                status -> {
-                    Village village = villages.findById(player.villageId).orElseThrow();
-                    // a points value that is wrong on purpose: the levels are the truth
-                    village.setPoints(5);
+        transaction.executeWithoutResult(status -> {
+            Village village = villages.findById(player.villageId).orElseThrow();
+            // a points value that is wrong on purpose: the levels are the truth
+            village.setPoints(5);
 
-                    pointsService.recalculate(village);
-                });
+            pointsService.recalculate(village);
+        });
 
         assertThat(villages.findById(player.villageId).orElseThrow().getPoints()).isEqualTo(39);
         assertThat(players.findById(player.playerId).orElseThrow().getPoints()).isEqualTo(39);
@@ -94,24 +92,23 @@ class PointsServiceTest {
     @Test
     void aBarbarianVillageHasPointsButNoOwnerToCreditThemTo() {
         Long id =
-                transaction.execute(
-                        status -> {
-                            var levels = new BuildingLevels();
-                            levels.set(BuildingType.HEADQUARTERS, 1);
-                            Village village =
-                                    villages.save(
-                                            new Village(
-                                                    null,
-                                                    TEST_VILLAGE_NAME,
-                                                    farAway(),
-                                                    500,
-                                                    levels,
-                                                    0,
-                                                    clock.instant()));
+                transaction.execute(status -> {
+                    var levels = new BuildingLevels();
+                    levels.set(BuildingType.HEADQUARTERS, 1);
+                    Village village =
+                            villages.save(
+                                    new Village(
+                                            null,
+                                            TEST_VILLAGE_NAME,
+                                            farAway(),
+                                            500,
+                                            levels,
+                                            0,
+                                            clock.instant()));
 
-                            pointsService.recalculate(village);
-                            return village.getId();
-                        });
+                    pointsService.recalculate(village);
+                    return village.getId();
+                });
 
         assertThat(villages.findById(id).orElseThrow().getPoints()).isEqualTo(10);
     }

@@ -280,13 +280,11 @@ final class NpcLearning {
             double weight = fade(hoursBetween(win.at(), now), halfLifeHours);
             count += weight;
             win.units()
-                    .forEach(
-                            (type, n) -> {
-                                if (n > 0 && !OUTSIDE_MIX.contains(type)) {
-                                    population.merge(
-                                            type, weight * n * data.unit(type).pop(), Double::sum);
-                                }
-                            });
+                    .forEach((type, n) -> {
+                        if (n > 0 && !OUTSIDE_MIX.contains(type)) {
+                            population.merge(type, weight * n * data.unit(type).pop(), Double::sum);
+                        }
+                    });
         }
         return new Wins(count, population);
     }
@@ -439,9 +437,8 @@ final class NpcLearning {
                     (type, share) -> shares.merge(type, rest * share / templateSum, Double::sum));
         }
         lesson.defence()
-                .forEach(
-                        (type, share) ->
-                                shares.merge(type, lesson.defenceWeight() * share, Double::sum));
+                .forEach((type, share) ->
+                        shares.merge(type, lesson.defenceWeight() * share, Double::sum));
         double attackPart = 0;
         if (templateSum > 0) {
             for (var entry : template.entrySet()) {
@@ -455,18 +452,15 @@ final class NpcLearning {
         }
         double part = attackPart;
         lesson.attack()
-                .forEach(
-                        (type, share) ->
-                                shares.merge(
-                                        type, lesson.attackWeight() * part * share, Double::sum));
+                .forEach((type, share) ->
+                        shares.merge(type, lesson.attackWeight() * part * share, Double::sum));
         Map<UnitType, Integer> mix = new EnumMap<>(UnitType.class);
-        shares.forEach(
-                (type, share) -> {
-                    int perMille = (int) Math.round(share * MIX_SCALE);
-                    if (perMille > 0) {
-                        mix.put(type, perMille);
-                    }
-                });
+        shares.forEach((type, share) -> {
+            int perMille = (int) Math.round(share * MIX_SCALE);
+            if (perMille > 0) {
+                mix.put(type, perMille);
+            }
+        });
         return mix;
     }
 }

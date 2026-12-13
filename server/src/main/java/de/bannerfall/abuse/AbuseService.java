@@ -108,13 +108,12 @@ public class AbuseService {
         if (accountId == null || isAdminPath(request) || !fromTheGame(request)) {
             return;
         }
-        guarded(
-                () -> {
-                    long playerId = playerService.idOf(accountId);
-                    if (foreignIds.isForeign(code, request, playerId)) {
-                        record(accountId, AbuseKind.FOREIGN_ID, endpoint(request), code.name());
-                    }
-                });
+        guarded(() -> {
+            long playerId = playerService.idOf(accountId);
+            if (foreignIds.isForeign(code, request, playerId)) {
+                record(accountId, AbuseKind.FOREIGN_ID, endpoint(request), code.name());
+            }
+        });
     }
 
     /** Something suspicious about the current request of a logged-in player. */
@@ -149,13 +148,12 @@ public class AbuseService {
 
     /** Something suspicious on a STOMP connection, whose user is the player. */
     public void suspectPlayer(long playerId, AbuseKind kind, String endpoint, String detail) {
-        guarded(
-                () ->
-                        jdbc.sql("select account_id from player where id = ?")
-                                .param(playerId)
-                                .query(Long.class)
-                                .optional()
-                                .ifPresent(accountId -> record(accountId, kind, endpoint, detail)));
+        guarded(() ->
+                jdbc.sql("select account_id from player where id = ?")
+                        .param(playerId)
+                        .query(Long.class)
+                        .optional()
+                        .ifPresent(accountId -> record(accountId, kind, endpoint, detail)));
     }
 
     /**
@@ -177,17 +175,15 @@ public class AbuseService {
                         """)
                 .param("since", Timestamp.from(since))
                 .param("recent", RECENT_PER_ACCOUNT)
-                .query(
-                        (rs, row) ->
-                                recent.computeIfAbsent(
-                                                rs.getLong("account_id"), id -> new ArrayList<>())
-                                        .add(
-                                                new AbuseEventDto(
-                                                        rs.getLong("id"),
-                                                        AbuseKind.valueOf(rs.getString("kind")),
-                                                        rs.getString("endpoint"),
-                                                        rs.getString("detail"),
-                                                        rs.getTimestamp("at").toInstant())))
+                .query((rs, row) ->
+                        recent.computeIfAbsent(rs.getLong("account_id"), id -> new ArrayList<>())
+                                .add(
+                                        new AbuseEventDto(
+                                                rs.getLong("id"),
+                                                AbuseKind.valueOf(rs.getString("kind")),
+                                                rs.getString("endpoint"),
+                                                rs.getString("detail"),
+                                                rs.getTimestamp("at").toInstant())))
                 .list();
         Map<Long, Map<AbuseKind, Long>> counts = new LinkedHashMap<>();
         jdbc.sql(
@@ -196,14 +192,11 @@ public class AbuseService {
                         where at >= :since group by account_id, kind
                         """)
                 .param("since", Timestamp.from(since))
-                .query(
-                        (rs, row) ->
-                                counts.computeIfAbsent(
-                                                rs.getLong("account_id"),
-                                                id -> new EnumMap<>(AbuseKind.class))
-                                        .put(
-                                                AbuseKind.valueOf(rs.getString("kind")),
-                                                rs.getLong("n")))
+                .query((rs, row) ->
+                        counts.computeIfAbsent(
+                                        rs.getLong("account_id"),
+                                        id -> new EnumMap<>(AbuseKind.class))
+                                .put(AbuseKind.valueOf(rs.getString("kind")), rs.getLong("n")))
                 .list();
         List<SuspiciousAccountDto> result = new ArrayList<>();
         // recent is ordered by the newest event, so the accounts come most recent first
@@ -217,19 +210,18 @@ public class AbuseService {
                             where a.id = ?
                             """)
                     .param(accountId)
-                    .query(
-                            (rs, row) -> {
-                                boolean banned = isAfter(rs.getTimestamp("banned_until"), now);
-                                return new SuspiciousAccountDto(
-                                        rs.getLong("id"),
-                                        rs.getString("name"),
-                                        byKind,
-                                        byKind.values().stream().mapToLong(Long::longValue).sum(),
-                                        entry.getValue().getFirst().at(),
-                                        banned ? rs.getTimestamp("banned_until").toInstant() : null,
-                                        banned ? rs.getString("ban_reason") : null,
-                                        entry.getValue());
-                            })
+                    .query((rs, row) -> {
+                        boolean banned = isAfter(rs.getTimestamp("banned_until"), now);
+                        return new SuspiciousAccountDto(
+                                rs.getLong("id"),
+                                rs.getString("name"),
+                                byKind,
+                                byKind.values().stream().mapToLong(Long::longValue).sum(),
+                                entry.getValue().getFirst().at(),
+                                banned ? rs.getTimestamp("banned_until").toInstant() : null,
+                                banned ? rs.getString("ban_reason") : null,
+                                entry.getValue());
+                    })
                     .optional()
                     .ifPresent(result::add);
         }
@@ -269,24 +261,23 @@ public class AbuseService {
             return;
         }
         Instant now = clock.instant();
-        newTransaction.executeWithoutResult(
-                status -> {
-                    jdbc.sql(
-                                    """
-                                    insert into abuse_event (account_id, kind, endpoint, detail, at)
-                                    values (?, ?, ?, ?, ?)
-                                    """)
-                            .params(
-                                    accountId,
-                                    kind.name(),
-                                    clean(endpoint, MAX_ENDPOINT),
-                                    clean(detail, MAX_TEXT),
-                                    Timestamp.from(now))
-                            .update();
-                    if (autoLock.enabled()) {
-                        lockIfTooMany(accountId, now);
-                    }
-                });
+        newTransaction.executeWithoutResult(status -> {
+            jdbc.sql(
+                            """
+                            insert into abuse_event (account_id, kind, endpoint, detail, at)
+                            values (?, ?, ?, ?, ?)
+                            """)
+                    .params(
+                            accountId,
+                            kind.name(),
+                            clean(endpoint, MAX_ENDPOINT),
+                            clean(detail, MAX_TEXT),
+                            Timestamp.from(now))
+                    .update();
+            if (autoLock.enabled()) {
+                lockIfTooMany(accountId, now);
+            }
+        });
         log.info("Suspicious: account {} {} {} ({})", accountId, kind, endpoint, detail);
     }
 
@@ -309,16 +300,13 @@ public class AbuseService {
                                 where a.id = ? for update of a
                                 """)
                         .param(accountId)
-                        .query(
-                                (rs, row) ->
-                                        new LockTarget(
-                                                rs.getLong("player_id"),
-                                                rs.getString("username"),
-                                                "ADMIN".equals(rs.getString("role"))
-                                                        || rs.getBoolean("disabled")
-                                                        || isAfter(
-                                                                rs.getTimestamp("banned_until"),
-                                                                now)))
+                        .query((rs, row) ->
+                                new LockTarget(
+                                        rs.getLong("player_id"),
+                                        rs.getString("username"),
+                                        "ADMIN".equals(rs.getString("role"))
+                                                || rs.getBoolean("disabled")
+                                                || isAfter(rs.getTimestamp("banned_until"), now)))
                         .optional();
         if (target.isEmpty() || target.get().exempt()) {
             return;

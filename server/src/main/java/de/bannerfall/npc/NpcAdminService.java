@@ -95,11 +95,10 @@ public class NpcAdminService {
         jdbc.sql(
                         "select ref_id, min(due_at) as due from game_event where kind = 'NPC_THINK'"
                                 + " and status = 'PENDING' group by ref_id")
-                .query(
-                        (rs, row) -> {
-                            next.put(rs.getLong("ref_id"), rs.getTimestamp("due").toInstant());
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    next.put(rs.getLong("ref_id"), rs.getTimestamp("due").toInstant());
+                    return null;
+                })
                 .list();
         Map<Long, NpcBrain> brainById = new HashMap<>();
         brains.findAll().forEach(b -> brainById.put(b.getPlayerId(), b));
@@ -139,11 +138,9 @@ public class NpcAdminService {
         Player lord =
                 lordService
                         .spawn(personality, variant)
-                        .orElseThrow(
-                                () ->
-                                        new GameRuleException(
-                                                ErrorCode.WORLD_FULL,
-                                                "No free spot for another NPC lord"));
+                        .orElseThrow(() ->
+                                new GameRuleException(
+                                        ErrorCode.WORLD_FULL, "No free spot for another NPC lord"));
         NpcBrain brain = brains.findById(lord.getId()).orElseThrow();
         return dto(lord, brain, nextThinkAt(lord.getId()));
     }

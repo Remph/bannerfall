@@ -32,14 +32,12 @@ class WorldSetupController {
     /** A new setup code (an older one stops working); {@code bannerfall-admin setup} prints it. */
     @PostMapping("/api/admin/setup-code")
     SetupCodeDto setupCode() {
-        return audit.inTransaction(
-                () -> {
-                    SetupCodeDto code = codes.newCode();
-                    // never the code itself: the audit log is readable on the admin page
-                    audit.record(
-                            "SETUP_CODE", "world", null, Map.of("expiresAt", code.expiresAt()));
-                    return code;
-                });
+        return audit.inTransaction(() -> {
+            SetupCodeDto code = codes.newCode();
+            // never the code itself: the audit log is readable on the admin page
+            audit.record("SETUP_CODE", "world", null, Map.of("expiresAt", code.expiresAt()));
+            return code;
+        });
     }
 
     /** The logged-in account becomes an admin with the code (pre-game only). */
@@ -54,11 +52,10 @@ class WorldSetupController {
     /** The host finished or skipped the wizard: the pre-game page stops offering it. */
     @PostMapping("/api/admin/world-setup/done")
     AdminWorldSettingsDto setupDone(@RequestBody WorldSetupDoneRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    world.markSetupDone();
-                    audit.record("WORLD_SETUP", "world", null, Map.of("finished", body.finished()));
-                    return world.adminSettings();
-                });
+        return audit.inTransaction(() -> {
+            world.markSetupDone();
+            audit.record("WORLD_SETUP", "world", null, Map.of("finished", body.finished()));
+            return world.adminSettings();
+        });
     }
 }

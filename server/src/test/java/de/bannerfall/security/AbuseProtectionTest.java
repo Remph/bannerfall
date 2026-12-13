@@ -268,25 +268,22 @@ class AbuseProtectionTest {
                 .update();
         assertThat(
                         invariants.run().problems().stream()
-                                .filter(
-                                        p ->
-                                                p.examples().contains("village " + player.villageId)
-                                                        || p.examples()
-                                                                .contains(
-                                                                        "stack "
-                                                                                + jdbc.sql(
-                                                                                                "select"
-                                                                                                    + " id from"
-                                                                                                    + " unit_stack"
-                                                                                                    + " where"
-                                                                                                    + " home_village_id"
-                                                                                                    + " = ?")
-                                                                                        .param(
-                                                                                                player.villageId)
-                                                                                        .query(
-                                                                                                Long
-                                                                                                        .class)
-                                                                                        .single())))
+                                .filter(p ->
+                                        p.examples().contains("village " + player.villageId)
+                                                || p.examples()
+                                                        .contains(
+                                                                "stack "
+                                                                        + jdbc.sql(
+                                                                                        "select id"
+                                                                                            + " from"
+                                                                                            + " unit_stack"
+                                                                                            + " where"
+                                                                                            + " home_village_id"
+                                                                                            + " = ?")
+                                                                                .param(
+                                                                                        player.villageId)
+                                                                                .query(Long.class)
+                                                                                .single())))
                 .isEmpty();
         host.post("/api/admin/invariants", "").andExpect(status().isOk());
     }

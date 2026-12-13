@@ -209,9 +209,8 @@ class EventProcessorTest {
     void anEventWithoutHandlerFailsLikeAnyOther() {
         long id =
                 transaction
-                        .execute(
-                                status ->
-                                        scheduler.schedule(GameEventKind.TEST_UNHANDLED, 1L, start))
+                        .execute(status ->
+                                scheduler.schedule(GameEventKind.TEST_UNHANDLED, 1L, start))
                         .getId();
 
         processor.processDue(start);
@@ -253,13 +252,12 @@ class EventProcessorTest {
     @Test
     void eventsScheduledByAHandlerRunInTheSameCallIfTheyAreAlreadyDue() {
         schedule(1, start.plusSeconds(10));
-        handler.beforeHandling(
-                event -> {
-                    if (event.getRefId() == 1) {
-                        scheduler.schedule(GameEventKind.TEST, 2L, start.plusSeconds(20));
-                        scheduler.schedule(GameEventKind.TEST, 3L, start.plus(Duration.ofDays(1)));
-                    }
-                });
+        handler.beforeHandling(event -> {
+            if (event.getRefId() == 1) {
+                scheduler.schedule(GameEventKind.TEST, 2L, start.plusSeconds(20));
+                scheduler.schedule(GameEventKind.TEST, 3L, start.plus(Duration.ofDays(1)));
+            }
+        });
 
         int processed = processor.processDue(start.plusSeconds(60));
 
@@ -287,12 +285,11 @@ class EventProcessorTest {
         Instant later = start.plus(Duration.ofHours(1));
         schedule(1, start.plusSeconds(1));
         long moved = schedule(2, start.plusSeconds(2)); // fetched together with 1
-        handler.beforeHandling(
-                event -> {
-                    if (event.getRefId() == 1) {
-                        scheduler.reschedule(GameEventKind.TEST, 2, later);
-                    }
-                });
+        handler.beforeHandling(event -> {
+            if (event.getRefId() == 1) {
+                scheduler.reschedule(GameEventKind.TEST, 2, later);
+            }
+        });
 
         assertThat(processor.processDue(until)).isEqualTo(1);
         assertThat(handler.handledRefs()).containsExactly(1L);

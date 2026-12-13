@@ -1,5 +1,5 @@
 /* An ally's help request under the sky (2.1 S4): a shade of the land like the victory clock, the time
-   left in the war colour and the biggest thing in it, a dot in the action colour */
+   left as the biggest thing in it (in ink: red is an attack on you), a dot in the action colour */
 .wrap {
   width: calc(100% - 2 * var(--space-3));
   max-width: var(--content-width);
@@ -55,10 +55,24 @@
   font-size: var(--font-size-sm);
 }
 
-/* a phone keeps one line, the lord and the time: the need is in the sheet (and the strip's label) */
+/* a phone keeps the lord, "asks for help" under it and the time: the need is in the sheet (and the
+   strip's label). The words on their own line: after the name on one line, a long name left only
+   "Baronin Liut…" at 320 px (review of the fix round) */
+.asks {
+  display: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+}
+
 @media (max-width: 639.98px) {
   .need {
     display: none;
+  }
+
+  .asks {
+    display: block;
   }
 }
 
@@ -66,8 +80,15 @@
   flex: none;
   font-size: var(--font-size-xl);
   font-weight: 800;
-  color: var(--color-danger);
+  color: var(--color-text);
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* the smallest phones: a smaller time leaves "… bittet um Hilfe" room beside it */
+@media (max-width: 359.98px) {
+  .time {
+    font-size: var(--font-size-lg);
+  }
 }
 
 .more {

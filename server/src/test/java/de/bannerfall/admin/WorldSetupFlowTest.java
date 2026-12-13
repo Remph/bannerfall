@@ -161,10 +161,8 @@ class WorldSetupFlowTest {
         String code = newCode();
         host.get("/api/admin/audit?limit=1")
                 .andExpect(jsonPath("$[0].action").value("SETUP_CODE"))
-                .andExpect(
-                        result ->
-                                assertThat(result.getResponse().getContentAsString())
-                                        .doesNotContain(code));
+                .andExpect(result ->
+                        assertThat(result.getResponse().getContentAsString()).doesNotContain(code));
     }
 
     @Test

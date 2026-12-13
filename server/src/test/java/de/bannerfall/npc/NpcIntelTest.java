@@ -275,11 +275,10 @@ class NpcIntelTest {
                 1,
                 48);
         assertThat(memory.grudges.get(HUMAN))
-                .satisfies(
-                        g -> {
-                            assertThat(g.sourceVillageId()).isEqualTo(3);
-                            assertThat(g.scouts()).isZero();
-                        });
+                .satisfies(g -> {
+                    assertThat(g.sourceVillageId()).isEqualTo(3);
+                    assertThat(g.scouts()).isZero();
+                });
     }
 
     @Test

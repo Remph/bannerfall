@@ -31,11 +31,10 @@ class ChronicleRulesTest {
 
         assertThat(picked)
                 .singleElement()
-                .satisfies(
-                        e -> {
-                            assertThat(e.kind()).isEqualTo(ChronicleKind.CONQUEST);
-                            assertThat(e.facts().first()).isTrue();
-                        });
+                .satisfies(e -> {
+                    assertThat(e.kind()).isEqualTo(ChronicleKind.CONQUEST);
+                    assertThat(e.facts().first()).isTrue();
+                });
     }
 
     @Test
@@ -130,11 +129,10 @@ class ChronicleRulesTest {
 
         assertThat(leads)
                 .singleElement()
-                .satisfies(
-                        e -> {
-                            assertThat(e.day()).isEqualTo(2);
-                            assertThat(e.facts().side().id()).isEqualTo(2);
-                        });
+                .satisfies(e -> {
+                    assertThat(e.day()).isEqualTo(2);
+                    assertThat(e.facts().side().id()).isEqualTo(2);
+                });
     }
 
     @Test

@@ -69,12 +69,11 @@ class ReportShareRecipientMigrationTest {
                                         select sender_id, recipient_id, sent_at
                                         from report_share_recipient
                                         """)
-                                .query(
-                                        (rs, row) ->
-                                                tuple(
-                                                        rs.getLong("sender_id"),
-                                                        rs.getLong("recipient_id"),
-                                                        rs.getTimestamp("sent_at").toInstant()))
+                                .query((rs, row) ->
+                                        tuple(
+                                                rs.getLong("sender_id"),
+                                                rs.getLong("recipient_id"),
+                                                rs.getTimestamp("sent_at").toInstant()))
                                 .list())
                 .containsExactlyInAnyOrder(
                         tuple(ann, ben, T0.plus(Duration.ofHours(3))),

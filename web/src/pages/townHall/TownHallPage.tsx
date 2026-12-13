@@ -4,7 +4,7 @@ import { errorMessage } from '../../api/errors';
 import { useBuildings, useEnqueueBuild, type BuildingInfo, type NextLevel } from '../../api/queries/buildings';
 import { useVillage, type Village } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
-import { BackLink } from '../../components/BackLink';
+import { VillagePlace } from '../../components/VillagePlace';
 import { TutorialHint } from '../../components/TutorialHint';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -81,11 +81,8 @@ function TownHall({ villageId }: { villageId: number }) {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <BackLink to={`/v/${village.data.id}`}>{t.townHall.back}</BackLink>
         <h1>{t.townHall.title}</h1>
-        <p className={styles.meta}>
-          {village.data.name} · {t.village.level(hqLevel)}
-        </p>
+        <VillagePlace village={village.data} level={hqLevel} />
         <TutorialHint steps={['WOODCUTTER', 'HEADQUARTERS', 'BARRACKS', 'MARKET']} />
       </header>
       <div className={styles.layout}>

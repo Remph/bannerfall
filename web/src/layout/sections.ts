@@ -123,7 +123,7 @@ export type NavEntry = SectionKey | 'profile' | 'settings';
 
 /**
  * The navigation entry a page belongs to (1.5.1): its own section, or for a page without an entry
- * the section its back link leads to, as the warehouse and smithy light the village overview. Other
+ * the section it belongs to, as the warehouse and smithy light the Town Hall. Other
  * players' profiles and the statistics light the ranking, another guild's page the guild; the own
  * profile its own entry. Nothing for anything unknown.
  * `bannersOn`: without banners the Banner Hall item opens the recruit screen's hall tab (1.4).
@@ -134,12 +134,14 @@ export function navEntry(pathname: string, ownPlayerId: number, bannersOn: boole
     const [, page, sub] = village;
     switch (page) {
       case undefined:
-      case 'warehouse':
-      case 'smithy':
         return 'village';
-      // the automation page belongs to the Town Hall (1.6)
+      // the automation page belongs to the Town Hall (1.6); so do the warehouse and the smithy, which
+      // have no entry of their own: a building's page lights the Town Hall like the others' do
+      // (newcomer review 2026-12, finding 05)
       case 'hq':
       case 'automation':
+      case 'warehouse':
+      case 'smithy':
         return 'townHall';
       case 'recruit':
         return !bannersOn && sub === 'banner_hall' ? 'bannerHall' : 'recruit';

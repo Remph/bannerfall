@@ -48,6 +48,8 @@ import {
   sumUnits,
   toRequest,
   toUnitMap,
+  unknownBarbarian,
+  worstBarbarianWall,
   withBannerTier,
   withCatapultTarget,
   type BannerTierField,
@@ -93,21 +95,25 @@ function WithReport({ villageId, reportId }: { villageId: number; reportId: numb
     return <p>{t.simulator.reportLoading}</p>;
   }
   const payload = report.data?.payload;
+  const barbarianWall = world.data === undefined ? undefined : worstBarbarianWall(world.data);
   return (
     <Simulator
       villageId={villageId}
-      initial={payload?.type === 'BATTLE' ? reportToForm(payload, banners.data?.effects) : {}}
+      initial={payload?.type === 'BATTLE' ? reportToForm(payload, banners.data?.effects, barbarianWall) : {}}
       initialNote={payload?.type === 'BATTLE' ? noteFor(payload) : null}
     />
   );
 }
 
-type ReportNote = 'taken' | 'spy' | 'partly';
+type ReportNote = 'taken' | 'spy' | 'partly' | 'barbarian';
 
 /** What to tell the player after a report was taken. */
 function noteFor(battle: Parameters<typeof reportToForm>[0]): ReportNote {
   if (battle.outcome === 'SCOUTS_ONLY') {
     return 'spy';
+  }
+  if (unknownBarbarian(battle)) {
+    return 'barbarian';
   }
   return battle.defenderSide === null ? 'partly' : 'taken';
 }
@@ -182,7 +188,11 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
     fetchReport(queryClient, reportId).then(
       (report) => {
         if (report.payload?.type === 'BATTLE') {
-          const filled = reportToForm(report.payload, banners.data?.effects);
+          const filled = reportToForm(
+            report.payload,
+            banners.data?.effects,
+            world === undefined ? undefined : worstBarbarianWall(world),
+          );
           patch(filled);
           setShown({ attacker: filledTypes(filled.attacker), defender: filledTypes(filled.defender) });
           setNote(noteFor(report.payload));
@@ -253,7 +263,13 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
           <ReportPicker onPick={takeReport} />
           {note !== null && (
             <p className={styles.notice}>
-              {note === 'taken' ? s.reportTaken : note === 'spy' ? s.reportTakenSpy : s.reportTakenPartly}
+              {note === 'taken'
+                ? s.reportTaken
+                : note === 'spy'
+                  ? s.reportTakenSpy
+                  : note === 'barbarian'
+                    ? s.reportTakenBarbarian(world === undefined ? 2 : worstBarbarianWall(world))
+                    : s.reportTakenPartly}
             </p>
           )}
           {reportError !== null && <ErrorMessage>{errorMessage(t, reportError)}</ErrorMessage>}

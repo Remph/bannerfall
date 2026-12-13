@@ -105,8 +105,9 @@ export function drawOverview(ctx: CanvasRenderingContext2D, scene: OverviewScene
       ctx.lineWidth = 1;
       ctx.strokeStyle = colors.marker;
       ctx.strokeRect(middle.x - side / 2, middle.y - side / 2, side, side);
-    } else if (political && kind === 'own') {
-      // the player's own villages keep their mark when the colour says "guild"
+    } else if (kind === 'own') {
+      // the own yellow is close to the meadow by day, so the dark outline marks it (and keeps the
+      // mark when the colour says "guild")
       ctx.lineWidth = 2;
       ctx.strokeStyle = colors.outline;
       ctx.strokeRect(middle.x - side / 2, middle.y - side / 2, side, side);

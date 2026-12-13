@@ -246,6 +246,19 @@ export function simulatableReports<T extends Pick<ReportItem, 'kind'>>(items: re
   return items.filter(isSimulatable).slice(0, SIMULATOR_REPORT_CHOICES);
 }
 
+/** A lost attack on a barbarian village: the report tells nothing of its defence (newcomer review 2026-12). */
+export function unknownBarbarian(battle: BattleReport): boolean {
+  return battle.outcome !== 'SCOUTS_ONLY' && battle.defenderSide === null && battle.defender.playerId === null;
+}
+
+/**
+ * The highest wall a barbarian village can have (02-game-rules §11): 0 to 2 at random from the spawn,
+ * and with barbarian walls on up to the host's cap.
+ */
+export function worstBarbarianWall(world: { barbarianWallsEnabled: boolean; barbarianWallMaxLevel: number }): number {
+  return Math.max(2, world.barbarianWallsEnabled ? world.barbarianWallMaxLevel : 0);
+}
+
 /**
  * What a battle report fills into the form, as it was before that battle. Parts the report doesn't
  * know stay out, so the rest of the form is kept:
@@ -271,8 +284,15 @@ export function simulatableReports<T extends Pick<ReportItem, 'kind'>>(items: re
 export function reportToForm(
   battle: BattleReport,
   effects?: Partial<Record<BannerType, readonly number[]>>,
+  barbarianWall?: number,
 ): Partial<SimulatorForm> {
   const form: Partial<SimulatorForm> = {};
+  if (unknownBarbarian(battle) && barbarianWall !== undefined) {
+    // nobody came back from a barbarian village (newcomer review 2026-12): it has no troops, and the
+    // wall is unknown, so the worst one it can have; the wall 0 of an empty form claimed a win
+    form.defender = {};
+    form.wall = barbarianWall;
+  }
   if (battle.outcome !== 'SCOUTS_ONLY') {
     form.attacker = toUnitMap(battle.attackerUnits);
     form.attackerLevels = toLevelMap(battle.attackerLevels);

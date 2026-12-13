@@ -122,17 +122,16 @@ public class FarmService {
         Map<Long, FarmTemplateLetter> letters = letters(playerId);
         Map<Long, String> notes = villageNotes.notesOn(playerId, byId.keySet());
         return entries.stream()
-                .map(
-                        entry ->
-                                toDto(
-                                        source,
-                                        entry,
-                                        byId.get(entry.getTargetVillageId()),
-                                        banner,
-                                        chances,
-                                        letters,
-                                        notes,
-                                        now))
+                .map(entry ->
+                        toDto(
+                                source,
+                                entry,
+                                byId.get(entry.getTargetVillageId()),
+                                banner,
+                                chances,
+                                letters,
+                                notes,
+                                now))
                 .toList();
     }
 

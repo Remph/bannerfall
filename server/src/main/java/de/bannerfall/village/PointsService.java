@@ -57,11 +57,9 @@ public class PointsService {
     @Transactional(readOnly = true)
     public List<Long> findStale() {
         return villages.findAll().stream()
-                .filter(
-                        v ->
-                                v.getPoints()
-                                        != BuildRules.villagePoints(
-                                                gameData, v.getBuildings().toMap()))
+                .filter(v ->
+                        v.getPoints()
+                                != BuildRules.villagePoints(gameData, v.getBuildings().toMap()))
                 .map(Village::getId)
                 .sorted()
                 .toList();

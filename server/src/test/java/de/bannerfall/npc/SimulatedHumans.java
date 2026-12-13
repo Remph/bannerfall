@@ -226,17 +226,16 @@ final class SimulatedHumans {
 
     /** Raises the home stack to at least {@code army}. */
     private void top(long villageId, Map<UnitType, Integer> army) {
-        army.forEach(
-                (type, count) ->
-                        jdbc.sql(
-                                        "update unit_stack set u_"
-                                                + type.name().toLowerCase(Locale.ROOT)
-                                                + " = greatest(u_"
-                                                + type.name().toLowerCase(Locale.ROOT)
-                                                + ", ?) where home_village_id = ? and"
-                                                + " location_village_id = ?")
-                                .params(count, villageId, villageId)
-                                .update());
+        army.forEach((type, count) ->
+                jdbc.sql(
+                                "update unit_stack set u_"
+                                        + type.name().toLowerCase(Locale.ROOT)
+                                        + " = greatest(u_"
+                                        + type.name().toLowerCase(Locale.ROOT)
+                                        + ", ?) where home_village_id = ? and"
+                                        + " location_village_id = ?")
+                        .params(count, villageId, villageId)
+                        .update());
     }
 
     /**
@@ -306,13 +305,11 @@ final class SimulatedHumans {
                             + " and r.kind = 'ATTACK' and r.payload->>'type' = 'BATTLE' group by 1,"
                             + " 2")
                 .param(bot.playerId)
-                .query(
-                        (rs, row) -> {
-                            tally.put(
-                                    rs.getString("target") + " " + rs.getString("outcome"),
-                                    rs.getInt("n"));
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    tally.put(
+                            rs.getString("target") + " " + rs.getString("outcome"), rs.getInt("n"));
+                    return null;
+                })
                 .list();
         return tally.isEmpty() ? "none" : tally.toString();
     }
@@ -324,11 +321,10 @@ final class SimulatedHumans {
                                 + " where r.player_id = ? and r.kind = 'DEFENSE' and"
                                 + " r.payload->>'type' = 'BATTLE' group by 1")
                 .param(bot.playerId)
-                .query(
-                        (rs, row) -> {
-                            tally.put(rs.getString("outcome"), rs.getInt("n"));
-                            return null;
-                        })
+                .query((rs, row) -> {
+                    tally.put(rs.getString("outcome"), rs.getInt("n"));
+                    return null;
+                })
                 .list();
         return tally.isEmpty() ? "none" : tally.toString();
     }

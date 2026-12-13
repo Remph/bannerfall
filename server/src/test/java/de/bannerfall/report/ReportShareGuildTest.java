@@ -95,10 +95,9 @@ class ReportShareGuildTest {
                     .andExpect(jsonPath("$.unread").value(1))
                     .andExpect(jsonPath("$.items[0].sharedBy.name").value(name(anna)));
             assertThat(sent.toPlayer(member.playerId))
-                    .anyMatch(
-                            json ->
-                                    json.contains("\"REPORT_CREATED\"")
-                                            && json.contains("\"sharedBy\":\"" + name(anna)));
+                    .anyMatch(json ->
+                            json.contains("\"REPORT_CREATED\"")
+                                    && json.contains("\"sharedBy\":\"" + name(anna)));
         }
         outsider.reports().andExpect(jsonPath("$.total").value(0));
         // the sender gets no copy of his own report
@@ -274,13 +273,9 @@ class ReportShareGuildTest {
     /** A battle report for the player; its id. */
     private long create(TestPlayer player) throws Exception {
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status ->
-                                reportService.create(
-                                        ReportKind.ATTACK,
-                                        clock.instant(),
-                                        battle(),
-                                        player.playerId));
+                .executeWithoutResult(status ->
+                        reportService.create(
+                                ReportKind.ATTACK, clock.instant(), battle(), player.playerId));
         return number(body(player.reports()), "$.newestId").longValue();
     }
 

@@ -534,11 +534,10 @@ class NpcWarfareFlowTest {
         round(lord);
         assertThat(supportsFrom(helper))
                 .singleElement()
-                .satisfies(
-                        s ->
-                                assertThat(s)
-                                        .containsEntry("u_spearman", 50)
-                                        .containsEntry("target_village_id", attacked));
+                .satisfies(s ->
+                        assertThat(s)
+                                .containsEntry("u_spearman", 50)
+                                .containsEntry("target_village_id", attacked));
         // once per attack and village
         clock.advance(Duration.ofMinutes(1));
         round(lord);
@@ -547,15 +546,14 @@ class NpcWarfareFlowTest {
         // the attack is over and the support stands there: it goes home
         jdbc.sql("delete from movement where id = ?").param(attack).update();
         deleteMovementsOf(lord);
-        transaction.executeWithoutResult(
-                status -> {
-                    UnitStack stack =
-                            new UnitStack(
-                                    villages.findById(helper).orElseThrow(),
-                                    villages.findById(attacked).orElseThrow());
-                    stack.getUnits().set(UnitType.SPEARMAN, 50);
-                    stacks.save(stack);
-                });
+        transaction.executeWithoutResult(status -> {
+            UnitStack stack =
+                    new UnitStack(
+                            villages.findById(helper).orElseThrow(),
+                            villages.findById(attacked).orElseThrow());
+            stack.getUnits().set(UnitType.SPEARMAN, 50);
+            stacks.save(stack);
+        });
         clock.advance(Duration.ofMinutes(1));
         round(lord);
         assertThat(stacks.findByHomeVillageIdAndLocationVillageId(helper, attacked)).isEmpty();
@@ -802,11 +800,10 @@ class NpcWarfareFlowTest {
         assertThat(memory(lord).conquest()).doesNotContainKey(village);
         assertThat(movementsTo(lord, human.villageId))
                 .singleElement()
-                .satisfies(
-                        m -> {
-                            assertThat(((Number) m.get("u_scout")).intValue()).isPositive();
-                            assertThat(m).containsEntry("u_noble", 0);
-                        });
+                .satisfies(m -> {
+                    assertThat(((Number) m.get("u_scout")).intValue()).isPositive();
+                    assertThat(m).containsEntry("u_noble", 0);
+                });
 
         // seen empty, just as long ago: a target again, and the scouts go to look once more
         deleteMovementsOf(lord);
@@ -828,11 +825,10 @@ class NpcWarfareFlowTest {
         // scouts only (the intel is too old to send the train on): the train waits for their look
         assertThat(movementsTo(lord, human.villageId))
                 .singleElement()
-                .satisfies(
-                        m -> {
-                            assertThat(((Number) m.get("u_scout")).intValue()).isPositive();
-                            assertThat(m).containsEntry("u_noble", 0);
-                        });
+                .satisfies(m -> {
+                    assertThat(((Number) m.get("u_scout")).intValue()).isPositive();
+                    assertThat(m).containsEntry("u_noble", 0);
+                });
     }
 
     @Test
@@ -1260,11 +1256,10 @@ class NpcWarfareFlowTest {
 
         assertThat(supportsFrom(helper))
                 .singleElement()
-                .satisfies(
-                        s ->
-                                assertThat(s)
-                                        .containsEntry("u_spearman", 50)
-                                        .containsEntry("target_village_id", attacked));
+                .satisfies(s ->
+                        assertThat(s)
+                                .containsEntry("u_spearman", 50)
+                                .containsEntry("target_village_id", attacked));
 
         // the attack is over, the village loyal: the support goes home
         jdbc.sql("delete from movement where id = ?").param(attack).update();
@@ -1314,12 +1309,11 @@ class NpcWarfareFlowTest {
 
         assertThat(attacksTo(a, human.villageId)).hasSize(1);
         assertThat(memory(a).grudges().get(human.playerId))
-                .satisfies(
-                        g -> {
-                            assertThat(g.shared()).isTrue();
-                            assertThat(g.retaliated()).isTrue();
-                            assertThat(g.until()).isEqualTo(until);
-                        });
+                .satisfies(g -> {
+                    assertThat(g.shared()).isTrue();
+                    assertThat(g.retaliated()).isTrue();
+                    assertThat(g.until()).isEqualTo(until);
+                });
     }
 
     @Test
@@ -1663,48 +1657,46 @@ class NpcWarfareFlowTest {
 
     /** Another village for the player at the given place in the scene. */
     private long addVillage(long playerId, int dx, int dy) {
-        return transaction.execute(
-                status -> {
-                    Player player = players.findById(playerId).orElseThrow();
-                    BuildingLevels levels = startLevels();
-                    int points = BuildRules.villagePoints(gameData, levels.toMap());
-                    Village village =
-                            villages.save(
-                                    new Village(
-                                            player,
-                                            "Second",
-                                            new Coordinates(baseX + dx, baseY + dy),
-                                            500,
-                                            levels,
-                                            points,
-                                            clock.instant()));
-                    stacks.save(UnitStack.homeOf(village));
-                    player.addVillage(points);
-                    return village.getId();
-                });
+        return transaction.execute(status -> {
+            Player player = players.findById(playerId).orElseThrow();
+            BuildingLevels levels = startLevels();
+            int points = BuildRules.villagePoints(gameData, levels.toMap());
+            Village village =
+                    villages.save(
+                            new Village(
+                                    player,
+                                    "Second",
+                                    new Coordinates(baseX + dx, baseY + dy),
+                                    500,
+                                    levels,
+                                    points,
+                                    clock.instant()));
+            stacks.save(UnitStack.homeOf(village));
+            player.addVillage(points);
+            return village.getId();
+        });
     }
 
     /** A barbarian village at the given place, start levels, the given wall, no units. */
     private long barbarian(int dx, int dy, int wall) {
-        return transaction.execute(
-                status -> {
-                    BuildingLevels levels = startLevels();
-                    levels.set(BuildingType.WAREHOUSE, 5);
-                    levels.set(BuildingType.WALL, wall);
-                    int points = BuildRules.villagePoints(gameData, levels.toMap());
-                    Village village =
-                            villages.save(
-                                    new Village(
-                                            null,
-                                            null,
-                                            new Coordinates(baseX + dx, baseY + dy),
-                                            1000,
-                                            levels,
-                                            points,
-                                            clock.instant()));
-                    stacks.save(UnitStack.homeOf(village));
-                    return village.getId();
-                });
+        return transaction.execute(status -> {
+            BuildingLevels levels = startLevels();
+            levels.set(BuildingType.WAREHOUSE, 5);
+            levels.set(BuildingType.WALL, wall);
+            int points = BuildRules.villagePoints(gameData, levels.toMap());
+            Village village =
+                    villages.save(
+                            new Village(
+                                    null,
+                                    null,
+                                    new Coordinates(baseX + dx, baseY + dy),
+                                    1000,
+                                    levels,
+                                    points,
+                                    clock.instant()));
+            stacks.save(UnitStack.homeOf(village));
+            return village.getId();
+        });
     }
 
     private BuildingLevels startLevels() {
@@ -1731,15 +1723,14 @@ class NpcWarfareFlowTest {
 
     /** {@code units} of {@code homeId} standing in support in {@code locationId}. */
     private void supportStack(long homeId, long locationId, Map<UnitType, Integer> units) {
-        transaction.executeWithoutResult(
-                status -> {
-                    UnitStack stack =
-                            new UnitStack(
-                                    villages.findById(homeId).orElseThrow(),
-                                    villages.findById(locationId).orElseThrow());
-                    units.forEach(stack.getUnits()::set);
-                    stacks.save(stack);
-                });
+        transaction.executeWithoutResult(status -> {
+            UnitStack stack =
+                    new UnitStack(
+                            villages.findById(homeId).orElseThrow(),
+                            villages.findById(locationId).orElseThrow());
+            units.forEach(stack.getUnits()::set);
+            stacks.save(stack);
+        });
     }
 
     private void loyalty(long villageId, double loyalty) {
@@ -1751,14 +1742,13 @@ class NpcWarfareFlowTest {
     }
 
     private void buildings(long villageId, Map<BuildingType, Integer> levels) {
-        levels.forEach(
-                (type, level) ->
-                        jdbc.sql(
-                                        "update village set b_%s = ? where id = ?"
-                                                .formatted(type.name().toLowerCase(Locale.ROOT)))
-                                .param(level)
-                                .param(villageId)
-                                .update());
+        levels.forEach((type, level) ->
+                jdbc.sql(
+                                "update village set b_%s = ? where id = ?"
+                                        .formatted(type.name().toLowerCase(Locale.ROOT)))
+                        .param(level)
+                        .param(villageId)
+                        .update());
     }
 
     private void points(long villageId, int points) {
@@ -2004,13 +1994,12 @@ class NpcWarfareFlowTest {
     }
 
     private void remember(long lord, java.util.function.Consumer<NpcMemory.Draft> change) {
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    change.accept(draft);
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            change.accept(draft);
+            brain.setMemory(draft.build());
+        });
     }
 
     private void knows(long lord, long villageId, Intel intel) {

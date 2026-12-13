@@ -9,6 +9,10 @@ package de.bannerfall.tutorial;
  *     report does not count)
  * @param attackReportRead a report of one of his attacks has been opened
  * @param farmListEntries targets on the farm lists of his villages
+ * @param trustRaised a lord's trust in him has risen above 0 at some point (a support, a shipment,
+ *     a win against its grudge)
+ * @param allyAsked he has invited a lord into his guild: the invitation is open, was answered no,
+ *     or the lord is in his guild
  */
 public record TutorialFacts(
         int woodcutter,
@@ -24,4 +28,6 @@ public record TutorialFacts(
         boolean attackSent,
         boolean attackReportRead,
         int farmListEntries,
-        boolean inGuild) {}
+        boolean inGuild,
+        boolean trustRaised,
+        boolean allyAsked) {}

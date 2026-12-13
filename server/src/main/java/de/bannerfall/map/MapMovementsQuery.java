@@ -100,18 +100,17 @@ class MapMovementsQuery {
     List<MapMovementDto> movementsOf(long me) {
         return jdbc.sql(MOVEMENTS_OF_PLAYER)
                 .param("me", me)
-                .query(
-                        (rs, rowNum) ->
-                                new MapMovementDto(
-                                        rs.getLong("id"),
-                                        rs.getInt("x"),
-                                        rs.getInt("y"),
-                                        rs.getInt("attacks"),
-                                        rs.getInt("noble_attacks"),
-                                        rs.getInt("supports"),
-                                        rs.getInt("returns"),
-                                        instant(rs.getTimestamp("next_arrive_at")),
-                                        instant(rs.getTimestamp("next_return_at"))))
+                .query((rs, rowNum) ->
+                        new MapMovementDto(
+                                rs.getLong("id"),
+                                rs.getInt("x"),
+                                rs.getInt("y"),
+                                rs.getInt("attacks"),
+                                rs.getInt("noble_attacks"),
+                                rs.getInt("supports"),
+                                rs.getInt("returns"),
+                                instant(rs.getTimestamp("next_arrive_at")),
+                                instant(rs.getTimestamp("next_return_at"))))
                 .list();
     }
 
@@ -122,17 +121,16 @@ class MapMovementsQuery {
     List<MapMovementLineDto> linesOf(long me) {
         return jdbc.sql(LINES_OF_PLAYER)
                 .param("me", me)
-                .query(
-                        (rs, rowNum) ->
-                                new MapMovementLineDto(
-                                        rs.getLong("id"),
-                                        MovementKind.valueOf(rs.getString("kind")),
-                                        rs.getBoolean("own"),
-                                        rs.getBoolean("nobles"),
-                                        villageRef(rs, "s"),
-                                        villageRef(rs, "t"),
-                                        instant(rs.getTimestamp("depart_at")),
-                                        instant(rs.getTimestamp("arrive_at"))))
+                .query((rs, rowNum) ->
+                        new MapMovementLineDto(
+                                rs.getLong("id"),
+                                MovementKind.valueOf(rs.getString("kind")),
+                                rs.getBoolean("own"),
+                                rs.getBoolean("nobles"),
+                                villageRef(rs, "s"),
+                                villageRef(rs, "t"),
+                                instant(rs.getTimestamp("depart_at")),
+                                instant(rs.getTimestamp("arrive_at"))))
                 .list();
     }
 

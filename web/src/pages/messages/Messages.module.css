@@ -107,13 +107,18 @@
 
 .unread {
   flex: none;
-  padding: 0 0.5rem;
-  border-radius: 0.45rem;
-  /* 2.0: red is war; an unread message is a dark sign */
-  background: var(--color-badge);
-  color: var(--color-on-badge);
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  /* red is war; an unread message carries the one unread mark of the game: the action colour with
+     the count (newcomer review 2026-12, finding 08), as on the navigation */
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-size: var(--font-size-xs);
   font-weight: 700;
+  line-height: 1.35rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .unreadLine .name,

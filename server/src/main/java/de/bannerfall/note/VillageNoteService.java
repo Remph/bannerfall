@@ -79,10 +79,9 @@ public class VillageNoteService {
                         """)
                 .param("player", playerId)
                 .param("villages", villageIds)
-                .query(
-                        rs -> {
-                            notes.put(rs.getLong("village_id"), rs.getString("text"));
-                        });
+                .query(rs -> {
+                    notes.put(rs.getLong("village_id"), rs.getString("text"));
+                });
         return notes;
     }
 

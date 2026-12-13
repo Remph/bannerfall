@@ -35,15 +35,12 @@ class OpenApiConfig {
             for (Class<?> type : List.of(GameNotification.class, ChatErrorDto.class)) {
                 converters
                         .readAll(new AnnotatedType(type))
-                        .forEach(
-                                (name, schema) -> {
-                                    if (openApi.getComponents().getSchemas() == null
-                                            || !openApi.getComponents()
-                                                    .getSchemas()
-                                                    .containsKey(name)) {
-                                        openApi.getComponents().addSchemas(name, schema);
-                                    }
-                                });
+                        .forEach((name, schema) -> {
+                            if (openApi.getComponents().getSchemas() == null
+                                    || !openApi.getComponents().getSchemas().containsKey(name)) {
+                                openApi.getComponents().addSchemas(name, schema);
+                            }
+                        });
             }
         };
     }
@@ -75,21 +72,20 @@ class OpenApiConfig {
             }
             openApi.getComponents()
                     .getSchemas()
-                    .forEach(
-                            (name, rawSchema) -> {
-                                if (name.equals("ProblemDetail")) {
-                                    return;
-                                }
-                                // The map holds raw Schema types; going through Schema<?> keeps
-                                // the property names typed as String (no unchecked warning).
-                                Schema<?> schema = rawSchema;
-                                requireAll(schema);
-                                if (schema.getAllOf() != null) {
-                                    for (Schema<?> part : schema.getAllOf()) {
-                                        requireAll(part);
-                                    }
-                                }
-                            });
+                    .forEach((name, rawSchema) -> {
+                        if (name.equals("ProblemDetail")) {
+                            return;
+                        }
+                        // The map holds raw Schema types; going through Schema<?> keeps
+                        // the property names typed as String (no unchecked warning).
+                        Schema<?> schema = rawSchema;
+                        requireAll(schema);
+                        if (schema.getAllOf() != null) {
+                            for (Schema<?> part : schema.getAllOf()) {
+                                requireAll(part);
+                            }
+                        }
+                    });
         };
     }
 

@@ -170,7 +170,7 @@ describe('pushNotificationContent (1.6)', () => {
     );
     expect(content).toEqual({
       title: 'Realm Two',
-      body: 'Farm run back in Hilltop (48\u2060|\u206052): 4 attacks, 300 resources, 1 lost.',
+      body: 'Raid run back in Hilltop (48\u2060|\u206052): 4 attacks, 300 resources, 1 lost.',
       url: '/reports',
       tag: 'returned-7-run',
     });
@@ -191,13 +191,13 @@ describe('pushNotificationContent (1.6)', () => {
         village: hilltop,
       });
     expect(pushNotificationContent(run(0), en, 'en', now)?.body).toBe(
-      'Farm run back in Hilltop (48\u2060|\u206052): 1 attack.',
+      'Raid run back in Hilltop (48\u2060|\u206052): 1 attack.',
     );
     expect(pushNotificationContent(run(0), de, 'de', now)?.body).toBe(
       'Farmlisten-Runde zurück in Hilltop (48\u2060|\u206052): 1 Angriff.',
     );
     expect(pushNotificationContent(run(1), en, 'en', now)?.body).toBe(
-      'Farm run from Hilltop (48\u2060|\u206052): nobody came back from the attack.',
+      'Raid run from Hilltop (48\u2060|\u206052): nobody came back from the attack.',
     );
     expect(pushNotificationContent(run(1), de, 'de', now)?.body).toBe(
       'Farmlisten-Runde aus Hilltop (48\u2060|\u206052): Von dem Angriff ist niemand zurückgekehrt.',

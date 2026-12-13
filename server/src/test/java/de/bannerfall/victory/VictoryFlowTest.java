@@ -194,12 +194,9 @@ class VictoryFlowTest {
         // an event after the end waits: the world is frozen
         Instant end = t0.plus(Duration.ofHours(1));
         new TransactionTemplate(transactions)
-                .executeWithoutResult(
-                        status ->
-                                scheduler.schedule(
-                                        GameEventKind.TEST,
-                                        4242L,
-                                        end.plus(Duration.ofMinutes(1))));
+                .executeWithoutResult(status ->
+                        scheduler.schedule(
+                                GameEventKind.TEST, 4242L, end.plus(Duration.ofMinutes(1))));
 
         check(end);
         assertThat(worldService.phase()).isEqualTo(WorldPhase.ENDED);
@@ -432,12 +429,9 @@ class VictoryFlowTest {
                 .params(Timestamp.from(t0), alice.villageId)
                 .update();
         new TransactionTemplate(transactions)
-                .executeWithoutResult(
-                        status ->
-                                scheduler.schedule(
-                                        GameEventKind.TEST,
-                                        4343L,
-                                        t0.plus(Duration.ofMinutes(10))));
+                .executeWithoutResult(status ->
+                        scheduler.schedule(
+                                GameEventKind.TEST, 4343L, t0.plus(Duration.ofMinutes(10))));
 
         // an end date in the past ends the world now, not back then
         host.put("/api/admin/world-end", "{\"endsAt\":\"" + t0.minus(Duration.ofHours(5)) + "\"}")

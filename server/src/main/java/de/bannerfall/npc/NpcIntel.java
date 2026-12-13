@@ -204,37 +204,34 @@ class NpcIntel {
         for (Map<Long, Grudge> grudges : mateGrudges) {
             grudges.entrySet().stream()
                     .sorted(Map.Entry.comparingByKey())
-                    .forEach(
-                            e -> {
-                                long attacker = e.getKey();
-                                Grudge grudge = e.getValue();
-                                Grudge own = memory.grudges.get(attacker);
-                                if (grudge.shared()
-                                        || !grudge.until().isAfter(now)
-                                        || attacker == lordId
-                                        || mates.contains(attacker)
-                                        || (own != null && own.until().isAfter(now))) {
-                                    return;
-                                }
-                                MapVillage source = villages.get(grudge.sourceVillageId());
-                                if (source == null
-                                        || !Objects.equals(source.playerId(), attacker)
-                                        || ownVillages.stream()
-                                                .noneMatch(
-                                                        v ->
-                                                                v.distanceTo(source.coordinates())
-                                                                        <= radius)) {
-                                    return;
-                                }
-                                memory.grudges.put(
-                                        attacker,
-                                        new Grudge(
-                                                grudge.until().plus(longer),
-                                                grudge.sourceVillageId(),
-                                                false,
-                                                grudge.scouts(),
-                                                true));
-                            });
+                    .forEach(e -> {
+                        long attacker = e.getKey();
+                        Grudge grudge = e.getValue();
+                        Grudge own = memory.grudges.get(attacker);
+                        if (grudge.shared()
+                                || !grudge.until().isAfter(now)
+                                || attacker == lordId
+                                || mates.contains(attacker)
+                                || (own != null && own.until().isAfter(now))) {
+                            return;
+                        }
+                        MapVillage source = villages.get(grudge.sourceVillageId());
+                        if (source == null
+                                || !Objects.equals(source.playerId(), attacker)
+                                || ownVillages.stream()
+                                        .noneMatch(v ->
+                                                v.distanceTo(source.coordinates()) <= radius)) {
+                            return;
+                        }
+                        memory.grudges.put(
+                                attacker,
+                                new Grudge(
+                                        grudge.until().plus(longer),
+                                        grudge.sourceVillageId(),
+                                        false,
+                                        grudge.scouts(),
+                                        true));
+                    });
         }
     }
 
@@ -416,17 +413,15 @@ class NpcIntel {
         Instant intelFrom = now.minus(NpcTargeting.scaled(NpcTargeting.INTEL_KEEP, speed));
         memory.intel
                 .entrySet()
-                .removeIf(
-                        e -> {
-                            MapVillage v = villages.get(e.getKey());
-                            Intel intel = e.getValue();
-                            boolean leftAlone =
-                                    intel.leftAloneUntil() != null
-                                            && intel.leftAloneUntil().isAfter(now);
-                            return v == null
-                                    || !Objects.equals(v.playerId(), intel.ownerId())
-                                    || (intel.at().isBefore(intelFrom) && !leftAlone);
-                        });
+                .removeIf(e -> {
+                    MapVillage v = villages.get(e.getKey());
+                    Intel intel = e.getValue();
+                    boolean leftAlone =
+                            intel.leftAloneUntil() != null && intel.leftAloneUntil().isAfter(now);
+                    return v == null
+                            || !Objects.equals(v.playerId(), intel.ownerId())
+                            || (intel.at().isBefore(intelFrom) && !leftAlone);
+                });
         memory.grudges.values().removeIf(g -> !g.until().isAfter(now));
         memory.lessons = NpcLearning.prune(memory.lessons, now);
         Instant capFrom = now.minus(NpcBalance.CAP_WINDOW);
@@ -436,15 +431,14 @@ class NpcIntel {
         memory.supported.removeIf(s -> !existingMovements.contains(s.attackId()));
         memory.conquest
                 .entrySet()
-                .removeIf(
-                        e -> {
-                            MapVillage academy = villages.get(e.getKey());
-                            MapVillage target = villages.get(e.getValue().villageId());
-                            return !e.getValue().until().isAfter(now)
-                                    || academy == null
-                                    || !Objects.equals(academy.playerId(), lordId)
-                                    || target == null
-                                    || Objects.equals(target.playerId(), lordId);
-                        });
+                .removeIf(e -> {
+                    MapVillage academy = villages.get(e.getKey());
+                    MapVillage target = villages.get(e.getValue().villageId());
+                    return !e.getValue().until().isAfter(now)
+                            || academy == null
+                            || !Objects.equals(academy.playerId(), lordId)
+                            || target == null
+                            || Objects.equals(target.playerId(), lordId);
+                });
     }
 }

@@ -32,7 +32,9 @@ describe('WarehousePage', () => {
     open();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Warehouse' })).toBeTruthy();
-    expect(screen.getByText('Lv 10 · holds 6,397 of each resource')).toBeTruthy();
+    // the page frame of every village page: the village, its coordinates and the level (newcomer review)
+    expect(screen.getByText(/^Aldric's village \(61.*58\) · Lv 10$/)).toBeTruthy();
+    expect(screen.getByText('Holds 6,397 of each resource')).toBeTruthy();
     const list = screen.getByRole('heading', { name: 'When is it full?' }).closest('section') as HTMLElement;
     const rows = within(list).getAllByRole('listitem');
     expect(rows.map((row) => within(row).getByText(/^(Wood|Clay|Iron)$/).textContent)).toEqual([
@@ -45,7 +47,6 @@ describe('WarehousePage', () => {
     expect(screen.getByRole('link', { name: 'Upgrade the warehouse in the Town Hall' }).getAttribute('href')).toBe(
       `/v/${village.id}/hq#WAREHOUSE`,
     );
-    expect(screen.getByRole('link', { name: /Village overview/ }).getAttribute('href')).toBe(`/v/${village.id}`);
   });
 
   it('says that a full resource loses its production and that nothing is produced without a rate', () => {

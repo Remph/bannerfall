@@ -112,7 +112,14 @@ class TutorialFlowTest {
         // 11 steps, no lesson of a feature the world lacks (unit levels are off by default)
         assertThat(JsonPath.<List<String>>read(body, "$.steps[?(@.kind=='STEP')].key")).hasSize(11);
         assertThat(JsonPath.<List<String>>read(body, "$.steps[?(@.kind=='LESSON')].key"))
-                .containsExactly("LESSON_CONQUEST", "LESSON_AUTOMATION", "LESSON_BANNER_HALL");
+                .containsExactly(
+                        "LESSON_CONQUEST",
+                        "LESSON_AUTOMATION",
+                        "LESSON_BANNER_HALL",
+                        "LESSON_WHAT_NOW");
+        // trust and allies are steps of a solo world only
+        assertThat(JsonPath.<List<String>>read(body, "$.steps[*].key"))
+                .doesNotContain("TRUST", "ALLY");
     }
 
     @Test
@@ -182,6 +189,139 @@ class TutorialFlowTest {
         assertThat(wood()).isEqualTo(63 + 180 + 200);
         assertThat(current(body)).isEqualTo("MAP_BARBARIAN");
         assertThat(JsonPath.<Integer>read(body, "$.current.index")).isEqualTo(5);
+    }
+
+    @Test
+    void theFirstAttackPointsAtTheNearestBarbarianVillageWithoutAWall() throws Exception {
+        level("b_woodcutter", 2);
+        level("b_headquarters", 3);
+        level("b_barracks", 1);
+        spearmen(5);
+        int[] home =
+                jdbc.sql("select x, y from village where id = ?")
+                        .param(player.villageId)
+                        .query((rs, row) -> new int[] {rs.getInt(1), rs.getInt(2)})
+                        .single();
+        int[] field = de.bannerfall.TestFields.freeFieldNear(jdbc, home[0] + 1, home[1]);
+        long open = barbarian(field[0], field[1], 0);
+        List<Long> walled = List.of();
+        try {
+            String body = syncBody();
+            assertThat(current(body)).isEqualTo("MAP_BARBARIAN");
+            long targetId = JsonPath.<Number>read(body, "$.current.target.villageId").longValue();
+            int x = JsonPath.read(body, "$.current.target.x");
+            int y = JsonPath.read(body, "$.current.target.y");
+            // a barbarian village without a wall, no farther than the one put next door
+            assertThat(
+                            jdbc.sql(
+                                            "select player_id is null and b_wall = 0 from village"
+                                                    + " where id = ?")
+                                    .param(targetId)
+                                    .query(Boolean.class)
+                                    .single())
+                    .isTrue();
+            assertThat(distance2(home, x, y))
+                    .isLessThanOrEqualTo(distance2(home, field[0], field[1]));
+
+            // a village with troops standing in it is no target (an empty stack is no troops)
+            jdbc.sql("update unit_stack set u_spearman = 10 where location_village_id = ?")
+                    .param(targetId)
+                    .update();
+            java.util.Map<String, Object> busy = JsonPath.read(syncBody(), "$.current.target");
+            if (busy != null) {
+                assertThat(((Number) busy.get("villageId")).longValue()).isNotEqualTo(targetId);
+            }
+            jdbc.sql("update unit_stack set u_spearman = 0 where location_village_id = ?")
+                    .param(targetId)
+                    .update();
+
+            // with walls on every barbarian village near, the card points at none
+            walled =
+                    jdbc.sql("select id from village where player_id is null and b_wall = 0")
+                            .query(Long.class)
+                            .list();
+            jdbc.sql("update village set b_wall = 2 where player_id is null and b_wall = 0")
+                    .update();
+            String walledBody = syncBody();
+            assertThat(current(walledBody)).isEqualTo("MAP_BARBARIAN");
+            assertThat(JsonPath.<Object>read(walledBody, "$.current.target")).isNull();
+
+            // the next step points at it as well; other steps do not
+            jdbc.sql("update village set b_wall = 0 where id = ?").param(open).update();
+            post("/api/tutorial/steps/MAP_BARBARIAN/done").andExpect(status().isOk());
+            String attack = syncBody();
+            assertThat(current(attack)).isEqualTo("ATTACK");
+            assertThat(JsonPath.<Object>read(attack, "$.current.target")).isNotNull();
+        } finally {
+            for (long id : walled) {
+                jdbc.sql("update village set b_wall = 0 where id = ?").param(id).update();
+            }
+            jdbc.sql("delete from unit_stack where home_village_id = ?").param(open).update();
+            jdbc.sql("delete from village where id = ?").param(open).update();
+        }
+    }
+
+    private static int distance2(int[] home, int x, int y) {
+        return (x - home[0]) * (x - home[0]) + (y - home[1]) * (y - home[1]);
+    }
+
+    /** A barbarian village with its empty stack of units at home, as the world makes them. */
+    private long barbarian(int x, int y, int wall) {
+        long id =
+                jdbc.sql(
+                                """
+                                insert into village (x, y, wood, clay, iron, resources_updated_at,
+                                                     loyalty_updated_at, points, created_at, b_wall)
+                                values (:x, :y, 0, 0, 0, now(), now(), 0, now(), :wall)
+                                returning id
+                                """)
+                        .param("x", x)
+                        .param("y", y)
+                        .param("wall", wall)
+                        .query(Long.class)
+                        .single();
+        jdbc.sql("insert into unit_stack (home_village_id, location_village_id) values (?, ?)")
+                .params(id, id)
+                .update();
+        return id;
+    }
+
+    @Test
+    void theClosingCardComesUpOnceEveryStepIsOver() throws Exception {
+        String body = syncBody();
+        List<String> steps = JsonPath.read(body, "$.steps[?(@.kind=='STEP')].key");
+        for (String step : steps.subList(0, steps.size() - 1)) {
+            post("/api/tutorial/steps/" + step + "/skip").andExpect(status().isOk());
+        }
+        // one step left: no closing card yet, and it can't be ticked
+        post("/api/tutorial/steps/LESSON_WHAT_NOW/done")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TUTORIAL_STEP_NOT_OPEN"));
+        post("/api/tutorial/steps/" + steps.getLast() + "/skip")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.current.key").value("LESSON_WHAT_NOW"));
+        post("/api/tutorial/steps/LESSON_WHAT_NOW/done")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.current").doesNotExist());
+    }
+
+    @Test
+    void aSoloWorldTeachesTrustAndAlliesAfterTheGuild() throws Exception {
+        jdbc.sql("update world_settings set solo_mode = true, npc_guilds_enabled = true").update();
+        worldService.reload();
+        try {
+            String body = syncBody();
+            assertThat(JsonPath.<Integer>read(body, "$.current.total")).isEqualTo(13);
+            assertThat(JsonPath.<List<String>>read(body, "$.steps[?(@.kind=='STEP')].key"))
+                    .endsWith("GUILD", "TRUST", "ALLY");
+            // trust waits for the guild
+            assertThat(JsonPath.<List<String>>read(body, "$.steps[?(@.key=='TRUST')].status"))
+                    .containsExactly("UPCOMING");
+        } finally {
+            jdbc.sql("update world_settings set solo_mode = false, npc_guilds_enabled = false")
+                    .update();
+            worldService.reload();
+        }
     }
 
     @Test

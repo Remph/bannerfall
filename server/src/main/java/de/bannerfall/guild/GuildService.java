@@ -595,11 +595,10 @@ public class GuildService {
         invitations
                 .findById(invitationId)
                 .filter(i -> i.getPlayerId().equals(lordId))
-                .ifPresent(
-                        invitation -> {
-                            invitations.delete(invitation);
-                            members.leaderIdOf(invitation.getGuildId()).ifPresent(this::notify);
-                        });
+                .ifPresent(invitation -> {
+                    invitations.delete(invitation);
+                    members.leaderIdOf(invitation.getGuildId()).ifPresent(this::notify);
+                });
     }
 
     /**
@@ -693,19 +692,15 @@ public class GuildService {
     private Locked lock(long playerId) {
         long guildId =
                 members.findGuildIdOf(playerId)
-                        .orElseThrow(
-                                () ->
-                                        new GameRuleException(
-                                                ErrorCode.NOT_IN_GUILD, "Not in a guild"));
+                        .orElseThrow(() ->
+                                new GameRuleException(ErrorCode.NOT_IN_GUILD, "Not in a guild"));
         Guild guild = lockGuild(guildId);
         // Loaded only now, after the lock: the role can't be older than the lock.
         GuildMember me =
                 members.findById(playerId)
                         .filter(m -> m.getGuildId().equals(guildId))
-                        .orElseThrow(
-                                () ->
-                                        new GameRuleException(
-                                                ErrorCode.NOT_IN_GUILD, "Not in a guild"));
+                        .orElseThrow(() ->
+                                new GameRuleException(ErrorCode.NOT_IN_GUILD, "Not in a guild"));
         return new Locked(guild, me);
     }
 

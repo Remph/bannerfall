@@ -170,16 +170,14 @@ public class PushSubscriptionService {
         }
         jdbc.sql("select kind, enabled from push_preference where player_id = :player")
                 .param("player", playerId)
-                .query(
-                        rs -> {
-                            try {
-                                result.put(
-                                        PushKind.valueOf(rs.getString("kind")),
-                                        rs.getBoolean("enabled"));
-                            } catch (IllegalArgumentException retired) {
-                                // a kind an older version had: nothing to switch any more
-                            }
-                        });
+                .query(rs -> {
+                    try {
+                        result.put(
+                                PushKind.valueOf(rs.getString("kind")), rs.getBoolean("enabled"));
+                    } catch (IllegalArgumentException retired) {
+                        // a kind an older version had: nothing to switch any more
+                    }
+                });
         return result;
     }
 
@@ -198,19 +196,18 @@ public class PushSubscriptionService {
     /** Stores the given switches; kinds left out keep what they were. */
     @Transactional
     public Map<PushKind, Boolean> setPreferences(long playerId, Map<PushKind, Boolean> changes) {
-        changes.forEach(
-                (kind, enabled) ->
-                        jdbc.sql(
-                                        """
-                                        insert into push_preference (player_id, kind, enabled)
-                                        values (:player, :kind, :enabled)
-                                        on conflict (player_id, kind)
-                                        do update set enabled = excluded.enabled
-                                        """)
-                                .param("player", playerId)
-                                .param("kind", kind.name())
-                                .param("enabled", enabled)
-                                .update());
+        changes.forEach((kind, enabled) ->
+                jdbc.sql(
+                                """
+                                insert into push_preference (player_id, kind, enabled)
+                                values (:player, :kind, :enabled)
+                                on conflict (player_id, kind)
+                                do update set enabled = excluded.enabled
+                                """)
+                        .param("player", playerId)
+                        .param("kind", kind.name())
+                        .param("enabled", enabled)
+                        .update());
         return preferences(playerId);
     }
 

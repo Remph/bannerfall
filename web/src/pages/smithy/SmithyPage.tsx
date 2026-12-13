@@ -1,5 +1,6 @@
-import { Link, Navigate, useParams } from 'react-router';
-import { BackLink } from '../../components/BackLink';
+import { Navigate, useParams } from 'react-router';
+import { NotBuilt } from '../../components/NotBuilt';
+import { VillagePlace } from '../../components/VillagePlace';
 import { useRefreshWhenResearchEnds, useSmithy, useStartResearch, type Smithy } from '../../api/queries/smithy';
 import { useVillage, type Village } from '../../api/queries/villages';
 import { Card } from '../../components/Card';
@@ -47,16 +48,9 @@ function SmithyView({ village, smithy }: { village: Village; smithy: Smithy }) {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <BackLink to={`/v/${village.id}`}>{s.back}</BackLink>
         <h1>{s.title}</h1>
-        <p className={styles.hint}>{smithy.smithyLevel === 0 ? s.notBuilt : t.village.level(smithy.smithyLevel)}</p>
-        {smithy.smithyLevel === 0 && (
-          <p>
-            <Link className={styles.link} to={{ pathname: `/v/${village.id}/hq`, hash: 'SMITHY' }}>
-              {s.toTownHall}
-            </Link>
-          </p>
-        )}
+        <VillagePlace village={village} level={smithy.smithyLevel === 0 ? undefined : smithy.smithyLevel} />
+        {smithy.smithyLevel === 0 && <NotBuilt villageId={village.id} building="SMITHY" why={s.notBuiltWhy} />}
         <p className={styles.hint}>{smithy.levelsEnabled ? s.levelsOn : s.levelsOff}</p>
       </header>
       {smithy.levelsEnabled && <ResearchCard villageId={village.id} order={smithy.running} place="SMITHY" />}

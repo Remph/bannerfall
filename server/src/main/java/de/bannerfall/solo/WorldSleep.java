@@ -162,17 +162,16 @@ public class WorldSleep {
     void shutdown() {
         try {
             Instant now = clock.instant();
-            transaction.executeWithoutResult(
-                    status -> {
-                        ClockState state = worldService.lockedClockState();
-                        if (state.soloMode()
-                                && state.phase() == WorldPhase.OPEN
-                                && state.asleepSince() == null) {
-                            worldService.setAsleep(now, false);
-                            writeHeartbeat(null);
-                            log.info("The server stops: the world sleeps");
-                        }
-                    });
+            transaction.executeWithoutResult(status -> {
+                ClockState state = worldService.lockedClockState();
+                if (state.soloMode()
+                        && state.phase() == WorldPhase.OPEN
+                        && state.asleepSince() == null) {
+                    worldService.setAsleep(now, false);
+                    writeHeartbeat(null);
+                    log.info("The server stops: the world sleeps");
+                }
+            });
         } catch (RuntimeException e) {
             log.warn("Could not put the world to sleep at shutdown: {}", e.toString());
         }
@@ -195,18 +194,16 @@ public class WorldSleep {
     /** The host's pause (12 §3): asleep now, and it stays asleep until he presses play. */
     public void pause() {
         Instant now = clock.instant();
-        transaction.executeWithoutResult(
-                status -> {
-                    ClockState state = requireSoloAndOpen();
-                    if (state.paused()) {
-                        return;
-                    }
-                    worldService.setAsleep(
-                            state.asleepSince() == null ? now : state.asleepSince(), true);
-                    writeHeartbeat(null);
-                    log.info("The host paused the world");
-                    notifyHumans();
-                });
+        transaction.executeWithoutResult(status -> {
+            ClockState state = requireSoloAndOpen();
+            if (state.paused()) {
+                return;
+            }
+            worldService.setAsleep(state.asleepSince() == null ? now : state.asleepSince(), true);
+            writeHeartbeat(null);
+            log.info("The host paused the world");
+            notifyHumans();
+        });
     }
 
     /** The host's play: a paused world wakes, the time paused is moved on. */
@@ -225,12 +222,11 @@ public class WorldSleep {
                     ErrorCode.VALIDATION,
                     "The speed is 1, 2 or 4, not " + speed);
         }
-        transaction.executeWithoutResult(
-                status -> {
-                    requireSoloAndOpen();
-                    worldService.setClockSpeed(speed);
-                    log.info("The host set the world's clock to x{}", speed);
-                });
+        transaction.executeWithoutResult(status -> {
+            requireSoloAndOpen();
+            worldService.setClockSpeed(speed);
+            log.info("The host set the world's clock to x{}", speed);
+        });
     }
 
     /** The state the host's speed control shows. */
@@ -261,17 +257,16 @@ public class WorldSleep {
     }
 
     private void fallAsleep(Instant now) {
-        transaction.executeWithoutResult(
-                status -> {
-                    ClockState state = worldService.lockedClockState();
-                    if (state.asleepSince() != null
-                            || Duration.between(lastActivity, now).compareTo(IDLE) < 0) {
-                        return;
-                    }
-                    worldService.setAsleep(now, false);
-                    writeHeartbeat(null);
-                    log.info("Nobody plays: the world sleeps");
-                });
+        transaction.executeWithoutResult(status -> {
+            ClockState state = worldService.lockedClockState();
+            if (state.asleepSince() != null
+                    || Duration.between(lastActivity, now).compareTo(IDLE) < 0) {
+                return;
+            }
+            worldService.setAsleep(now, false);
+            writeHeartbeat(null);
+            log.info("Nobody plays: the world sleeps");
+        });
     }
 
     /**
@@ -288,29 +283,28 @@ public class WorldSleep {
         // reloaded: set earlier, another thread (the event round, a request) would skip the check
         // and work from the old settings while the world falls asleep at the old heartbeat.
         Gap gap =
-                transaction.execute(
-                        status -> {
-                            ClockState state = worldService.lockedClockState();
-                            Instant beat = storedHeartbeat();
-                            if (!state.soloMode()
-                                    || state.phase() != WorldPhase.OPEN
-                                    || state.asleepSince() != null
-                                    || beat == null) {
-                                if (beat != null) {
-                                    clearStoredHeartbeat();
-                                }
-                                return new Gap(false, state.asleepSince() != null, null);
-                            }
-                            if (Duration.between(beat, now).compareTo(GAP) <= 0) {
-                                return new Gap(false, false, beat);
-                            }
-                            worldService.setAsleep(beat, false);
+                transaction.execute(status -> {
+                    ClockState state = worldService.lockedClockState();
+                    Instant beat = storedHeartbeat();
+                    if (!state.soloMode()
+                            || state.phase() != WorldPhase.OPEN
+                            || state.asleepSince() != null
+                            || beat == null) {
+                        if (beat != null) {
                             clearStoredHeartbeat();
-                            log.info(
-                                    "The server stood still for {} s: the world sleeps since then",
-                                    Duration.between(beat, now).toSeconds());
-                            return new Gap(true, true, null);
-                        });
+                        }
+                        return new Gap(false, state.asleepSince() != null, null);
+                    }
+                    if (Duration.between(beat, now).compareTo(GAP) <= 0) {
+                        return new Gap(false, false, beat);
+                    }
+                    worldService.setAsleep(beat, false);
+                    clearStoredHeartbeat();
+                    log.info(
+                            "The server stood still for {} s: the world sleeps since then",
+                            Duration.between(beat, now).toSeconds());
+                    return new Gap(true, true, null);
+                });
         if (gap.asleep() && worldService.asleepSince() == null) {
             // another thread put it to sleep a moment ago and may not have reloaded yet: the event
             // round after this check must not work from the old settings
@@ -373,23 +367,22 @@ public class WorldSleep {
      */
     private void wake(Instant now, boolean evenPaused) {
         Boolean woke =
-                transaction.execute(
-                        status -> {
-                            ClockState state = worldService.lockedClockState();
-                            if (state.asleepSince() == null || (state.paused() && !evenPaused)) {
-                                return false;
-                            }
-                            Duration asleep = Duration.between(state.asleepSince(), now);
-                            if (asleep.isPositive()) {
-                                frozenTime.shift(asleep, now);
-                            }
-                            worldService.setAsleep(null, false);
-                            // a fresh heartbeat: the time before the sleep is no gap
-                            writeHeartbeat(now);
-                            log.info("The world wakes after {} s", asleep.toSeconds());
-                            notifyHumans();
-                            return true;
-                        });
+                transaction.execute(status -> {
+                    ClockState state = worldService.lockedClockState();
+                    if (state.asleepSince() == null || (state.paused() && !evenPaused)) {
+                        return false;
+                    }
+                    Duration asleep = Duration.between(state.asleepSince(), now);
+                    if (asleep.isPositive()) {
+                        frozenTime.shift(asleep, now);
+                    }
+                    worldService.setAsleep(null, false);
+                    // a fresh heartbeat: the time before the sleep is no gap
+                    writeHeartbeat(now);
+                    log.info("The world wakes after {} s", asleep.toSeconds());
+                    notifyHumans();
+                    return true;
+                });
         if (!Boolean.TRUE.equals(woke)) {
             // Another request woke it a moment ago and may not have reloaded the settings yet:
             // this request must not work out the time from the old ones.
@@ -399,19 +392,17 @@ public class WorldSleep {
 
     /** Every game clock comes {@code speed - 1} steps closer. */
     private void fastStep(Instant now) {
-        transaction.executeWithoutResult(
-                status -> {
-                    ClockState state = worldService.lockedClockState();
-                    if (state.asleepSince() != null
-                            || state.phase() != WorldPhase.OPEN
-                            || !state.soloMode()
-                            || state.speed() <= 1) {
-                        return;
-                    }
-                    frozenTime.shift(
-                            Duration.ofSeconds(-(long) (state.speed() - 1) * STEP_SECONDS), now);
-                    notifyHumans();
-                });
+        transaction.executeWithoutResult(status -> {
+            ClockState state = worldService.lockedClockState();
+            if (state.asleepSince() != null
+                    || state.phase() != WorldPhase.OPEN
+                    || !state.soloMode()
+                    || state.speed() <= 1) {
+                return;
+            }
+            frozenTime.shift(Duration.ofSeconds(-(long) (state.speed() - 1) * STEP_SECONDS), now);
+            notifyHumans();
+        });
     }
 
     /** {@code WORLD_TIME_MOVED} to every human, after the commit. */

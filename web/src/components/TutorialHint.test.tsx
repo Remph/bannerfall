@@ -41,7 +41,7 @@ describe('TutorialHint', () => {
 
     open(<Page steps={['LESSON_CONQUEST']} />, {
       ...tutorial,
-      current: { key: 'LESSON_CONQUEST', kind: 'LESSON', index: 0, total: 0, refund: null },
+      current: { key: 'LESSON_CONQUEST', kind: 'LESSON', index: 0, total: 0, refund: null, target: null },
     });
     expect(screen.queryByText('Conquering villages.')).toBeNull();
     cleanup();

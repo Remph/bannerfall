@@ -221,3 +221,8 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* the solo host's "Open the world now" under the line that says what it does (newcomer review 2026-12) */
+.soloOpen {
+  margin-top: var(--space-3);
+}

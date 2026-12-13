@@ -160,16 +160,15 @@ public class CareerReporter {
             initialDelayString = "PT1M")
     void tick() {
         if (settings.careerReports() && running.compareAndSet(false, true)) {
-            worker.execute(
-                    () -> {
-                        try {
-                            report();
-                        } catch (RuntimeException e) {
-                            log.warn("Career reports failed: {}", e.toString());
-                        } finally {
-                            running.set(false);
-                        }
-                    });
+            worker.execute(() -> {
+                try {
+                    report();
+                } catch (RuntimeException e) {
+                    log.warn("Career reports failed: {}", e.toString());
+                } finally {
+                    running.set(false);
+                }
+            });
         }
     }
 
@@ -191,10 +190,9 @@ public class CareerReporter {
         World current = currentWorld();
         Map<Long, String> sent = new HashMap<>();
         jdbc.sql("select account_id, sent_hash from career_sync")
-                .query(
-                        rs -> {
-                            sent.put(rs.getLong("account_id"), rs.getString("sent_hash"));
-                        });
+                .query(rs -> {
+                    sent.put(rs.getLong("account_id"), rs.getString("sent_hash"));
+                });
         List<Linked> changed = new ArrayList<>();
         Map<Long, String> hashes = new HashMap<>();
         for (Linked linked : linkedPlayers(current)) {
@@ -290,17 +288,16 @@ public class CareerReporter {
                                 order by a.id
                                 """)
                         .param("issuer", settings.issuer())
-                        .query(
-                                (rs, rowNum) ->
-                                        new Row(
-                                                rs.getLong("account_id"),
-                                                rs.getString("external_subject"),
-                                                rs.getBoolean("disabled"),
-                                                rs.getLong("player_id"),
-                                                rs.getString("name"),
-                                                rs.getTimestamp("created_at").toInstant(),
-                                                rs.getInt("points"),
-                                                rs.getInt("village_count")))
+                        .query((rs, rowNum) ->
+                                new Row(
+                                        rs.getLong("account_id"),
+                                        rs.getString("external_subject"),
+                                        rs.getBoolean("disabled"),
+                                        rs.getLong("player_id"),
+                                        rs.getString("name"),
+                                        rs.getTimestamp("created_at").toInstant(),
+                                        rs.getInt("points"),
+                                        rs.getInt("village_count")))
                         .list();
         Map<Long, List<EarnedAchievement>> achievements = new HashMap<>();
         jdbc.sql(
@@ -313,18 +310,16 @@ public class CareerReporter {
                         order by pa.earned_at, pa.achievement, pa.level
                         """)
                 .param("issuer", settings.issuer())
-                .query(
-                        rs -> {
-                            achievements
-                                    .computeIfAbsent(
-                                            rs.getLong("player_id"), id -> new ArrayList<>())
-                                    .add(
-                                            new EarnedAchievement(
-                                                    rs.getString("achievement"),
-                                                    leveled(rs.getString("achievement")),
-                                                    rs.getInt("level"),
-                                                    rs.getTimestamp("earned_at").toInstant()));
-                        });
+                .query(rs -> {
+                    achievements
+                            .computeIfAbsent(rs.getLong("player_id"), id -> new ArrayList<>())
+                            .add(
+                                    new EarnedAchievement(
+                                            rs.getString("achievement"),
+                                            leveled(rs.getString("achievement")),
+                                            rs.getInt("level"),
+                                            rs.getTimestamp("earned_at").toInstant()));
+                });
         Map<Long, Map<String, Long>> stats = new HashMap<>();
         jdbc.sql(
                         """
@@ -335,11 +330,10 @@ public class CareerReporter {
                         where a.external_issuer = :issuer
                         """)
                 .param("issuer", settings.issuer())
-                .query(
-                        rs -> {
-                            stats.computeIfAbsent(rs.getLong("player_id"), id -> new HashMap<>())
-                                    .put(rs.getString("stat"), rs.getLong("value"));
-                        });
+                .query(rs -> {
+                    stats.computeIfAbsent(rs.getLong("player_id"), id -> new HashMap<>())
+                            .put(rs.getString("stat"), rs.getLong("value"));
+                });
         Results results = "ENDED".equals(current.phase()) ? loadResults() : null;
         List<Linked> linked = new ArrayList<>();
         for (Row row : rows) {
@@ -404,13 +398,12 @@ public class CareerReporter {
                 jdbc.sql(
                                 "select reason, ended_at, winner_kind, winner_ref_id from"
                                         + " world_result where id = 1")
-                        .query(
-                                (rs, rowNum) ->
-                                        new Header(
-                                                rs.getString("reason"),
-                                                rs.getTimestamp("ended_at").toInstant(),
-                                                rs.getString("winner_kind"),
-                                                rs.getObject("winner_ref_id", Long.class)))
+                        .query((rs, rowNum) ->
+                                new Header(
+                                        rs.getString("reason"),
+                                        rs.getTimestamp("ended_at").toInstant(),
+                                        rs.getString("winner_kind"),
+                                        rs.getObject("winner_ref_id", Long.class)))
                         .optional()
                         .orElse(null);
         if (header == null) {
@@ -418,18 +411,16 @@ public class CareerReporter {
         }
         Map<String, Results.Side> sides = new HashMap<>();
         jdbc.sql("select rank, kind, ref_id, name from world_result_side")
-                .query(
-                        rs -> {
-                            sides.put(
-                                    rs.getString("kind") + ":" + rs.getLong("ref_id"),
-                                    new Results.Side(rs.getInt("rank"), rs.getString("name")));
-                        });
+                .query(rs -> {
+                    sides.put(
+                            rs.getString("kind") + ":" + rs.getLong("ref_id"),
+                            new Results.Side(rs.getInt("rank"), rs.getString("name")));
+                });
         Map<Long, Long> guildOf = new HashMap<>();
         jdbc.sql("select player_id, guild_id from guild_member")
-                .query(
-                        rs -> {
-                            guildOf.put(rs.getLong("player_id"), rs.getLong("guild_id"));
-                        });
+                .query(rs -> {
+                    guildOf.put(rs.getLong("player_id"), rs.getLong("guild_id"));
+                });
         return new Results(
                 header.reason(),
                 header.endedAt(),

@@ -188,10 +188,9 @@ public class ReportShareService {
         long guildId =
                 guildMembers
                         .findGuildIdOf(senderId)
-                        .orElseThrow(
-                                () ->
-                                        new GameRuleException(
-                                                ErrorCode.NOT_IN_GUILD, "You are in no guild"));
+                        .orElseThrow(() ->
+                                new GameRuleException(
+                                        ErrorCode.NOT_IN_GUILD, "You are in no guild"));
         List<Player> members =
                 players.findAllById(guildMembers.playerIdsOf(guildId)).stream()
                         .sorted(
@@ -248,26 +247,25 @@ public class ReportShareService {
         String senderName = players.findById(senderId).orElseThrow().getName();
         Instant now = clock.instant();
         List<String> sentTo = new ArrayList<>();
-        hidden.forEach(
-                (recipient, blocked) -> {
-                    Report copy =
-                            reports.save(
-                                    Report.sharedCopy(
-                                            original,
-                                            recipient.getId(),
-                                            senderId,
-                                            senderName,
-                                            blocked,
-                                            now));
-                    if (!blocked) {
-                        events.publishEvent(
-                                new PlayerNotification(
-                                        recipient.getId(),
-                                        new GameNotification.ReportCreated(
-                                                copy.getId(), copy.getKind(), senderName)));
-                    }
-                    sentTo.add(recipient.getName());
-                });
+        hidden.forEach((recipient, blocked) -> {
+            Report copy =
+                    reports.save(
+                            Report.sharedCopy(
+                                    original,
+                                    recipient.getId(),
+                                    senderId,
+                                    senderName,
+                                    blocked,
+                                    now));
+            if (!blocked) {
+                events.publishEvent(
+                        new PlayerNotification(
+                                recipient.getId(),
+                                new GameNotification.ReportCreated(
+                                        copy.getId(), copy.getKind(), senderName)));
+            }
+            sentTo.add(recipient.getName());
+        });
         return sentTo;
     }
 }

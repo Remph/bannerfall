@@ -83,9 +83,8 @@ public class NpcOrderSheet {
                 villages.findByPlayerIdOrderByIdAsc(lordId).stream()
                         .filter(v -> !v.getId().equals(target.getId()))
                         .min(
-                                Comparator.comparingDouble(
-                                        (Village v) ->
-                                                v.coordinates().distanceTo(target.coordinates())))
+                                Comparator.comparingDouble((Village v) ->
+                                        v.coordinates().distanceTo(target.coordinates())))
                         .orElse(null);
         NpcBrain brain = brains.findById(lordId).orElse(null);
         if (nearest == null || brain == null) {

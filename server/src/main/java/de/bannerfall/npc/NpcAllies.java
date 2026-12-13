@@ -230,13 +230,12 @@ class NpcAllies {
                         where m.player_id = :lord
                         """)
                 .param("lord", lordId)
-                .query(
-                        (rs, n) ->
-                                new Guild(
-                                        rs.getLong("id"),
-                                        rs.getString("name"),
-                                        humansOf(rs.getLong("id")),
-                                        members(rs.getLong("id"))))
+                .query((rs, n) ->
+                        new Guild(
+                                rs.getLong("id"),
+                                rs.getString("name"),
+                                humansOf(rs.getLong("id")),
+                                members(rs.getLong("id"))))
                 .optional()
                 .orElse(null);
     }
@@ -254,13 +253,12 @@ class NpcAllies {
                 .param("guild", guild.id())
                 .query(Long.class)
                 .optional()
-                .orElseGet(
-                        () ->
-                                guild.humans().stream()
-                                        .max(
-                                                Comparator.comparingDouble(
-                                                        human -> trust.trust(lordId, human, now)))
-                                        .orElseThrow());
+                .orElseGet(() ->
+                        guild.humans().stream()
+                                .max(
+                                        Comparator.comparingDouble(
+                                                human -> trust.trust(lordId, human, now)))
+                                .orElseThrow());
     }
 
     private List<Long> humansOf(long guildId) {
@@ -289,13 +287,9 @@ class NpcAllies {
                         where i.player_id = :lord order by i.id
                         """)
                 .param("lord", lordId)
-                .query(
-                        (rs, n) ->
-                                new Invitation(
-                                        rs.getLong(1),
-                                        rs.getLong(2),
-                                        rs.getLong(3),
-                                        rs.getString(4)))
+                .query((rs, n) ->
+                        new Invitation(
+                                rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getString(4)))
                 .list();
     }
 }

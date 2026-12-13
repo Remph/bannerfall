@@ -60,23 +60,21 @@ public class TroopsService {
                 stacks.findByLocationVillageId(villageId).stream()
                         .filter(stack -> !stack.isHome())
                         .sorted(BY_ID)
-                        .map(
-                                stack ->
-                                        new TroopsDto.SupportHereDto(
-                                                stack.getId(),
-                                                VillageRefDto.of(stack.getHomeVillage()),
-                                                stack.getUnits().toMap()))
+                        .map(stack ->
+                                new TroopsDto.SupportHereDto(
+                                        stack.getId(),
+                                        VillageRefDto.of(stack.getHomeVillage()),
+                                        stack.getUnits().toMap()))
                         .toList();
         List<TroopsDto.UnitsElsewhereDto> elsewhere =
                 stacks.findByHomeVillageId(villageId).stream()
                         .filter(stack -> !stack.isHome())
                         .sorted(BY_ID)
-                        .map(
-                                stack ->
-                                        new TroopsDto.UnitsElsewhereDto(
-                                                stack.getId(),
-                                                VillageRefDto.of(stack.getLocationVillage()),
-                                                stack.getUnits().toMap()))
+                        .map(stack ->
+                                new TroopsDto.UnitsElsewhereDto(
+                                        stack.getId(),
+                                        VillageRefDto.of(stack.getLocationVillage()),
+                                        stack.getUnits().toMap()))
                         .toList();
         return new TroopsDto(
                 unitService.homeUnits(villageId).toMap(),

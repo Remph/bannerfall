@@ -103,11 +103,10 @@ class NpcSimulationAlliesTest extends NpcSimulationTest {
     }
 
     private void ally(long human, long lord, Instant now) {
-        tx.executeWithoutResult(
-                status -> {
-                    trust.change(lord, human, SEEDED_TRUST, TrustReason.SUPPORT, "-", now);
-                    guildService.inviteLord(human, lord);
-                });
+        tx.executeWithoutResult(status -> {
+            trust.change(lord, human, SEEDED_TRUST, TrustReason.SUPPORT, "-", now);
+            guildService.inviteLord(human, lord);
+        });
     }
 
     /** The lords nearest to the human's first village that are not invited yet. */
@@ -167,11 +166,10 @@ class NpcSimulationAlliesTest extends NpcSimulationTest {
                         select m.player_id, m.guild_id from guild_member m
                         join player p on p.id = m.player_id where p.npc
                         """)
-                .query(
-                        (rs, n) -> {
-                            guildOfLord.put(rs.getLong(1), rs.getLong(2));
-                            return null;
-                        })
+                .query((rs, n) -> {
+                    guildOfLord.put(rs.getLong(1), rs.getLong(2));
+                    return null;
+                })
                 .list();
         int allies =
                 (int) guildOfLord.values().stream().filter(guild -> guild == farmerGuild).count();
@@ -187,20 +185,12 @@ class NpcSimulationAlliesTest extends NpcSimulationTest {
         // the farmer's support: +10 to each ally every game day (a day ÷ speed)
         if (!now.isBefore(nextSupport)) {
             nextSupport = now.plus(Duration.ofHours(6));
-            guildOfLord.forEach(
-                    (lord, guild) -> {
-                        if (guild == farmerGuild) {
-                            tx.executeWithoutResult(
-                                    status ->
-                                            trust.change(
-                                                    lord,
-                                                    farmer,
-                                                    SUPPORT,
-                                                    TrustReason.SUPPORT,
-                                                    "-",
-                                                    now));
-                        }
-                    });
+            guildOfLord.forEach((lord, guild) -> {
+                if (guild == farmerGuild) {
+                    tx.executeWithoutResult(status ->
+                            trust.change(lord, farmer, SUPPORT, TrustReason.SUPPORT, "-", now));
+                }
+            });
         }
     }
 

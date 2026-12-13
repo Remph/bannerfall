@@ -113,12 +113,9 @@ public class DiplomacyService {
                             row == null || !solo
                                     ? List.of()
                                     : row.changes().stream()
-                                            .map(
-                                                    c ->
-                                                            new TrustChangeDto(
-                                                                    c.reason(),
-                                                                    c.delta(),
-                                                                    c.village()))
+                                            .map(c ->
+                                                    new TrustChangeDto(
+                                                            c.reason(), c.delta(), c.village()))
                                             .toList(),
                             lord.villages(),
                             lord.points(),
@@ -169,12 +166,11 @@ public class DiplomacyService {
         trust.row(lordId, playerId)
                 .map(NpcTrust.Row::inviteAfter)
                 .filter(after -> after.isAfter(now))
-                .ifPresent(
-                        after -> {
-                            throw new GameRuleException(
-                                    ErrorCode.LORD_NOT_READY,
-                                    "The lord said no a short while ago: ask again later");
-                        });
+                .ifPresent(after -> {
+                    throw new GameRuleException(
+                            ErrorCode.LORD_NOT_READY,
+                            "The lord said no a short while ago: ask again later");
+                });
         guildService.inviteLord(playerId, lordId);
         return page(playerId);
     }
@@ -197,12 +193,11 @@ public class DiplomacyService {
                         from guild_member m where m.player_id = :player
                         """)
                 .param("player", playerId)
-                .query(
-                        (rs, n) ->
-                                new Me(
-                                        rs.getLong("guild_id"),
-                                        rs.getBoolean("leader"),
-                                        rs.getInt("members")))
+                .query((rs, n) ->
+                        new Me(
+                                rs.getLong("guild_id"),
+                                rs.getBoolean("leader"),
+                                rs.getInt("members")))
                 .optional()
                 .orElse(new Me(null, false, 0));
     }
@@ -231,23 +226,22 @@ public class DiplomacyService {
                         where p.npc and p.village_count > 0
                         order by p.id
                         """)
-                .query(
-                        (rs, n) -> {
-                            Long guildId = rs.getObject("guild_id", Long.class);
-                            return new Lord(
-                                    rs.getLong("id"),
-                                    rs.getString("name"),
-                                    rs.getInt("village_count"),
-                                    rs.getLong("points"),
-                                    guildId,
-                                    guildId == null
-                                            ? null
-                                            : new GuildRefDto(
-                                                    guildId,
-                                                    rs.getString("guild_name"),
-                                                    rs.getString("tag")),
-                                    rs.getBoolean("lord_guild"));
-                        })
+                .query((rs, n) -> {
+                    Long guildId = rs.getObject("guild_id", Long.class);
+                    return new Lord(
+                            rs.getLong("id"),
+                            rs.getString("name"),
+                            rs.getInt("village_count"),
+                            rs.getLong("points"),
+                            guildId,
+                            guildId == null
+                                    ? null
+                                    : new GuildRefDto(
+                                            guildId,
+                                            rs.getString("guild_name"),
+                                            rs.getString("tag")),
+                            rs.getBoolean("lord_guild"));
+                })
                 .list();
     }
 
@@ -256,10 +250,9 @@ public class DiplomacyService {
         Map<Long, Long> out = new HashMap<>();
         jdbc.sql("select id, player_id from guild_invitation where guild_id = :guild")
                 .param("guild", guildId)
-                .query(
-                        rs -> {
-                            out.put(rs.getLong("player_id"), rs.getLong("id"));
-                        });
+                .query(rs -> {
+                    out.put(rs.getLong("player_id"), rs.getLong("id"));
+                });
         return out;
     }
 
@@ -272,15 +265,14 @@ public class DiplomacyService {
                         where v.player_id = :lord order by v.points desc, v.id limit 1
                         """)
                 .param("lord", lordId)
-                .query(
-                        (rs, n) ->
-                                new VillageRefDto(
-                                        rs.getLong("id"),
-                                        rs.getString("name"),
-                                        rs.getInt("x"),
-                                        rs.getInt("y"),
-                                        rs.getLong("player_id"),
-                                        rs.getString("player_name")))
+                .query((rs, n) ->
+                        new VillageRefDto(
+                                rs.getLong("id"),
+                                rs.getString("name"),
+                                rs.getInt("x"),
+                                rs.getInt("y"),
+                                rs.getLong("player_id"),
+                                rs.getString("player_name")))
                 .optional()
                 .orElse(null);
     }

@@ -42,6 +42,14 @@ export function changelogUrl(version: string, language: Language): string {
 }
 
 /**
+ * The beginner guide on the landing page (newcomer review 2026-12, finding 11): German at
+ * /anleitung/, English at /en/guide/. Like the changelog, the project's own site.
+ */
+export function guideUrl(language: Language): string {
+  return language === 'de' ? 'https://bannerfall.de/anleitung/' : 'https://bannerfall.de/en/guide/';
+}
+
+/**
  * The public repository with the game's source code (1.6), linked as "GitHub" next to the server
  * time and in the settings menu. Not configurable either: a host running a modified version
  * changes it here, so the link points at the code that actually runs.

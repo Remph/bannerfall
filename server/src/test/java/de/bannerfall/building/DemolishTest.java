@@ -334,15 +334,14 @@ class DemolishTest {
     }
 
     private void setUnits(Map<UnitType, Integer> units) {
-        units.forEach(
-                (type, count) ->
-                        jdbc.sql(
-                                        "update unit_stack set u_"
-                                                + type.name().toLowerCase(Locale.ROOT)
-                                                + " = ? where home_village_id = ?"
-                                                + " and location_village_id = home_village_id")
-                                .params(count, player.villageId)
-                                .update());
+        units.forEach((type, count) ->
+                jdbc.sql(
+                                "update unit_stack set u_"
+                                        + type.name().toLowerCase(Locale.ROOT)
+                                        + " = ? where home_village_id = ?"
+                                        + " and location_village_id = home_village_id")
+                        .params(count, player.villageId)
+                        .update());
     }
 
     private void setStock(double amount) {

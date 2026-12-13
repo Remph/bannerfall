@@ -82,17 +82,16 @@ class ChronicleBackfillMigrationTest {
 
         List<JsonNode> rows =
                 jdbc.sql("select day, kind, data::text as data from chronicle_event order by at")
-                        .query(
-                                (rs, row) -> {
-                                    JsonNode data = Chronicle.JSON.readTree(rs.getString("data"));
-                                    assertThat(rs.getString("kind")).isEqualTo("CONQUEST");
-                                    JsonNode row1 =
-                                            Chronicle.JSON
-                                                    .createObjectNode()
-                                                    .put("day", rs.getInt("day"))
-                                                    .set("data", data);
-                                    return row1;
-                                })
+                        .query((rs, row) -> {
+                            JsonNode data = Chronicle.JSON.readTree(rs.getString("data"));
+                            assertThat(rs.getString("kind")).isEqualTo("CONQUEST");
+                            JsonNode row1 =
+                                    Chronicle.JSON
+                                            .createObjectNode()
+                                            .put("day", rs.getInt("day"))
+                                            .set("data", data);
+                            return row1;
+                        })
                         .list();
         assertThat(rows).hasSize(2);
         JsonNode barbarian = rows.get(0);

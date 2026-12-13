@@ -91,7 +91,9 @@ describe('RecruitPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Recruit' })).toBeTruthy();
     const tabs = within(screen.getByRole('navigation', { name: 'Recruiting buildings' }));
     expect(tabs.getByRole('link', { name: /Barracks/ }).textContent).toContain('Lv 5');
-    expect(tabs.getByRole('link', { name: /Stable/ }).textContent).toContain('not built');
+    // buildings not built yet are no tabs: one line names them and leads to the Town Hall
+    expect(tabs.queryByRole('link', { name: /Stable/ })).toBeNull();
+    expect(screen.getByText(/Later: .*Stable/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Units (Barracks)' })).toBeTruthy();
     expect(screen.getByLabelText('Number of units to recruit: Spearman')).toBeTruthy();
     expect(screen.getAllByText('0 at home')).toHaveLength(2);
@@ -109,8 +111,10 @@ describe('RecruitPage', () => {
     open('barracks');
 
     expect(screen.getByText('Enter a number for a unit first.')).toBeTruthy();
-    // no grey "Recruit" per row while nothing is typed (1.7 design review)
-    expect(screen.queryAllByRole('button', { name: 'Recruit' })).toHaveLength(0);
+    // no grey "Recruit" per row while nothing is typed (1.7 design review), only the page's own, off
+    const idle = screen.getAllByRole('button', { name: 'Recruit' });
+    expect(idle).toHaveLength(1);
+    expect((idle[0] as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText('Number of units to recruit: Spearman'), { target: { value: '10' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Recruit' })[0]!);
 

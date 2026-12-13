@@ -99,18 +99,16 @@ public class AdminPlayerService {
                         where not p.npc
                         order by v.id
                         """)
-                .query(
-                        (rs, row) ->
-                                villagesByPlayer
-                                        .computeIfAbsent(
-                                                rs.getLong("player_id"), id -> new ArrayList<>())
-                                        .add(
-                                                new ProfileVillageDto(
-                                                        rs.getLong("id"),
-                                                        rs.getString("name"),
-                                                        rs.getInt("x"),
-                                                        rs.getInt("y"),
-                                                        rs.getInt("points"))))
+                .query((rs, row) ->
+                        villagesByPlayer
+                                .computeIfAbsent(rs.getLong("player_id"), id -> new ArrayList<>())
+                                .add(
+                                        new ProfileVillageDto(
+                                                rs.getLong("id"),
+                                                rs.getString("name"),
+                                                rs.getInt("x"),
+                                                rs.getInt("y"),
+                                                rs.getInt("points"))))
                 .list();
         return jdbc.sql(
                         """
@@ -119,23 +117,22 @@ public class AdminPlayerService {
                         from player p join account a on a.id = p.account_id
                         order by lower(p.name)
                         """)
-                .query(
-                        (rs, row) -> {
-                            Instant bannedUntil = instant(rs.getTimestamp("banned_until"));
-                            boolean banned = bannedUntil != null && bannedUntil.isAfter(now);
-                            return new AdminPlayerDto(
-                                    rs.getLong("id"),
-                                    rs.getString("name"),
-                                    Role.valueOf(rs.getString("role")),
-                                    rs.getInt("points"),
-                                    rs.getInt("village_count"),
-                                    instant(rs.getTimestamp("last_login_at")),
-                                    instant(rs.getTimestamp("created_at")),
-                                    rs.getBoolean("disabled"),
-                                    banned ? bannedUntil : null,
-                                    banned ? rs.getString("ban_reason") : null,
-                                    villagesByPlayer.getOrDefault(rs.getLong("id"), List.of()));
-                        })
+                .query((rs, row) -> {
+                    Instant bannedUntil = instant(rs.getTimestamp("banned_until"));
+                    boolean banned = bannedUntil != null && bannedUntil.isAfter(now);
+                    return new AdminPlayerDto(
+                            rs.getLong("id"),
+                            rs.getString("name"),
+                            Role.valueOf(rs.getString("role")),
+                            rs.getInt("points"),
+                            rs.getInt("village_count"),
+                            instant(rs.getTimestamp("last_login_at")),
+                            instant(rs.getTimestamp("created_at")),
+                            rs.getBoolean("disabled"),
+                            banned ? bannedUntil : null,
+                            banned ? rs.getString("ban_reason") : null,
+                            villagesByPlayer.getOrDefault(rs.getLong("id"), List.of()));
+                })
                 .list();
     }
 

@@ -109,10 +109,9 @@ class NpcWarfare {
                 turn.view.villages().values().stream()
                         .filter(v -> conquestEligible(turn, v))
                         .max(
-                                Comparator.comparingDouble(
-                                                (MapVillage v) ->
-                                                        NpcTargeting.conquestScore(
-                                                                v.points(), turn.distanceTo(v)))
+                                Comparator.comparingDouble((MapVillage v) ->
+                                                NpcTargeting.conquestScore(
+                                                        v.points(), turn.distanceTo(v)))
                                         .thenComparing(MapVillage::id, Comparator.reverseOrder()))
                         .orElse(null);
         if (best == null) {
@@ -427,9 +426,8 @@ class NpcWarfare {
         return turn.view.villages().values().stream()
                 .filter(v -> Objects.equals(v.playerId(), turn.lordId()))
                 .min(
-                        Comparator.comparingDouble(
-                                        (MapVillage v) ->
-                                                v.coordinates().distanceTo(target.coordinates()))
+                        Comparator.comparingDouble((MapVillage v) ->
+                                        v.coordinates().distanceTo(target.coordinates()))
                                 .thenComparingLong(MapVillage::id))
                 .map(v -> v.id() == turn.villageId())
                 .orElse(false);
@@ -539,19 +537,16 @@ class NpcWarfare {
                         : turn.view.villages().get(chosen.villageId());
         return turn.view.villages().values().stream()
                 .filter(v -> !v.barbarian())
-                .filter(
-                        v -> {
-                            Intel intel = turn.memory.intel.get(v.id());
-                            return intel == null
-                                    || (intel.units() == null
-                                            && (intel.leftAloneUntil() == null
-                                                    || !intel.leftAloneUntil().isAfter(turn.now)));
-                        })
+                .filter(v -> {
+                    Intel intel = turn.memory.intel.get(v.id());
+                    return intel == null
+                            || (intel.units() == null
+                                    && (intel.leftAloneUntil() == null
+                                            || !intel.leftAloneUntil().isAfter(turn.now)));
+                })
                 .filter(v -> withinConquestRules(turn, v))
-                .filter(
-                        v ->
-                                current == null
-                                        || conquestScore(turn, v) > conquestScore(turn, current))
+                .filter(v ->
+                        current == null || conquestScore(turn, v) > conquestScore(turn, current))
                 .max(
                         Comparator.comparingDouble((MapVillage v) -> conquestScore(turn, v))
                                 .thenComparing(MapVillage::id, Comparator.reverseOrder()))
@@ -580,21 +575,20 @@ class NpcWarfare {
         if (turn.template().grudgeOpens()) {
             turn.memory.grudges.entrySet().stream()
                     .sorted(Map.Entry.comparingByKey())
-                    .forEach(
-                            e -> {
-                                Grudge g = e.getValue();
-                                MapVillage source = view.villages().get(g.sourceVillageId());
-                                if (!g.retaliated()
-                                        && g.until().isAfter(turn.now)
-                                        && source != null
-                                        && !turn.held(source)
-                                        && (turn.template().targetMinRatio() == null
-                                                || allowed(turn, source))
-                                        && Objects.equals(source.playerId(), e.getKey())
-                                        && usableIntel(turn, source) == null) {
-                                    wishes.putIfAbsent(source.id(), source);
-                                }
-                            });
+                    .forEach(e -> {
+                        Grudge g = e.getValue();
+                        MapVillage source = view.villages().get(g.sourceVillageId());
+                        if (!g.retaliated()
+                                && g.until().isAfter(turn.now)
+                                && source != null
+                                && !turn.held(source)
+                                && (turn.template().targetMinRatio() == null
+                                        || allowed(turn, source))
+                                && Objects.equals(source.playerId(), e.getKey())
+                                && usableIntel(turn, source) == null) {
+                            wishes.putIfAbsent(source.id(), source);
+                        }
+                    });
         }
         if (!farmsThisRound(turn)) {
             // no scouting for farms and raids that this round won't send (§6.2, v1.3)

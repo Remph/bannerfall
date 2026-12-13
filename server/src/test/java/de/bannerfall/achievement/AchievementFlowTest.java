@@ -192,12 +192,11 @@ class AchievementFlowTest {
         // 20 axemen carry 300: that is the whole loot of the report
         assertThat(counter(attacker, "PLUNDERER")).isEqualTo(300);
         assertThat(sent.toPlayer(attacker.playerId))
-                .anySatisfy(
-                        json ->
-                                assertThat(json)
-                                        .contains("\"type\":\"ACHIEVEMENT_EARNED\"")
-                                        .contains("\"achievement\":\"FIRST_BLOOD\"")
-                                        .contains("\"level\":1"));
+                .anySatisfy(json ->
+                        assertThat(json)
+                                .contains("\"type\":\"ACHIEVEMENT_EARNED\"")
+                                .contains("\"achievement\":\"FIRST_BLOOD\"")
+                                .contains("\"level\":1"));
         assertThat(earned(defender)).isEmpty();
 
         // the same village again within a day (24 h ÷ speed 1): the battle happens, nothing counts
@@ -406,12 +405,11 @@ class AchievementFlowTest {
     @Test
     void anOldDefeatIsNoReasonForAvenger() throws Exception {
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
-        tx.executeWithoutResult(
-                status ->
-                        achievements.beaten(
-                                players.findById(attacker.playerId).orElseThrow(),
-                                players.findById(defender.playerId).orElseThrow(),
-                                clock.instant().minus(Duration.ofHours(25))));
+        tx.executeWithoutResult(status ->
+                achievements.beaten(
+                        players.findById(attacker.playerId).orElseThrow(),
+                        players.findById(defender.playerId).orElseThrow(),
+                        clock.instant().minus(Duration.ofHours(25))));
 
         arriveAt(attackWithAxemen(20));
 
@@ -843,18 +841,15 @@ class AchievementFlowTest {
             List<Future<?>> futures = new ArrayList<>();
             for (int thread = 0; thread < 8; thread++) {
                 futures.add(
-                        pool.submit(
-                                () -> {
-                                    for (int i = 0; i < 25; i++) {
-                                        tx.executeWithoutResult(
-                                                status ->
-                                                        achievements.count(
-                                                                players.findById(attacker.playerId)
-                                                                        .orElseThrow(),
-                                                                Achievement.STANDING_ARMY,
-                                                                1));
-                                    }
-                                }));
+                        pool.submit(() -> {
+                            for (int i = 0; i < 25; i++) {
+                                tx.executeWithoutResult(status ->
+                                        achievements.count(
+                                                players.findById(attacker.playerId).orElseThrow(),
+                                                Achievement.STANDING_ARMY,
+                                                1));
+                            }
+                        }));
             }
             for (Future<?> future : futures) {
                 future.get();
@@ -878,12 +873,11 @@ class AchievementFlowTest {
     @Test
     void aCounterJumpingOverSeveralLevelsGrantsEachOfThem() throws Exception {
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
-        tx.executeWithoutResult(
-                status ->
-                        achievements.count(
-                                players.findById(attacker.playerId).orElseThrow(),
-                                Achievement.PLUNDERER,
-                                250_000));
+        tx.executeWithoutResult(status ->
+                achievements.count(
+                        players.findById(attacker.playerId).orElseThrow(),
+                        Achievement.PLUNDERER,
+                        250_000));
 
         assertThat(earned(attacker)).isEqualTo(Map.of("PLUNDERER", 2));
         assertThat(levelRows(attacker, "PLUNDERER")).isEqualTo(2);
@@ -893,13 +887,11 @@ class AchievementFlowTest {
     void aRolledBackEventGrantsNothing() throws Exception {
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
         try {
-            tx.executeWithoutResult(
-                    status -> {
-                        achievements.grant(
-                                players.findById(attacker.playerId).orElseThrow(),
-                                Achievement.FIRST_WORDS);
-                        throw new IllegalStateException("the event failed");
-                    });
+            tx.executeWithoutResult(status -> {
+                achievements.grant(
+                        players.findById(attacker.playerId).orElseThrow(), Achievement.FIRST_WORDS);
+                throw new IllegalStateException("the event failed");
+            });
         } catch (IllegalStateException expected) {
             // the transaction rolled back
         }
@@ -953,12 +945,11 @@ class AchievementFlowTest {
     void revokingALevelledAchievementRemovesItsCounterAndStopsCounting() throws Exception {
         Host host = new Host(mockMvc);
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
-        tx.executeWithoutResult(
-                status ->
-                        achievements.count(
-                                players.findById(attacker.playerId).orElseThrow(),
-                                Achievement.VICTOR,
-                                260));
+        tx.executeWithoutResult(status ->
+                achievements.count(
+                        players.findById(attacker.playerId).orElseThrow(),
+                        Achievement.VICTOR,
+                        260));
         assertThat(earned(attacker)).isEqualTo(Map.of("VICTOR", 2));
 
         host.post("/api/admin/players/" + attacker.playerId + "/achievements/VICTOR/revoke", "{}")
@@ -966,12 +957,11 @@ class AchievementFlowTest {
         assertThat(earned(attacker)).isEmpty();
         assertThat(counter(attacker, "VICTOR")).isZero();
 
-        tx.executeWithoutResult(
-                status ->
-                        achievements.count(
-                                players.findById(attacker.playerId).orElseThrow(),
-                                Achievement.VICTOR,
-                                500));
+        tx.executeWithoutResult(status ->
+                achievements.count(
+                        players.findById(attacker.playerId).orElseThrow(),
+                        Achievement.VICTOR,
+                        500));
         assertThat(earned(attacker)).isEmpty();
         assertThat(counter(attacker, "VICTOR")).isZero();
     }
@@ -1086,12 +1076,9 @@ class AchievementFlowTest {
                         .query(Long.class)
                         .single();
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status ->
-                                scheduler.schedule(
-                                        GameEventKind.BUILD_COMPLETE,
-                                        id,
-                                        start.plusSeconds(seconds)));
+                .executeWithoutResult(status ->
+                        scheduler.schedule(
+                                GameEventKind.BUILD_COMPLETE, id, start.plusSeconds(seconds)));
     }
 
     /** A recruit order that makes one unit per second, free of cost. */

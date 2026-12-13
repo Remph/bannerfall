@@ -11,9 +11,10 @@ import {
   type Banners,
   type OwnBanner,
 } from '../../api/queries/banners';
-import { useVillage } from '../../api/queries/villages';
+import { useVillage, type Village } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
-import { BackLink } from '../../components/BackLink';
+import { NotBuilt } from '../../components/NotBuilt';
+import { VillagePlace } from '../../components/VillagePlace';
 import { Banner } from '../../components/Banner';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -75,7 +76,7 @@ function BannersScreen({ villageId }: { villageId: number }) {
     // not one of his villages (the village query would have said so first)
     return <Navigate to="/" replace />;
   }
-  return <BannersView villageId={villageId} data={banners.data} here={here} />;
+  return <BannersView village={village.data} data={banners.data} here={here} />;
 }
 
 /** "10 %" or "4,5 %" (de), "10%" or "4.5%" (en): the effect of a tier as the texts show it. */
@@ -84,8 +85,9 @@ function usePercent() {
   return (fraction: number) => formatShare(percentPoints(fraction), language);
 }
 
-function BannersView({ villageId, data, here }: { villageId: number; data: Banners; here: BannerVillage }) {
+function BannersView({ village, data, here }: { village: Village; data: Banners; here: BannerVillage }) {
   const { t } = useI18n();
+  const villageId = village.id;
   const s = t.banners;
   const equip = useEquipBanner(villageId);
   const unequip = useUnequipBanner(villageId);
@@ -129,18 +131,9 @@ function BannersView({ villageId, data, here }: { villageId: number; data: Banne
   return (
     <div className={styles.page}>
       <header className={styles.head}>
-        <BackLink to={`/v/${villageId}`}>{s.back}</BackLink>
         <h1>{s.title}</h1>
-        <p className={styles.hint}>
-          {here.hallLevel === 0 ? s.notBuilt : s.hallLevel(here.hallLevel, data.hallMaxLevel)}
-        </p>
-        {here.hallLevel === 0 && (
-          <p>
-            <Link className={styles.link} to={{ pathname: `/v/${villageId}/hq`, hash: 'BANNER_HALL' }}>
-              {s.toTownHall}
-            </Link>
-          </p>
-        )}
+        <VillagePlace village={village} level={here.hallLevel === 0 ? undefined : here.hallLevel} />
+        {here.hallLevel === 0 && <NotBuilt villageId={villageId} building="BANNER_HALL" why={s.notBuiltWhy} />}
         <p className={styles.hint}>{data.enabled ? s.hallExplain : s.disabled}</p>
         {bothLocked && (
           <p className={styles.lockChip}>

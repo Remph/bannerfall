@@ -227,16 +227,15 @@ class NpcBannersFlowTest {
         buildings(human.villageId, Map.of(BuildingType.BANNER_HALL, 1));
         long banner = insertBanner(human.playerId, BannerType.BULWARK, 2, human.villageId);
 
-        transaction.executeWithoutResult(
-                status -> {
-                    Village village = villages.findById(human.villageId).orElseThrow();
-                    Player conqueror = players.findById(lord).orElseThrow();
-                    jdbc.sql("update village set player_id = ? where id = ?")
-                            .param(lord)
-                            .param(human.villageId)
-                            .update();
-                    bannerService.villageConquered(village, conqueror, clock.instant());
-                });
+        transaction.executeWithoutResult(status -> {
+            Village village = villages.findById(human.villageId).orElseThrow();
+            Player conqueror = players.findById(lord).orElseThrow();
+            jdbc.sql("update village set player_id = ? where id = ?")
+                    .param(lord)
+                    .param(human.villageId)
+                    .update();
+            bannerService.villageConquered(village, conqueror, clock.instant());
+        });
 
         assertThat(ownerOfBanner(banner)).isEqualTo(lord);
         assertThat(villageOfBanner(banner)).isNull();
@@ -462,27 +461,26 @@ class NpcBannersFlowTest {
     }
 
     private long barbarian(int dx, int dy) {
-        return transaction.execute(
-                status -> {
-                    BuildingLevels levels = new BuildingLevels();
-                    for (BuildingType type : BuildingType.values()) {
-                        levels.set(type, gameData.building(type).startLevel());
-                    }
-                    levels.set(BuildingType.WAREHOUSE, 5);
-                    int points = BuildRules.villagePoints(gameData, levels.toMap());
-                    Village village =
-                            villages.save(
-                                    new Village(
-                                            null,
-                                            null,
-                                            new Coordinates(baseX + dx, baseY + dy),
-                                            1000,
-                                            levels,
-                                            points,
-                                            clock.instant()));
-                    stacks.save(UnitStack.homeOf(village));
-                    return village.getId();
-                });
+        return transaction.execute(status -> {
+            BuildingLevels levels = new BuildingLevels();
+            for (BuildingType type : BuildingType.values()) {
+                levels.set(type, gameData.building(type).startLevel());
+            }
+            levels.set(BuildingType.WAREHOUSE, 5);
+            int points = BuildRules.villagePoints(gameData, levels.toMap());
+            Village village =
+                    villages.save(
+                            new Village(
+                                    null,
+                                    null,
+                                    new Coordinates(baseX + dx, baseY + dy),
+                                    1000,
+                                    levels,
+                                    points,
+                                    clock.instant()));
+            stacks.save(UnitStack.homeOf(village));
+            return village.getId();
+        });
     }
 
     /** Sets the village's own units at home (all other types 0). */
@@ -500,14 +498,13 @@ class NpcBannersFlowTest {
     }
 
     private void buildings(long villageId, Map<BuildingType, Integer> levels) {
-        levels.forEach(
-                (type, level) ->
-                        jdbc.sql(
-                                        "update village set b_%s = ? where id = ?"
-                                                .formatted(type.name().toLowerCase(Locale.ROOT)))
-                                .param(level)
-                                .param(villageId)
-                                .update());
+        levels.forEach((type, level) ->
+                jdbc.sql(
+                                "update village set b_%s = ? where id = ?"
+                                        .formatted(type.name().toLowerCase(Locale.ROOT)))
+                        .param(level)
+                        .param(villageId)
+                        .update());
     }
 
     private void switchLordBanners(boolean on) {
@@ -565,13 +562,12 @@ class NpcBannersFlowTest {
     // ---- helpers: memory, rounds, attacks ----
 
     private void remember(long lord, java.util.function.Consumer<NpcMemory.Draft> change) {
-        transaction.executeWithoutResult(
-                status -> {
-                    NpcBrain brain = brains.findById(lord).orElseThrow();
-                    NpcMemory.Draft draft = brain.getMemory().draft();
-                    change.accept(draft);
-                    brain.setMemory(draft.build());
-                });
+        transaction.executeWithoutResult(status -> {
+            NpcBrain brain = brains.findById(lord).orElseThrow();
+            NpcMemory.Draft draft = brain.getMemory().draft();
+            change.accept(draft);
+            brain.setMemory(draft.build());
+        });
     }
 
     private static Intel intel(Instant at, long ownerId, ScoutedBanner banner) {

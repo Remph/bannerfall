@@ -83,10 +83,9 @@ class MessageFlowTest {
         assertThat(unread(ben)).isEqualTo(1);
         assertThat(unread(anna)).isZero();
         assertThat(sent.toPlayer(ben.playerId))
-                .anyMatch(
-                        json ->
-                                json.contains("\"MESSAGE_RECEIVED\"")
-                                        && json.contains("\"fromPlayerId\":" + anna.playerId));
+                .anyMatch(json ->
+                        json.contains("\"MESSAGE_RECEIVED\"")
+                                && json.contains("\"fromPlayerId\":" + anna.playerId));
         assertThat(sent.toPlayer(anna.playerId)).noneMatch(j -> j.contains("MESSAGE_RECEIVED"));
 
         inbox(ben)

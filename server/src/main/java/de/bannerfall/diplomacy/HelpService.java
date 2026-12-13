@@ -108,10 +108,8 @@ class HelpService {
         List<Village> nearest =
                 own.stream()
                         .sorted(
-                                Comparator.comparingDouble(
-                                                (Village v) ->
-                                                        v.coordinates()
-                                                                .distanceTo(village.coordinates()))
+                                Comparator.comparingDouble((Village v) ->
+                                                v.coordinates().distanceTo(village.coordinates()))
                                         .thenComparingLong(Village::getId))
                         .toList();
         Village from = null;

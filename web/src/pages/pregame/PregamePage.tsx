@@ -1,9 +1,10 @@
 import { Link, Navigate } from 'react-router';
 import { errorMessage } from '../../api/errors';
-import { useAdminWorldSettings } from '../../api/queries/admin';
+import { useAdminWorldSettings, useOpenWorldNow } from '../../api/queries/admin';
 import { useCurrentAccount } from '../../api/queries/auth';
 import { useSetupDone } from '../../api/queries/setup';
 import { useWorld } from '../../api/queries/world';
+import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { formatDateTime } from '../../game/format';
@@ -31,7 +32,10 @@ export function PregamePage() {
   if (world.data === undefined) {
     return <p>{t.common.loading}</p>;
   }
-  const { name, opensAt, registeredPlayers, guildsEnabled, guildStartTogether } = world.data;
+  const { name, opensAt, registeredPlayers, guildsEnabled, guildStartTogether, soloMode } = world.data;
+  // a solo world (newcomer review 2026-12, finding 02): the host opens it himself, and nobody else is
+  // waiting for it, so the page speaks to him and offers the opening right here
+  const soloHost = soloMode && me.role === 'ADMIN';
   return (
     <div className={styles.page}>
       {me.role === 'ADMIN' && <SetupOffer />}
@@ -40,7 +44,11 @@ export function PregamePage() {
           {t.pregame.title(name)}
         </h1>
         {opensAt === null || opensAt === undefined ? (
-          <p className={styles.opens}>{t.pregame.noTime}</p>
+          soloHost ? (
+            <SoloOpen />
+          ) : (
+            <p className={styles.opens}>{t.pregame.noTime}</p>
+          )
         ) : (
           <>
             <p className={styles.opens}>{t.pregame.opensAt(formatDateTime(Date.parse(opensAt), language))}</p>
@@ -50,13 +58,17 @@ export function PregamePage() {
             </p>
           </>
         )}
-        <p className={styles.text}>{t.pregame.registered(registeredPlayers)}</p>
-        <p className={styles.text}>{t.pregame.explainer}</p>
+        {!soloMode && <p className={styles.text}>{t.pregame.registered(registeredPlayers)}</p>}
+        <p className={styles.text}>{soloHost ? t.pregame.explainerSolo : t.pregame.explainer}</p>
       </section>
       {me.role === 'ADMIN' && <AdminHint />}
       {guildsEnabled && (
         <p className={styles.adminHint}>
-          {guildStartTogether ? t.pregame.guildsTogetherHint : t.pregame.guildsHint}{' '}
+          {soloMode
+            ? t.pregame.guildsHintSolo
+            : guildStartTogether
+              ? t.pregame.guildsTogetherHint
+              : t.pregame.guildsHint}{' '}
           <Link to="/guild">{t.pregame.toGuilds}</Link>
         </p>
       )}
@@ -64,6 +76,28 @@ export function PregamePage() {
         <WorldInfo />
       </Card>
     </div>
+  );
+}
+
+/** The solo host's opening (newcomer review 2026-12): what happens, and the button that does it. */
+function SoloOpen() {
+  const { t } = useI18n();
+  const settings = useAdminWorldSettings();
+  const open = useOpenWorldNow();
+  // while the setup isn't done, its card above is the one thing to do first
+  if (settings.data?.setupDone !== true) {
+    return <p className={styles.opens}>{t.pregame.noTime}</p>;
+  }
+  return (
+    <>
+      <p className={styles.opens}>{t.pregame.soloHost}</p>
+      <div className={styles.soloOpen}>
+        <Button disabled={open.isPending} onClick={() => open.mutate()}>
+          {t.pregame.openNow}
+        </Button>
+      </div>
+      {open.isError && <ErrorMessage>{errorMessage(t, open.error)}</ErrorMessage>}
+    </>
   );
 }
 

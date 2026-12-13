@@ -165,12 +165,11 @@ public class OrderService {
         NpcOrderStore.Order order =
                 store.find(lordId)
                         .filter(o -> o.playerId() == playerId)
-                        .orElseThrow(
-                                () ->
-                                        new ApiException(
-                                                HttpStatus.CONFLICT,
-                                                ErrorCode.NOT_AN_ALLY,
-                                                "You gave this lord no order"));
+                        .orElseThrow(() ->
+                                new ApiException(
+                                        HttpStatus.CONFLICT,
+                                        ErrorCode.NOT_AN_ALLY,
+                                        "You gave this lord no order"));
         callOffMarch(order.lordId());
         store.delete(order.lordId());
     }

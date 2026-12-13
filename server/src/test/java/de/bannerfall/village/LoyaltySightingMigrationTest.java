@@ -180,13 +180,12 @@ class LoyaltySightingMigrationTest {
 
     private static List<Sighting> sightings(JdbcClient jdbc) {
         return jdbc.sql("select player_id, village_id, loyalty, seen_at from loyalty_sighting")
-                .query(
-                        (rs, i) ->
-                                new Sighting(
-                                        rs.getLong(1),
-                                        rs.getLong(2),
-                                        rs.getInt(3),
-                                        rs.getTimestamp(4).toInstant()))
+                .query((rs, i) ->
+                        new Sighting(
+                                rs.getLong(1),
+                                rs.getLong(2),
+                                rs.getInt(3),
+                                rs.getTimestamp(4).toInstant()))
                 .list();
     }
 }

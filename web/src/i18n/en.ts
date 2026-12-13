@@ -123,7 +123,7 @@ export const en = {
     bannerHall: 'Banner Hall',
     map: 'Map',
     rallyPoint: 'Rally Point',
-    farm: 'Farm list',
+    farm: 'Raid list',
     market: 'Market',
     reports: 'Reports',
     messages: 'Messages',
@@ -285,6 +285,14 @@ export const en = {
     guildsTogetherHint:
       'Guilds are switched on in this world, and guild mates start next to each other: found one now with your friends, or wait for an invitation.',
     toGuilds: 'Open guilds',
+    /** A solo world (newcomer review 2026-12): the host opens it himself, nobody else registers. */
+    soloHost:
+      'You are the host of this solo world: open it when you are ready. Your village, the NPC lords and your beginner protection start at that moment.',
+    openNow: 'Open the world now',
+    explainerSolo:
+      'Your account is ready. Until the world opens you can read its settings below and change them on the admin page.',
+    guildsHintSolo:
+      'Guilds are switched on: once the world runs, found your own guild, and the lords whose trust you win can join it as allies.',
     /** The notice under the login and register forms. */
     notice: {
       opensAt: (world: string, when: string) => `${world} opens ${when}.`,
@@ -300,6 +308,8 @@ export const en = {
     back: 'Back',
     next: 'Next',
     finish: 'Finish setup',
+    /** A solo world without an opening time: the last step opens it at once (newcomer review 2026-12). */
+    finishOpen: 'Finish and open now',
     skip: 'Skip setup',
     stepsLabel: 'Steps',
     steps: {
@@ -367,7 +377,7 @@ export const en = {
     barbarianInitialCount: 'At the start',
     barbariansPerNewPlayer: 'Per new player',
     barbarianGrowth: 'Barbarian villages grow',
-    barbarianGrowthHint: 'They build up slowly, so late farms give more.',
+    barbarianGrowthHint: 'They build up slowly, so late raids give more.',
     barbarianWalls: 'Barbarian walls',
     barbarianWallsHint: 'Barbarian villages build a wall after a few days.',
     lords: 'NPC lords',
@@ -443,6 +453,7 @@ export const en = {
     endsAtHint: 'At this time the most points win, in every mode.',
     opensAt: 'Opening time',
     opensAtHint: 'Every registered player gets a village at that moment. Leave it empty to set it later.',
+    opensAtHintSolo: 'Leave it empty to open the world as soon as you finish the setup.',
     summary: 'Summary',
     change: 'Change',
     on: 'on',
@@ -619,11 +630,18 @@ export const en = {
     supportTitle: 'Support from other villages',
     toFirstVillage: 'Go to my village',
   },
+  /** One "not built" block for every building page (newcomer review 2026-12, finding 06). */
+  notBuilt: {
+    title: (building: string) => `${building}: not built yet.`,
+    needs: (list: string) => `It needs ${list}.`,
+    ready: 'You can build it now.',
+    build: 'Build it in the Town Hall',
+    see: 'See it in the Town Hall',
+  },
   warehouse: {
     title: 'Warehouse',
-    back: 'Village overview',
     /** "Lv 5 · holds 1,000 of each resource". */
-    holds: (level: string, capacity: string) => `${level} · holds ${capacity} of each resource`,
+    holds: (capacity: string) => `Holds ${capacity} of each resource`,
     fullTitle: 'When is it full?',
     /** In front of the countdown. */
     fullIn: (time: string) => `Full in ${time}`,
@@ -638,9 +656,8 @@ export const en = {
   } /** The smithy (M30, 02-game-rules §5.4): what every unit can do and, with unit levels, research. */,
   smithy: {
     title: 'Smithy',
-    back: 'Village overview',
-    notBuilt: 'The smithy is not built in this village yet. Research needs it.',
-    toTownHall: 'Build the smithy in the Town Hall',
+    /** Under the "not built" block (newcomer review 2026-12): what the building is for. */
+    notBuiltWhy: 'Research needs it.',
     levelsOff: 'Unit levels are switched off in this world: every unit has its base values.',
     levelsOn:
       'Every unit starts at level 1. A research raises one unit by one level in all your villages, and the better values count in every battle.',
@@ -716,7 +733,6 @@ export const en = {
 
   townHall: {
     title: 'Town Hall',
-    back: 'Village overview',
     buildingsTitle: 'Buildings',
     lockedTitle: 'Not available yet',
     build: 'Build',
@@ -841,8 +857,8 @@ export const en = {
     buildingsLabel: 'Recruiting buildings',
     /** Screen-reader text of the number on a building tab. */
     ordersInQueue: (count: number) => (count === 1 ? '1 order in the queue' : `${count} orders in the queue`),
-    notBuilt: (building: string) => `${building}: not built yet.`,
-    toTownHall: 'Build it in the Town Hall',
+    /** Day 1 (newcomer review 2026-12): the buildings not built yet, in one line under the built ones. */
+    later: (buildings: string) => `Later: ${buildings}`,
     unitsTitle: (building: string) => `Units (${building})`,
     atHome: (amount: string) => `${amount} at home`,
     /** After "… at home": all of the village's own units, the ones away included. */
@@ -1072,7 +1088,7 @@ export const en = {
       }`,
     rule: (free: number, percent: string, max: string) =>
       `With one village your first ${free} nobles cost the base price. Every further village and every noble beyond that makes the next one ${percent}% of the base price dearer, up to ${max} times the base price.`,
-    counted: 'Nobles count wherever they are: at home, on the way, in support, in training.',
+    counted: 'Nobles count wherever they are: at home, on the way, in support, being recruited.',
     cheaper: 'A noble that dies or a village you lose makes the next one cheaper again.',
     atMaximum: 'This is the highest price: it rises no further.',
     flat: 'In this world every noble costs the same.',
@@ -1081,7 +1097,6 @@ export const en = {
   /** Banners and the Banner Hall (M32a, 02-game-rules §21). */
   banners: {
     title: 'Banner Hall',
-    back: 'Village overview',
     /** The name of a type, as the banner is called: "War banner". */
     types: {
       HARVEST: 'Harvest banner',
@@ -1126,9 +1141,7 @@ export const en = {
       RAM_STANDARD: (percent: string) => `Wall damage of the rams it goes with +${percent}`,
       SIEGE_STANDARD: (percent: string) => `Building damage of the catapults it goes with +${percent}`,
     } satisfies Record<BannerType, (percent: string) => string>,
-    notBuilt: 'The Banner Hall is not built in this village yet. A banner needs it to fly here.',
-    toTownHall: 'Build the Banner Hall in the Town Hall',
-    hallLevel: (level: number, max: number) => `Banner Hall, level ${level} of ${max}`,
+    notBuiltWhy: 'A banner needs it to fly here.',
     hallExplain:
       'The hall decides what a banner is worth here: it works at its own tier, but at most at the tier of the hall. Every banner works in one village at a time.',
     disabled: 'Banners are switched off in this world. Your banners are kept, but they do nothing.',
@@ -1162,12 +1175,12 @@ export const en = {
     thievesTitle: 'Banner thieves',
     thievesExplain:
       'Banner thieves go along on attacks. If the attack wins without conquering the village, the thieves that survive try to steal the banner flying there: the more survive, the better the chance, and a big Banner Hall in that village makes it harder. They come home either way.',
-    toRecruit: 'Train banner thieves',
-    thievesNeedHall: 'Banner thieves are trained in the Banner Hall.',
+    toRecruit: 'Recruit banner thieves',
+    thievesNeedHall: 'Banner thieves are recruited in the Banner Hall.',
     /** 1.4: the paladin moved here from the barracks. */
-    paladinHere: 'The paladin is trained here as well.',
+    paladinHere: 'The paladin is recruited here as well.',
     /** The link to the hall's recruiting tab in a world with the paladin (1.4). */
-    toRecruitWithPaladin: 'Train the paladin and banner thieves',
+    toRecruitWithPaladin: 'Recruit the paladin and banner thieves',
     equip: 'Raise here',
     swap: 'Swap in',
     equipping: 'Raising…',
@@ -1241,21 +1254,21 @@ export const en = {
   recruitQueue: {
     title: 'Recruitment queue',
     titleCount: (count: number, max: number) => `Recruitment queue (${count}/${max})`,
-    empty: 'Nobody is in training here.',
+    empty: 'Nobody is being recruited here.',
     /** "12 × Spearman"; the count is already formatted. */
     order: (count: string, unit: string) => `${count} × ${unit}`,
     done: (done: string, count: string) => `${done}/${count} done`,
     /** Followed by a countdown: "next in 0:02:13". */
     nextIn: 'next in',
     cancel: (order: string) => `Cancel ${order}`,
-    cancelText: (order: string) => `The training of ${order} stops.`,
+    cancelText: (order: string) => `The recruitment of ${order} stops.`,
     cancelRefund:
       'Units that are done stay in the village. You get the resources back for the rest, as far as the warehouse has room.',
   },
   /** The units card on the village overview. */
   training: {
-    title: 'In training',
-    empty: 'Nobody is in training.',
+    title: 'Being recruited',
+    empty: 'Nobody is being recruited.',
     /** Orders queued behind the running ones (all buildings together). */
     waiting: (count: number) => (count === 1 ? '+1 more order waiting' : `+${count} more orders waiting`),
     toRecruit: 'Open recruitment',
@@ -1278,7 +1291,7 @@ export const en = {
     sections: {
       attacks: 'Attacks on you',
       building: 'Being built',
-      training: 'In training',
+      training: 'Being recruited',
       way: 'On the way',
     },
     protection: 'Beginner protection',
@@ -1337,7 +1350,7 @@ export const en = {
     noOwner: 'nobody (barbarians)',
     /** The village panel of a barbarian village. */
     barbarianHint:
-      'Barbarians never attack, build or train troops, but their mines slowly grow on their own, so they are worth raiding again and again.',
+      'Barbarians never attack, build or recruit troops, but their mines slowly grow on their own, so they are worth raiding again and again. Many have a small wall: scout or simulate before a small attack.',
     /** Behind the owner's name. */
     youTag: 'you',
     npcTag: 'NPC lord',
@@ -1361,7 +1374,7 @@ export const en = {
       edit: (note: string) => `Your note: ${note}. Change it`,
       title: (village: string) => `Note · ${village}`,
       label: 'Your note',
-      placeholder: 'e.g. wall 3, spears only, good to farm',
+      placeholder: 'e.g. wall 3, spears only, good to raid',
       onlyYou: 'Only you can see this note.',
       count: (length: string, max: string) => `${length} / ${max}`,
       delete: 'Delete',
@@ -1379,7 +1392,7 @@ export const en = {
       open: 'Open village',
       attack: 'Attack',
       support: 'Support',
-      farm: 'Add to farm list',
+      farm: 'Add to raid list',
       sendResources: 'Send resources',
       profile: 'Player profile',
     } satisfies Record<MapActionKey, string>,
@@ -1503,17 +1516,17 @@ export const en = {
     notifyReturn: 'Notify me when they’re back',
     notifyReturnFor: (attack: string) => `Notify me when they’re back (${attack})`,
     /** Attack train (M37): several attacks at one target with one confirm. */
-    addToTrain: 'Add to train',
+    addToTrain: 'Add to wave',
     attackTrain: (count: number) => `Attack (${count})`,
-    trainTitle: 'Attack train',
+    trainTitle: 'Wave',
     trainCount: (count: number, max: number) => `${count} of ${max} attacks`,
     trainAttack: (position: number) => `Attack ${position}`,
-    trainRemove: (position: number) => `Remove attack ${position} from the train`,
+    trainRemove: (position: number) => `Remove attack ${position} from the wave`,
     trainHint:
       'Attack sends these, then the troops picked below as the last attack. They land one after another in this order.',
-    trainFull: 'The train is full: Attack sends these attacks.',
+    trainFull: 'The wave is full: Attack sends these attacks.',
     trainPace:
-      'The whole train walks at the pace of its slowest unit, and the attacks land one after another in this order.',
+      'The whole wave walks at the pace of its slowest unit, and the attacks land one after another in this order.',
     trainPreviewTitle: (count: number) => `Send ${count} attacks?`,
     confirmTrain: (count: number) => `Send ${count} attacks`,
     sentTrain: (count: number, target: string, time: string) =>
@@ -1610,6 +1623,9 @@ export const en = {
     reportTakenSpy:
       'Numbers taken from the report. A scouting report has no army of yours, so the attacker stays as it is.',
     reportTakenPartly: 'Nobody came back from that attack, so the report did not tell the defender’s numbers.',
+    /** Newcomer review 2026-12: a lost attack on a barbarian village; the simulator takes the worst wall. */
+    reportTakenBarbarian: (wall: number) =>
+      `Nobody came back from that attack, so the report shows nothing of the village. Barbarians recruit no troops, and their wall is 0 to ${wall}: the simulator counts the worst, wall ${wall}.`,
     wall: 'Wall level',
     loyalty: 'Loyalty of the village',
     loyaltyHint: 'Only matters if nobles survive.',
@@ -1711,8 +1727,7 @@ export const en = {
     merchants: 'Merchants',
     /** "3 of 5 free" (merchants), also "2 of 5" for the merchants a send needs. */
     ofFree: (amount: string, total: string) => `${amount} of ${total}`,
-    noMarket: 'This village has no market yet, so it has no merchants.',
-    toTownHall: 'Build one in the Town Hall',
+    notBuiltWhy: 'Merchants live in the market: without it this village can’t trade.',
     tabs: {
       label: 'Market sections',
       send: 'Send',
@@ -1838,8 +1853,8 @@ export const en = {
     selectAll: 'Select all',
     selectNone: 'Select none',
     /** M38: on a battle report, the other side's village for the current village's farm list. */
-    addToFarm: (village: string) => `Add ${village} to the farm list`,
-    onFarmList: (village: string) => `${village} is on the farm list`,
+    addToFarm: (village: string) => `Add ${village} to the raid list`,
+    onFarmList: (village: string) => `${village} is on the raid list`,
     /** M40: sending a copy of a report to other players. */
     send: 'Send',
     sendReport: (title: string) => `Send report: ${title}`,
@@ -2032,10 +2047,10 @@ export const en = {
   realtime: enPushTexts.realtime,
   /** The farm helper (M18): targets with the usual troops, one tap sends one attack. */
   farm: {
-    title: 'Farm list',
+    title: 'Raid list',
     explainer: 'Your raid targets with the usual troops. One tap sends one attack; nothing is ever sent by itself.',
     listTitle: (village: string) => `Targets of ${village}`,
-    empty: 'No targets yet. Add a village with the form, or use “Add to farm list” on the map.',
+    empty: 'No targets yet. Add a village with the form, or use “Add to raid list” on the map.',
     count: (count: number, max: number) => `${count} of ${max} targets`,
     copyMenu: 'Copy entries to another village',
     copyMore: (village: string) => `More for the list of ${village}`,
@@ -2135,7 +2150,7 @@ export const en = {
       ENDS_OWN_PROTECTION: 'Skipped: the attack would end your own beginner protection.',
     },
     /** Templates (1.4): A to E per player, shared by all villages; an entry uses one or its own units. */
-    parts: 'Farm list parts',
+    parts: 'Raid list parts',
     partTargets: 'Targets',
     partTemplates: 'Templates',
     templatesTitle: 'Templates',
@@ -2155,14 +2170,14 @@ export const en = {
     ownUnits: 'Own troops',
     ownUnitsHint: "Only for this target; template changes don't touch it.",
     pickTemplate: (letter: string) => `Use template ${letter}`,
-    farmWith: 'Farm with',
+    farmWith: 'Raid with',
     sendTemplate: (letter: string) => `Send template ${letter} now`,
     templatesShort: 'Greyed out: not enough troops at home.',
     noTemplates: 'No templates yet.',
     createTemplates: 'Create templates',
-    onList: 'On the farm list',
-    addSheetTitle: (target: string) => `Add ${target} to the farm list`,
-    listOf: (village: string) => `Farm list of ${village}`,
+    onList: 'On the raid list',
+    addSheetTitle: (target: string) => `Add ${target} to the raid list`,
+    listOf: (village: string) => `Raid list of ${village}`,
     fromTemplate: 'Template',
   },
   /** Private messages and the block list (M17). */
@@ -2174,6 +2189,9 @@ export const en = {
     pickConversation: 'Pick a conversation on the left, or open a player’s profile to write to them.',
     openConversation: 'Open conversation',
     explainer: 'Write to another player. Only the two of you can read it.',
+    /** A solo world (newcomer review 2026-12): the inbox is mostly the lords' letters. */
+    explainerSolo:
+      'The NPC lords write to you here: answers to invitations, calls for help, thanks. Messages with other players are here as well.',
     /** Screen-reader text of the unread count on the navigation. */
     unreadBadge: (count: number) => (count === 1 ? '1 unread message' : `${count} unread messages`),
     inboxEmpty: 'No messages yet. Open a player’s profile to write to them.',
@@ -2249,6 +2267,9 @@ export const en = {
     title: 'Guild',
     explainer:
       'A guild is a group of players. Its tag shows in brackets before their names in the ranking and on the map. Found one, or wait for a leader to invite you.',
+    /** A solo world (newcomer review 2026-12). */
+    explainerSolo:
+      'A guild is your side in this world. Found one: NPC lords whose trust you win can join it as allies, invited on the Diplomacy page.',
     disabled: 'The host has not switched guilds on in this world.',
     /** pre-game only, with guild mates starting together (1.6 UI review) */
     startTogether: 'Whoever is in a guild when the world opens starts next to it.',
@@ -2291,6 +2312,10 @@ export const en = {
       descriptionLabel: 'Description',
       descriptionHint: (left: number) => `${left} characters left`,
       inviteTitle: 'Invite a player',
+      /** A solo world: the lords are invited on the Diplomacy page, this card is for other humans. */
+      inviteTitleSolo: 'Invite another player',
+      inviteLords: 'NPC lords are invited on the Diplomacy page.',
+      toDiplomacy: 'Open Diplomacy',
       inviteName: 'Player name',
       invite: 'Invite',
       pendingTitle: 'Open invitations',
@@ -2446,6 +2471,8 @@ export const en = {
       /** Screen-reader text of the strip's link. */
       stripLabel: (lord: string, need: string, left: string) =>
         `${lord} asks for ${need}. ${left} left. Open the request`,
+      /** The phone's second line under the lord's name (newcomer review 2026-12): "asks for help". */
+      asksForHelp: 'asks for help',
       /** "+1": another request is open. */
       more: (count: number) => `+${count}`,
       moreLabel: (count: number) => (count === 1 ? 'and 1 more request' : `and ${count} more requests`),
@@ -2498,7 +2525,7 @@ export const en = {
       landTogether: 'Land together with my attack',
       landTogetherHint: (time: string) => `They time their march to land within a minute after yours (${time}).`,
       landTogetherNone: 'Send your own attack on this village first: they time their march to it.',
-      holdHint: 'They leave this village alone: no farming, no attacks, no scouts.',
+      holdHint: 'They leave this village alone: no raids, no attacks, no scouts.',
       decides: 'A lord weighs every order against the troops at home and answers by letter.',
       send: (count: number) => (count === 1 ? 'Send order to 1 ally' : `Send order to ${count} allies`),
       sendNone: 'Tick an ally to send the order',
@@ -2689,7 +2716,7 @@ export const en = {
       CONQUEROR: {
         title: 'the Conqueror',
         titleFemale: 'the Conqueror',
-        line: 'Wants your villages: an academy early, then noble trains.',
+        line: 'Wants your villages: an academy early, then noble waves.',
       },
       HOTHEAD: {
         title: 'the Hothead',
@@ -2795,7 +2822,7 @@ export const en = {
       FULL_SET: { name: 'Full Set', description: 'Own each of the nine banners at some point.' },
       GROWTH: { name: 'Growth', description: 'Reach player points.' },
       LANDLORD: { name: 'Landlord', description: 'Own several villages at the same time.' },
-      STANDING_ARMY: { name: 'Standing Army', description: 'Train units. Scouts and nobles do not count.' },
+      STANDING_ARMY: { name: 'Standing Army', description: 'Recruit units. Scouts and nobles do not count.' },
       VICTOR: { name: 'Victor', description: 'Win attacks. Against the same village, one win per day counts.' },
       BULWARK: {
         name: 'Bulwark',
@@ -2858,7 +2885,7 @@ export const en = {
     accountServerCareer: (server: string) =>
       `For your career page there, this world also tells ${server} every few minutes how you are doing here: your name, points, villages, rank, achievements, a few battle totals and, once the world has ended, its result for you. ${server} shows it to the players logged in there.`,
     gameTitle: 'Your game',
-    game: 'Villages, troops, buildings, reports, farm list, notes on villages, achievements, statistics and guild: everything the game needs to run. Your name, villages, points, guild and statistics (battles, kills, loot, conquests, recruited units, building levels, and your points and villages per day) are visible to the other players of this world (map, ranking, profile). Your notes on villages are shown to nobody else, but like messages they are stored unencrypted on the server.',
+    game: 'Villages, troops, buildings, reports, raid list, notes on villages, achievements, statistics and guild: everything the game needs to run. Your name, villages, points, guild and statistics (battles, kills, loot, conquests, recruited units, building levels, and your points and villages per day) are visible to the other players of this world (map, ranking, profile). Your notes on villages are shown to nobody else, but like messages they are stored unencrypted on the server.',
     messagesTitle: 'Messages and chat',
     messages:
       'Private messages, the guild chat and the world chat are stored on the server, so they are still there next time. They are not encrypted there: the host can read them and can hide chat messages that break the rules.',
@@ -2881,11 +2908,19 @@ export const en = {
     backToLogin: 'Log in',
     backToGame: 'Back to the game',
   },
+  /** The beginner guide on bannerfall.de (newcomer review 2026-12, finding 11): More and the gear menu. */
+  guide: {
+    link: 'How to play',
+    linkTitle: 'The beginner guide on bannerfall.de (opens in a new tab)',
+  },
   about: {
     link: 'About and credits',
     title: 'About Bannerfall',
     intro:
-      'Bannerfall is a browser strategy game made for a small group of friends: build villages, train troops, attack and support each other, conquer villages, trade and chat. Computer-controlled NPC lords and barbarian villages fill the world when only a few people play.',
+      'Bannerfall is a browser strategy game made for a small group of friends: build villages, recruit troops, attack and support each other, conquer villages, trade and chat. Computer-controlled NPC lords and barbarian villages fill the world when only a few people play.',
+    /** A solo world (newcomer review 2026-12). */
+    introSolo:
+      'Bannerfall is a browser strategy game for a small group of friends, or for you alone: in a solo world you build villages, recruit troops and conquer against computer-controlled NPC lords, win some of them over as allies and outgrow the court of rival lords. The world sleeps while you are away.',
     /** 1.6: the thanks to the first test players, signed by the developer. */
     testersTitle: 'Thank you',
     testers:
@@ -3333,7 +3368,7 @@ export const en = {
         farmLootShare: 'Farm loot per day (× own daily production, 0 = no limit)',
         quietHours: 'No arrivals at humans 23:00–07:00',
         spareLastVillage: 'Spare a human’s last village',
-        farmRest: 'No farming at night (in the time without new build orders)',
+        farmRest: 'No raids at night (in the time without new build orders)',
         saved: 'Saved.',
       },
     },
@@ -3421,6 +3456,11 @@ export const en = {
     lessonTag: 'Good to know',
     showMe: 'Show me',
     gotIt: 'Got it',
+    /** Under the first attack's steps (newcomer review 2026-12): the barbarian village "Show me" opens. */
+    target: (coords: string) =>
+      `“Show me” opens the barbarian village at ${coords}: it has no wall, so 5 spearmen win there.`,
+    /** The closing card's link to the beginner guide on bannerfall.de. */
+    openGuide: 'Open the guide',
     moreLabel: 'More for the tutorial',
     skipStep: 'Skip this step',
     skipLesson: 'Skip this tip',
@@ -3449,19 +3489,19 @@ export const en = {
       },
       BARRACKS: {
         title: 'Build the Barracks',
-        text: 'Troops are trained here. Build it in the Town Hall.',
+        text: 'Troops are recruited here. Build it in the Town Hall.',
       },
       SPEARMEN: {
         title: 'Recruit 5 spearmen',
-        text: 'Spearmen defend your village and fetch loot from barbarians. Train 5 in the Barracks; the step is done when they are ready.',
+        text: 'Spearmen defend your village and fetch loot from barbarians. Recruit 5 in the Barracks; the step is done when they are ready.',
       },
       MAP_BARBARIAN: {
         title: 'Find a barbarian village',
-        text: 'Barbarian villages belong to nobody and are fair game, even while you are protected. Open one on the map.',
+        text: 'Barbarian villages belong to nobody and are fair game, even while you are protected. Many have a small wall, and 5 spearmen only beat one without. Open one on the map.',
       },
       ATTACK: {
         title: 'Send your first attack',
-        text: 'Send some troops at a village on the map. Barbarian villages are the safe first target, and the troops come back with loot.',
+        text: 'Send your spearmen at a barbarian village without a wall: they win there and come back with loot.',
       },
       REPORT: {
         title: 'Read the report',
@@ -3472,8 +3512,8 @@ export const en = {
         text: 'Pick two armies and see who wins before you risk troops. Nothing is sent.',
       },
       FARM_LIST: {
-        title: 'Add a target to your farm list',
-        text: 'The farm list repeats an attack with one tap. Add the village you just raided.',
+        title: 'Add a target to your raid list',
+        text: 'The raid list repeats an attack with one tap. Add the village you just raided.',
       },
       MARKET: {
         title: 'Build the Market',
@@ -3482,6 +3522,15 @@ export const en = {
       GUILD: {
         title: 'Join or found a guild',
         text: 'Guild mates have a chat of their own and stand on one side.',
+      },
+      /** Solo worlds only (newcomer review 2026-12): trust and allies follow the guild. */
+      TRUST: {
+        title: 'Win a lord’s trust',
+        text: 'NPC lords remember what you do for them. Answer a call for help, or send a lord resources from the market (1,000 raise its trust by 1). Diplomacy shows where you stand.',
+      },
+      ALLY: {
+        title: 'Invite an ally',
+        text: 'As your guild’s leader, invite a lord on the Diplomacy page. It answers by letter in its next round: yes once its trust is high enough, otherwise ask again later.',
       },
       LESSON_UNIT_LEVELS: {
         title: 'Unit levels',
@@ -3498,6 +3547,26 @@ export const en = {
       LESSON_BANNER_HALL: {
         title: 'Banners',
         text: 'Banners drop from battles you win: about one in ten against players and lords, rarely against barbarians. Equip one per village; the Hall’s level caps its strength; three of a kind fuse into a better one.',
+      },
+      /** The closing card, once every step is done or skipped (newcomer review 2026-12). */
+      LESSON_WHAT_NOW: {
+        title: 'What now?',
+        text: 'You know the basics. Grow your villages, work with your guild and keep an eye on the ranking. The beginner guide on bannerfall.de explains every part of the game.',
+      },
+    },
+    /** A solo world says some steps its own way (newcomer review 2026-12). */
+    stepsSolo: {
+      MARKET: {
+        title: 'Build the Market',
+        text: 'Swap resources at the market and send them to your other villages or to a lord. It needs a Warehouse of level 2.',
+      },
+      GUILD: {
+        title: 'Found a guild',
+        text: 'Your guild is your side: lords whose trust you win can join it as allies.',
+      },
+      LESSON_WHAT_NOW: {
+        title: 'What now?',
+        text: 'You know the basics. Grow your villages, win lords over as allies and outgrow the court of rival lords before the world ends. The beginner guide on bannerfall.de explains every part of the game.',
       },
     },
   },
@@ -3550,7 +3619,7 @@ export const en = {
     GUILD_BANNER_LOCKED: 'A member left the guild a short while ago. The level can be raised again after 24 hours.',
     FARM_TARGET_NOT_FOUND: 'This target is not on the list any more.',
     ALREADY_IN_FARM_LIST: 'This village is on the list already.',
-    FARM_LIST_FULL: 'The farm list is full. Remove a target first.',
+    FARM_LIST_FULL: 'The raid list is full. Remove a target first.',
     FARM_TEMPLATE_NOT_FOUND: "That template doesn't exist (any more).",
     OWN_PLAYER: 'You cannot do that to yourself.',
     MESSAGE_RATE_LIMIT: 'You are writing too fast. Wait a second.',

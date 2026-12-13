@@ -547,23 +547,22 @@ class CommandFlowTest {
                 .update();
         // Made by hand, so the loot and the cap are exact.
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status -> {
-                            Village home = villages.findById(attacker.villageId).orElseThrow();
-                            Village from = villages.findById(defender.villageId).orElseThrow();
-                            Movement back =
-                                    movements.save(
-                                            Movement.returning(
-                                                    home,
-                                                    from,
-                                                    attacker.playerId,
-                                                    UnitCounts.of(Map.of(UnitType.SPEARMAN, 10)),
-                                                    new ResourceAmounts(1000, 50, 0),
-                                                    now.minusSeconds(60),
-                                                    now,
-                                                    now.minusSeconds(60)));
-                            scheduler.schedule(GameEventKind.MOVEMENT_ARRIVE, back.getId(), now);
-                        });
+                .executeWithoutResult(status -> {
+                    Village home = villages.findById(attacker.villageId).orElseThrow();
+                    Village from = villages.findById(defender.villageId).orElseThrow();
+                    Movement back =
+                            movements.save(
+                                    Movement.returning(
+                                            home,
+                                            from,
+                                            attacker.playerId,
+                                            UnitCounts.of(Map.of(UnitType.SPEARMAN, 10)),
+                                            new ResourceAmounts(1000, 50, 0),
+                                            now.minusSeconds(60),
+                                            now,
+                                            now.minusSeconds(60)));
+                    scheduler.schedule(GameEventKind.MOVEMENT_ARRIVE, back.getId(), now);
+                });
 
         assertThat(processor.processDue(now)).isEqualTo(1);
 

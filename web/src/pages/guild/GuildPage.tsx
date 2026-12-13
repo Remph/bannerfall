@@ -60,7 +60,13 @@ export function GuildPage() {
     <div className={styles.page}>
       <header className={styles.head}>
         <h1>{t.guild.title}</h1>
-        <p className={styles.hint}>{world.data.guildsEnabled ? t.guild.explainer : t.guild.disabled}</p>
+        <p className={styles.hint}>
+          {!world.data.guildsEnabled
+            ? t.guild.disabled
+            : world.data.soloMode
+              ? t.guild.explainerSolo
+              : t.guild.explainer}
+        </p>
         <TutorialHint steps={['GUILD']} />
         {/* 1.6 UI review: where guilds are founded and joined, say what joining before the opening does */}
         {world.data.phase === 'PREGAME' && world.data.guildsEnabled && world.data.guildStartTogether && (

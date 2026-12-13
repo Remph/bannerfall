@@ -84,8 +84,7 @@ describe('TownHallPage', () => {
     open();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Town Hall' })).toBeTruthy();
-    expect(screen.getByText(/Aldric's village · Lv 10/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Village overview/ }).getAttribute('href')).toBe(`/v/${village.id}`);
+    expect(screen.getByText(/^Aldric's village \(61.*58\) · Lv 10$/)).toBeTruthy();
     for (const title of ['Buildings', 'Not available yet']) {
       expect(screen.getByRole('heading', { name: title })).toBeTruthy();
     }

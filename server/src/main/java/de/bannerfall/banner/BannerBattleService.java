@@ -246,11 +246,10 @@ public class BannerBattleService {
                 .param("winner", winnerId)
                 .param("losers", Set.copyOf(loserKeys))
                 .param("cutoff", java.sql.Timestamp.from(now.minus(window)))
-                .query(
-                        (rs, n) ->
-                                Map.entry(
-                                        rs.getString("loser_key"),
-                                        rs.getTimestamp("rolled_at").toInstant().plus(window)))
+                .query((rs, n) ->
+                        Map.entry(
+                                rs.getString("loser_key"),
+                                rs.getTimestamp("rolled_at").toInstant().plus(window)))
                 .list()
                 .stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -386,11 +385,10 @@ public class BannerBattleService {
         }
         Banner standard =
                 banners.findById(carried.bannerId())
-                        .filter(
-                                banner ->
-                                        banner.getOwnerId() == attackerId
-                                                && Long.valueOf(attackerHomeId)
-                                                        .equals(banner.getEquippedVillageId()))
+                        .filter(banner ->
+                                banner.getOwnerId() == attackerId
+                                        && Long.valueOf(attackerHomeId)
+                                                .equals(banner.getEquippedVillageId()))
                         .orElse(null);
         if (standard == null) {
             return null;

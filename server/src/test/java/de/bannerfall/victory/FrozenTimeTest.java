@@ -123,11 +123,10 @@ class FrozenTimeTest {
             case null -> {}
             case Instant i -> found.add(where);
             case Map<?, ?> m ->
-                    m.forEach(
-                            (k, v) -> {
-                                filledInstants(k, where, found);
-                                filledInstants(v, where, found);
-                            });
+                    m.forEach((k, v) -> {
+                        filledInstants(k, where, found);
+                        filledInstants(v, where, found);
+                    });
             case Collection<?> c -> c.forEach(e -> filledInstants(e, where, found));
             case Record r -> {
                 for (RecordComponent component : r.getClass().getRecordComponents()) {

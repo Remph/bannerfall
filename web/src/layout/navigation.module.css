@@ -418,27 +418,26 @@ button.moreItem {
   view-transition-name: tab-bar;
 }
 
-/* Unread messages and chat are no war (UI review 2.1, finding 14; principles 4 and 5): in the rail the
-   dark green of the badges, on the phone's tab bar and in "More" the action colour. Red stays for
-   unread reports and attacks. */
-.railBadge.badgeQuiet {
-  background: var(--color-badge);
-  color: var(--color-on-badge);
-}
-
+/* Unread messages and chat are no war (UI review 2.1, finding 14; principles 4 and 5). One unread
+   mark everywhere (newcomer review 2026-12, finding 08): the action colour, on the phone's tab bar,
+   in "More", in the rail and in the message list. Red stays for unread reports and attacks. */
+.railBadge.badgeAction,
 .tabBadge.badgeAction,
 .moreBadge.badgeAction {
   background: var(--color-action);
   color: var(--color-on-action);
 }
 
-/* on the open entry (the bar colour, or the badge colour in Black) the green count turns round */
-.railItem[aria-current='page'] .railBadge.badgeQuiet {
-  background: var(--color-on-bar);
-  color: var(--color-bar);
+/* a building's entry while the village has not built it (newcomer review 2026-12, finding 06): quiet,
+   still a link; the open page keeps its full colour. The muted text colour, not opacity, so the label
+   keeps the contrast the muted text is made for (review of the fix round) */
+.railItem[data-not-built]:not([aria-current='page']),
+.railItem[data-not-built]:not([aria-current='page']) .railIcon,
+.moreItem[data-not-built]:not([aria-current='page']) .moreLabel {
+  color: var(--color-text-muted);
 }
 
-:global(:root[data-black]) .railItem[aria-current='page'] .railBadge.badgeQuiet {
-  background: var(--color-on-badge);
-  color: var(--color-badge);
+.moreItem[data-not-built]:not([aria-current='page']) .moreIcon {
+  background: var(--color-well);
+  color: var(--color-text-muted);
 }

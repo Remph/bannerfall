@@ -31,7 +31,7 @@ function open(shown: Tutorial, language: 'en' | 'de' = 'en') {
 
 const lesson: Tutorial = {
   ...tutorial,
-  current: { key: 'LESSON_CONQUEST', kind: 'LESSON', index: 0, total: 0, refund: null },
+  current: { key: 'LESSON_CONQUEST', kind: 'LESSON', index: 0, total: 0, refund: null, target: null },
 };
 
 function mockPost(answer: Tutorial) {

@@ -130,11 +130,10 @@ public class Court {
         long id = court.get().id();
         List<VictorySide> sides =
                 standings.sides().stream()
-                        .map(
-                                side ->
-                                        side.kind() == SideKind.GUILD && side.id() == id
-                                                ? mark(side)
-                                                : side)
+                        .map(side ->
+                                side.kind() == SideKind.GUILD && side.id() == id
+                                        ? mark(side)
+                                        : side)
                         .toList();
         return new Standings(sides, standings.allVillages(), standings.allKeeps());
     }
@@ -169,10 +168,8 @@ public class Court {
                 stored == null
                         ? null
                         : marked.sides().stream()
-                                .filter(
-                                        side ->
-                                                side.kind() == SideKind.GUILD
-                                                        && side.id() == stored)
+                                .filter(side ->
+                                        side.kind() == SideKind.GUILD && side.id() == stored)
                                 .findFirst()
                                 .map(this::mark)
                                 .orElse(null);
@@ -209,13 +206,10 @@ public class Court {
                         .orElse(null);
         Optional<VictorySide> mine =
                 standings.sides().stream()
-                        .filter(
-                                side ->
-                                        world.guildsEnabled() && guildId != null
-                                                ? side.kind() == SideKind.GUILD
-                                                        && side.id() == guildId
-                                                : side.kind() == SideKind.PLAYER
-                                                        && side.id() == playerId)
+                        .filter(side ->
+                                world.guildsEnabled() && guildId != null
+                                        ? side.kind() == SideKind.GUILD && side.id() == guildId
+                                        : side.kind() == SideKind.PLAYER && side.id() == playerId)
                         .findFirst();
         return new Race(of(standings).orElse(null), mine.orElse(null), standings.allVillages());
     }

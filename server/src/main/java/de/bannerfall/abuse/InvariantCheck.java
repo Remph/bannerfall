@@ -138,15 +138,14 @@ public class InvariantCheck {
 
     private String levelsOutOfRange() {
         return Stream.of(BuildingType.values())
-                .map(
-                        type -> {
-                            String column = "b_" + type.name().toLowerCase(Locale.ROOT);
-                            return column
-                                    + " < 0 or "
-                                    + column
-                                    + " > "
-                                    + gameData.building(type).maxLevel();
-                        })
+                .map(type -> {
+                    String column = "b_" + type.name().toLowerCase(Locale.ROOT);
+                    return column
+                            + " < 0 or "
+                            + column
+                            + " > "
+                            + gameData.building(type).maxLevel();
+                })
                 .collect(Collectors.joining(" or "));
     }
 
@@ -210,18 +209,17 @@ public class InvariantCheck {
     private List<String> resourcesAboveCapacity() {
         return jdbc
                 .sql("select id, wood, clay, iron, b_warehouse from village order by id")
-                .query(
-                        (rs, row) -> {
-                            double limit =
-                                    (double) CAPACITY_FACTOR
-                                            * Storage.warehouseCapacity(
-                                                    Math.max(1, rs.getInt("b_warehouse")));
-                            boolean above =
-                                    rs.getDouble("wood") > limit
-                                            || rs.getDouble("clay") > limit
-                                            || rs.getDouble("iron") > limit;
-                            return above ? "village " + rs.getLong("id") : null;
-                        })
+                .query((rs, row) -> {
+                    double limit =
+                            (double) CAPACITY_FACTOR
+                                    * Storage.warehouseCapacity(
+                                            Math.max(1, rs.getInt("b_warehouse")));
+                    boolean above =
+                            rs.getDouble("wood") > limit
+                                    || rs.getDouble("clay") > limit
+                                    || rs.getDouble("iron") > limit;
+                    return above ? "village " + rs.getLong("id") : null;
+                })
                 .list()
                 .stream()
                 .filter(id -> id != null)

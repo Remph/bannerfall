@@ -44,13 +44,9 @@ class WorldClockController {
             sleep.play();
         }
         WorldClockDto after = sleep.state();
-        audit.inTransaction(
-                () ->
-                        audit.record(
-                                "WORLD_CLOCK",
-                                "world",
-                                null,
-                                AdminAuditService.changes(before, after)));
+        audit.inTransaction(() ->
+                audit.record(
+                        "WORLD_CLOCK", "world", null, AdminAuditService.changes(before, after)));
         return after;
     }
 }

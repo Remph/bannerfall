@@ -40,12 +40,11 @@ public final class ProblemResponses {
         body.put("title", status.getReasonPhrase());
         body.put("status", status.value());
         body.put("code", code.name());
-        extra.forEach(
-                (key, value) -> {
-                    if (value != null) {
-                        body.put(key, value);
-                    }
-                });
+        extra.forEach((key, value) -> {
+            if (value != null) {
+                body.put(key, value);
+            }
+        });
         response.setStatus(status.value());
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);

@@ -162,7 +162,7 @@ describe('NowList', () => {
     expect(within(building).getByText('waits')).toBeTruthy();
     // the other village's warehouse is not in this scope
     expect(within(building).queryByText(/Warehouse/)).toBeNull();
-    const training = screen.getByRole('region', { name: 'In training' });
+    const training = screen.getByRole('region', { name: 'Being recruited' });
     expect(within(training).getByText(/20 × Axeman/)).toBeTruthy();
     const way = screen.getByRole('region', { name: 'On the way' });
     expect(within(way).getByText(/^Attack on Barbarian village/)).toBeTruthy();

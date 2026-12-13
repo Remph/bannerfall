@@ -439,10 +439,9 @@ class MarketFlowTest {
         send(alice, bobAt, 100, 0, 0).andExpect(status().isCreated());
 
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status -> {
-                            ownerChange.dropOrders(alice.villageId, clock.instant());
-                        });
+                .executeWithoutResult(status -> {
+                    ownerChange.dropOrders(alice.villageId, clock.instant());
+                });
 
         assertThat(
                         jdbc.sql("select count(*) from trade_offer where village_id = ?")

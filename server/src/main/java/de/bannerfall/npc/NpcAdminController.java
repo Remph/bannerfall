@@ -40,42 +40,40 @@ class NpcAdminController {
     @PostMapping("/npc-lords")
     @ResponseStatus(HttpStatus.CREATED)
     NpcLordDto spawn(@Valid @RequestBody SpawnNpcLordRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    NpcLordDto lord = admin.spawn(body.personality(), body.variant());
-                    audit.record(
-                            "SPAWN_NPC_LORD",
-                            "player",
-                            lord.playerId(),
-                            Map.of(
-                                    "name",
-                                    lord.name(),
-                                    "personality",
-                                    lord.personality(),
-                                    "template",
-                                    lord.template()));
-                    return lord;
-                });
+        return audit.inTransaction(() -> {
+            NpcLordDto lord = admin.spawn(body.personality(), body.variant());
+            audit.record(
+                    "SPAWN_NPC_LORD",
+                    "player",
+                    lord.playerId(),
+                    Map.of(
+                            "name",
+                            lord.name(),
+                            "personality",
+                            lord.personality(),
+                            "template",
+                            lord.template()));
+            return lord;
+        });
     }
 
     /** Places a lord in the lord guilds (09 §13.7). */
     @PutMapping("/npc-lords/{playerId}/guild")
     NpcLordDto setGuild(@PathVariable long playerId, @Valid @RequestBody NpcGuildRequest body) {
-        return audit.inTransaction(
-                () -> {
-                    NpcLordDto before =
-                            admin.lords().stream()
-                                    .filter(l -> l.playerId() == playerId)
-                                    .findFirst()
-                                    .orElse(null);
-                    NpcLordDto lord = admin.setGuild(playerId, body);
-                    Map<String, Object> details = new LinkedHashMap<>();
-                    details.put("action", body.action());
-                    details.put("from", before == null ? null : before.guildName());
-                    details.put("to", lord.guildName());
-                    audit.record("NPC_GUILD", "player", playerId, details);
-                    return lord;
-                });
+        return audit.inTransaction(() -> {
+            NpcLordDto before =
+                    admin.lords().stream()
+                            .filter(l -> l.playerId() == playerId)
+                            .findFirst()
+                            .orElse(null);
+            NpcLordDto lord = admin.setGuild(playerId, body);
+            Map<String, Object> details = new LinkedHashMap<>();
+            details.put("action", body.action());
+            details.put("from", before == null ? null : before.guildName());
+            details.put("to", lord.guildName());
+            audit.record("NPC_GUILD", "player", playerId, details);
+            return lord;
+        });
     }
 
     @GetMapping("/npc-settings")
@@ -86,15 +84,14 @@ class NpcAdminController {
     @PutMapping("/npc-settings")
     NpcSettingsDto setSettings(@Valid @RequestBody NpcSettingsDto body) {
         NpcDifficulty before = admin.difficulty();
-        audit.inTransaction(
-                () -> {
-                    admin.setDifficulty(body.difficulty());
-                    audit.record(
-                            "NPC_DIFFICULTY",
-                            "world",
-                            null,
-                            Map.of("from", before, "to", body.difficulty()));
-                });
+        audit.inTransaction(() -> {
+            admin.setDifficulty(body.difficulty());
+            audit.record(
+                    "NPC_DIFFICULTY",
+                    "world",
+                    null,
+                    Map.of("from", before, "to", body.difficulty()));
+        });
         return new NpcSettingsDto(admin.difficulty());
     }
 
@@ -105,13 +102,11 @@ class NpcAdminController {
 
     @PutMapping("/npc-balance/custom")
     Difficulty setCustom(@RequestBody Difficulty body) {
-        return audit.inTransaction(
-                () -> {
-                    Difficulty before = admin.custom();
-                    Difficulty after = admin.setCustom(body);
-                    audit.record(
-                            "NPC_CUSTOM", "world", null, AdminAuditService.changes(before, after));
-                    return after;
-                });
+        return audit.inTransaction(() -> {
+            Difficulty before = admin.custom();
+            Difficulty after = admin.setCustom(body);
+            audit.record("NPC_CUSTOM", "world", null, AdminAuditService.changes(before, after));
+            return after;
+        });
     }
 }

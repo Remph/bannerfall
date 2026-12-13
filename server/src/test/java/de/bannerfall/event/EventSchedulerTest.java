@@ -91,13 +91,11 @@ class EventSchedulerTest {
 
     @Test
     void anEventIsRolledBackTogetherWithTheTransactionItWasScheduledIn() {
-        assertThatThrownBy(
-                        () ->
-                                transaction.executeWithoutResult(
-                                        status -> {
-                                            scheduler.schedule(GameEventKind.TEST, 77L, start);
-                                            throw new IllegalStateException("boom");
-                                        }))
+        assertThatThrownBy(() ->
+                        transaction.executeWithoutResult(status -> {
+                            scheduler.schedule(GameEventKind.TEST, 77L, start);
+                            throw new IllegalStateException("boom");
+                        }))
                 .isInstanceOf(IllegalStateException.class);
 
         assertThat(countEventsOf(77)).isZero();
@@ -171,31 +169,26 @@ class EventSchedulerTest {
         CountDownLatch release = new CountDownLatch(1);
         ExecutorService pool = Executors.newSingleThreadExecutor();
         Future<?> worker =
-                pool.submit(
-                        () ->
-                                transaction.executeWithoutResult(
-                                        status -> {
-                                            events.findByIdForUpdate(id).orElseThrow();
-                                            locked.countDown();
-                                            awaitQuietly(release);
-                                        }));
+                pool.submit(() ->
+                        transaction.executeWithoutResult(status -> {
+                            events.findByIdForUpdate(id).orElseThrow();
+                            locked.countDown();
+                            awaitQuietly(release);
+                        }));
         try {
             assertThat(locked.await(30, TimeUnit.SECONDS)).isTrue();
 
             // Should the code wait for the lock, this fails after 3 s instead of hanging.
             boolean moved =
-                    inTransaction(
-                            () -> {
-                                jdbc.sql("set local lock_timeout = '3s'").update();
-                                return scheduler.reschedule(
-                                        GameEventKind.TEST, 1, start.plusSeconds(60));
-                            });
+                    inTransaction(() -> {
+                        jdbc.sql("set local lock_timeout = '3s'").update();
+                        return scheduler.reschedule(GameEventKind.TEST, 1, start.plusSeconds(60));
+                    });
             boolean cancelled =
-                    inTransaction(
-                            () -> {
-                                jdbc.sql("set local lock_timeout = '3s'").update();
-                                return scheduler.cancel(GameEventKind.TEST, 1);
-                            });
+                    inTransaction(() -> {
+                        jdbc.sql("set local lock_timeout = '3s'").update();
+                        return scheduler.cancel(GameEventKind.TEST, 1);
+                    });
 
             assertThat(moved).isFalse();
             assertThat(cancelled).isFalse();

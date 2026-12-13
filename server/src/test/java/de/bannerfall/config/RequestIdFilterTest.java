@@ -33,14 +33,13 @@ class RequestIdFilterTest {
 
     @Test
     void theIdIsRemovedAlsoWhenTheRequestFails() {
-        assertThatThrownBy(
-                        () ->
-                                filter.doFilter(
-                                        new MockHttpServletRequest(),
-                                        new MockHttpServletResponse(),
-                                        (request, response) -> {
-                                            throw new ServletException("boom");
-                                        }))
+        assertThatThrownBy(() ->
+                        filter.doFilter(
+                                new MockHttpServletRequest(),
+                                new MockHttpServletResponse(),
+                                (request, response) -> {
+                                    throw new ServletException("boom");
+                                }))
                 .isInstanceOf(ServletException.class);
 
         assertThat(MDC.get(RequestIdFilter.MDC_KEY)).isNull();

@@ -456,16 +456,14 @@ class RaceTest {
                                     order by b.end_at, b.id
                                     """)
                             .param(alice.villageId)
-                            .query(
-                                    (rs, row) -> {
-                                        assertThat(rs.getLong(3))
-                                                .as("the order's event at its end")
-                                                .isEqualTo(1);
-                                        return new Instant[] {
-                                            rs.getTimestamp(1).toInstant(),
-                                            rs.getTimestamp(2).toInstant()
-                                        };
-                                    })
+                            .query((rs, row) -> {
+                                assertThat(rs.getLong(3))
+                                        .as("the order's event at its end")
+                                        .isEqualTo(1);
+                                return new Instant[] {
+                                    rs.getTimestamp(1).toInstant(), rs.getTimestamp(2).toInstant()
+                                };
+                            })
                             .list();
             // back to back: each order starts when the one in front of it ends
             for (int i = 1; i < queue.size(); i++) {
@@ -712,11 +710,10 @@ class RaceTest {
         List<Future<ResultActions>> futures = new ArrayList<>();
         for (Callable<ResultActions> action : actions) {
             futures.add(
-                    pool.submit(
-                            () -> {
-                                start.await();
-                                return action.call();
-                            }));
+                    pool.submit(() -> {
+                        start.await();
+                        return action.call();
+                    }));
         }
         start.countDown();
         List<Integer> statuses = new ArrayList<>();

@@ -111,12 +111,10 @@ class NpcSimulationHelpTest extends NpcSimulationTest {
                 .update();
         guild = guildService.create(commander, "Bannerbund", "BB").guild().id();
         for (long lord : nearestLords(commander, 4)) {
-            tx.executeWithoutResult(
-                    status -> {
-                        trust.change(
-                                lord, commander, SEEDED_TRUST, TrustReason.SUPPORT, "-", start);
-                        guildService.inviteLord(commander, lord);
-                    });
+            tx.executeWithoutResult(status -> {
+                trust.change(lord, commander, SEEDED_TRUST, TrustReason.SUPPORT, "-", start);
+                guildService.inviteLord(commander, lord);
+            });
         }
     }
 
@@ -191,21 +189,20 @@ class NpcSimulationHelpTest extends NpcSimulationTest {
                         where r.player_id = ? and r.state = 'OPEN' order by r.id
                         """)
                 .param(commander)
-                .query(
-                        (rs, n) ->
-                                new HelpRequestView(
-                                        rs.getLong("id"),
-                                        rs.getLong("lord_id"),
-                                        rs.getString("kind"),
-                                        rs.getLong("village_id"),
-                                        rs.getInt("x"),
-                                        rs.getInt("y"),
-                                        rs.getInt("defenders"),
-                                        rs.getInt("wood"),
-                                        rs.getInt("clay"),
-                                        rs.getInt("iron"),
-                                        rs.getTimestamp("created_at").toInstant(),
-                                        rs.getTimestamp("deadline").toInstant()))
+                .query((rs, n) ->
+                        new HelpRequestView(
+                                rs.getLong("id"),
+                                rs.getLong("lord_id"),
+                                rs.getString("kind"),
+                                rs.getLong("village_id"),
+                                rs.getInt("x"),
+                                rs.getInt("y"),
+                                rs.getInt("defenders"),
+                                rs.getInt("wood"),
+                                rs.getInt("clay"),
+                                rs.getInt("iron"),
+                                rs.getTimestamp("created_at").toInstant(),
+                                rs.getTimestamp("deadline").toInstant()))
                 .list();
     }
 
@@ -327,14 +324,10 @@ class NpcSimulationHelpTest extends NpcSimulationTest {
                                 where r.player_id = ? and r.state <> 'OPEN'
                                 """)
                         .param(commander)
-                        .query(
-                                (rs, n) ->
-                                        new Object[] {
-                                            rs.getLong(1),
-                                            rs.getLong(2),
-                                            rs.getString(3),
-                                            rs.getString(4)
-                                        })
+                        .query((rs, n) ->
+                                new Object[] {
+                                    rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4)
+                                })
                         .list();
         for (Object[] row : rows) {
             long id = (Long) row[0];

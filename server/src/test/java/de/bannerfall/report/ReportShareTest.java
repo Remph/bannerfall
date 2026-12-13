@@ -88,10 +88,9 @@ class ReportShareTest {
                     .andExpect(jsonPath("$.sharedBy.viewOfPlayerId").value(anna.playerId))
                     .andExpect(jsonPath("$.sharedBy.viewOfName").value(name(anna)));
             assertThat(sent.toPlayer(recipient.playerId))
-                    .anyMatch(
-                            json ->
-                                    json.contains("\"REPORT_CREATED\"")
-                                            && json.contains("\"sharedBy\":\"" + name(anna)));
+                    .anyMatch(json ->
+                            json.contains("\"REPORT_CREATED\"")
+                                    && json.contains("\"sharedBy\":\"" + name(anna)));
         }
         // the sender's own report is unchanged and not a copy
         anna.reports()
@@ -367,9 +366,8 @@ class ReportShareTest {
     /** A battle report for the player; its id. */
     private long create(ReportKind kind, Instant happenedAt, TestPlayer player) throws Exception {
         new TransactionTemplate(transactionManager)
-                .executeWithoutResult(
-                        status ->
-                                reportService.create(kind, happenedAt, battle(), player.playerId));
+                .executeWithoutResult(status ->
+                        reportService.create(kind, happenedAt, battle(), player.playerId));
         return newestId(player);
     }
 

@@ -7801,7 +7801,7 @@
         "properties" : {
           "key" : {
             "type" : "string",
-            "enum" : [ "WOODCUTTER", "HEADQUARTERS", "BARRACKS", "SPEARMEN", "MAP_BARBARIAN", "ATTACK", "REPORT", "SIMULATOR", "FARM_LIST", "MARKET", "GUILD", "LESSON_UNIT_LEVELS", "LESSON_CONQUEST", "LESSON_AUTOMATION", "LESSON_BANNER_HALL" ]
+            "enum" : [ "WOODCUTTER", "HEADQUARTERS", "BARRACKS", "SPEARMEN", "MAP_BARBARIAN", "ATTACK", "REPORT", "SIMULATOR", "FARM_LIST", "MARKET", "GUILD", "TRUST", "ALLY", "LESSON_UNIT_LEVELS", "LESSON_CONQUEST", "LESSON_AUTOMATION", "LESSON_BANNER_HALL", "LESSON_WHAT_NOW" ]
           },
           "kind" : {
             "type" : "string",
@@ -7821,9 +7821,16 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "target" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TutorialTargetDto"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "index", "key", "kind", "refund", "total" ]
+        "required" : [ "index", "key", "kind", "refund", "target", "total" ]
       },
       "TutorialDto" : {
         "type" : "object",
@@ -7861,7 +7868,7 @@
         "properties" : {
           "key" : {
             "type" : "string",
-            "enum" : [ "WOODCUTTER", "HEADQUARTERS", "BARRACKS", "SPEARMEN", "MAP_BARBARIAN", "ATTACK", "REPORT", "SIMULATOR", "FARM_LIST", "MARKET", "GUILD", "LESSON_UNIT_LEVELS", "LESSON_CONQUEST", "LESSON_AUTOMATION", "LESSON_BANNER_HALL" ]
+            "enum" : [ "WOODCUTTER", "HEADQUARTERS", "BARRACKS", "SPEARMEN", "MAP_BARBARIAN", "ATTACK", "REPORT", "SIMULATOR", "FARM_LIST", "MARKET", "GUILD", "TRUST", "ALLY", "LESSON_UNIT_LEVELS", "LESSON_CONQUEST", "LESSON_AUTOMATION", "LESSON_BANNER_HALL", "LESSON_WHAT_NOW" ]
           },
           "villageId" : {
             "type" : "integer",
@@ -7878,7 +7885,7 @@
         "properties" : {
           "key" : {
             "type" : "string",
-            "enum" : [ "WOODCUTTER", "HEADQUARTERS", "BARRACKS", "SPEARMEN", "MAP_BARBARIAN", "ATTACK", "REPORT", "SIMULATOR", "FARM_LIST", "MARKET", "GUILD", "LESSON_UNIT_LEVELS", "LESSON_CONQUEST", "LESSON_AUTOMATION", "LESSON_BANNER_HALL" ]
+            "enum" : [ "WOODCUTTER", "HEADQUARTERS", "BARRACKS", "SPEARMEN", "MAP_BARBARIAN", "ATTACK", "REPORT", "SIMULATOR", "FARM_LIST", "MARKET", "GUILD", "TRUST", "ALLY", "LESSON_UNIT_LEVELS", "LESSON_CONQUEST", "LESSON_AUTOMATION", "LESSON_BANNER_HALL", "LESSON_WHAT_NOW" ]
           },
           "kind" : {
             "type" : "string",
@@ -7890,6 +7897,24 @@
           }
         },
         "required" : [ "key", "kind", "status" ]
+      },
+      "TutorialTargetDto" : {
+        "type" : "object",
+        "properties" : {
+          "villageId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "x" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "y" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "villageId", "x", "y" ]
       },
       "StackReturnRequest" : {
         "type" : "object",

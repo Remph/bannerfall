@@ -336,20 +336,19 @@ class BattleReportsTest {
                 BattleInput.attack(Map.of(UnitType.AXEMAN, 1)).defenders(List.of(Map.of())).build();
         BattleResult result = Combat.fight(DATA, input);
 
-        assertThatThrownBy(
-                        () ->
-                                new BattleReports.Battle(
-                                        ATTACKER,
-                                        DEFENDER,
-                                        input,
-                                        result,
-                                        List.of(),
-                                        STOCK,
-                                        BUILDINGS,
-                                        null,
-                                        ResourceAmounts.ZERO,
-                                        null,
-                                        null))
+        assertThatThrownBy(() ->
+                        new BattleReports.Battle(
+                                ATTACKER,
+                                DEFENDER,
+                                input,
+                                result,
+                                List.of(),
+                                STOCK,
+                                BUILDINGS,
+                                null,
+                                ResourceAmounts.ZERO,
+                                null,
+                                null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

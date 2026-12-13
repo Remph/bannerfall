@@ -2,11 +2,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { useTutorial, useTutorialDone, useTutorialSkip, useTutorialSwitch } from '../../api/queries/tutorial';
+import { useSoloWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
+import buttonStyles from '../../components/Button.module.css';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { MoreMenu } from '../../components/MoreMenu';
-import { resourceText, tutorialPath } from '../../game/tutorial';
+import { formatCoords } from '../../game/format';
+import { resourceText, tutorialPath, tutorialText } from '../../game/tutorial';
+import { guideUrl } from '../../game/version';
 import { useI18n } from '../../i18n';
 import { TutorialSheet } from './TutorialSheet';
 import styles from './TutorialCard.module.css';
@@ -23,6 +27,7 @@ export function TutorialCard({ villageId }: { villageId: number }) {
   const done = useTutorialDone();
   const skip = useTutorialSkip();
   const stop = useTutorialSwitch();
+  const solo = useSoloWorld();
   const [listOpen, setListOpen] = useState(false);
 
   const data = tutorial.data;
@@ -30,9 +35,12 @@ export function TutorialCard({ villageId }: { villageId: number }) {
   if (data === undefined || !data.active || current == null) {
     return null;
   }
-  const text = t.tutorial.steps[current.key];
+  const text = tutorialText(t, current.key, solo);
   const lesson = current.kind === 'LESSON';
-  const show = () => navigate(tutorialPath(current.key, villageId));
+  // the closing card (newcomer review 2026-12) leads to the beginner guide instead of a page
+  const closing = current.key === 'LESSON_WHAT_NOW';
+  const target = current.target ?? null;
+  const show = () => navigate(tutorialPath(current.key, villageId, target));
   const error = done.error ?? skip.error ?? stop.error;
   const items = [
     {
@@ -52,6 +60,7 @@ export function TutorialCard({ villageId }: { villageId: number }) {
             {lesson ? t.tutorial.lessonTag : t.tutorial.stepOf(current.index, current.total)}
           </p>
           <p className={styles.text}>{text.text}</p>
+          {target !== null && <p className={styles.refund}>{t.tutorial.target(formatCoords(target.x, target.y))}</p>}
           {current.refund != null && (
             <p className={styles.refund}>{t.tutorial.refundWhenDone(resourceText(current.refund, t, language))}</p>
           )}
@@ -62,13 +71,24 @@ export function TutorialCard({ villageId }: { villageId: number }) {
                 <Button onClick={() => done.mutate(current.key)} disabled={done.isPending}>
                   {t.tutorial.gotIt}
                 </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => done.mutate(current.key, { onSuccess: show })}
-                  disabled={done.isPending}
-                >
-                  {t.tutorial.showMe}
-                </Button>
+                {closing ? (
+                  <a
+                    className={`${buttonStyles.button} ${buttonStyles.secondary} ${styles.guide}`}
+                    href={guideUrl(language)}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {t.tutorial.openGuide}
+                  </a>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    onClick={() => done.mutate(current.key, { onSuccess: show })}
+                    disabled={done.isPending}
+                  >
+                    {t.tutorial.showMe}
+                  </Button>
+                )}
               </>
             ) : (
               <Button onClick={show}>{t.tutorial.showMe}</Button>

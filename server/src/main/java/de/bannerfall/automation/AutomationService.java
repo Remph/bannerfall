@@ -230,10 +230,8 @@ public class AutomationService {
                         .map(BuildPlan::getLines)
                         .orElse(List.of())
                         .stream()
-                        .anyMatch(
-                                line ->
-                                        line.targets().getOrDefault(event.building(), 0)
-                                                > event.level());
+                        .anyMatch(line ->
+                                line.targets().getOrDefault(event.building(), 0) > event.level());
         if (wanted) {
             automation.pauseByCancel();
         }
@@ -586,21 +584,20 @@ public class AutomationService {
             for (RecruitBuildingDto building : buildings) {
                 building.units().forEach(unit -> listed.put(unit.unit(), unit));
             }
-            goal.forEach(
-                    (type, count) -> {
-                        if (count <= 0) {
-                            return;
-                        }
-                        if (AutomationPlanning.BY_HAND.contains(type)) {
-                            byHand.add(type);
-                        } else if (count > units.get(type) && listed.containsKey(type)) {
-                            RecruitBuildingDto.RecruitUnitDto unit = listed.get(type);
-                            missing.put(type, count - units.get(type));
-                            if (!unit.available()) {
-                                blocked.put(type, unit.missing());
-                            }
-                        }
-                    });
+            goal.forEach((type, count) -> {
+                if (count <= 0) {
+                    return;
+                }
+                if (AutomationPlanning.BY_HAND.contains(type)) {
+                    byHand.add(type);
+                } else if (count > units.get(type) && listed.containsKey(type)) {
+                    RecruitBuildingDto.RecruitUnitDto unit = listed.get(type);
+                    missing.put(type, count - units.get(type));
+                    if (!unit.available()) {
+                        blocked.put(type, unit.missing());
+                    }
+                }
+            });
         }
 
         VillageAutomationDto dto(List<RecruitBuildingDto> buildings) {

@@ -23,6 +23,7 @@ import { useVillage, type Village } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
+import { TutorialHint } from '../../components/TutorialHint';
 import { IconButton } from '../../components/IconButton';
 import { Sheet } from '../../components/Sheet';
 import { isOnMap, parseCoords, type Coords } from '../../game/coords';
@@ -637,7 +638,13 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
     />
   );
 
-  const selectedPanel = panel || linePanel || <p className={styles.sideHint}>{t.map.pickHint}</p>;
+  const selectedPanel = panel || linePanel || (
+    <>
+      {/* the tutorial's "find a barbarian village" step says what to do here as well (newcomer review 2026-12) */}
+      <TutorialHint steps={['MAP_BARBARIAN']} />
+      <p className={styles.sideHint}>{t.map.pickHint}</p>
+    </>
+  );
 
   // One element tree for both layouts (the parts of the other layout are `false`), so the canvas,
   // its observers and listeners stay when the window crosses 1024 px.
@@ -724,6 +731,9 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
           />
         )}
         {panelOnMap && !showOverviewOnly && (panel || linePanel)}
+        {(!desktop || panelOnMap) && !showOverviewOnly && !panel && !linePanel && (
+          <TutorialHint steps={['MAP_BARBARIAN']} className={styles.mapHint} />
+        )}
         {import.meta.env.DEV && marked !== null && !map.isPending && !showOverviewOnly && (
           <DevBarbarianSpawn key={`${marked.x}|${marked.y}`} field={marked} />
         )}

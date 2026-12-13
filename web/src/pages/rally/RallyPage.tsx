@@ -5,8 +5,8 @@ import { useVillage, type Village } from '../../api/queries/villages';
 import { DevCheats } from '../../components/DevCheats';
 import { Icon } from '../../components/Icon';
 import { SegmentedControl } from '../../components/SegmentedControl';
+import { VillagePlace } from '../../components/VillagePlace';
 import { TutorialHint } from '../../components/TutorialHint';
-import { formatCoords } from '../../game/format';
 import { useT } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
 import { CHAT_COLUMN_QUERY, useMediaQuery } from '../../layout/useMediaQuery';
@@ -96,9 +96,7 @@ function RallyParts({ village, troops }: { village: Village; troops: Troops }) {
     <div className={styles.page}>
       <header className={styles.head}>
         <h1>{t.rally.title}</h1>
-        <p className={styles.meta}>
-          {village.name} {formatCoords(village.x, village.y)}
-        </p>
+        <VillagePlace village={village} />
         <TutorialHint steps={['ATTACK']} />
         <Link className={styles.simulatorLink} to={simulatorPath(village.id)}>
           {t.simulator.title}

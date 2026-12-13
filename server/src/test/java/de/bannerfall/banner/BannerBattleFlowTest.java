@@ -565,15 +565,13 @@ class BannerBattleFlowTest {
                 .containsExactly(Map.of("type", "HARVEST", "tier", 2));
         assertThat(defender.bannersGainedIn("DEFENSE")).isEmpty();
         assertThat(sent.toPlayer(defender.playerId))
-                .anyMatch(
-                        json ->
-                                json.contains("\"type\":\"BANNER_STOLEN\"")
-                                        && json.contains("\"lost\":true"));
+                .anyMatch(json ->
+                        json.contains("\"type\":\"BANNER_STOLEN\"")
+                                && json.contains("\"lost\":true"));
         assertThat(sent.toPlayer(attacker.playerId))
-                .anyMatch(
-                        json ->
-                                json.contains("\"type\":\"BANNER_STOLEN\"")
-                                        && json.contains("\"lost\":false"));
+                .anyMatch(json ->
+                        json.contains("\"type\":\"BANNER_STOLEN\"")
+                                && json.contains("\"lost\":false"));
         // the thieves are not used up: they walk home with the others
         String troops = body(attacker.troops());
         assertThat(JsonPath.<Integer>read(troops, "$.incoming[0].units.BANNER_THIEF"))

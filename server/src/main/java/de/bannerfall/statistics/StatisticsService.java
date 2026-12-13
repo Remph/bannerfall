@@ -92,17 +92,15 @@ public class StatisticsService {
         List<String> stats = new ArrayList<>();
         List<Long> values = new ArrayList<>();
         new TreeMap<>(deltas)
-                .forEach(
-                        (player, byStat) ->
-                                new TreeMap<>(byStat)
-                                        .forEach(
-                                                (stat, delta) -> {
-                                                    if (delta > 0) {
-                                                        players.add(player);
-                                                        stats.add(stat.name());
-                                                        values.add(delta);
-                                                    }
-                                                }));
+                .forEach((player, byStat) ->
+                        new TreeMap<>(byStat)
+                                .forEach((stat, delta) -> {
+                                    if (delta > 0) {
+                                        players.add(player);
+                                        stats.add(stat.name());
+                                        values.add(delta);
+                                    }
+                                }));
         if (players.isEmpty()) {
             return;
         }
@@ -127,13 +125,12 @@ public class StatisticsService {
         Map<Stat, Long> totals = new EnumMap<>(Stat.class);
         jdbc.sql("select stat, value from player_stat where player_id = ?")
                 .param(playerId)
-                .query(
-                        rs -> {
-                            Stat stat = stat(rs.getString("stat"));
-                            if (stat != null) {
-                                totals.put(stat, rs.getLong("value"));
-                            }
-                        });
+                .query(rs -> {
+                    Stat stat = stat(rs.getString("stat"));
+                    if (stat != null) {
+                        totals.put(stat, rs.getLong("value"));
+                    }
+                });
         return totals;
     }
 
@@ -162,25 +159,23 @@ public class StatisticsService {
                                         where player_id = ? order by day
                                         """)
                                 .param(playerId)
-                                .query(
-                                        (rs, row) ->
-                                                new PlayerHistoryDto.PlayerDay(
-                                                        rs.getDate("day").toLocalDate(),
-                                                        rs.getInt("points"),
-                                                        rs.getInt("villages"),
-                                                        rs.getInt("rank")))
+                                .query((rs, row) ->
+                                        new PlayerHistoryDto.PlayerDay(
+                                                rs.getDate("day").toLocalDate(),
+                                                rs.getInt("points"),
+                                                rs.getInt("villages"),
+                                                rs.getInt("rank")))
                                 .list());
         LocalDate live = liveDay();
         if (days.isEmpty() || days.getLast().day().isBefore(live)) {
             jdbc.sql("select * from (" + RANKED + ") r where r.id = ?")
                     .param(playerId)
-                    .query(
-                            (rs, row) ->
-                                    new PlayerHistoryDto.PlayerDay(
-                                            live,
-                                            rs.getInt("points"),
-                                            rs.getInt("village_count"),
-                                            rs.getInt("ranking")))
+                    .query((rs, row) ->
+                            new PlayerHistoryDto.PlayerDay(
+                                    live,
+                                    rs.getInt("points"),
+                                    rs.getInt("village_count"),
+                                    rs.getInt("ranking")))
                     .optional()
                     .ifPresent(days::add);
         }
@@ -197,14 +192,13 @@ public class StatisticsService {
                                         select day, players, villages, barbarian_villages, points
                                         from world_day order by day
                                         """)
-                                .query(
-                                        (rs, row) ->
-                                                new WorldStatisticsDto.WorldDay(
-                                                        rs.getDate("day").toLocalDate(),
-                                                        rs.getInt("players"),
-                                                        rs.getInt("villages"),
-                                                        rs.getInt("barbarian_villages"),
-                                                        rs.getLong("points")))
+                                .query((rs, row) ->
+                                        new WorldStatisticsDto.WorldDay(
+                                                rs.getDate("day").toLocalDate(),
+                                                rs.getInt("players"),
+                                                rs.getInt("villages"),
+                                                rs.getInt("barbarian_villages"),
+                                                rs.getLong("points")))
                                 .list());
         LocalDate live = liveDay();
         boolean addLive = days.isEmpty() || days.getLast().day().isBefore(live);
@@ -216,13 +210,12 @@ public class StatisticsService {
         List<Now> leaders =
                 jdbc.sql("select * from (" + RANKED + ") r order by r.ranking, r.id limit :n")
                         .param("n", LEADERS)
-                        .query(
-                                (rs, row) ->
-                                        new Now(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getBoolean("npc"),
-                                                rs.getInt("points")))
+                        .query((rs, row) ->
+                                new Now(
+                                        rs.getLong("id"),
+                                        rs.getString("name"),
+                                        rs.getBoolean("npc"),
+                                        rs.getInt("points")))
                         .list();
         Map<Long, List<WorldStatisticsDto.LeaderPoints>> points = new HashMap<>();
         if (!leaders.isEmpty()) {
@@ -232,15 +225,13 @@ public class StatisticsService {
                             where player_id in (:ids) order by day
                             """)
                     .param("ids", leaders.stream().map(Now::id).toList())
-                    .query(
-                            rs -> {
-                                points.computeIfAbsent(
-                                                rs.getLong("player_id"), id -> new ArrayList<>())
-                                        .add(
-                                                new WorldStatisticsDto.LeaderPoints(
-                                                        rs.getDate("day").toLocalDate(),
-                                                        rs.getInt("points")));
-                            });
+                    .query(rs -> {
+                        points.computeIfAbsent(rs.getLong("player_id"), id -> new ArrayList<>())
+                                .add(
+                                        new WorldStatisticsDto.LeaderPoints(
+                                                rs.getDate("day").toLocalDate(),
+                                                rs.getInt("points")));
+                    });
         }
         List<WorldStatisticsDto.LeaderLine> leaderLines = new ArrayList<>();
         for (Now leader : leaders) {
@@ -348,14 +339,13 @@ public class StatisticsService {
                                            as barbarian_villages,
                                        (select coalesce(sum(points), 0) from ranked) as points
                                 """)
-                .query(
-                        (rs, row) ->
-                                new WorldStatisticsDto.WorldDay(
-                                        day,
-                                        rs.getInt("players"),
-                                        rs.getInt("villages"),
-                                        rs.getInt("barbarian_villages"),
-                                        rs.getLong("points")))
+                .query((rs, row) ->
+                        new WorldStatisticsDto.WorldDay(
+                                day,
+                                rs.getInt("players"),
+                                rs.getInt("villages"),
+                                rs.getInt("barbarian_villages"),
+                                rs.getLong("points")))
                 .single();
     }
 
