@@ -55,7 +55,10 @@ class MapControllerTest {
     @AfterEach
     void removeTestVillages() {
         jdbc.sql("delete from banner_roll where winner_id = ?").param(player.playerId).update();
-        jdbc.sql("update world_settings set banners_enabled = true where id = 1").update();
+        jdbc.sql(
+                        "update world_settings set banners_enabled = true, ended_at = null where id"
+                                + " = 1")
+                .update();
         worldService.reload();
         villageIds.forEach(id -> jdbc.sql("delete from village where id = ?").param(id).update());
         playerIds.forEach(id -> jdbc.sql("delete from player where id = ?").param(id).update());
@@ -80,6 +83,25 @@ class MapControllerTest {
         List<Integer> ys = JsonPath.read(body, "$[*].y");
         assertThat(xs).allSatisfy(x -> assertThat(x).isBetween(2, 4));
         assertThat(ys).allSatisfy(y -> assertThat(y).isBetween(MAP_SIZE - 7, MAP_SIZE - 4));
+    }
+
+    @Test
+    void theOwnLoyaltyStandsStillWithTheWorldLikeOnTheVillagePage() throws Exception {
+        Instant end = clock.instant();
+        jdbc.sql("update village set loyalty = 40, loyalty_updated_at = ? where id = ?")
+                .params(Timestamp.from(end), player.villageId)
+                .update();
+        jdbc.sql("update world_settings set ended_at = ? where id = 1")
+                .param(Timestamp.from(end))
+                .update();
+        worldService.reload();
+        clock.set(end.plus(Duration.ofHours(20)));
+
+        String village = TestPlayer.body(player.village());
+        assertThat(JsonPath.<Number>read(village, "$.loyalty").intValue()).isEqualTo(40);
+        map(JsonPath.read(village, "$.x"), JsonPath.read(village, "$.y"), 1, 1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].loyalty").value(40));
     }
 
     @Test

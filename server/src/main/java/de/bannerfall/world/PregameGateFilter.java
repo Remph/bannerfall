@@ -58,7 +58,8 @@ public class PregameGateFilter extends OncePerRequestFilter {
     /**
      * Whether a writing request to {@code path} still works in a world that has ended: login and
      * logout, the password and linking the account, the account server's logout of a player, the
-     * admin API, the chat (hiding a guild message too), private messages, reports (reading,
+     * admin API, the chat (hiding a guild message too), private messages and blocking their
+     * senders, push notifications (a device must be able to turn them off), reports (reading,
      * deleting, sharing) and the simulator, which changes nothing. Registering, respawning and
      * everything that changes villages, armies or guilds is closed.
      */
@@ -75,6 +76,8 @@ public class PregameGateFilter extends OncePerRequestFilter {
                 || path.startsWith("/api/chat/")
                 || path.startsWith("/api/guilds/mine/chat/")
                 || path.startsWith("/api/messages/")
+                || path.startsWith("/api/blocks/")
+                || path.startsWith("/api/push/")
                 || path.startsWith("/api/reports/")
                 || path.equals("/api/simulator");
     }

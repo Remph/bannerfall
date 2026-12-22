@@ -314,6 +314,10 @@ describe('reportToForm', () => {
       loyalty: 80,
       night: false,
       morale: 100,
+      attackerStandard: null,
+      attackerStandardTier: 0,
+      defenderStandard: null,
+      defenderStandardTier: 0,
     });
   });
 
@@ -501,6 +505,83 @@ describe('reportToForm with paladin standards (1.4)', () => {
       defenderStandard: 'SPEAR_STANDARD',
       defenderStandardTier: 2,
     });
+  });
+
+  const defenders = (overrides: Partial<NonNullable<BattleReport['defenderSide']>>) =>
+    ({
+      units: { PALADIN: 1 },
+      losses: {},
+      stacks: [],
+      wallBefore: 0,
+      wallAfter: 0,
+      catapultLevelBefore: null,
+      catapultLevelAfter: null,
+      levels: {},
+      ...overrides,
+    }) as BattleReport['defenderSide'];
+  const scouting = (overrides: Partial<NonNullable<BattleReport['scouting']>>) =>
+    ({
+      succeeded: true,
+      resources: null,
+      buildings: null,
+      banner: null,
+      away: null,
+      standard: null,
+      ...overrides,
+    }) as BattleReport['scouting'];
+  const noAttackerStandard = { attackerStandard: null, attackerStandardTier: 0 };
+  const noDefenderStandard = { defenderStandard: null, defenderStandardTier: 0 };
+
+  it('takes the standard of the report before out of the form when the attack carried none', () => {
+    expect(reportToForm(battle({ banners: null }))).toMatchObject(noAttackerStandard);
+    // a spy report says nothing about the attacker's army, which stays as it is in the form
+    expect(reportToForm(battle({ outcome: 'SCOUTS_ONLY' }))).not.toHaveProperty('attackerStandard');
+  });
+
+  it("takes the defenders' standard out when the report shows that there was none", () => {
+    const scouted = scouting({ buildings: { BANNER_HALL: 1 } });
+    expect(reportToForm(battle({ defenderSide: defenders({}), scouting: scouted }))).toMatchObject(noDefenderStandard);
+    // the defenders' copy, with a paladin that carried none
+    const stack = { home: village, units: { PALADIN: 1 }, losses: {}, levels: {}, standard: null };
+    expect(reportToForm(battle({ defenderSide: defenders({ stacks: [stack] }) }))).toMatchObject(noDefenderStandard);
+    // no paladin stood there
+    expect(reportToForm(battle({ defenderSide: defenders({ units: { SPEARMAN: 5 } }) }))).toMatchObject(
+      noDefenderStandard,
+    );
+    // a barbarian village has no paladin, even when nobody came back to tell
+    expect(
+      reportToForm(battle({ outcome: 'DEFENDER_WON', defenderSide: null, defender: { ...village, playerId: null } })),
+    ).toMatchObject(noDefenderStandard);
+  });
+
+  it("takes the Bulwark of the report before out when the defenders' copy names none", () => {
+    const effects = { BULWARK: [0.03, 0.06] };
+    const stack = { home: village, units: { SPEARMAN: 5 }, losses: {}, levels: {}, standard: null };
+    expect(reportToForm(battle({ defenderSide: defenders({ stacks: [stack] }) }), effects).bulwarkTier).toBe(0);
+    // the attacker's copy without a successful scouting doesn't say whether one flew there
+    expect(reportToForm(battle({ defenderSide: defenders({}) }), effects)).not.toHaveProperty('bulwarkTier');
+  });
+
+  it("leaves the defenders' standard alone when the report cannot know it", () => {
+    // the attacker's copy without a successful scouting: a paladin, but not what it carried
+    expect(reportToForm(battle({ defenderSide: defenders({}) }))).not.toHaveProperty('defenderStandard');
+    expect(reportToForm(battle({ defenderSide: null, defender: { ...village, playerId: 9 } }))).not.toHaveProperty(
+      'defenderStandard',
+    );
+  });
+
+  it("reads the stack in the defenders' copy also when the enemy scouts got through", () => {
+    // that copy only says that they did, not what they saw
+    const stack = {
+      home: village,
+      units: { PALADIN: 1 },
+      losses: {},
+      levels: {},
+      standard: { type: 'SPEAR_STANDARD' as const, tier: 2, effectiveTier: 2 },
+    };
+    expect(
+      reportToForm(battle({ defenderSide: defenders({ stacks: [stack] }), scouting: scouting({}) })),
+    ).toMatchObject({ defenderStandard: 'SPEAR_STANDARD', defenderStandardTier: 2 });
   });
 });
 

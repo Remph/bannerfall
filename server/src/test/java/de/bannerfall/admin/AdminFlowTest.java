@@ -20,6 +20,8 @@ import de.bannerfall.world.WorldSettingsUpdateRequest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
@@ -639,11 +641,12 @@ class AdminFlowTest {
         jdbc.sql("delete from game_event where id in (?, ?)").param(failed).param(pending).update();
     }
 
-    @Test
-    void aRecurringEventIsNotRetriedWhileItsNextRoundIsWaiting() throws Exception {
-        // the restart after a fix scheduled a fresh growth round; the failed one stays failed
-        long failed = insertEvent("BARBARIAN_GROWTH", "FAILED", 3, "boom", "now()");
-        long next = insertEvent("BARBARIAN_GROWTH", "PENDING", 0, null, "'9999-01-01'");
+    @ParameterizedTest
+    @ValueSource(strings = {"BARBARIAN_GROWTH", "VICTORY_CHECK", "STORAGE_CHECK"})
+    void aRecurringEventIsNotRetriedWhileItsNextRoundIsWaiting(String kind) throws Exception {
+        // the restart after a fix scheduled a fresh round; the failed one stays failed
+        long failed = insertEvent(kind, "FAILED", 3, "boom", "now()");
+        long next = insertEvent(kind, "PENDING", 0, null, "'9999-01-01'");
         try {
             admin.post("/api/admin/events/" + failed + "/retry", "")
                     .andExpect(status().isConflict())

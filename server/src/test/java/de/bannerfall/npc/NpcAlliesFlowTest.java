@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -157,7 +158,9 @@ class NpcAlliesFlowTest {
                             barbarian_initial_count = 30, barbarians_per_new_player = 0,
                             npc_guilds_enabled = false, guilds_enabled = false,
                             solo_mode = false, court_guild_id = null, guild_max_members = 10,
-                            victory_leader = null, victory_leader_since = null
+                            victory_leader = null, victory_leader_since = null,
+                            victory_mode = 'DOMINATION', domination_percent = 60,
+                            victory_hold_hours = 48
                         """)
                 .update();
         guildService.setInviteInterval(Duration.ofMinutes(1));
@@ -607,6 +610,82 @@ class NpcAlliesFlowTest {
     }
 
     @Test
+    void anErrorInTheTrustKeepsTheBattleAndTheAttackedAllyStillLeaves() throws Exception {
+        long lord = lord(NpcPersonality.BALANCED);
+        TestPlayer human = human(3, 0);
+        guildOf(human);
+        ally(lord, human);
+        setTrust(lord, human.playerId, 90);
+        units(human.villageId, Map.of(UnitType.AXEMAN, 50));
+        human.command("ATTACK", coordinatesOf(villageOf(lord)), "{\"AXEMAN\":10}")
+                .andExpect(status().isCreated());
+        clock.advance(Duration.ofHours(2));
+
+        whileRefused("npc_trust", "trust = 90", () -> processor.processDue(clock.instant()));
+
+        assertThat(eventsNotDone()).isZero();
+        assertThat(attackReports(human)).isEqualTo(1);
+        assertThat(shownTrust(lord, human.playerId)).isEqualTo(90);
+        assertThat(guildIdOf(lord)).isNull();
+        assertThat(letters(human, lord)).containsExactly("LEFT_ATTACKED");
+    }
+
+    @Test
+    void anErrorWhileTheAttackedAllyLeavesKeepsTheBattleAndItsTrust() throws Exception {
+        long lord = lord(NpcPersonality.BALANCED);
+        TestPlayer human = human(3, 0);
+        long guild = guildOf(human);
+        ally(lord, human);
+        setTrust(lord, human.playerId, 90);
+        units(human.villageId, Map.of(UnitType.AXEMAN, 50));
+        human.command("ATTACK", coordinatesOf(villageOf(lord)), "{\"AXEMAN\":10}")
+                .andExpect(status().isCreated());
+        clock.advance(Duration.ofHours(2));
+
+        whileRefused(
+                "chronicle_event",
+                "kind <> 'ALLY_LEFT'",
+                () -> processor.processDue(clock.instant()));
+
+        assertThat(eventsNotDone()).isZero();
+        assertThat(attackReports(human)).isEqualTo(1);
+        assertThat(shownTrust(lord, human.playerId)).isEqualTo(50);
+        // leaving is one step: without its chronicle moment the lord is still in the guild
+        assertThat(guildIdOf(lord)).isEqualTo(guild);
+        assertThat(letters(human, lord)).isEmpty();
+    }
+
+    @Test
+    void theBattleDoesNotWaitForTheGuildOfTheAllyItAttacks() throws Exception {
+        long lord = lord(NpcPersonality.BALANCED);
+        TestPlayer human = human(3, 0);
+        long guild = guildOf(human);
+        ally(lord, human);
+        units(human.villageId, Map.of(UnitType.AXEMAN, 50));
+        human.command("ATTACK", coordinatesOf(villageOf(lord)), "{\"AXEMAN\":10}")
+                .andExpect(status().isCreated());
+        clock.advance(Duration.ofHours(2));
+
+        // a donation holds the guild and then asks for a village the battle holds: a battle that
+        // waited for the guild would deadlock with it
+        Thread worker = new Thread(() -> processor.processDue(clock.instant()));
+        boolean foughtMeanwhile =
+                Boolean.TRUE.equals(
+                        transaction.execute(status -> {
+                            jdbc.sql("select id from guild where id = ? for update")
+                                    .param(guild)
+                                    .query(Long.class)
+                                    .single();
+                            worker.start();
+                            return reportWithin(human, Duration.ofSeconds(10));
+                        }));
+        worker.join(Duration.ofSeconds(20));
+
+        assertThat(foughtMeanwhile).isTrue();
+        assertThat(guildIdOf(lord)).isNull();
+    }
+
+    @Test
     void aScoutingOfAnAllyCostsTenButKeepsItInTheGuild() throws Exception {
         long lord = lord(NpcPersonality.BALANCED);
         TestPlayer human = human(3, 0);
@@ -836,6 +915,46 @@ class NpcAlliesFlowTest {
     }
 
     // ---- helpers ----
+
+    /** Runs {@code step} while the database refuses every new row that breaks {@code rule}. */
+    private void whileRefused(String table, String rule, Runnable step) {
+        jdbc.sql(
+                        "alter table %s add constraint refused_by_test check (%s) not valid"
+                                .formatted(table, rule))
+                .update();
+        try {
+            step.run();
+        } finally {
+            jdbc.sql("alter table " + table + " drop constraint refused_by_test").update();
+        }
+    }
+
+    /** Events due by now that are still waiting or were given up. */
+    private int eventsNotDone() {
+        return jdbc.sql("select count(*) from game_event where status <> 'DONE' and due_at <= ?")
+                .param(Timestamp.from(clock.instant()))
+                .query(Integer.class)
+                .single();
+    }
+
+    private int attackReports(TestPlayer human) {
+        return jdbc.sql("select count(*) from report where player_id = ? and kind = 'ATTACK'")
+                .param(human.playerId)
+                .query(Integer.class)
+                .single();
+    }
+
+    /** Whether the human's battle is committed (seen from this other transaction) in time. */
+    private boolean reportWithin(TestPlayer human, Duration limit) {
+        long end = System.nanoTime() + limit.toNanos();
+        while (System.nanoTime() < end) {
+            if (attackReports(human) > 0) {
+                return true;
+            }
+            LockSupport.parkNanos(Duration.ofMillis(50).toNanos());
+        }
+        return false;
+    }
 
     private void check() {
         transaction.executeWithoutResult(status -> victory.check(clock.instant()));

@@ -42,8 +42,8 @@ export function useActionsFrozen(): boolean {
 
 /**
  * The pages that still work in an ended world, like the server's list of requests it still takes
- * (`PregameGateFilter.isOpenWhenEnded`): reports, messages, the password, the admin page and the
- * simulator, which changes nothing. The chat stays open too (its panel, outside the pages).
+ * (`PregameGateFilter.isOpenWhenEnded`): reports, messages, notifications, the password, the admin
+ * page and the simulator, which changes nothing. The chat stays open too (its panel, outside the pages).
  * The patterns are the router's (router.tsx).
  */
 export const openWhenEnded: readonly string[] = [
@@ -51,6 +51,7 @@ export const openWhenEnded: readonly string[] = [
   '/reports/:reportId',
   '/messages',
   '/messages/:playerId',
+  '/notifications',
   '/password',
   '/admin',
   '/v/:villageId/rally/simulator',

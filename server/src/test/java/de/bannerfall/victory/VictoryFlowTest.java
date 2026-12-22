@@ -173,6 +173,7 @@ class VictoryFlowTest {
 
     @Test
     void aSideThatHoldsItsShareForTheHoldTimeWinsAndTheWorldFreezes() throws Exception {
+        TestPlayer bob = TestPlayer.register(mockMvc);
         makeDominant(alice);
         Instant t0 = clock.instant();
         check(t0);
@@ -220,6 +221,12 @@ class VictoryFlowTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("WORLD_ENDED"));
         alice.browser.post("/api/reports/read-all", "").andExpect(status().is2xxSuccessful());
+        alice.browser.put("/api/blocks/" + bob.playerId, "").andExpect(status().is2xxSuccessful());
+        alice.browser
+                .put(
+                        "/api/push/preferences",
+                        "{\"kinds\":[{\"kind\":\"STORAGE_FULL\",\"enabled\":false}]}")
+                .andExpect(status().isOk());
 
         clock.set(end.plus(Duration.ofHours(2)));
         processor.processDue(clock.instant());
@@ -241,6 +248,42 @@ class VictoryFlowTest {
         host.post("/api/admin/world-end/reopen", "")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("WORLD_NOT_ENDED"));
+    }
+
+    @Test
+    void aFailedCheckRetriedHoursLaterStartsTheHoldTimeNow() throws Exception {
+        Instant now = clock.instant();
+        jdbc.sql("delete from game_event where kind = 'VICTORY_CHECK'").update();
+        long failed =
+                jdbc.sql(
+                                """
+                                insert into game_event (kind, due_at, status, attempts, last_error,
+                                                        created_at, processed_at)
+                                values ('VICTORY_CHECK', ?, 'FAILED', 3, 'boom', now(), now())
+                                returning id
+                                """)
+                        .param(Timestamp.from(now.minus(Duration.ofHours(6))))
+                        .query(Long.class)
+                        .single();
+        // the lead is new: six hours ago, when the check was due, nobody had seen it
+        makeDominant(alice);
+
+        host.post("/api/admin/events/" + failed + "/retry", "").andExpect(status().isNoContent());
+        processor.processDue(clock.instant());
+
+        assertThat(worldService.phase()).isEqualTo(WorldPhase.OPEN);
+        alice.browser
+                .get("/api/world/victory")
+                .andExpect(jsonPath("$.leader.id").value(alice.playerId))
+                .andExpect(jsonPath("$.leaderSince").value(now.toString()));
+        // one chain again, with its next check ahead
+        assertThat(
+                        jdbc.sql(
+                                        "select due_at from game_event where kind = 'VICTORY_CHECK'"
+                                                + " and status = 'PENDING'")
+                                .query(Timestamp.class)
+                                .list())
+                .containsExactly(Timestamp.from(now.plus(VictoryService.CHECK_INTERVAL)));
     }
 
     @Test

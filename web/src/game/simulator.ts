@@ -297,7 +297,8 @@ export function worstBarbarianWall(world: { barbarianWallsEnabled: boolean; barb
  *   comes from a successful scouting only; a report never names the Plunder banner, so a War banner
  *   it names clears the Plunder field (one banner per village),
  * - the paladin standards: the one the attack carried, and the defenders' from a successful
- *   scouting or from the home stack of the defenders' copy, each at its own tier,
+ *   scouting or from the home stack of the defenders' copy, each at its own tier; "none" when the
+ *   report shows that there was none,
  * - whether the battle had the night bonus, from a real attack only,
  * - the attacker's morale, likewise.
  */
@@ -359,19 +360,53 @@ export function reportToForm(
     if (tier > 0) {
       form.oathTier = 0;
     }
+  } else if (effects !== undefined && (battle.defenderSide?.stacks.length ?? 0) > 0) {
+    // the defenders' copy (only it has the stacks) names a Bulwark whenever one helped
+    form.bulwarkTier = 0;
   }
-  const carried = battle.outcome !== 'SCOUTS_ONLY' ? battle.banners?.attackStandard : null;
-  if (carried != null && isStandard(carried.type)) {
+  // the form keeps what a report leaves out, so a standard that wasn't there is taken out by name
+  if (battle.outcome !== 'SCOUTS_ONLY') {
+    const carried = standardIn(battle.banners?.attackStandard);
     form.attackerStandard = carried.type;
     form.attackerStandardTier = carried.tier;
   }
-  const defended =
-    scouted?.succeeded === true ? scouted.standard : side !== null ? (side.stacks[0]?.standard ?? null) : null;
-  if (defended != null && isStandard(defended.type)) {
-    form.defenderStandard = defended.type;
-    form.defenderStandardTier = defended.tier;
+  const defended = defendersStandard(battle);
+  if (defended !== undefined) {
+    const known = standardIn(defended);
+    form.defenderStandard = known.type;
+    form.defenderStandardTier = known.tier;
   }
   return form;
+}
+
+type ReportedStandard = { type: BannerType; tier: number };
+
+/** The form's two fields for a report's standard; "none" (null, 0) without one. */
+function standardIn(reported: ReportedStandard | null | undefined): { type: StandardType | null; tier: number } {
+  return reported != null && isStandard(reported.type)
+    ? { type: reported.type, tier: reported.tier }
+    : { type: null, tier: 0 };
+}
+
+/**
+ * The defenders' standard as the report tells it: null when there was none, undefined when the
+ * report can't know (a paladin stood there, but nobody saw what it carried).
+ */
+function defendersStandard(battle: BattleReport): ReportedStandard | null | undefined {
+  const scouted = battle.scouting;
+  // the defenders' copy says that the scouts got through, but not what they saw
+  if (scouted?.succeeded === true && scouted.buildings) {
+    return scouted.standard;
+  }
+  const side = battle.defenderSide;
+  if (side === null) {
+    return unknownBarbarian(battle) ? null : undefined;
+  }
+  const home = side.stacks[0];
+  if (home !== undefined) {
+    return home.standard;
+  }
+  return (side.units.PALADIN ?? 0) > 0 ? undefined : null;
 }
 
 /** The units of two stacks added: the village's own units plus the supports standing in it. */

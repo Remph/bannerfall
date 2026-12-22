@@ -3,6 +3,8 @@ package de.bannerfall.npc;
 import de.bannerfall.chronicle.Chronicle;
 import de.bannerfall.chronicle.ChronicleFacts;
 import de.bannerfall.chronicle.ChronicleKind;
+import de.bannerfall.chronicle.ChronicleSide;
+import de.bannerfall.common.Savepoint;
 import de.bannerfall.guild.GuildService;
 import de.bannerfall.message.LordLetter;
 import de.bannerfall.message.MessageService;
@@ -25,6 +27,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -37,7 +44,9 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>The events come from the reports (like the first contacts, {@link NpcContacts}): {@link
  * ReportsCreated} runs in the transaction of the battle, delivery or conquest, so a change commits
- * or rolls back with what caused it. All times are game time.
+ * with what caused it; behind a savepoint, so an error here costs the change, never the battle. An
+ * ally the human attacked leaves his guild after that transaction ({@link #leaveAfterCommit}). All
+ * times are game time.
  */
 @Component
 public class NpcTrust {
@@ -54,6 +63,10 @@ public class NpcTrust {
     private final GuildService guildService;
     private final MessageService messages;
     private final Chronicle chronicle;
+    private final Savepoint savepoint;
+
+    /** For what must wait until the battle is committed. */
+    private final TransactionTemplate ownTransaction;
 
     NpcTrust(
             JdbcClient jdbc,
@@ -61,7 +74,12 @@ public class NpcTrust {
             NpcTrustSettings settings,
             GuildService guildService,
             MessageService messages,
-            Chronicle chronicle) {
+            Chronicle chronicle,
+            Savepoint savepoint,
+            PlatformTransactionManager transactionManager) {
+        this.savepoint = savepoint;
+        this.ownTransaction = new TransactionTemplate(transactionManager);
+        this.ownTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.chronicle = chronicle;
         this.jdbc = jdbc;
         this.worldService = worldService;
@@ -299,12 +317,28 @@ public class NpcTrust {
 
     // ---- what moves it (12 §5) ----
 
-    /** A new report: the trust it moves, if trust is kept in this world. */
+    /**
+     * A new report: the trust it moves, if trust is kept in this world, and an attacked ally's
+     * leaving. Two steps, so an error in the one doesn't cost the other.
+     */
     @EventListener
     void onReports(ReportsCreated created) {
         if (!active()) {
             return;
         }
+        guarded(created, () -> attackedAlly(created));
+        guarded(created, () -> moved(created));
+    }
+
+    private void guarded(ReportsCreated created, Runnable step) {
+        try {
+            savepoint.run(step);
+        } catch (RuntimeException e) {
+            log.error("Trust: the {} report could not be counted", created.kind(), e);
+        }
+    }
+
+    private void moved(ReportsCreated created) {
         Instant at = created.happenedAt();
         switch (created.payload()) {
             case BattleReport battle
@@ -320,6 +354,68 @@ public class NpcTrust {
         }
     }
 
+    /** An ally the human attacks leaves at once, whatever its trust (12 §5). */
+    private void attackedAlly(ReportsCreated created) {
+        if (created.kind() != ReportKind.ATTACK
+                || !(created.payload() instanceof BattleReport battle)) {
+            return;
+        }
+        Long attacker = battle.attacker().playerId();
+        Long lord = battle.defender().playerId();
+        if (attacker != null
+                && lord != null
+                && isHuman(attacker)
+                && isLord(lord)
+                && sameGuild(lord, attacker)) {
+            leaveAfterCommit(lord, attacker, created.happenedAt());
+        }
+    }
+
+    /**
+     * Takes the lord out of the human's guild once the battle is committed, in a transaction of its
+     * own: leaving locks the guild, and a battle that asked for it with its villages locked could
+     * deadlock with a guild donation, which locks the guild first and then a village. It also calls
+     * transactional beans, whose errors no savepoint can keep from the battle.
+     */
+    private void leaveAfterCommit(long lord, long attacker, Instant at) {
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        try {
+                            ownTransaction.executeWithoutResult(
+                                    status -> leaveAttacked(lord, attacker, at));
+                        } catch (RuntimeException e) {
+                            log.error(
+                                    "NPC lord {} could not leave the guild of {}",
+                                    lord,
+                                    attacker,
+                                    e);
+                        }
+                    }
+                });
+    }
+
+    private void leaveAttacked(long lord, long attacker, Instant at) {
+        if (!sameGuild(lord, attacker)) {
+            return; // one of them left meanwhile
+        }
+        ChronicleSide guild = chronicle.guildOf(attacker);
+        String guildName = guildNameOf(attacker);
+        guildService.removeLord(lord);
+        chronicle.record(
+                ChronicleKind.ALLY_LEFT,
+                at,
+                ChronicleFacts.empty()
+                        .withLord(chronicle.player(lord))
+                        .withSide(guild)
+                        .withPlayer(chronicle.player(attacker))
+                        .withAttacked(true));
+        messages.sendLetter(
+                lord, attacker, new LordLetter(LordLetter.Kind.LEFT_ATTACKED, guildName));
+        log.info("NPC lord {} left the guild of {}: attacked", lord, attacker);
+    }
+
     /** The attacker's copy of a battle (ATTACK or SCOUT): one per battle. */
     private void battle(BattleReport battle, boolean attack, Instant at) {
         Long attacker = battle.attacker().playerId();
@@ -331,7 +427,7 @@ public class NpcTrust {
             return;
         }
         String village = battle.defender().name();
-        // before an ally leaves below: its mates are the human's other allies
+        // an attacked ally is still in the guild here: its mates are the human's other allies
         List<Long> mates = attack ? lordMatesOf(defender, attacker) : List.of();
         if (isLord(defender)) {
             change(
@@ -341,23 +437,6 @@ public class NpcTrust {
                     attack ? TrustReason.ATTACKED : TrustReason.SCOUTED,
                     village,
                     at);
-            if (attack && sameGuild(defender, attacker)) {
-                // an ally the human attacks leaves at once, whatever its trust (12 §5)
-                guildService.removeLord(defender);
-                chronicle.record(
-                        ChronicleKind.ALLY_LEFT,
-                        at,
-                        ChronicleFacts.empty()
-                                .withLord(chronicle.player(defender))
-                                .withSide(chronicle.guildOf(attacker))
-                                .withPlayer(chronicle.player(attacker))
-                                .withAttacked(true));
-                messages.sendLetter(
-                        defender,
-                        attacker,
-                        new LordLetter(LordLetter.Kind.LEFT_ATTACKED, guildNameOf(attacker)));
-                log.info("NPC lord {} left the guild of {}: attacked", defender, attacker);
-            }
         }
         if (attack) {
             for (long mate : mates) {

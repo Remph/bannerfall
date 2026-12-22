@@ -24,8 +24,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *
  * <p>While the host has paused the world, every request that writes is answered {@code 409
  * WORLD_PAUSED}, except what stays open in an ended world ({@link
- * PregameGateFilter#isOpenWhenEnded}): the chat, messages, reports, the account and the admin API.
- * Runs after the authorization and the start-up gate.
+ * PregameGateFilter#isOpenWhenEnded}): the chat, messages, blocking, push notifications, reports,
+ * the account and the admin API. Runs after the authorization and the start-up gate.
  */
 public class WorldSleepFilter extends OncePerRequestFilter {
 

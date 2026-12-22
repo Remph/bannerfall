@@ -3,6 +3,8 @@ package de.bannerfall.event;
 import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.NotFoundException;
+import de.bannerfall.world.WorldService;
+import java.time.Clock;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -24,12 +26,18 @@ public class EventAdminService {
             EnumSet.of(
                     GameEventKind.BARBARIAN_GROWTH,
                     GameEventKind.NPC_THINK,
-                    GameEventKind.WORLD_OPEN);
+                    GameEventKind.WORLD_OPEN,
+                    GameEventKind.VICTORY_CHECK,
+                    GameEventKind.STORAGE_CHECK);
 
     private final GameEventRepository events;
+    private final WorldService worldService;
+    private final Clock clock;
 
-    EventAdminService(GameEventRepository events) {
+    EventAdminService(GameEventRepository events, WorldService worldService, Clock clock) {
         this.events = events;
+        this.worldService = worldService;
+        this.clock = clock;
     }
 
     /** The newest {@value #LIST_LIMIT} FAILED events, newest first. */
@@ -45,7 +53,7 @@ public class EventAdminService {
 
     /**
      * Sets a FAILED event back to PENDING with 3 fresh attempts; the worker picks it up at once
-     * (its time is long past).
+     * (its time is long past). A victory check starts again from now instead of its old time.
      *
      * @throws NotFoundException {@code EVENT_NOT_FOUND}
      * @throws GameRuleException {@code EVENT_NOT_FAILED} if it isn't FAILED (e.g. a second click),
@@ -69,6 +77,12 @@ public class EventAdminService {
                     "A newer " + event.getKind() + " event is already waiting");
         }
         event.retry();
+        if (event.getKind() == GameEventKind.VICTORY_CHECK) {
+            // It checks "at its due time" and goes on every few minutes from there: at the old time
+            // it would credit today's leader with the hold time since then and could end the world
+            // at once. In game time, because a wake moves the waiting events on.
+            event.reschedule(worldService.gameTime(clock.instant()));
+        }
         log.info("Admin retries failed event {} ({})", id, event.getKind());
     }
 }

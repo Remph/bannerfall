@@ -21,6 +21,13 @@ class PregameGateFilterTest {
     }
 
     @Test
+    void whereTheChatStaysOpenBlockingAndNotificationsDoToo() {
+        assertThat(PregameGateFilter.isOpenWhenEnded("/api/blocks/7")).isTrue();
+        assertThat(PregameGateFilter.isOpenWhenEnded("/api/push/preferences")).isTrue();
+        assertThat(PregameGateFilter.isOpenWhenEnded("/api/push/subscription/remove")).isTrue();
+    }
+
+    @Test
     void joiningStaysClosedOnAnEndedWorldLikeRegistering() {
         assertThat(PregameGateFilter.isOpenWhenEnded("/api/auth/register")).isFalse();
         assertThat(PregameGateFilter.isOpenWhenEnded("/api/auth/join")).isFalse();

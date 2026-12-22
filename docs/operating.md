@@ -72,15 +72,15 @@ Some of the bigger features can be switched per world. A new world starts with b
 
 Nothing changes for the players before the backup is done, and stopping it before the restart (Ctrl+C, or a dropped connection) puts the old checkout back. If the new version doesn't come up and ran no database migration, the script puts the old image and checkout back by itself. If it already migrated the database, it stops and prints how to restore the backup it took. Every update logs everybody out (sessions are in memory). `ops/bannerfall-update --help` lists the options.
 
-**Your own image.** To run code you changed, build the image on your PC and push it to a registry (replace `2.1.3` by the version):
+**Your own image.** To run code you changed, build the image on your PC and push it to a registry (replace `2.1.4` by the version):
 
 ```
-docker build -t ghcr.io/your-name/bannerfall:2.1.3 --build-arg VERSION=2.1.3 .
+docker build -t ghcr.io/your-name/bannerfall:2.1.4 --build-arg VERSION=2.1.4 .
 docker login ghcr.io          # once, with a GitHub token that may write packages
-docker push ghcr.io/your-name/bannerfall:2.1.3
+docker push ghcr.io/your-name/bannerfall:2.1.4
 ```
 
-`VERSION` is shown by `bannerfall-admin status`. A private package needs `docker login ghcr.io` on the server too. Without a registry: `docker save ghcr.io/your-name/bannerfall:2.1.3 | ssh server docker load`, or build on the server itself (`docs/hosting.md`, section 6).
+`VERSION` is shown by `bannerfall-admin status`. A private package needs `docker login ghcr.io` on the server too. Without a registry: `docker save ghcr.io/your-name/bannerfall:2.1.4 | ssh server docker load`, or build on the server itself (`docs/hosting.md`, section 6).
 
 ## Restoring a backup
 
@@ -98,7 +98,7 @@ Everyone logged in can send requests by hand, so the server checks every rule it
 
 Logins have a limit per address (5 wrong passwords per name and address in a minute, 10 logins per address and minute) and one per account over all addresses: 20 wrong passwords within 30 minutes lock that name's logins until the half hour is over, so guesses spread over many addresses add up too. Players who are logged in are not affected; the lock ends when the half hour is over, or when the host sets a new password (`reset-password`). The same budget covers the password checks on the change-password page.
 
-Reading requests (`GET`) are not limited and nothing caps the WebSocket connections per player: on a server open to strangers, put a rate limit on your proxy. A ban (`ban` / `unban`, Players tab) refuses the login with the reason and the date and ends the account's open sessions and WebSockets at once; its villages stay. `check` (and a nightly job, WARN lines in `server.log`) looks for impossible rows such as negative resources or movements without an event.
+Reading requests (`GET`) are not limited and nothing caps the WebSocket connections per player: on a server open to strangers, put a rate limit on your proxy. A ban (`ban` / `unban`, Players tab) refuses the login with the reason and the date and ends the account's open sessions and WebSockets at once; its villages stay. `check` (and a nightly job, WARN lines in `server.log`) looks for impossible rows such as negative resources or movements without an event, for armies, build orders and transports whose event was given up (retry it with `events retry`), and for recurring events that are missing (a restart makes them again).
 
 ## Logs
 

@@ -59,8 +59,8 @@ class MapQuery {
     /**
      * The villages on the fields {@code x … x+w−1} × {@code y … y+h−1}, ordered by row. The part of
      * the rectangle beyond the map edge simply has no villages. The loyalty of the asking player's
-     * own villages is regenerated up to now on the fly (nothing is written: the map locks no
-     * village); for all others it is the last value he saw, if any (02-game-rules §10). His own
+     * own villages is regenerated up to the game time on the fly (nothing is written: the map locks
+     * no village); for all others it is the last value he saw, if any (02-game-rules §10). His own
      * notes come along (§23). The used banner rolls come from one more query for the whole
      * rectangle.
      */
@@ -69,6 +69,7 @@ class MapQuery {
         int mapSize = world.mapSize();
         double regenPerHour = Loyalty.regenPerHour(world);
         Instant now = clock.instant();
+        Instant gameNow = worldService.gameTime(now);
         List<MapVillageDto> villages =
                 jdbc.sql(VILLAGES_IN_RECTANGLE)
                         .param("me", me)
@@ -89,7 +90,7 @@ class MapQuery {
                                                         regenPerHour,
                                                         rs.getTimestamp("loyalty_updated_at")
                                                                 .toInstant(),
-                                                        now));
+                                                        gameNow));
                             } else if (rs.getObject("seen_loyalty") != null) {
                                 loyalty = rs.getInt("seen_loyalty");
                                 seenAt = rs.getTimestamp("loyalty_seen_at").toInstant();

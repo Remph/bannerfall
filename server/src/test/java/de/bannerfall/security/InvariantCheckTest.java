@@ -10,7 +10,9 @@ import de.bannerfall.abuse.InvariantCheck;
 import de.bannerfall.common.Coordinates;
 import de.bannerfall.gamedata.BuildingType;
 import de.bannerfall.gamedata.UnitType;
+import de.bannerfall.world.WorldService;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,7 @@ class InvariantCheckTest {
     @Autowired JdbcClient jdbc;
     @Autowired MutableClock clock;
     @Autowired InvariantCheck invariants;
+    @Autowired WorldService worldService;
 
     private TestPlayer alice;
     private TestPlayer bob;
@@ -130,6 +133,136 @@ class InvariantCheckTest {
                 .isEqualTo(before.get("TRANSPORT_WITHOUT_EVENT") + 1);
     }
 
+    @Test
+    void anArmyABuildOrderOrATransportWhoseEventWasGivenUpIsAProblem() throws Exception {
+        Fixture.setHomeUnits(jdbc, alice.villageId, "u_spearman", 20);
+        alice.enqueue(BuildingType.WAREHOUSE).andExpect(status().isCreated());
+        alice.command("ATTACK", bobAt, "{\"SPEARMAN\":10}").andExpect(status().isCreated());
+        alice.browser
+                .post(
+                        alice.villagePath() + "/transports",
+                        "{\"target\":{\"x\":%d,\"y\":%d},\"wood\":100,\"clay\":0,\"iron\":0}"
+                                .formatted(bobAt.x(), bobAt.y()))
+                .andExpect(status().isCreated());
+        Map<String, Integer> before = counts();
+
+        giveUpEventOf("movement", "MOVEMENT_ARRIVE", "home_village_id");
+        giveUpEventOf("build_order", "BUILD_COMPLETE", "village_id");
+        giveUpEventOf("trade_transport", "TRADE_ARRIVE", "source_village_id");
+
+        Map<String, Integer> expected = new HashMap<>(before);
+        for (String kind :
+                List.of(
+                        "MOVEMENT_EVENT_FAILED",
+                        "BUILD_ORDER_EVENT_FAILED",
+                        "TRANSPORT_EVENT_FAILED")) {
+            expected.merge(kind, 1, Integer::sum);
+        }
+        assertThat(counts()).isEqualTo(expected);
+    }
+
+    @Test
+    void aRecurringEventThatIsMissingInARunningWorldIsAProblem() {
+        long lord =
+                jdbc.sql(
+                                """
+                                insert into player (name, npc, village_count, protected_until,
+                                                    created_at)
+                                values ('Invariant lord', true, 1, now(), now()) returning id
+                                """)
+                        .query(Long.class)
+                        .single();
+        try {
+            jdbc.sql(
+                            """
+                            delete from game_event where status = 'PENDING' and kind in
+                                ('BARBARIAN_GROWTH', 'VICTORY_CHECK', 'STORAGE_CHECK')
+                            """)
+                    .update();
+            // a round that was given up is as good as none
+            event("NPC_THINK", lord, "FAILED");
+            assertThat(missing())
+                    .contains(
+                            "BARBARIAN_GROWTH",
+                            "VICTORY_CHECK",
+                            "STORAGE_CHECK",
+                            "NPC_THINK of player " + lord);
+
+            world("barbarian_growth_enabled = false, barbarian_walls_enabled = false");
+            assertThat(missing()).doesNotContain("BARBARIAN_GROWTH").contains("VICTORY_CHECK");
+            world("barbarian_walls_enabled = true"); // the same rounds build the walls
+            assertThat(missing()).contains("BARBARIAN_GROWTH");
+
+            event("BARBARIAN_GROWTH", null, "PENDING");
+            event("VICTORY_CHECK", null, "PENDING");
+            event("STORAGE_CHECK", null, "PENDING");
+            event("NPC_THINK", lord, "PENDING");
+            assertThat(missing())
+                    .doesNotContain(
+                            "BARBARIAN_GROWTH",
+                            "VICTORY_CHECK",
+                            "STORAGE_CHECK",
+                            "NPC_THINK of player " + lord);
+
+            // nothing runs in a world that has ended or sleeps
+            jdbc.sql("delete from game_event where ref_id = ? or kind = 'VICTORY_CHECK'")
+                    .param(lord)
+                    .update();
+            world("ended_at = now()");
+            assertThat(missing()).isEmpty();
+            world("ended_at = null, asleep_since = '2020-01-01'");
+            assertThat(missing()).isEmpty();
+        } finally {
+            world(
+                    "ended_at = null, asleep_since = null, barbarian_growth_enabled = true,"
+                            + " barbarian_walls_enabled = false");
+            jdbc.sql(
+                            """
+                            delete from game_event where ref_id = ? or kind in
+                                ('BARBARIAN_GROWTH', 'VICTORY_CHECK', 'STORAGE_CHECK')
+                            """)
+                    .param(lord)
+                    .update();
+            jdbc.sql("delete from player where id = ?").param(lord).update();
+        }
+    }
+
+    private void world(String change) {
+        jdbc.sql("update world_settings set " + change).update();
+        worldService.reload();
+    }
+
+    private void event(String kind, Long refId, String status) {
+        jdbc.sql(
+                        """
+                        insert into game_event (kind, ref_id, due_at, status, attempts, created_at)
+                        values (?, ?, '9999-01-01', ?, 0, now())
+                        """)
+                .params(kind, refId, status)
+                .update();
+    }
+
+    /** The examples of the missing recurring events. */
+    private List<String> missing() {
+        return invariants.run().problems().stream()
+                .filter(p -> p.kind().equals("RECURRING_EVENT_MISSING"))
+                .flatMap(p -> p.examples().stream())
+                .toList();
+    }
+
+    /** What the worker does after the last failed attempt. */
+    private void giveUpEventOf(String table, String kind, String column) {
+        jdbc.sql(
+                        "update game_event set status = 'FAILED', processed_at = now() where kind ="
+                                + " ? and ref_id in (select id from "
+                                + table
+                                + " where "
+                                + column
+                                + " = ?)")
+                .params(kind, alice.villageId)
+                .update();
+    }
+
     /** Deletes the pending arrival of the village's movements. */
     private void deleteEventOf(String table, String kind, long villageId, String column) {
         jdbc.sql(
@@ -150,7 +283,7 @@ class InvariantCheckTest {
     private Map<String, Integer> counts() {
         Map<String, Integer> counts = new HashMap<>();
         for (String kind :
-                java.util.List.of(
+                List.of(
                         "NEGATIVE_RESOURCES",
                         "LOYALTY_OUT_OF_RANGE",
                         "LEVEL_OUT_OF_RANGE",
@@ -160,6 +293,9 @@ class InvariantCheckTest {
                         "MOVEMENT_WITHOUT_EVENT",
                         "BUILD_ORDER_WITHOUT_EVENT",
                         "TRANSPORT_WITHOUT_EVENT",
+                        "MOVEMENT_EVENT_FAILED",
+                        "BUILD_ORDER_EVENT_FAILED",
+                        "TRANSPORT_EVENT_FAILED",
                         "STACK_WITHOUT_VILLAGE")) {
             counts.put(kind, 0);
         }
