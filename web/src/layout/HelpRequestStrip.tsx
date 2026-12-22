@@ -62,7 +62,7 @@ function Strip({ request, more, onOpen }: { request: HelpRequest; more: number; 
     .join(', ');
   return (
     // an <aside> like the other notices under the sky, so it makes room for the Now column
-    // (AppLayout moves `.column > aside`)
+    // (AppLayout moves what lies in `.strips`)
     <aside className={styles.wrap} aria-label={texts.stripRegion}>
       <button type="button" className={styles.strip} onClick={onOpen} aria-label={label}>
         <span className={styles.dot} aria-hidden="true" />

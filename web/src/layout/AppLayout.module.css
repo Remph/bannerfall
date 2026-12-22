@@ -121,6 +121,21 @@
   .header {
     touch-action: none;
   }
+
+  /* ... and a click with a mouse opens it too */
+  @media (hover: hover) and (pointer: fine) {
+    .header[data-opens-now] {
+      cursor: pointer;
+    }
+
+    .header[data-opens-now] .resources {
+      cursor: auto;
+    }
+
+    .header[data-opens-now] .resourcesSlim {
+      cursor: pointer;
+    }
+  }
 }
 
 /* Phones, slim (slimSky.ts: scrolled down, or the map): one slim band, the name and the stocks stay */
@@ -219,6 +234,13 @@
 
 .detailsButton:hover {
   background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+}
+
+/* what the world and the game have to say, above the page */
+.strips {
+  flex: none;
+  display: flex;
+  flex-direction: column;
 }
 
 /* under the sky: the rail (desktop) beside the page's column */
@@ -421,9 +443,14 @@
   }
 
   /* 1024 to 1599 px: the Now tab at the right edge lies over nothing of the page, its banners or the
-     footer; the page centres in what is left. Not on the map, which is a picture under the tab. */
-  .appNowTab:not(.appFull) .column {
+     footer; the page centres in what is left. On the map, at any width, it would lie over the side
+     column: the close button of the village panel was more than half covered. */
+  .appNowTab .column {
     padding-right: var(--now-tab-width);
+  }
+
+  .appNowTab .main.mainWide {
+    padding-right: var(--space-2);
   }
 
   /* the server time, quiet under the page */
@@ -457,7 +484,8 @@
   padding-right: calc(var(--chat-column-width) + var(--space-3));
 }
 
-.app:has([data-chat-column], [data-now-column]) .column > aside {
+/* the notices are asides, the victory clock is a link; the dialogs in there keep their own place */
+.app:has([data-chat-column], [data-now-column]) .strips > :is(aside, a) {
   width: auto;
   margin-left: calc(max(0px, (100% - var(--content-width) - var(--chat-column-width)) / 2) + var(--space-3));
   /* and as wide as the page beside the column, like below 1600 px (an auto
@@ -471,8 +499,27 @@
   padding-right: calc(var(--chat-column-width) + var(--space-3));
 }
 
-/* Page changes cross-fade (global.css): the header is captured on its own, so it stays put. It is a
-   stacking context already (sticky with a z-index), so the name changes nothing else. */
+/* The map has no right column, but its strips stand where they stand on every other page: the same
+   sums, with the room the Now tab already takes (`100%` is the column without it). */
+@media (min-width: 1600px) {
+  .appFull.appNowTab .strips > :is(aside, a) {
+    --strip-side: max(0px, (100% + var(--now-tab-width) - var(--content-width) - var(--chat-column-width)) / 2);
+
+    width: auto;
+    margin-left: calc(var(--strip-side) + var(--space-3));
+    margin-right: calc(var(--strip-side) + var(--chat-column-width) + var(--space-3) - var(--now-tab-width));
+  }
+}
+
+/* Page changes (global.css): the header is captured on its own, so it stays put. It is a stacking
+   context already (sticky with a z-index), so the name changes nothing else. */
 .header {
   view-transition-name: header;
+}
+
+/* on a PC the strips stay put too; on a phone they belong to the page that changes */
+@media (min-width: 1024px) {
+  .strips {
+    view-transition-name: strips;
+  }
 }

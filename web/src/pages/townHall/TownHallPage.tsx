@@ -155,7 +155,7 @@ function AvailableBuildings({ preview, buildings }: AvailableProps) {
           <PreviewRow key={info.building} info={info} context={preview} className={rowClass(info, target)}>
             {(infoButton) => (
               <>
-                <BuildingHead info={info} infoButton={infoButton} />
+                <BuildingHead villageId={village.id} info={info} infoButton={infoButton} />
                 {info.next === null ? (
                   <p className={styles.maxed}>{t.townHall.maxLevel}</p>
                 ) : (
@@ -264,7 +264,7 @@ function LockedBuildings({ buildings, preview }: { buildings: BuildingInfo[]; pr
           >
             {(infoButton) => (
               <>
-                <BuildingHead info={info} infoButton={infoButton} />
+                <BuildingHead villageId={preview.village.id} info={info} infoButton={infoButton} />
                 <p className={styles.needs}>
                   {t.townHall.needs(
                     info.missing

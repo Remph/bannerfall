@@ -145,6 +145,7 @@ function OrderForm({ sheet, onDone }: { sheet: OrderSheetData; onDone: () => voi
       {hasAllies && (
         <Button
           type="button"
+          variant={kind === 'ATTACK' ? 'attack' : 'primary'}
           className={styles.send}
           disabled={lordIds.length === 0 || give.isPending}
           onClick={submit}

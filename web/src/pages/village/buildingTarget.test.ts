@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingTarget } from './buildingTarget';
+import { buildingTarget, ownPage } from './buildingTarget';
 
 describe('buildingTarget', () => {
   it('opens the own screen of a built building that has one', () => {
@@ -30,5 +30,15 @@ describe('buildingTarget', () => {
     expect(buildingTarget(7, 'RALLY_POINT', 0)).toEqual({ pathname: '/v/7/hq', hash: 'RALLY_POINT' });
     expect(buildingTarget(7, 'WAREHOUSE', 0)).toEqual({ pathname: '/v/7/hq', hash: 'WAREHOUSE' });
     expect(buildingTarget(7, 'BANNER_HALL', 0)).toEqual({ pathname: '/v/7/hq', hash: 'BANNER_HALL' });
+  });
+});
+
+describe('ownPage', () => {
+  it('is the page of a built building that has one besides the Town Hall', () => {
+    expect(ownPage(7, 'SMITHY', 1)).toEqual({ pathname: '/v/7/smithy' });
+    expect(ownPage(7, 'BANNER_HALL', 1, false)).toEqual({ pathname: '/v/7/recruit/banner_hall' });
+    expect(ownPage(7, 'SMITHY', 0)).toBeUndefined();
+    expect(ownPage(7, 'WOODCUTTER', 4)).toBeUndefined();
+    expect(ownPage(7, 'HEADQUARTERS', 5)).toBeUndefined();
   });
 });

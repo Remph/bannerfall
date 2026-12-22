@@ -15,6 +15,9 @@ export const CHAT_COLUMN_QUERY = '(min-width: 1600px)';
  */
 export const PANEL_COLUMN_QUERY = '(min-width: 1280px) and (min-height: 1000px)';
 
+/** The device's main pointer is a mouse or a touchpad, also in a window as narrow as a phone. */
+export const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
+
 /**
  * Whether a CSS media query matches right now, updated when it changes (window resized, phone
  * turned). For layouts that differ in what they render, not just in CSS.

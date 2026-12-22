@@ -24,8 +24,10 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-quiet);
-  /* room at the bottom, so the floating chat button never covers the end */
+  /* room at the bottom, so the floating chat button never covers the end, and at the right, so a scroll
+     bar that floats over the pane doesn't lie on the figures there */
   padding-bottom: 4rem;
+  padding-right: var(--scrollbar-room);
 }
 
 /* a conversation: exactly the room between the bars, so the page itself doesn't scroll; its message
@@ -36,6 +38,7 @@
   display: flex;
   flex-direction: column;
   padding-bottom: 0;
+  padding-right: 0;
 }
 
 .split .fill > * {

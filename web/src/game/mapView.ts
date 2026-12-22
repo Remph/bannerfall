@@ -266,6 +266,22 @@ export function villageKind(
 }
 
 /**
+ * A village of somebody on the player's side: a mate or an allied lord in the player's guild.
+ * `villageKind` doesn't tell, because a lord is `npc` in every guild. `undefined` as the player's guild
+ * means it is not loaded yet: a village with a guild may be a friend's then, so it counts as one.
+ */
+export function isFriendly(
+  village: { playerId: number | null; guildId: number | null },
+  ownPlayerId: number,
+  ownGuildId: number | null | undefined,
+): boolean {
+  if (village.playerId === null || village.playerId === ownPlayerId || village.guildId === null) {
+    return false;
+  }
+  return ownGuildId === undefined || village.guildId === ownGuildId;
+}
+
+/**
  * The villages that get a short label at medium zoom: the player's own villages (their name)
  * and foreign ones (their owner's name). A foreign player gets one label per 5 × 5 block, under his
  * biggest village there, so a cluster of one player's villages isn't labelled over and over.

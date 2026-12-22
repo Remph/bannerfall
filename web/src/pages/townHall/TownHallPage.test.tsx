@@ -105,6 +105,20 @@ describe('TownHallPage', () => {
     expect(within(locked).queryByRole('button', { name: /Upgrade|Build/ })).toBeNull();
   });
 
+  it('leads from the name of a built building to its own page', () => {
+    open();
+
+    expect(screen.getByRole('link', { name: 'Barracks' }).getAttribute('href')).toBe(
+      `/v/${village.id}/recruit/barracks`,
+    );
+    expect(screen.getByRole('link', { name: 'Warehouse' }).getAttribute('href')).toBe(`/v/${village.id}/warehouse`);
+    // no page of their own, or not built yet: just the name
+    for (const name of ['Town Hall', 'Woodcutter', 'Farm', 'Wall']) {
+      expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
+      expect(screen.queryByRole('link', { name })).toBeNull();
+    }
+  });
+
   it('queues the upgrade of a building', async () => {
     const post = vi.spyOn(api, 'POST').mockResolvedValue({
       data: undefined,

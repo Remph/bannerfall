@@ -17,10 +17,14 @@ interface NowSheetProps {
 /** The sheet's content rolls this far (rem) out from under the sky while it opens. */
 const ROLL_REM = 2.6;
 
+/** What lies in the header without being the sky: a click there has its own meaning. */
+const NOT_SKY = 'button, a, dialog, [data-not-sky]';
+
 /**
  * Phones: the Now list as the sky's own land pulled down. A pull on the sky opens it – the
  * edge follows the finger, a small lip rides along it, the rows roll out from under the sky – and a
  * pull up on the sky or the lip, a tap on the dimmed page, Esc or the attack alarm closes it again.
+ * With a mouse (a narrow window on a PC) a click on the sky does both.
  * The edge is set directly while dragging (no re-render per move); `open` follows when the finger
  * lets go. The "More" menu has a row for it, for anyone who doesn't swipe.
  */
@@ -137,7 +141,32 @@ export function NowSheet({ headerRef, open, onOpenChange, currentVillageId }: No
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onOpenChange]);
 
-  // the gesture on the sky (touch and pen; a mouse has the drawer or the column)
+  // a mouse doesn't pull: a click on the sky opens the sheet, another one closes it. Only on the sky
+  // itself, not on the controls in it or on the stocks under it.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) {
+      return;
+    }
+    let mouse = false;
+    const down = (event: PointerEvent) => {
+      mouse = event.pointerType === 'mouse';
+    };
+    const click = (event: MouseEvent) => {
+      const onSky = event.target instanceof Element && event.target.closest(NOT_SKY) === null;
+      if (mouse && onSky) {
+        onOpenChange(!open);
+      }
+    };
+    header.addEventListener('pointerdown', down);
+    header.addEventListener('click', click);
+    return () => {
+      header.removeEventListener('pointerdown', down);
+      header.removeEventListener('click', click);
+    };
+  }, [headerRef, open, onOpenChange]);
+
+  // the gesture on the sky (touch and pen)
   useEffect(() => {
     const header = headerRef.current;
     if (!header) {

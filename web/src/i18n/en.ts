@@ -1310,6 +1310,8 @@ export const en = {
     close: 'Close the Now list',
     /** The phone's first-time hint, a strip under the sky, and its close button. */
     hint: 'Pull the sky down to see everything that is running.',
+    /** The same with a mouse, in a narrow window on a PC. */
+    hintMouse: 'Click the sky to see everything that is running.',
     hintOk: 'Got it',
     /** The grip at the bottom edge of the open sheet. */
     lipLabel: 'Close the Now list',

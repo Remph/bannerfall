@@ -125,6 +125,25 @@
   overflow-wrap: anywhere;
 }
 
+/* a link to the building's page: the arrow says so, 44 px to tap in a row of the same height */
+.nameLink {
+  display: inline-block;
+  padding-block: var(--tap-pad);
+  margin-block: calc(-1 * var(--tap-pad));
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.nameLink svg {
+  margin-left: 0.1em;
+  vertical-align: -0.125em;
+}
+
+.nameLink:hover,
+.nameLink:focus-visible {
+  text-decoration: underline;
+}
+
 .badge,
 .badgeEmpty {
   flex: none;

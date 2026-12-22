@@ -27,10 +27,13 @@
   /* dark green says where you are and what something is (signs, links, chosen things); never a main button */
   --color-accent: #1f3d2d;
   --color-on-accent: #f4f6e8;
-  /* the one sun per place: the main button, fills of progress bars, marks under switches, unread dots */
+  /* the one sun per place: the main button, fills of progress bars, unread dots */
   --color-action: #f6c843;
   --color-action-edge: #d49a1f; /* the darker edge below a main button */
   --color-on-action: #1b2a21;
+  /* the mark under the open tab: where you are, so the sign colour by day (the sun is as bright as the
+     land there), the action colour at night */
+  --color-tab: var(--color-accent);
   --color-danger: #96241a; /* war only: attacks, losses, cancel, delete, unread counts; 4.5:1 as text on every theme's land, wells and red tint */
   --color-on-danger: #fff8f0;
   --color-danger-bg: rgba(196, 64, 47, 0.13);
@@ -122,6 +125,8 @@
   /* a pane that scrolls inside the page (the Now column, an open report, the rail): a thin bar in the
      outline colour on no track, so it never reads as a second page bar beside the window's */
   --scrollbar-quiet: var(--color-border) transparent;
+  /* the room such a pane keeps at its right edge: a floating bar lies there and not on the text */
+  --scrollbar-room: 0.75rem;
   /* A standalone text link shorter than a finger: `display: inline-block`,
      `padding-block: var(--tap-pad)` and `margin-block: calc(-1 * var(--tap-pad))` make it 44 px to tap and
      leave the layout as it was. Inline-block, because a plain inline link's box is the font's height, not
@@ -267,6 +272,7 @@
     --color-action: #f6c843;
     --color-action-edge: #d49a1f;
     --color-on-action: #1b2a21;
+    --color-tab: var(--color-action);
     --color-danger: #ff9a88;
     --color-on-danger: #1b1512;
     --color-danger-bg: rgba(255, 120, 100, 0.14);
@@ -419,6 +425,7 @@
   --color-action: #f6c843;
   --color-action-edge: #d49a1f;
   --color-on-action: #1b2a21;
+  --color-tab: var(--color-action);
   --color-danger: #ff9a88;
   --color-on-danger: #1b1512;
   --color-danger-bg: rgba(255, 120, 100, 0.14);

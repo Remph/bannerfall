@@ -1,5 +1,5 @@
-/* A switch: plain words on a thin line, the open one bold with a mark in the action colour
-   under it. `track` (settings) is the other kind: a track with the chosen segment in dark green. */
+/* A switch: plain words on a thin line, the open one bold with a mark under it
+   (`--color-tab`). `track` (settings) is the other kind: a track with the chosen segment in dark green. */
 .group {
   position: relative;
   display: flex;
@@ -44,7 +44,7 @@
 .option[aria-pressed='true'] {
   color: var(--color-text);
   font-weight: 800;
-  box-shadow: inset 0 -4px 0 var(--color-action);
+  box-shadow: inset 0 -4px 0 var(--color-tab);
 }
 
 /* in a section's header: less padding beside the options, the same height to tap, no line of its own */
@@ -62,7 +62,7 @@
   position: absolute;
   bottom: 0;
   height: 4px;
-  background: var(--color-action);
+  background: var(--color-tab);
   transition:
     left 0.22s cubic-bezier(0.3, 0.7, 0.4, 1),
     width 0.22s cubic-bezier(0.3, 0.7, 0.4, 1);

@@ -44,7 +44,7 @@ export function DemolishCard({ villageId, buildings, queueFull }: DemolishCardPr
       <ul className={styles.list}>
         {shown.map((info) => (
           <li key={info.building} id={info.building} className={`${styles.row} ${styles.demolishRow}`}>
-            <BuildingHead info={info} infoButton={null} />
+            <BuildingHead villageId={villageId} info={info} infoButton={null} />
             {info.demolish === null ? (
               <p className={styles.maxed}>
                 {info.building === 'RALLY_POINT'

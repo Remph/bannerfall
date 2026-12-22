@@ -309,6 +309,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  /* the player's own words end at the right edge: clear of a scroll bar that floats there */
+  padding-right: var(--scrollbar-room);
 }
 
 /* a short conversation sits at the bottom, by the input, like a chat. An auto margin, not

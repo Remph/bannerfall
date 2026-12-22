@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { orderSheetQueryKey, type OrderAlly, type OrderSheet as OrderSheetData } from '../../api/queries/diplomacy';
 import { ToastProvider } from '../../components/ToastProvider';
 import { renderPage } from '../../testing/renderPage';
+import buttonStyles from '../../components/Button.module.css';
 import { OrderSheet } from './OrderSheet';
 
 const { post } = vi.hoisted(() => ({ post: vi.fn() }));
@@ -103,6 +104,15 @@ describe('OrderSheet', () => {
     expect(within(otto).getByText('Now: leave Eichenau (40\u2060|\u206040) alone')).toBeTruthy();
     expect(within(otto).getByText(/^no attackers at home/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Send order to 2 allies' })).toBeTruthy();
+  });
+
+  it('sends an attack order with the red button, every other order with the main one', () => {
+    open();
+    const send = () => screen.getByRole('button', { name: 'Send order to 2 allies' }).className.split(' ');
+    expect(send()).toContain(buttonStyles.attack);
+    fireEvent.click(screen.getByRole('button', { name: 'Hold' }));
+    expect(send()).toContain(buttonStyles.primary);
+    expect(send()).not.toContain(buttonStyles.attack);
   });
 
   it('turns "land together" off until the player has his own attack on the way', () => {

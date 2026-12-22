@@ -321,6 +321,16 @@ describe('every theme stays readable (2.0 review)', () => {
     expect(ratio).toBeGreaterThanOrEqual(1.5);
   });
 
+  // the mark under the open tab, on the land and on a sheet (in the action colour it was 1.04 : 1 on the
+  // land by day)
+  it.each(cases)('$name: the mark under the open tab shows on its ground', ({ all }) => {
+    const get = (name: string) => colour(all.get(`--color-${name}`) ?? '', all);
+    const low = ['bg', 'surface']
+      .map((ground) => `tab on ${ground}: ${contrast(get('tab'), get(ground)).toFixed(2)}`)
+      .filter((line) => Number(line.slice(line.lastIndexOf(' ') + 1)) < 3);
+    expect(low).toEqual([]);
+  });
+
   // a progress bar's fill is the action colour (rule 4): the empty track must show on the land and the
   // fill must stand out from it, by day, at night and in black
   it.each(cases)('$name: the progress track shows on the land and under the action fill', ({ all }) => {

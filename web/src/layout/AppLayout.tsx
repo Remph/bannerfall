@@ -177,7 +177,12 @@ function GameFrame() {
         .join(' ')}
     >
       <ScrollToTop />
-      <header ref={headerRef} className={styles.header} data-slim={slim || undefined}>
+      <header
+        ref={headerRef}
+        className={styles.header}
+        data-slim={slim || undefined}
+        data-opens-now={nowMode === 'sheet' || undefined}
+      >
         <div className={styles.topBar}>
           {/* the sky itself: three bands (with stars at night), the sun or moon in the free room after the
               village's name, two bands of hills in front of it */}
@@ -233,6 +238,7 @@ function GameFrame() {
           {/* phones: the slim row opens the details on a tap (the arrow button is the keyboard's way) */}
           <div
             id={resourcesId}
+            data-not-sky=""
             className={details ? styles.resources : `${styles.resources} ${styles.resourcesSlim}`}
             onClick={
               desktop || details
@@ -270,15 +276,17 @@ function GameFrame() {
           chatEntryRef={chatEntryRef}
         />
         <div className={styles.column}>
-          <WorldEndedBanner />
-          <WorldPausedBanner />
-          <HelpRequestStrip />
-          <VictoryClockStrip />
+          <div className={styles.strips}>
+            <WorldEndedBanner />
+            <WorldPausedBanner />
+            <HelpRequestStrip />
+            <VictoryClockStrip />
+            <NewVersionBanner />
+            <ChangelogBanner />
+            {/* not over the map, which fills the phone's screen: the hint waits for the next page (three lines at 320 px in German left the map 336 of 568 px) */}
+            {nowMode === 'sheet' && !fullScreen && <NowHintStrip sheetOpen={nowOpen} />}
+          </div>
           <WorldEndScreen />
-          <NewVersionBanner />
-          <ChangelogBanner />
-          {/* not over the map, which fills the phone's screen: the hint waits for the next page (three lines at 320 px in German left the map 336 of 568 px) */}
-          {nowMode === 'sheet' && !fullScreen && <NowHintStrip sheetOpen={nowOpen} />}
           <main
             className={[styles.main, fullScreen && styles.mainFull, wide && styles.mainWide].filter(Boolean).join(' ')}
           >

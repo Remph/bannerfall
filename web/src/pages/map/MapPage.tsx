@@ -51,6 +51,7 @@ import {
   TILE_MIN,
   toMap,
   toScreen,
+  isFriendly,
   villageKind,
   villageNear,
   visibleFields,
@@ -145,7 +146,8 @@ function MapScreen({ villageId }: { villageId: number }) {
 function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
   const t = useT();
   const me = useCurrentAccount();
-  const ownGuildId = useMyGuild().data?.guild?.id ?? null;
+  const myGuild = useMyGuild().data;
+  const ownGuildId = myGuild?.guild?.id ?? null;
   const enemies = useEnemies().data;
   const theme = useEffectiveTheme();
   const palette = usePalette();
@@ -604,6 +606,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
       movement={movements.find((entry) => entry.villageId === selected.id)}
       kind={villageKind(selected, me.playerId, ownGuildId)}
       enemy={enemyIds.has(selected.id)}
+      friendly={isFriendly(selected, me.playerId, myGuild === undefined ? undefined : ownGuildId)}
       currentVillage={village}
       onClose={closePanel}
       docked={!panelOnMap}

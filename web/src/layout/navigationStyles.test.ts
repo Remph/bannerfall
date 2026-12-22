@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import appLayoutCss from './AppLayout.module.css?raw';
 import navigationCss from './navigation.module.css?raw';
 
 /** The rules whose selector contains `selector`: their bodies. */
@@ -27,5 +28,15 @@ describe('navigation styles', () => {
     // 16 entries of 44 px, the gaps, a heading and the padding under a 92 px sky need about 815 px
     expect(Number(low![1])).toBeGreaterThanOrEqual(815);
     expect(low![2]).toMatch(/position:\s*static/);
+  });
+});
+
+describe('strips above the page', () => {
+  it('move aside for the Now column and stand in the same place on the map, the victory clock (a link) too', () => {
+    // with only the asides moved, the clock ran on under the Now column
+    const rules = [...appLayoutCss.matchAll(/\.strips > ([^{]+)\{[^}]*margin-right/g)].map(([, what = '']) =>
+      what.trim(),
+    );
+    expect(rules).toEqual([':is(aside, a)', ':is(aside, a)']);
   });
 });

@@ -1207,6 +1207,7 @@ export const de: Dictionary = {
     merchantsFrom: (source: string) => `Händler von ${source}`,
     close: 'Jetzt-Liste schließen',
     hint: 'Zieh den Himmel herunter, dann siehst du alles, was gerade läuft.',
+    hintMouse: 'Klick auf den Himmel, dann siehst du alles, was gerade läuft.',
     hintOk: 'Verstanden',
     lipLabel: 'Jetzt-Liste schließen',
   },

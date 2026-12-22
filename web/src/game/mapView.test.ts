@@ -40,6 +40,7 @@ import {
   wheelTile,
   zoomAt,
   type Camera,
+  isFriendly,
 } from './mapView';
 
 const size = { width: 400, height: 300 };
@@ -485,5 +486,32 @@ describe('overview map', () => {
       height: 764,
     });
     expect(intersectRect({ left: 900, top: 0, width: 10, height: 10 }, canvas).width).toBe(0);
+  });
+});
+
+describe('isFriendly', () => {
+  const me = 7;
+  const guild = 3;
+
+  it('is true for a mate and for a lord in the own guild', () => {
+    expect(isFriendly({ playerId: 12, guildId: guild }, me, guild)).toBe(true);
+    expect(isFriendly({ playerId: 30, guildId: guild }, me, guild)).toBe(true);
+  });
+
+  it('is false for other guilds, players without a guild, barbarians and own villages', () => {
+    expect(isFriendly({ playerId: 12, guildId: 4 }, me, guild)).toBe(false);
+    expect(isFriendly({ playerId: 12, guildId: null }, me, guild)).toBe(false);
+    expect(isFriendly({ playerId: null, guildId: null }, me, guild)).toBe(false);
+    expect(isFriendly({ playerId: me, guildId: guild }, me, guild)).toBe(false);
+  });
+
+  it('without a guild nobody is a friend', () => {
+    expect(isFriendly({ playerId: 12, guildId: 4 }, me, null)).toBe(false);
+    expect(isFriendly({ playerId: 12, guildId: null }, me, null)).toBe(false);
+  });
+
+  it('takes a village with a guild for a friend until the own guild is known', () => {
+    expect(isFriendly({ playerId: 12, guildId: 4 }, me, undefined)).toBe(true);
+    expect(isFriendly({ playerId: null, guildId: null }, me, undefined)).toBe(false);
   });
 });

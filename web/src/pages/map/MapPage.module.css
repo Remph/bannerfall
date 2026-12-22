@@ -16,7 +16,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  --side-width: 20rem;
+  --side-width: calc(20rem + var(--scrollbar-room));
 
   grid-template-columns: minmax(0, 1fr) var(--side-width);
   grid-template-rows: minmax(0, 1fr);
@@ -41,15 +41,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  /* room at the bottom, so the floating chat button never covers the buttons or the legend */
+  /* room at the bottom, so the floating chat button never covers the buttons or the legend, and at the
+     right for a scroll bar that floats over the column */
   padding-bottom: 3.5rem;
+  padding-right: var(--scrollbar-room);
 }
 
 /* From 1280 px: map | one side column with the selected village on top, then the overview, "go
    to" and the legend (before, the village had a third column and the map less width). */
 @media (min-width: 1280px) {
   .page {
-    --side-width: 22rem;
+    --side-width: calc(22rem + var(--scrollbar-room));
 
     grid-template-columns: minmax(0, 1fr) var(--side-width);
   }
@@ -57,7 +59,7 @@
 
 @media (min-width: 1600px) {
   .page {
-    --side-width: 24rem;
+    --side-width: calc(24rem + var(--scrollbar-room));
   }
 }
 
@@ -378,7 +380,9 @@
     right: auto;
     left: calc(28px + var(--space-3)); /* clear of the axis band */
     bottom: var(--space-3);
-    width: 22rem;
+    /* a PC's scroll bar may float over the panel; a phone's is a hair, and its row of buttons needs the width */
+    padding-right: var(--scrollbar-room);
+    width: 22.5rem;
   }
 }
 

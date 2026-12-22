@@ -55,6 +55,8 @@ interface VillagePanelProps {
   kind: VillageKind;
   /** The village belongs to an enemy of the player's guild, or is marked itself. */
   enemy?: boolean;
+  /** The village belongs to the player's own guild, a mate's or an allied lord's: no one-tap raids. */
+  friendly?: boolean;
   /** The village of the URL: distances are measured from it, attacks will start there. */
   currentVillage: Village;
   onClose: () => void;
@@ -74,6 +76,7 @@ export function VillagePanel({
   movement,
   kind,
   enemy = false,
+  friendly = false,
   currentVillage,
   onClose,
   onCover,
@@ -258,7 +261,7 @@ export function VillagePanel({
         )}
       </dl>
       {/* the farm line and the buttons before the hints: on a phone they stay in view */}
-      {kind !== 'own' && <FarmLine key={village.id} village={village} currentVillage={currentVillage} />}
+      {kind !== 'own' && !friendly && <FarmLine key={village.id} village={village} currentVillage={currentVillage} />}
       {(ready.length > 0 || canOrder) && (
         <PanelActions
           actions={ready}

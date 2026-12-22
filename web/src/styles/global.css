@@ -74,15 +74,47 @@ body:has(dialog[open]) {
 }
 
 /* Page changes (motion): links with `viewTransition` (the bars, back links, the
-   village's buildings) fade the old page out and let the new one rise into place. The header, the
-   tab bar and the chat have names of their own (their CSS modules), so they stay put. Browsers
-   without View Transitions change pages at once, and so does reduced motion. */
-::view-transition-old(root) {
-  animation: page-out 0.12s ease-in both;
+   village's buildings) change the page. The header, the tab bar, the rail, the strips and the chat
+   have names of their own (their CSS modules), so they stay put. Browsers without View Transitions
+   change pages at once, and so does reduced motion. */
+
+/* Phones: the old page fades out and the new one rises into place */
+@media (max-width: 1023.98px) {
+  ::view-transition-old(root) {
+    animation: page-out 0.12s ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+  }
 }
 
-::view-transition-new(root) {
-  animation: page-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+/* PC: a short fade in place. Only the time is set: the browser's own fade adds the two pictures up, so
+   the land behind them keeps its colour */
+@media (min-width: 1024px) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.15s;
+  }
+}
+
+/* The frame around the page is never two pictures at once: the old one goes at once and the new one is
+   the live element. The phone's sky changes its height by its own transition then (AppLayout.module.css);
+   faded over each other, the big and the small sun looked like an egg and the stocks stood there twice.
+   The place is not animated either: strips that had scrolled away would slide in from above. */
+::view-transition-group(header),
+::view-transition-group(rail),
+::view-transition-group(strips),
+::view-transition-new(header),
+::view-transition-new(rail),
+::view-transition-new(strips) {
+  animation: none;
+}
+
+::view-transition-old(header),
+::view-transition-old(rail),
+::view-transition-old(strips) {
+  display: none;
 }
 
 @keyframes page-out {

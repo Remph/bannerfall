@@ -118,6 +118,8 @@
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-quiet);
     border-right: var(--line) var(--line-style) var(--color-divider);
+    /* captured on its own at a page change (global.css), so it stays put */
+    view-transition-name: rail;
   }
 
   /* A window too low for every entry (the wide rail needs about 680 px under the sky): the rail lies in the

@@ -78,6 +78,7 @@ export default defineConfig({
         /styles\/(tokens|palettes|looks)\.css/,
         /DiplomacyPage\.module\.css/,
         /navigation\.module\.css\?raw/,
+        /AppLayout\.module\.css\?raw/,
         /VillagePage\.module\.css\?raw/,
       ],
     },
