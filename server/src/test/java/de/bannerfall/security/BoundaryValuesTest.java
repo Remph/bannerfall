@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * M14e: numbers and texts the web client never sends, on the player's own village. Out of range,
+ * Numbers and texts the web client never sends, on the player's own village. Out of range,
  * negative, huge, fractional, overflowing, unknown enum values, broken and oversized bodies: always
  * a 4xx (never a 500), and nothing changes. The 400s land in the suspicion log.
  */

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * The patch the server runs since this page was loaded (1.6.3), told by the API client when an
+ * The patch the server runs since this page was loaded, told by the API client when an
  * answer carries a newer one; null until then. Plain module state with listeners, because the
  * client is no React code.
  */

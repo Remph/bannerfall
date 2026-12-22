@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * POST /api/simulator (04-api): the attack simulator of the rally point (M23). For logged-in
- * players like the rest of the API; it reads no village, so there is nothing to own.
+ * POST /api/simulator (04-api): the attack simulator of the rally point. For logged-in players like
+ * the rest of the API; it reads no village, so there is nothing to own.
  */
 @RestController
 @RequestMapping("/api/simulator")

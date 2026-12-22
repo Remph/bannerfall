@@ -11,8 +11,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * The help requests of allied lords (2.1 S4, table {@code npc_help_request}): one open request per
- * lord. Every method runs inside the caller's transaction.
+ * The help requests of allied lords (table {@code npc_help_request}): one open request per lord.
+ * Every method runs inside the caller's transaction.
  */
 @Component
 public class NpcHelpStore {

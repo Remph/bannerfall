@@ -72,8 +72,8 @@ class NpcWarfare {
 
     /**
      * Whether this village wants nobles (§6.6): it has an academy, the lord isn't braked, the
-     * village has the army to escort a train (2.1) and a conquest target exists within reach. Picks
-     * or keeps the target in {@code memory.conquest}.
+     * village has the army to escort a train and a conquest target exists within reach. Picks or
+     * keeps the target in {@code memory.conquest}.
      */
     boolean wantsNobles(NpcTurn turn) {
         if (turn.village.getBuildings().get(BuildingType.ACADEMY) < 1 || turn.view.braked()) {
@@ -85,7 +85,7 @@ class NpcWarfare {
                 gameData,
                 turn.village.getBuildings().get(BuildingType.FARM),
                 balance.general().nobleArmyShare())) {
-            // a lord farmed flat would only save for nobles it can never escort (S2a, 2.1)
+            // a lord farmed flat would only save for nobles it can never escort
             return false;
         }
         turn.available =
@@ -134,7 +134,7 @@ class NpcWarfare {
                 || turn.view.mateTrainTargets().contains(target.id())) {
             return false; // a guild mate's train is on the way there (09 §13.2)
         }
-        // the template's radius is for a NORMAL spread; a wider map stretches it (1.6)
+        // the template's radius is for a NORMAL spread; a wider map stretches it
         WorldSettings world = turn.view.world();
         int radius =
                 Math.min(
@@ -159,9 +159,9 @@ class NpcWarfare {
      * (§6.1), is no conquest target for now, so the academy goes for the next best instead of
      * waiting for one it can't take. A barbarian village without usable intel stays one: it gets
      * scouted. A player's or lord's village counts only once the lord has seen its defenders, at
-     * any age its memory keeps (balancing round 3): without that the academy village saved for
-     * nobles at the noble troop share, building nothing, for a village it could never take, and the
-     * scouting step looks at such a village first ({@link #unscoutedConquestCandidate}).
+     * any age its memory keeps: without that the academy village would save for nobles at the noble
+     * troop share, building nothing, for a village it could never take, and the scouting step looks
+     * at such a village first ({@link #unscoutedConquestCandidate}).
      */
     private boolean mayBeat(NpcTurn turn, MapVillage target) {
         Intel known = turn.memory.intel.get(target.id());
@@ -203,7 +203,7 @@ class NpcWarfare {
     // ---- the attack step (§6) ----
 
     void attack(NpcTurn turn) {
-        // the units a planned "land together" march waits for stay home (2.1 S3)
+        // the units a planned "land together" march waits for stay home
         turn.available =
                 NpcTargeting.minus(
                         NpcTargeting.available(
@@ -286,7 +286,7 @@ class NpcWarfare {
             }
             lastArrival = arrival;
         }
-        // the loyalty grows back while the nobles walk (v1.3): count it at their arrival
+        // the loyalty grows back while the nobles walk: count it at their arrival
         double atArrival =
                 NpcTargeting.loyaltyAtArrival(
                         target.loyalty(),
@@ -322,7 +322,7 @@ class NpcWarfare {
             }
             MapVillage source = turn.view.villages().get(grudge.sourceVillageId());
             if (source != null && turn.held(source)) {
-                continue; // a human's order holds it off for now (2.1 S3)
+                continue; // a human's order holds it off for now
             }
             if (source == null
                     || !Objects.equals(source.playerId(), playerId)
@@ -357,7 +357,7 @@ class NpcWarfare {
                             : intel.buildings().getOrDefault(catapultTarget, 0);
             if (army.isEmpty()
                     || !estimateAttack(turn, source, army, intel, catapultTarget, level).go()) {
-                // v1.3: too strong for what is at home now. The lord's village nearest the
+                // too strong for what is at home now. The lord's village nearest the
                 // attacker decides: it lets the grudge go only if its whole army (home, out
                 // farming, in support; less the home guard) couldn't win either, else it gathers
                 // its units for a later turn. A nearest village without any attack units has
@@ -521,8 +521,8 @@ class NpcWarfare {
 
     /**
      * The player's or lord's village an academy village would rather conquer than its current
-     * choice, but has never seen the defenders of (§6.6, balancing round 3): the best one by the
-     * conquest score that isn't left alone. Scouting it is what makes it a conquest target.
+     * choice, but has never seen the defenders of (§6.6): the best one by the conquest score that
+     * isn't left alone. Scouting it is what makes it a conquest target.
      */
     private MapVillage unscoutedConquestCandidate(NpcTurn turn) {
         if (turn.village.getBuildings().get(BuildingType.ACADEMY) < 1
@@ -591,7 +591,7 @@ class NpcWarfare {
                     });
         }
         if (!farmsThisRound(turn)) {
-            // no scouting for farms and raids that this round won't send (§6.2, v1.3)
+            // no scouting for farms and raids that this round won't send (§6.2)
             return new ArrayList<>(wishes.values());
         }
         for (MapVillage target : farmCandidates(turn)) {
@@ -614,8 +614,8 @@ class NpcWarfare {
     }
 
     /**
-     * Whether the lord farms this round (§6.2, v1.3): not while its farm budget is spent and, with
-     * {@code farm-rest}, not in the build quiet hours.
+     * Whether the lord farms this round (§6.2): not while its farm budget is spent and, with {@code
+     * farm-rest}, not in the build quiet hours.
      */
     private static boolean farmsThisRound(NpcTurn turn) {
         Difficulty difficulty = turn.view.difficulty();
@@ -631,7 +631,7 @@ class NpcWarfare {
     /**
      * §6.2: farms (barbarian villages) and raids (player villages whose fresh intel shows no
      * defenders), nearest first, at most {@code farms-per-round}; none while the lord's farm budget
-     * is spent or, with {@code farm-rest}, in the build quiet hours (v1.3).
+     * is spent or, with {@code farm-rest}, in the build quiet hours.
      */
     private void farm(NpcTurn turn) {
         if (!farmsThisRound(turn)) {
@@ -721,8 +721,8 @@ class NpcWarfare {
 
     /**
      * The units this village farms with (§6.2): the template's {@code farm-units}, without the
-     * attack units while it gathers them for a retaliation (v1.3) and without the support units
-     * while an attack is on its way here (v1.3: they defend instead of walking away).
+     * attack units while it gathers them for a retaliation and without the support units while an
+     * attack is on its way here (v1.3: they defend instead of walking away).
      */
     private static List<UnitType> farmUnits(NpcTurn turn) {
         return turn.template().farmUnits().stream()
@@ -778,7 +778,7 @@ class NpcWarfare {
                 turn.grudgeAgainst(target.playerId()));
     }
 
-    /** Usable intel (§4); a barbarian wall the lord saw counts as grown since (M29). */
+    /** Usable intel (§4); a barbarian wall the lord saw counts as grown since. */
     Intel usableIntel(NpcTurn turn, MapVillage target) {
         Intel intel =
                 NpcTargeting.usable(
@@ -828,8 +828,8 @@ class NpcWarfare {
     }
 
     /**
-     * The lord's morale against the target's owner (1.6, 02-game-rules §8.2), from both players'
-     * points now: lords count it like players, both ways (09-npc-lords §6.1).
+     * The lord's morale against the target's owner (02-game-rules §8.2), from both players' points
+     * now: lords count it like players, both ways (09-npc-lords §6.1).
      */
     private static double moraleOf(NpcTurn turn, MapVillage target) {
         return turn.view
@@ -839,9 +839,9 @@ class NpcWarfare {
     }
 
     /**
-     * The night bonus the lord expects (1.4, 02-game-rules §8.1): the world's factor if the army,
-     * sent now, would arrive at night at an owned village (from its travel time, the village's
-     * Haste banner included); 1 otherwise.
+     * The night bonus the lord expects (02-game-rules §8.1): the world's factor if the army, sent
+     * now, would arrive at night at an owned village (from its travel time, the village's Haste
+     * banner included); 1 otherwise.
      */
     private double nightOf(NpcTurn turn, MapVillage target, Map<UnitType, Integer> army) {
         NightBonus night = nightBonus.current();
@@ -861,16 +861,16 @@ class NpcWarfare {
     }
 
     /**
-     * The nobles a train waits for (v1.3): enough for the loyalty with the scouted Oath, but never
-     * more than the template keeps. An Oath village at full loyalty can need one more than that;
-     * the lord then sends all it has and the next train finishes the village, as before.
+     * The nobles a train waits for: enough for the loyalty with the scouted Oath, but never more
+     * than the template keeps. An Oath village at full loyalty can need one more than that; the
+     * lord then sends all it has and the next train finishes the village, as before.
      */
     private static int noblesWanted(NpcTurn turn, double loyalty, double oath) {
         return Math.min(
                 NpcTargeting.noblesNeeded(loyalty, oath), Math.max(1, turn.template().nobles()));
     }
 
-    /** The Oath the lord expects (v1.3, 02-game-rules §21.2); none while banners are off. */
+    /** The Oath the lord expects (02-game-rules §21.2); none while banners are off. */
     private double oathOf(NpcTurn turn, Intel intel) {
         return turn.view.world().bannersEnabled() ? NpcTargeting.oath(intel, banners) : 0;
     }
@@ -881,8 +881,8 @@ class NpcWarfare {
     }
 
     /**
-     * The paladin standard the lord expects the defenders to carry (1.4, 02-game-rules §21.18);
-     * none while banners are off.
+     * The paladin standard the lord expects the defenders to carry (02-game-rules §21.18); none
+     * while banners are off.
      */
     private StandardEffect standardOf(NpcTurn turn, Intel intel) {
         return turn.view.world().bannersEnabled()

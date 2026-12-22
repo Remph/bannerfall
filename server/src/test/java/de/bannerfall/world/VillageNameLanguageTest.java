@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-/** The names the game gives villages (v1.3, 02-game-rules §2); in use: VillageNamesFlowTest. */
+/** The names the game gives villages (02-game-rules §2); in use: VillageNamesFlowTest. */
 class VillageNameLanguageTest {
 
     @Test

@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /**
- * POST /api/admin/players/{id}/ban (M14e).
+ * POST /api/admin/players/{id}/ban.
  *
  * @param until the end of the ban, in the future; null = permanent
  * @param reason shown to the player when he tries to log in

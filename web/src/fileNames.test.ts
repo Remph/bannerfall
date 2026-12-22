@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * `ChatDock.tsx` next to `chatDock.ts` builds on Linux but not on Windows or macOS: there the import
- * `./ChatDock` finds `chatDock.ts` first (found after M10). Two modules in one folder must differ by
+ * `./ChatDock` finds `chatDock.ts` first. Two modules in one folder must differ by
  * more than letter case.
  */
 describe('file names', () => {

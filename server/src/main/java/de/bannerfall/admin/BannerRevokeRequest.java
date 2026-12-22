@@ -5,8 +5,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * POST /api/admin/banners/{id}/revoke (M32): the optional reason goes into the audit log and the
- * banner log.
+ * POST /api/admin/banners/{id}/revoke: the optional reason goes into the audit log and the banner
+ * log.
  */
 public record BannerRevokeRequest(
         @Schema(nullable = true)

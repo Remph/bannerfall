@@ -1,4 +1,4 @@
-/* The sliding on/off switch (1.6), shared since the 1.7 design review */
+/* The sliding on/off switch, shared by the whole game */
 .switch {
   flex: none;
   appearance: none;

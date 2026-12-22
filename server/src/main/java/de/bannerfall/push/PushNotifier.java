@@ -27,7 +27,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Turns live notifications into Web Push for the player's devices (1.5, 01-architecture §4.8b): the
+ * Turns live notifications into Web Push for the player's devices (01-architecture §4.8b): the
  * kinds the player keeps switched on ({@link PushKind}), whether or not a game window is open (the
  * service worker skips the notification while one is on screen). Only after the commit, like {@code
  * NotificationPublisher}, and on threads of its own ({@code bannerfall.push.threads}, 2 by default)
@@ -108,7 +108,7 @@ class PushNotifier {
         if (!settings.enabled() || kindOf(event.notification()) == null) {
             return;
         }
-        // only when the village's build queue ran empty (decided with the design), read now: the
+        // only when the village's build queue ran empty, read now: the
         // next build of the queue may finish in the event worker's very next transaction
         if (event.notification() instanceof GameNotification.BuildComplete built
                 && buildOrders(built.villageId()) > 0) {

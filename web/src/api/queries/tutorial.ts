@@ -10,7 +10,7 @@ export type TutorialCurrent = components['schemas']['TutorialCurrentDto'];
 export const tutorialQueryKey = ['tutorial'] as const;
 
 /**
- * POST /api/tutorial/sync (1.7): the player's tutorial. The server also records the steps the game
+ * POST /api/tutorial/sync: the player's tutorial. The server also records the steps the game
  * shows as done and pays their refunds, so this is a POST that the client uses like a read: it
  * runs on the village page and again whenever the village changes. Without a card the answer is
  * small (`active: false`).

@@ -1,7 +1,7 @@
 .page {
   max-width: 34rem;
   margin: var(--space-4) auto 0;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -23,7 +23,7 @@
   color: var(--color-accent);
 }
 
-/* Two starts (1.6): side by side where they fit, stacked on a narrow phone. */
+/* Two starts: side by side where they fit, stacked on a narrow phone. */
 .choices {
   display: flex;
   flex-wrap: wrap;

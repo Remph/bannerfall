@@ -13,7 +13,7 @@ import styles from './MapPage.module.css';
 const EDGE_GAP = 8;
 
 /**
- * The bubble of a tapped (or, on desktop, hovered) movement line (v1.3): what it is and where it
+ * The bubble of a tapped (or, on desktop, hovered) movement line: what it is and where it
  * goes, the time left and the arrival to the second, and for troops whose position is known the
  * fields still ahead. Placed above the troops (below them where there is no room above), and moved
  * sideways at the left and right edges, so it stays on the map.

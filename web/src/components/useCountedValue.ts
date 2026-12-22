@@ -13,7 +13,7 @@ export const AFTERGLOW_MS = 700;
 
 /**
  * A resource value that counts to its new amount when it jumps (loot, a trade, an exchange, a
- * payment) instead of switching at once (UI review 1.3, motion). The normal growth with the
+ * payment) instead of switching at once (motion). The normal growth with the
  * production follows directly. While a count runs, a further change becomes its new end.
  */
 export function useCountedValue(target: number, perHour: number): CountedValue {

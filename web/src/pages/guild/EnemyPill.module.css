@@ -1,4 +1,4 @@
-/* 2.0 UI review (13): a plain word, no pill */
+/* a plain word, no pill */
 .pill {
   margin-left: var(--space-2);
   color: var(--color-danger);
@@ -7,7 +7,7 @@
   font-weight: 700;
 }
 
-/* in running text the gap is NoteGap's space, not a margin (2.1) */
+/* in running text the gap is NoteGap's space, not a margin */
 .inText {
   margin-left: 0;
 }

@@ -35,8 +35,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The pre-game (M14g, 02-game-rules §1b): registration without a village, the closed game API, the
- * host's controls and the opening that creates the villages. The shared test world is put into the
+ * The pre-game (02-game-rules §1b): registration without a village, the closed game API, the host's
+ * controls and the opening that creates the villages. The shared test world is put into the
  * pre-game for each test and back to its normal state afterwards.
  */
 @IntegrationTest
@@ -284,7 +284,7 @@ class PregameFlowTest {
 
         assertThat(worldService.phase()).isEqualTo(WorldPhase.OPEN);
         assertThat(villageCountOf(keeper)).isEqualTo(1);
-        // a timed ban leaves a player in the game (M14e), so he gets his village at the opening
+        // a timed ban leaves a player in the game, so he gets his village at the opening
         assertThat(villageCountOf(timedBan)).isEqualTo(1);
         assertThat(villageCountOf(permanentBan)).isZero();
         assertThat(villageCountOf(deleted)).isZero();
@@ -508,7 +508,7 @@ class PregameFlowTest {
             processor.processDue(clock.instant());
             assertThat(worldService.phase()).isEqualTo(WorldPhase.OPEN);
 
-            // 02-game-rules §2 (1.6): 4 to 6 fields from the mate, a little more if those are taken
+            // 02-game-rules §2: 4 to 6 fields from the mate, a little more if those are taken
             Coordinates leaderVillage = villageOf(leaderName);
             assertThat(villageOf(mateName).distanceTo(leaderVillage)).isLessThanOrEqualTo(8);
             assertThat(spawns.guildMateVillage(playerId(mateName))).contains(leaderVillage);

@@ -1,4 +1,4 @@
-/** Paladin slots on the client (M31, 02-game-rules §5.5): the server decides, this only shows the limit. */
+/** Paladin slots on the client (02-game-rules §5.5): the server decides, this only shows the limit. */
 
 /** Slots not taken; never negative (a lost village can leave more paladins than slots). */
 export function freePaladinSlots(paladin: { slots: number; used: number }): number {

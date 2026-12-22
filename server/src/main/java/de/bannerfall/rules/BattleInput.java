@@ -22,23 +22,22 @@ import java.util.Map;
  * @param catapultTargetLevel the level of that building before the battle: the wall level for
  *     {@code WALL}, 0 without a target
  * @param luck in [−1, 1], drawn by the caller with {@link Combat#drawLuck}
- * @param attackerLevels the research levels of the attacking units (M30); {@link UnitLevels#NONE}
- *     with unit levels off
+ * @param attackerLevels the research levels of the attacking units; {@link UnitLevels#NONE} with
+ *     unit levels off
  * @param defenderLevels the levels of each defending stack, one entry per entry of {@code
  *     defenderStacks}: a support stack fights with its owner's levels, not the village owner's
  * @param attackBonus the War banner of the attack's source village (02-game-rules §21.2), as a
  *     fraction; 0 without
  * @param defenceBonus the Bulwark banner of the target village at battle time, as a fraction; 0
  *     without
- * @param attackerStandard the paladin standard the attack took along (1.4, 02-game-rules §21.18);
- *     {@link StandardEffect#NONE} without
+ * @param attackerStandard the paladin standard the attack took along (02-game-rules §21.18); {@link
+ *     StandardEffect#NONE} without
  * @param defenderStandards the standard each defending stack carries at battle time, one entry per
  *     entry of {@code defenderStacks}
- * @param nightFactor the night bonus (1.4, 02-game-rules §8.1): multiplies the defence, 1 by day,
- *     in a barbarian village and in a world without it
- * @param morale the attacker's morale (1.6, 02-game-rules §8.2, {@link Morale}): multiplies the
- *     attack, in (0, 1]; 1 against a bigger player, in a barbarian village and in a world without
- *     it
+ * @param nightFactor the night bonus (02-game-rules §8.1): multiplies the defence, 1 by day, in a
+ *     barbarian village and in a world without it
+ * @param morale the attacker's morale (02-game-rules §8.2, {@link Morale}): multiplies the attack,
+ *     in (0, 1]; 1 against a bigger player, in a barbarian village and in a world without it
  */
 public record BattleInput(
         Map<UnitType, Integer> attacker,

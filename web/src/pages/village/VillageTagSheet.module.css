@@ -1,4 +1,4 @@
-/* The editor for a village's tag (1.7): one field in a sheet, like the map's note sheet. */
+/* The editor for a village's tag: one field in a sheet, like the map's note sheet. */
 .form {
   display: grid;
   gap: var(--space-3);

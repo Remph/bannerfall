@@ -1,4 +1,4 @@
-/* The diplomacy page (2.1 S2b, 05-frontend §3): rows on the land, like the guild page. */
+/* The diplomacy page (05-frontend §3): rows on the land, like the guild page. */
 .page {
   display: grid;
   gap: var(--space-3);
@@ -88,7 +88,7 @@
   text-align: right;
 }
 
-/* The race (UI review 2.1, finding 08): the court in the text colour, the player in the accent (own
+/* The race: the court in the text colour, the player in the accent (own
    things), both on the well with a thin edge. The progress track (--color-track) is a mid tone that a
    dark fill can't stand out from by day (1.14 in Frost); palettes.test.ts checks 3:1 in every look. */
 .track {
@@ -202,8 +202,8 @@
   text-align: end;
 }
 
-/* the status lines, then the row's button on its own line at the left: one place on every row (UI
-   review 2.1, finding 10: it jumped to the right edge when the line above fitted) */
+/* the status lines, then the row's button on its own line at the left: one place on every row (it
+   jumped to the right edge when the line above fitted) */
 .rowFoot {
   grid-column: 1 / -1;
   display: flex;

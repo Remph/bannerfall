@@ -19,7 +19,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * M14e: the invariant check stays quiet for the states the game itself produces (builds, recruits,
+ * The invariant check stays quiet for the states the game itself produces (builds, recruits,
  * attacks, support, trade, an offer) and notices a missing event. The database is shared with other
  * tests, so this compares the counts before and after.
  */
@@ -87,7 +87,7 @@ class InvariantCheckTest {
                 .param(alice.villageId)
                 .update();
 
-        // 1.4: an entry that uses a template but sends other units
+        // an entry that uses a template but sends other units
         alice.browser
                 .put("/api/farm-templates/A", "{\"units\":{\"SPEARMAN\":5}}")
                 .andExpect(status().isOk());

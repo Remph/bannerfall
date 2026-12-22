@@ -10,7 +10,7 @@ import styles from './AdminPage.module.css';
 const SPEEDS = [1, 2, 4] as const;
 
 /**
- * The host's speed control of a solo world (2.1, 12-solo-and-allies §3): pause and play, and the fast
+ * The host's speed control of a solo world (12-solo-and-allies §3): pause and play, and the fast
  * forward ×2 or ×4. It works at once, not through the World tab's save bar. Every step of the fast
  * forward reloads the players' screens, so the counters jump by 10 or 30 seconds every 10 seconds.
  */

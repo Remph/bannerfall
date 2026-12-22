@@ -1,4 +1,4 @@
-/** Banners on the client (M32a, 02-game-rules §21): the server decides, this only reads its numbers. */
+/** Banners on the client (02-game-rules §21): the server decides, this only reads its numbers. */
 import { bannerTypes, isStandard, type BannerType } from './gameData';
 
 /** What the Banner Hall page needs of one banner. */
@@ -10,7 +10,7 @@ export interface BannerLike {
 }
 
 /**
- * Whether the Banner Hall can be built (1.4, 02-game-rules §21.3): it trains the paladin and serves the
+ * Whether the Banner Hall can be built (02-game-rules §21.3): it trains the paladin and serves the
  * banners, so it is there while either of them is on.
  */
 export function bannerHallAvailable(world: { bannersEnabled: boolean; paladinMaxSlots: number }): boolean {
@@ -28,7 +28,7 @@ export function effectiveTier(tier: number, hallLevel: number): number {
 }
 
 /**
- * The tier a paladin standard works at (1.4, 02-game-rules §21.18): its own, but at most the player's
+ * The tier a paladin standard works at (02-game-rules §21.18): its own, but at most the player's
  * paladin level; 0 (asleep) while its village has no Banner Hall.
  */
 export function standardTier(tier: number, paladinLevel: number, hallLevel: number): number {
@@ -46,8 +46,8 @@ export function percentPoints(fraction: number): number {
 }
 
 /**
- * The banners in the stash (not flying anywhere): the village banners before the paladin standards
- * (1.4), each highest tier first, then in the order of the types.
+ * The banners in the stash (not flying anywhere): the village banners before the paladin standards,
+ * each highest tier first, then in the order of the types.
  */
 export function stashOf<T extends BannerLike>(banners: readonly T[]): T[] {
   return banners
@@ -62,7 +62,7 @@ export function stashOf<T extends BannerLike>(banners: readonly T[]): T[] {
 }
 
 /**
- * The stash for its list (1.3): banners of the same type and tier in one row with their count, in
+ * The stash for its list: banners of the same type and tier in one row with their count, in
  * stash order. The row's banner is the first of them, the one "Equip" sends.
  */
 export function groupStash<T extends BannerLike>(stash: readonly T[]): { banner: T; count: number }[] {
@@ -85,7 +85,7 @@ export const MAX_TIER = 3;
 
 /**
  * The stash banners that can be fused, per family and tier (I and II), each list in stash order: the
- * village banners, then the paladin standards (1.4) if the stash holds any. Only one family fuses at
+ * village banners, then the paladin standards if the stash holds any. Only one family fuses at
  * a time (02-game-rules §21.18).
  */
 export function fusableByTier<T extends BannerLike>(

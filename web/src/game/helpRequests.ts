@@ -8,7 +8,7 @@ export function helpVillageLabel(village: HelpRequest['village']): string {
   return `${village.name ?? ''} ${formatCoords(village.x, village.y)}`.trim();
 }
 
-/** What an ally asks for (2.1 S4), for the strip and the sheet: "300 defenders at Wulfsburg (48|52)". */
+/** What an ally asks for, for the strip and the sheet: "300 defenders at Wulfsburg (48|52)". */
 export function helpNeed(t: Pick<Dictionary, 'diplomacy'>, request: HelpRequest, language: Language): string {
   const village = helpVillageLabel(request.village);
   return request.kind === 'SUPPORT'
@@ -16,7 +16,7 @@ export function helpNeed(t: Pick<Dictionary, 'diplomacy'>, request: HelpRequest,
     : t.diplomacy.help.needResources(request.goal ?? '', village);
 }
 
-/** The need as the sheet's own line: with a capital ("Resources for the wall at …"; UI review 2.1). */
+/** The need as the sheet's own line: with a capital ("Resources for the wall at …"). */
 export function helpNeedLine(t: Pick<Dictionary, 'diplomacy'>, request: HelpRequest, language: Language): string {
   const need = helpNeed(t, request, language);
   return need.charAt(0).toLocaleUpperCase(language) + need.slice(1);

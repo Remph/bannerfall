@@ -1,11 +1,11 @@
 package de.bannerfall.account;
 
 /**
- * How players log in to this world (1.5, 01-architecture §4.9a): env {@code
+ * How players log in to this world (01-architecture §4.9a): env {@code
  * BANNERFALL_ACCOUNT_SERVER_MODE}.
  */
 public enum AccountLoginMode {
-    /** Only the world's own accounts (name and password), as before 1.5. The default. */
+    /** Only the world's own accounts (name and password). The default. */
     OFF,
     /**
      * Both: the world's own accounts as before, plus the account server's button; a player with a

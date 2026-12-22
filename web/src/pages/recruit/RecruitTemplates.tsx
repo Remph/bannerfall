@@ -57,7 +57,7 @@ interface RecruitTemplatesProps {
 }
 
 /**
- * Recruit templates (1.4, 02-game-rules §5.2b) above the building tabs: "Templates" folds the row,
+ * Recruit templates (02-game-rules §5.2b) above the building tabs: "Templates" folds the row,
  * one button per template opens its plan for this village, the pencil manages the templates.
  */
 export function RecruitTemplates(props: RecruitTemplatesProps) {
@@ -137,7 +137,7 @@ export function RecruitTemplates(props: RecruitTemplatesProps) {
 interface PlanSheetProps extends RecruitTemplatesProps {
   template: RecruitTemplate | undefined;
   onClose: () => void;
-  /** Another title and hint than a template's (re-recruiting losses, 1.6.3). */
+  /** Another title and hint than a template's (re-recruiting losses). */
   title?: string;
   hint?: string;
   /** Makes the goal of these units editable; a goal of 0 keeps the row, recruiting nothing. */
@@ -152,10 +152,10 @@ export function PlanSheet(props: PlanSheetProps) {
   const t = useT();
   const now = useGameNow();
   const enqueue = useEnqueueRecruitAll(village.id);
-  // the paladin's free slots cap his line (M31); only asked for where he is listed
+  // the paladin's free slots cap his line; only asked for where he is listed
   const paladinListed = buildings.some((building) => building.units.some((unit) => unit.unit === 'PALADIN'));
   const paladin = usePaladin(paladinListed);
-  // the noble's price rises with every one (1.6): his line is priced with it
+  // the noble's price rises with every one: his line is priced with it
   const nobleListed = buildings.some((building) => building.units.some((unit) => unit.unit === 'NOBLE'));
   const noble = useNoble(nobleListed);
   const stock = projectResources(village, now);
@@ -319,7 +319,7 @@ function PlanGoalRow({ unit, goalCell }: { unit: UnitType; goalCell: ReactNode }
   );
 }
 
-/** The goal of one unit as a small number field (the plan of lost units, 1.6.3). */
+/** The goal of one unit as a small number field (the plan of lost units). */
 function GoalInput({ unit, value, onChange }: { unit: UnitType; value: number; onChange: (goal: number) => void }) {
   const t = useT();
   return (

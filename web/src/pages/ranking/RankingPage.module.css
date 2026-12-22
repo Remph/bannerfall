@@ -3,7 +3,7 @@
   display: grid;
   gap: var(--space-3);
   max-width: 40rem;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -26,7 +26,7 @@
   display: none;
 }
 
-/* desktop: the list left, the victory card at the right (1.3); a world without one keeps the
+/* desktop: the list left, the victory card at the right; a world without one keeps the
    single column */
 @media (min-width: 1024px) {
   .page:has(.victoryColumn:not(:empty)) {
@@ -55,7 +55,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 2.0: rows on the land, no panel (the page's h1 names the list) */
+/* rows on the land, no panel (the page's h1 names the list) */
 .list {
   min-width: 0;
   margin: 0;
@@ -71,7 +71,7 @@
   border-top: 0;
 }
 
-/* 2.0: your own row and a hovered one are a rounded shade of the land that reaches a little past the text */
+/* your own row and a hovered one are a rounded shade of the land that reaches a little past the text */
 .mine .lineLink,
 .lineLink:hover {
   background: var(--color-well);
@@ -127,7 +127,7 @@
 }
 
 .tag {
-  /* 2.0: a quiet note beside the name, no pill; the gap before it is NameNote's space (2.1) */
+  /* a quiet note beside the name, no pill; the gap before it is NameNote's space */
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: 400;
@@ -143,7 +143,7 @@
   font-weight: 600;
 }
 
-/* The victory card above the list (v1.3, 02-game-rules §22). */
+/* The victory card above the list (02-game-rules §22). */
 .victory {
   display: grid;
   gap: var(--space-2);
@@ -226,7 +226,7 @@
   font-weight: 700;
 }
 
-/* The victory card (1.3): the state first, the race at a glance, the rules folded */
+/* The victory card: the state first, the race at a glance, the rules folded */
 .stateLine {
   margin: 0;
   font-family: var(--font-head);
@@ -334,7 +334,7 @@
 
 /* phones: the running race as one strip above the ranking; a tap opens the card */
 .victoryStrip {
-  /* 2.0: a row between two lines, no box */
+  /* a row between two lines, no box */
   border-block: var(--line) var(--line-style) var(--color-divider);
 }
 
@@ -382,14 +382,14 @@
   transform: rotate(180deg);
 }
 
-/* the tabs (1.5): what the list is sorted by, with one line saying what it counts */
+/* the tabs: what the list is sorted by, with one line saying what it counts */
 .tabs {
   display: grid;
   gap: var(--space-1);
   min-width: 0;
 }
 
-/* a link to another page (2.0 pattern): 44 px to tap, the arrow, no underline (UI review 2.1, 09) */
+/* a link to another page (2.0 pattern): 44 px to tap, the arrow, no underline (09) */
 .pageLink {
   display: inline-flex;
   align-items: center;

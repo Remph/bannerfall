@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * The admin endpoints for NPC lords (04-api *Admin*); {@code SecurityConfig} requires ADMIN.
- * Changes write an audit row (M14d).
+ * Changes write an audit row.
  */
 @RestController
 @RequestMapping("/api/admin")

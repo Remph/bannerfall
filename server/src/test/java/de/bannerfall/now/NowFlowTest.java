@@ -28,8 +28,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The Now list (2.0 N1): everything that runs in the player's villages in one answer. Two players;
- * the clock is moved by hand, the stock and the home units are set with SQL.
+ * The Now list: everything that runs in the player's villages in one answer. Two players; the clock
+ * is moved by hand, the stock and the home units are set with SQL.
  */
 @IntegrationTest
 class NowFlowTest {
@@ -249,7 +249,7 @@ class NowFlowTest {
                 .get("/api/now")
                 .andExpect(jsonPath("$.villages[0].merchants", hasSize(1)))
                 .andExpect(jsonPath("$.villages[0].merchants[0].arrived").value(false));
-        // bob's own merchants list has only what he sends; alice's come in as incoming (2.1)
+        // bob's own merchants list has only what he sends; alice's come in as incoming
         bob.browser
                 .get("/api/now")
                 .andExpect(jsonPath("$.villages[0].merchants", hasSize(0)))

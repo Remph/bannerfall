@@ -4,7 +4,7 @@
   gap: var(--space-3);
   max-width: 40rem;
   align-content: start;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -43,7 +43,7 @@
 
 .line {
   display: grid;
-  /* as wide as the list, not the whole preview: that is cut with "…" (next to a conversation, 1.3) */
+  /* as wide as the list, not the whole preview: that is cut with "…" (next to a conversation) */
   grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   padding: var(--space-2) var(--card-inset, var(--space-3));
@@ -111,7 +111,7 @@
   padding: 0 0.35rem;
   border-radius: var(--radius-pill);
   /* red is war; an unread message carries the one unread mark of the game: the action colour with
-     the count (newcomer review 2026-12, finding 08), as on the navigation */
+     the count, as on the navigation */
   background: var(--color-action);
   color: var(--color-on-action);
   font-size: var(--font-size-xs);
@@ -166,7 +166,7 @@
   list-style: none;
 }
 
-/* 2.0: no outlines. The other player's words lie in a shade of the land, your own in the dark sign colour */
+/* no outlines. The other player's words lie in a shade of the land, your own in the dark sign colour */
 .bubble {
   display: grid;
   gap: 2px;
@@ -176,7 +176,7 @@
   background: var(--color-well);
 }
 
-/* 2.1 (UI review, finding 04): a button that is off is grey like the bubble it lies in; the outline
+/* a button that is off is grey like the bubble it lies in; the outline
    keeps it a button */
 .bubble button:disabled {
   border-color: var(--color-border);
@@ -200,7 +200,7 @@
   overflow-wrap: anywhere;
 }
 
-/* a lord's open help request (2.1 S4): the sheet's buttons under its letter */
+/* a lord's open help request: the sheet's buttons under its letter */
 .letterActions {
   margin: var(--space-2) 0 var(--space-1);
 }
@@ -265,7 +265,7 @@
   gap: var(--space-2);
 }
 
-/* "Profile ›": a link to another page (2.0 UI review) */
+/* "Profile ›": a link to another page */
 .tools a {
   min-height: var(--touch-target);
   display: inline-flex;
@@ -281,8 +281,8 @@
   text-decoration: underline;
 }
 
-/* ---------- desktop: next to the inbox (1.3) ---------- */
-/* 2.0: a rounded shade of the land that reaches a little past the row's text */
+/* ---------- desktop: next to the inbox ---------- */
+/* a rounded shade of the land that reaches a little past the row's text */
 .openLine {
   margin-inline: calc(-1 * var(--space-2));
   padding-inline: var(--space-2);

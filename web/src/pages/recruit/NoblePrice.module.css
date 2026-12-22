@@ -1,4 +1,4 @@
-/* The noble's price behind its info button (1.6), in the popover and in the sheet. */
+/* The noble's price behind its info button, in the popover and in the sheet. */
 .body {
   display: grid;
   gap: var(--space-2);

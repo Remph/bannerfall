@@ -34,7 +34,7 @@ function open(shown: PushSettings = settings, language: 'en' | 'de' = 'en') {
   });
 }
 
-/** The render test of the notifications page (2.1 H1): the device part per browser and the kinds' switches. */
+/** The render test of the notifications page: the device part per browser and the kinds' switches. */
 describe('NotificationsPage', () => {
   afterEach(() => {
     cleanup();

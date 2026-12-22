@@ -6,7 +6,7 @@ import { farmListsQueryKey } from './farm';
 
 export const farmTemplatesQueryKey = ['farm-templates'] as const;
 
-/** GET /api/farm-templates (1.4): the player's templates, A to E as far as he has made them. */
+/** GET /api/farm-templates: the player's templates, A to E as far as he has made them. */
 export function useFarmTemplates() {
   return useQuery({
     queryKey: farmTemplatesQueryKey,

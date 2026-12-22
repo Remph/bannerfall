@@ -10,7 +10,7 @@ public final class AdminActor {
     /** The audit actor of the host token. */
     public static final String HOST_CLI = "host-cli";
 
-    /** The automatic temporary lock of an account (M14e). */
+    /** The automatic temporary lock of an account. */
     public static final String AUTO_LOCK = "auto-lock";
 
     /** Actions without a request behind them (tests, start-up). */

@@ -55,7 +55,7 @@ export function useSetNpcLordGuild() {
 
 /**
  * POST /api/admin/npc-lords: spawns one lord of this personality (WORLD_FULL if there's no room). The
- * variant (2.1, 09-npc-lords §16.8) is one of the personality's, PLAIN for the classic lord, or left
+ * variant (09-npc-lords §16.8) is one of the personality's, PLAIN for the classic lord, or left
  * out to draw one.
  */
 export function useSpawnNpcLord() {
@@ -159,7 +159,7 @@ export function useOpenWorldNow() {
 }
 
 /**
- * PUT /api/admin/world-end (v1.3): the end date, null takes it back; a time in the past ends the world
+ * PUT /api/admin/world-end: the end date, null takes it back; a time in the past ends the world
  * at once (409 WORLD_ENDED once it has ended).
  */
 export function useSetWorldEnd() {
@@ -197,12 +197,12 @@ export function useReopenWorld() {
   });
 }
 
-/** The host's speed control of a solo world (2.1): asleep, paused, the fast-forward speed. */
+/** The host's speed control of a solo world: asleep, paused, the fast-forward speed. */
 export type WorldClock = components['schemas']['WorldClockDto'];
 
 export const worldClockKey = ['admin', 'world-clock'] as const;
 
-/** GET /api/admin/world-clock (2.1, 12-solo-and-allies §3). */
+/** GET /api/admin/world-clock (12-solo-and-allies §3). */
 export function useWorldClock(enabled = true) {
   return useQuery({
     queryKey: worldClockKey,
@@ -277,7 +277,7 @@ export function useHideChatMessage() {
   });
 }
 
-// ---- host console (M14d, 08-host-console) ----
+// ---- host console (08-host-console) ----
 
 export type AdminStatus = components['schemas']['AdminStatusDto'];
 export type AdminPlayer = components['schemas']['AdminPlayerDto'];
@@ -298,7 +298,7 @@ export function useAdminStatus() {
   });
 }
 
-/** PUT /api/admin/debug-logging (1.6.3): the game's debug logs on or off until the server restarts. */
+/** PUT /api/admin/debug-logging: the game's debug logs on or off until the server restarts. */
 export function useSetDebugLogging() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -339,7 +339,7 @@ export function useChangeRole() {
   });
 }
 
-/** POST /api/admin/players/{id}/ban: `until` null = for good (M14e). */
+/** POST /api/admin/players/{id}/ban: `until` null = for good. */
 export function useBanPlayer() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -387,7 +387,7 @@ export function useResetPassword() {
   });
 }
 
-/** POST /api/admin/broadcast: a popup with a message of the host for everybody connected (1.7). */
+/** POST /api/admin/broadcast: a popup with a message of the host for everybody connected. */
 export function useBroadcast() {
   const queryClient = useQueryClient();
   return useMutation({

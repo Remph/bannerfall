@@ -16,9 +16,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Allies in a solo world (2.1 S2b, 12-solo-and-allies §5): the Solo preset with the scripted humans
- * of {@link SimulatedHumans}. Two of them win lords as allies at the start (their trust is set to
- * 80, which every bar allows, then they invite):
+ * Allies in a solo world (12-solo-and-allies §5): the Solo preset with the scripted humans of
+ * {@link SimulatedHumans}. Two of them win lords as allies at the start (their trust is set to 80,
+ * which every bar allows, then they invite):
  *
  * <ul>
  *   <li>the first farmer keeps his two allies by supporting them (+10 every game day, as a support

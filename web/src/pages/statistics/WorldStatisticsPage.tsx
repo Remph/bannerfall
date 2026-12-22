@@ -17,7 +17,7 @@ type WorldView = 'VILLAGES' | 'BARBARIANS' | 'PLAYERS' | 'POINTS';
 const WORLD_VIEWS: readonly WorldView[] = ['VILLAGES', 'BARBARIANS', 'PLAYERS', 'POINTS'];
 
 /**
- * /statistics – the world over time (1.5, 02-game-rules §24): today's leaders' points and the
+ * /statistics – the world over time (02-game-rules §24): today's leaders' points and the
  * world's totals per day. Reached from the ranking.
  */
 export function WorldStatisticsPage() {
@@ -113,7 +113,7 @@ function Charts({ statistics }: { statistics: WorldStatistics }) {
         />
       </Card>
       {/* like a player's chart: on the first day both charts show dots, no lines yet; said once under
-          them (1.7 design review) */}
+          them */}
       {statistics.days.length === 1 && <p className={styles.meta}>{t.statistics.oneDayCharts}</p>}
       <p className={styles.meta}>{t.statistics.since(formatDateTime(Date.parse(statistics.since), language))}</p>
     </div>

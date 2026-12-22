@@ -7,7 +7,7 @@ import styles from './AutomationPage.module.css';
 import { statusText } from './automationText';
 
 /**
- * The Town Hall's row for the village automation (1.6): its plan, line and what it does now, or
+ * The Town Hall's row for the village automation: its plan, line and what it does now, or
  * from which village on it unlocks. A tap opens the automation page. Hidden in a world without it.
  */
 export function AutomationRow({ villageId }: { villageId: number }) {

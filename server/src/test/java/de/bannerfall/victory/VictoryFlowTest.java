@@ -3,6 +3,7 @@ package de.bannerfall.victory;
 import static de.bannerfall.TestPlayer.body;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,9 +38,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * How a world is won and ends (v1.3, 02-game-rules §22). The database is shared with the other
- * tests, so the leading side is made by handing a test player enough extra villages to be ahead of
- * everybody, and the share is set to what that is; everything is put back afterwards.
+ * How a world is won and ends (02-game-rules §22). The database is shared with the other tests, so
+ * the leading side is made by handing a test player enough extra villages to be ahead of everybody,
+ * and the share is set to what that is; everything is put back afterwards.
  */
 @IntegrationTest
 class VictoryFlowTest {
@@ -463,6 +464,51 @@ class VictoryFlowTest {
         assertThat(wood).isCloseTo(perHour / 2, within(0.01));
         processor.processDue(clock.instant());
         assertThat(pendingTestEvents()).isZero();
+    }
+
+    @Test
+    void anEventDueRightAfterTheEndInTheSameTickWaits() {
+        Instant end = clock.instant();
+        victory.setEndsAt(end);
+        scheduleTestEvents(1, end, Duration.ofMillis(100));
+
+        clock.set(end.plusMillis(200));
+        processDueInTime();
+
+        assertThat(worldService.endedAt()).isEqualTo(end);
+        assertThat(testEvents.handled()).isEmpty();
+        assertThat(pendingTestEvents()).isEqualTo(1);
+    }
+
+    @Test
+    void anEndDatePassedDuringADowntimeLeavesEverythingAfterItWaiting() {
+        Instant end = clock.instant();
+        victory.setEndsAt(end);
+        // more than one batch of the worker
+        scheduleTestEvents(120, end, Duration.ofMinutes(1));
+
+        clock.set(end.plus(Duration.ofHours(8)));
+        processDueInTime();
+
+        assertThat(worldService.endedAt()).isEqualTo(end);
+        assertThat(testEvents.handled()).isEmpty();
+        assertThat(pendingTestEvents()).isEqualTo(120);
+    }
+
+    private void scheduleTestEvents(int count, Instant after, Duration apart) {
+        new TransactionTemplate(transactions)
+                .executeWithoutResult(status -> {
+                    for (int i = 1; i <= count; i++) {
+                        scheduler.schedule(
+                                GameEventKind.TEST, 5000L + i, after.plus(apart.multipliedBy(i)));
+                    }
+                });
+    }
+
+    /** With a limit: a worker that fetches the waiting events again and again never returns. */
+    private void processDueInTime() {
+        assertTimeoutPreemptively(
+                Duration.ofSeconds(20), () -> processor.processDue(clock.instant()));
     }
 
     // ---- banner keeps ----

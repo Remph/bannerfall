@@ -41,10 +41,10 @@ public class AchievementService {
     /** The Town Hall level that makes a Foreman (02 §19). */
     public static final int FOREMAN_LEVEL = 10;
 
-    /** The smallest won attack that can be a Pyrrhic Victory (1.4, 02 §19.1). */
+    /** The smallest won attack that can be a Pyrrhic Victory (02 §19.1). */
     public static final int PYRRHIC_MIN_UNITS = 100;
 
-    /** The levels the catapults' target must lose in one attack for Demolisher (1.4, 02 §19.1). */
+    /** The levels the catapults' target must lose in one attack for Demolisher (02 §19.1). */
     public static final int DEMOLISHER_LEVELS = 5;
 
     private final JdbcClient jdbc;
@@ -227,7 +227,7 @@ public class AchievementService {
      * log's lines that gave him a banner, and the banners he holds). Paladin standards (1.4,
      * §21.18) count for neither. The banner code calls it after a banner came to the player; login
      * and the achievements page call it too, which is the back-fill on a world that had banners
-     * before M32c.
+     * before the banner achievements existed.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void checkBanners(Player player) {
@@ -329,7 +329,7 @@ public class AchievementService {
     }
 
     /**
-     * Avenger's memory (1.4, 02-game-rules §19.1): {@code foe} won an attack of at least {@value
+     * Avenger's memory (02-game-rules §19.1): {@code foe} won an attack of at least {@value
      * #MIN_UNITS_FOR_WIN} units on a village of {@code player}. Only the latest win per pair is
      * kept. NPC lords and barbarians (null) are never the beaten one, but a lord can be the foe.
      */
@@ -375,8 +375,8 @@ public class AchievementService {
 
     /**
      * The levels the player's counters reach (Victor, Plunderer, Slayer …). Counting grants them as
-     * the counter grows; this is for numbers lowered by an update (1.4), where a counter is already
-     * past a level it never got. Login and the achievements page call it.
+     * the counter grows; this is for numbers lowered by an update, where a counter is already past
+     * a level it never got. Login and the achievements page call it.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void checkCounters(Player player) {
@@ -567,7 +567,7 @@ public class AchievementService {
         return counters;
     }
 
-    /** The village banners a player owns now; paladin standards don't count (1.4). */
+    /** The village banners a player owns now; paladin standards don't count. */
     private long ownedBanners(long playerId) {
         return jdbc.sql(
                         "select count(*) from banner where owner_id = :player"

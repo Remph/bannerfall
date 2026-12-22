@@ -1,4 +1,4 @@
-/** Whether the legend in the desktop side column is open, stored per device (1.3). Folded by default. */
+/** Whether the legend in the desktop side column is open, stored per device. Folded by default. */
 const STORAGE_KEY = 'bannerfall.mapLegendOpen';
 
 export function loadLegendOpen(): boolean {

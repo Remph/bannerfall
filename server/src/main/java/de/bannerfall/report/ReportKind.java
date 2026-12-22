@@ -22,7 +22,7 @@ public enum ReportKind {
     CONQUEST(ConquestReport.class),
     /** The player lost a village to a conqueror. */
     VILLAGE_LOST(ConquestReport.class),
-    /** Merchants delivered resources; for the owner of the village they arrived at (M13). */
+    /** Merchants delivered resources; for the owner of the village they arrived at. */
     TRADE_ARRIVED(TradeReport.class);
 
     private final Class<? extends ReportPayload> payloadType;

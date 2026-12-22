@@ -5,7 +5,7 @@ import { useT } from '../../i18n';
 import styles from './TownHallPage.module.css';
 
 /**
- * Icon, name, level and – if upgrades or (1.6) demolitions are queued – the level after them; the
+ * Icon, name, level and – if upgrades or demolitions are queued – the level after them; the
  * info button is pinned to the end of the row. Used by both sides of the Town Hall's switch.
  */
 export function BuildingHead({ info, infoButton }: { info: BuildingInfo; infoButton: ReactNode }) {

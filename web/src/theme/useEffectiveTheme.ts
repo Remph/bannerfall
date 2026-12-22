@@ -36,7 +36,7 @@ export function useEffectiveTheme(): 'light' | 'dark' {
 }
 
 /**
- * The colour theme on screen (data-palette on <html>, 1.6) and whether the black mode is on, as one
+ * The colour theme on screen (data-palette on <html>) and whether the black mode is on, as one
  * string: only a trigger for the same canvas redraws, since both change colours the canvas reads.
  */
 export function usePalette(): string {

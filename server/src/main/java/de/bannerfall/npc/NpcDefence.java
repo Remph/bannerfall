@@ -50,7 +50,7 @@ class NpcDefence {
         this.banners = banners;
     }
 
-    /** Below this loyalty the lord's supports stay in its own village (v1.3, {@link #withdraw}). */
+    /** Below this loyalty the lord's supports stay in its own village ({@link #withdraw}). */
     static final double SETTLED_LOYALTY = 50;
 
     void run(NpcTurn turn) {
@@ -104,8 +104,7 @@ class NpcDefence {
 
     /**
      * The strongest Haste banner an attack could come with (02-game-rules §21.2), 0 while banners
-     * are off: a hasted army walks faster, so light cavalry under Haste would look like scouts
-     * (code review 1.2, D5).
+     * are off: a hasted army walks faster, so light cavalry under Haste would look like scouts.
      */
     double maxHaste(NpcTurn turn) {
         return turn.view.world().bannersEnabled()
@@ -119,7 +118,7 @@ class NpcDefence {
      * {@code support-units} type at home here, once per attack and helping village, if it arrives
      * before the attack. The village never has more than {@code support-share} of its units out in
      * support (standing elsewhere or on the way): a human who sends a string of cheap fake attacks
-     * can't pull a lord's army around (M12c review, 09 §6.8).
+     * can't pull a lord's army around (09 §6.8).
      */
     private void help(NpcTurn turn) {
         double share = turn.template().supportShare();
@@ -138,7 +137,7 @@ class NpcDefence {
             if (target == null || !turn.ownOrMate(target.playerId())) {
                 continue; // the lord's own villages and its guild mates' (09 §13.3)
             }
-            // the units a planned "land together" march waits for stay out of it (2.1 S3)
+            // the units a planned "land together" march waits for stay out of it
             Map<UnitType, Integer> home =
                     NpcTargeting.minus(
                             unitService.homeUnits(turn.villageId()).toMap(),
@@ -224,7 +223,7 @@ class NpcDefence {
                     || (location.getPlayer() != null
                             && location.getPlayer().getId() == turn.lordId())
                     || turn.view.orders().ordered(turn.villageId(), location.getId())) {
-                continue; // a support on a human's order stays while it is the order (2.1 S3)
+                continue; // a support on a human's order stays while it is the order
             }
             Long owner = location.getPlayer() == null ? null : location.getPlayer().getId();
             if (owner != null && turn.view.guildMates().contains(owner)) {
@@ -244,9 +243,9 @@ class NpcDefence {
 
     /**
      * The lord's own support stacks standing here go home: no attack is due here (§6.5). Not while
-     * the village's loyalty is below {@link #SETTLED_LOYALTY} (v1.3): after a conquest (loyalty 25)
-     * the survivors of the noble attack stay until it has grown back to 50, so the new village
-     * isn't left empty in its first quiet turn.
+     * the village's loyalty is below {@link #SETTLED_LOYALTY}: after a conquest (loyalty 25) the
+     * survivors of the noble attack stay until it has grown back to 50, so the new village isn't
+     * left empty in its first quiet turn.
      */
     private void withdraw(NpcTurn turn) {
         Village village = turn.village;

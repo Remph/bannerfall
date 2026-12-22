@@ -1,5 +1,5 @@
 /*
- * Colour themes (2.0, Horizont): each one is the land, its sky and the colour of the one main button,
+ * Colour themes (Horizont): each one is the land, its sky and the colour of the one main button,
  * for the day and for the night; the map, the village picture, banners, charts and the war colours
  * (danger, success) stay as tokens.css has them. theme.ts sets data-palette on <html>; without it
  * the page shows tokens.css, which is the same as 'wiese'. The menu's colour picker puts
@@ -81,7 +81,7 @@
   --color-border: #929da0;
   --color-divider: #b9c4c5;
   --color-text: #17252e;
-  --color-text-muted: #475963; /* 2.0 UI review: #4d5f69 measured 4.43 : 1 on a shaded row */
+  --color-text-muted: #475963; /* #4d5f69 measured 4.43 : 1 on a shaded row */
   --color-title: #17252e;
   --color-accent: #28475f;
   --color-on-accent: #f6f9f9;

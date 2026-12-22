@@ -1,4 +1,4 @@
-/* An ally's help request (2.1 S4, 12-solo-and-allies §9): the time left is the biggest thing on the
+/* An ally's help request (12-solo-and-allies §9): the time left is the biggest thing on the
    sheet, in the war colour; the letter lies on the sheet with a thin line at its side. */
 .body {
   display: grid;

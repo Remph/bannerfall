@@ -1,4 +1,4 @@
-/* The Now list (2.0): rows on the land, no cards. The war colour is only for the attacks on the way in. */
+/* The Now list: rows on the land, no cards. The war colour is only for the attacks on the way in. */
 .list {
   display: grid;
   gap: var(--space-2);
@@ -123,7 +123,7 @@
   transform-origin: left;
 }
 
-/* troops on the way fill in their march colour, like the rally point (2.1, tokens.css --march-*) */
+/* troops on the way fill in their march colour, like the rally point (tokens.css --march-*) */
 .march {
   background: var(--march-track);
 }
@@ -166,7 +166,7 @@
   color: var(--color-danger);
 }
 
-/* at the end of an attack's second line (2.0 UI review: alone on a third line it left a gap); the line is
+/* at the end of an attack's second line (alone on a third line it left a gap); the line is
    short, its target 44 px high */
 .onMap {
   display: inline-block;

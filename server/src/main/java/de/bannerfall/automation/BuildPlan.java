@@ -12,8 +12,8 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * A build plan of a player (02-game-rules §25, 1.6): a name and an ordered list of lines, shared by
- * all his villages.
+ * A build plan of a player (02-game-rules §25): a name and an ordered list of lines, shared by all
+ * his villages.
  */
 @Entity
 public class BuildPlan {

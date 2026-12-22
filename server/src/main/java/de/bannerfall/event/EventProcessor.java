@@ -26,10 +26,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * completely and the failure is written in a second one: the attempt is counted, and after {@value
  * #MAX_ATTEMPTS} attempts the event is FAILED. A failing event never blocks the others.
  *
- * <p>A world that has ended is frozen (v1.3, 02-game-rules §22): only events due at the end or
- * before still run, everything later stays pending (and runs if the host takes the end back). A
- * solo world that sleeps (2.1, 12-solo-and-allies §2) is cut off the same way at the moment it fell
- * asleep; the wake moves the pending events on by the time asleep.
+ * <p>A world that has ended is frozen (02-game-rules §22): only events due at the end or before
+ * still run, everything later stays pending (and runs if the host takes the end back). A solo world
+ * that sleeps (12-solo-and-allies §2) is cut off the same way at the moment it fell asleep; the
+ * wake moves the pending events on by the time asleep.
  */
 @Component
 public class EventProcessor {
@@ -107,7 +107,7 @@ public class EventProcessor {
     @Scheduled(fixedDelay = 200)
     public void tick() {
         try {
-            // a solo world falls asleep at its heartbeat after a stop or suspend first (2.1)
+            // a solo world falls asleep at its heartbeat after a stop or suspend first
             worldSleep.beforeEvents();
             Instant now = clock.instant();
             long started = System.nanoTime();
@@ -155,31 +155,35 @@ public class EventProcessor {
     }
 
     private int processDue(Instant until, Run run) {
-        // ended (§22) or asleep (2.1, 12-solo-and-allies §2): nothing after that moment runs
-        Instant frozenAt = worldService.frozenAt();
-        if (frozenAt != null && frozenAt.isBefore(until)) {
-            until = frozenAt;
-        }
         int processed = 0;
         // Failed in this call but still PENDING (attempts left): they would be fetched again and
         // again, so they are skipped until the next call.
         Set<Long> failed = new HashSet<>();
         while (true) {
+            // Ended (§22) or asleep (12-solo-and-allies §2): nothing after that moment runs. Read
+            // again for every batch: an event of this call can end the world, and the later ones,
+            // which handleLocked leaves PENDING, would be fetched forever.
+            Instant limit = notAfterTheFreeze(until);
             List<Long> ids =
-                    events.findDueIds(until, BATCH_SIZE + failed.size()).stream()
+                    events.findDueIds(limit, BATCH_SIZE + failed.size()).stream()
                             .filter(id -> !failed.contains(id))
                             .toList();
             if (ids.isEmpty()) {
                 return processed;
             }
             for (long id : ids) {
-                switch (processOne(id, until, run)) {
+                switch (processOne(id, limit, run)) {
                     case DONE -> processed++;
                     case FAILED -> failed.add(id);
                     case SKIPPED -> {}
                 }
             }
         }
+    }
+
+    private Instant notAfterTheFreeze(Instant until) {
+        Instant frozenAt = worldService.frozenAt();
+        return frozenAt != null && frozenAt.isBefore(until) ? frozenAt : until;
     }
 
     private Outcome processOne(long id, Instant until, Run run) {
@@ -214,7 +218,7 @@ public class EventProcessor {
             return false;
         }
         // An earlier event of this call may have ended the world (§22), or it fell asleep
-        // meanwhile (2.1): later ones wait.
+        // meanwhile: later ones wait.
         Instant frozenAt = worldService.frozenAt();
         if (frozenAt != null && event.getDueAt().isAfter(frozenAt)) {
             return false;

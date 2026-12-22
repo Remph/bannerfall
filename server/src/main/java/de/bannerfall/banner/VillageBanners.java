@@ -21,8 +21,8 @@ import org.springframework.stereotype.Component;
 /**
  * What the banner in a village does right now (02-game-rules §21.1, §21.2): the lookup the economy
  * code calls wherever it reads production, capacities or times. It also answers for the village's
- * paladin standard (1.4, §21.18), which the battle code reads. It costs a query only for a village
- * of a human with a Banner Hall; every other village is answered from what is loaded already.
+ * paladin standard (§21.18), which the battle code reads. It costs a query only for a village of a
+ * human with a Banner Hall; every other village is answered from what is loaded already.
  *
  * <p>The effect is {@link BannerEffect#NONE} when banners are switched off in the world, when the
  * village belongs to nobody or to an NPC lord while lord banners are off (a banner a lord conquered
@@ -63,7 +63,7 @@ public class VillageBanners {
 
     /**
      * The guild banner's bonus on a support sent from a village of {@code from} to one of {@code
-     * to} (1.7, 02-game-rules §16.4, level 2): travel time −, only between two guild mates.
+     * to} (02-game-rules §16.4, level 2): travel time −, only between two guild mates.
      */
     public double guildSupportHaste(Player from, Player to) {
         return guildBanners.supportHaste(from, to);
@@ -84,7 +84,7 @@ public class VillageBanners {
 
     /**
      * Whether banners work in the villages of {@code owner}: while banners are on, for a human
-     * always, for an NPC lord only with lord banners on (1.4, 09-npc-lords §14).
+     * always, for an NPC lord only with lord banners on (09-npc-lords §14).
      */
     private boolean worksFor(Player owner) {
         var settings = worldService.settings();

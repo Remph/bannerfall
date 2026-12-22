@@ -46,9 +46,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Help requests from allied lords in a solo world (2.1 S4, 12-solo-and-allies §9) end to end: an
- * attack the lord can't hold brings a request with its letter (in the lord's voice) and the human's
- * API; support that stands there at the landing answers it in time (+15) and the lord thanks with a
+ * Help requests from allied lords in a solo world (12-solo-and-allies §9) end to end: an attack the
+ * lord can't hold brings a request with its letter (in the lord's voice) and the human's API;
+ * support that stands there at the landing answers it in time (+15) and the lord thanks with a
  * shipment; "Not this time" (−5); ignored until the deadline (−10); an attack that turns back calls
  * it off; a shortage that held the wall for 12 hours asks for resources, which a delivery answers;
  * the daily cap; the warning letter; nothing outside a solo world. The scene lies far off the map
@@ -228,7 +228,7 @@ class NpcHelpFlowTest {
     @Test
     void theSheetSendsTheFastestDefendersThatLandInTimeFromAVillageThatHasThem() throws Exception {
         long lord = lord(NpcPersonality.BALANCED);
-        // the nearest village has no defenders at home (UI review 2.1, finding 01)
+        // the nearest village has no defenders at home
         TestPlayer human = human(3, 0);
         units(human.villageId, Map.of(UnitType.AXEMAN, 500));
         // the second one is farther: spearmen (18 min a field) land in time, swordsmen (22) not
@@ -322,7 +322,7 @@ class NpcHelpFlowTest {
 
         assertThat(requestState(lord)).isEqualTo("ANSWERED");
         assertThat(changes(lord, human)).contains("HELP_ANSWERED");
-        // 40 + 10 for the support that stood there (S2b) + 15 for the request
+        // 40 + 10 for the support that stood there + 15 for the request
         assertThat(trustOf(lord, human)).isEqualTo(65);
         human.browser.get("/api/diplomacy/requests").andExpect(jsonPath("$").isEmpty());
 
@@ -358,7 +358,7 @@ class NpcHelpFlowTest {
         assertThat(supportArrival(human)).isBefore(raid);
         assertThat(raid).isBefore(lands);
 
-        // review finding 09: his troops fought, but not the attack the lord asked about
+        // his troops fought, but not the attack the lord asked about
         clock.set(raid.plusSeconds(1));
         processor.processDue(clock.instant());
         assertThat(requestState(lord)).isEqualTo("OPEN");
@@ -381,7 +381,7 @@ class NpcHelpFlowTest {
         round(lord);
         support(human, villageOf(lord), Map.of(UnitType.SPEARMAN, 3000, UnitType.SWORDSMAN, 3000));
 
-        // review finding 11: both listeners fail in the database (the worst case: Postgres aborts
+        // both listeners fail in the database (the worst case: Postgres aborts
         // the transaction); their savepoints keep the battle
         jdbc.sql(
                         "alter table npc_help_request add constraint review_11 check (state <>"
@@ -421,7 +421,7 @@ class NpcHelpFlowTest {
         round(lord);
         support(human, villageOf(lord), Map.of(UnitType.SPEARMAN, 3000, UnitType.SWORDSMAN, 3000));
 
-        // the parked rest of review finding 11 (2.1.1): the error comes from inside the chronicle,
+        // the error comes from inside the chronicle,
         // a bean of its own, which must not mark the battle's transaction rollback-only
         jdbc.sql(
                         "alter table chronicle_event add constraint review_11 check (kind <>"
@@ -766,7 +766,7 @@ class NpcHelpFlowTest {
                 .andExpect(jsonPath("$[0].resources.wood").value(wood))
                 .andExpect(jsonPath("$[0].seconds").isNumber());
 
-        // the sheet sends from the nearest village with a free merchant (UI review 2.1, 01)
+        // the sheet sends from the nearest village with a free merchant (01)
         long second = secondVillage(human, 15, 0);
         jdbc.sql("update village set b_market = 0 where id = ?").param(human.villageId).update();
         human.browser

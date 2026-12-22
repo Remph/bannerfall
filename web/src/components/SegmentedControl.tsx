@@ -38,7 +38,7 @@ function samePill(a: Pill | null, b: Pill | null): boolean {
  * A row of buttons where exactly one is selected (theme, language …). Generic: `T` is the type of
  * the values, e.g. 'system' | 'light' | 'dark', so onChange gets exactly that type back.
  *
- * The selected option carries one mark that slides to the new choice (1.3; since 2.0 a line under
+ * The selected option carries one mark that slides to the new choice (a line under
  * the word, or the filled segment of a `track`); it follows the button when the row changes size.
  * Reduced motion: it jumps.
  */

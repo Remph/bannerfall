@@ -138,8 +138,8 @@ public final class NpcPlanning {
     }
 
     /**
-     * Whether the village has the army to escort its conquest trains (§6.6, 2.1): the population of
-     * its {@code clearing} units (home, elsewhere and on the way) is at least {@code share} of its
+     * Whether the village has the army to escort its conquest trains (§6.6): the population of its
+     * {@code clearing} units (home, elsewhere and on the way) is at least {@code share} of its
      * farm's capacity. A village without one doesn't save for nobles: it builds and recruits on.
      *
      * @param units the units the village owns (recruit orders not counted)
@@ -275,7 +275,7 @@ public final class NpcPlanning {
     }
 
     /**
-     * Whether a round at {@code now} is the last one before the window (§5.1, M13c): {@code now} is
+     * Whether a round at {@code now} is the last one before the window (§5.1): {@code now} is
      * outside it and the window starts within {@code seconds} (the longest the next round can take
      * to come). Such a round may fill the paid queue slots so the queue lasts through the window.
      * Off when {@code from == to}.
@@ -381,11 +381,11 @@ public final class NpcPlanning {
 
     /**
      * The trades with the market (02-game-rules §12.1) that make {@code cost} payable from {@code
-     * stock} now (v1.3, 09-npc-lords §5.4): each missing resource, the largest gap first, is bought
-     * with the resource that has the most to spare beyond its own part of the cost. Empty if the
-     * stock pays already, or if trading can't close every gap today (ratio 0, the day's amounts
-     * used up, too little to spare, a part of the cost beyond the warehouse): then the lord keeps
-     * saving instead of paying the ratio for half of it.
+     * stock} now (09-npc-lords §5.4): each missing resource, the largest gap first, is bought with
+     * the resource that has the most to spare beyond its own part of the cost. Empty if the stock
+     * pays already, or if trading can't close every gap today (ratio 0, the day's amounts used up,
+     * too little to spare, a part of the cost beyond the warehouse): then the lord keeps saving
+     * instead of paying the ratio for half of it.
      *
      * @param leftToday per resource, what the market still gives the village today
      */

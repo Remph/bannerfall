@@ -28,11 +28,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * "Storage full" (1.6, 01-architecture §4.8b): resources are worked out lazily, so nothing happens
- * at the moment a warehouse fills. This recurring STORAGE_CHECK looks every {@link #INTERVAL} at
- * the villages of the players who switched the push on and have a device, and sends STORAGE_FULL
- * once when wood, clay or iron of a village reached the limit. The village is reported again only
- * after a check found nothing full there ({@code storage_full_push}).
+ * "Storage full" (01-architecture §4.8b): resources are worked out lazily, so nothing happens at
+ * the moment a warehouse fills. This recurring STORAGE_CHECK looks every {@link #INTERVAL} at the
+ * villages of the players who switched the push on and have a device, and sends STORAGE_FULL once
+ * when wood, clay or iron of a village reached the limit. The village is reported again only after
+ * a check found nothing full there ({@code storage_full_push}).
  *
  * <p>Reads the villages without locking them: it only computes, and a request that spends the
  * resources meanwhile at worst makes the push a moment late.

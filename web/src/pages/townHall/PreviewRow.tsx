@@ -13,7 +13,7 @@ interface RowProps {
   children: (infoButton: ReactNode) => ReactNode;
 }
 
-/** A building row of the Town Hall with the upgrade preview (M24) behind its info button. */
+/** A building row of the Town Hall with the upgrade preview behind its info button. */
 export function PreviewRow({ info, context, className, children }: RowProps) {
   const t = useT();
   const building = t.buildings[info.building];

@@ -25,8 +25,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The admin endpoints of M14a (04-api *Admin*) and the ranking and profile endpoints: who may call
- * them, world settings, deleting a player, hiding a chat message, failed events.
+ * The admin endpoints (04-api *Admin*) and the ranking and profile endpoints: who may call them,
+ * world settings, deleting a player, hiding a chat message, failed events.
  */
 @IntegrationTest
 class AdminFlowTest {
@@ -148,7 +148,7 @@ class AdminFlowTest {
 
     @Test
     void worldSettingsOutOfRangeAreRefusedAndNothingChanges() throws Exception {
-        // luckRange 2 is out of [0, 1] (the parked M8a item: it would make every battle fail)
+        // luckRange 2 is out of [0, 1] (it would make every battle fail)
         admin.put(
                         "/api/admin/world-settings",
                         settingsJson("X", 1, 5, 10, "c").replace("0.25", "2"))
@@ -524,7 +524,7 @@ class AdminFlowTest {
                                 .query(Long.class)
                                 .optional())
                 .isEmpty(); // player_id is null: a barbarian village
-        // his notes go with him (1.4): nobody can read them any more
+        // his notes go with him: nobody can read them any more
         assertThat(
                         jdbc.sql("select count(*) from village_note where player_id = ?")
                                 .param(victim.playerId)
@@ -540,7 +540,7 @@ class AdminFlowTest {
         String ranking = body(bystander.browser.get("/api/ranking?size=100"));
         assertThat(JsonPath.<java.util.List<Number>>read(ranking, "$.entries[*].playerId"))
                 .doesNotContain((Number) (int) victim.playerId);
-        // his open session ends at its next request (M14e), and a new login is refused like a
+        // his open session ends at its next request, and a new login is refused like a
         // wrong one
         victim.browser
                 .post("/api/me/respawn", "")

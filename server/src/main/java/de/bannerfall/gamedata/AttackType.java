@@ -4,6 +4,6 @@ package de.bannerfall.gamedata;
 public enum AttackType {
     INFANTRY,
     CAVALRY,
-    /** 1.6: the archers (02-game-rules §5.6), met by the defenders' defence against archers. */
+    /** The archers (02-game-rules §5.6), met by the defenders' defence against archers. */
     ARCHER
 }

@@ -16,7 +16,8 @@ import java.util.Map;
 /**
  * One battle (02-game-rules §7–§9.2): scouting phase, main battle, losses per stack, and after a
  * won battle the damage of the rams and catapults. Pure: luck is drawn by the caller ({@link
- * #drawLuck}), loot is {@link Loot} (it needs the target's stock), loyalty and conquest are M11.
+ * #drawLuck}), loot is {@link Loot} (it needs the target's stock), loyalty and conquest are
+ * elsewhere.
  */
 public final class Combat {
 
@@ -147,7 +148,7 @@ public final class Combat {
 
     /** 02-game-rules §8; null if the attackers have no attack strength (only scouts). */
     private static BattleResult.MainBattle mainBattle(GameData data, BattleInput input) {
-        // the attack strength per class (infantry, cavalry, archers since 1.6)
+        // the attack strength per class (infantry, cavalry, archers)
         var byClass = new EnumMap<AttackType, Double>(AttackType.class);
         StandardEffect attackStandard = input.attackerStandard();
         for (var entry : input.attacker().entrySet()) {

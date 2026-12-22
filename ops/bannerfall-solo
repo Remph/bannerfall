@@ -1,5 +1,5 @@
 #!/bin/sh
-# bannerfall-solo – play Bannerfall on your own PC (2.1): one command for the solo world of
+# bannerfall-solo – play Bannerfall on your own PC: one command for the solo world of
 # compose.solo.yaml (no domain, no Caddy; the game at http://localhost:8461).
 #
 #   ops/bannerfall-solo            start (the first time: secrets, image build, setup link)

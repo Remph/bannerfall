@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * The scripted human players of the simulation's "active humans" scenario (09 §11): they play like
- * the humans of Realm 1 did (two farmers and a raider that only hit barbarian villages, a warlord
+ * humans of a real world did (two farmers and a raider that only hit barbarian villages, a warlord
  * that grows a big army and attacks the lords), without an economy of their own. Their units are
  * granted: before each attack the home stack is topped up to the army the day's curve asks for, so
  * the run tests what the lords do about attackers (learning, archers, the brake), not how well a
@@ -89,7 +89,7 @@ final class SimulatedHumans {
     List<Long> register(MockMvc mockMvc, Instant start) throws Exception {
         this.start = start;
         List<Long> ids = new ArrayList<>();
-        // hours as seen in Realm 1: the farmers in the morning or the evening, the raider all
+        // hours as seen in a real world: the farmers in the morning or the evening, the raider all
         // day, the warlord a main attack in the morning, farming at noon, a second attack in the
         // evening
         ids.add(add(mockMvc, Role.FARMER, 1, 7 * 60, 9 * 60 + 30, 15 * 60, 16 * 60, 20 * 60));

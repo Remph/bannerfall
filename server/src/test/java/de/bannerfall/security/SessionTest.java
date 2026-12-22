@@ -25,9 +25,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * M14e: requests that come too late or with an old key. A request after the logout, a stale CSRF
- * token, a cancel replayed after its window, and the sessions that a password reset or change, or
- * the deletion of the player, must end.
+ * Requests that come too late or with an old key. A request after the logout, a stale CSRF token, a
+ * cancel replayed after its window, and the sessions that a password reset or change, or the
+ * deletion of the player, must end.
  */
 @IntegrationTest
 class SessionTest {

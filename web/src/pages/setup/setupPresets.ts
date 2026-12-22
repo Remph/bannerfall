@@ -6,7 +6,16 @@ import { withSpread, worldFromForm, worldToForm, type WorldForm } from '../admin
 export const setupSteps = ['start', 'basics', 'pace', 'map', 'rules', 'victory', 'opening'] as const;
 export type SetupStep = (typeof setupSteps)[number];
 
-/** The starting points on the wizard's first screen (1.6, guided world setup). */
+/**
+ * The step Next leads to. The Solo starting point fills in every step, so from the first screen it
+ * goes straight to the summary; any other way through the wizard goes one step on.
+ */
+export function nextStepIndex(step: SetupStep, preset: SetupPreset | null): number {
+  const index = setupSteps.indexOf(step);
+  return step === 'start' && preset === 'solo' ? setupSteps.length - 1 : Math.min(index + 1, setupSteps.length - 1);
+}
+
+/** The starting points on the wizard's first screen (guided world setup). */
 export const setupPresets = ['friends', 'long', 'coop', 'solo', 'custom'] as const;
 export type SetupPreset = (typeof setupPresets)[number];
 
@@ -153,7 +162,7 @@ const presetValues: Record<SetupPreset, Partial<SetupForm>> = {
     soloMode: false,
   },
   /**
-   * 2.1 (12-solo-and-allies §1, §3): you alone against the lords. The world sleeps while you are away,
+   * 12-solo-and-allies §1, §3: you alone against the lords. The world sleeps while you are away,
    * so the lords keep no quiet hours (the server drops them in a solo world) and there is no night
    * bonus: both protect a real night, and a sleeping world already does.
    */
@@ -186,7 +195,7 @@ export function applyPreset(base: SetupForm, preset: SetupPreset): SetupForm {
   const map = values.mapSpread === undefined ? base : withSpread(base, values.mapSpread);
   const form = { ...map, ...values };
   // The solo world on a PC has nobody to invite: a fresh code instead of the well-known default, so
-  // nobody else can register there (2.1 security review, finding 2). A code the host chose stays.
+  // nobody else can register there. A code the host chose stays.
   const stored = base.inviteCode.trim();
   if (preset === 'solo' && (stored === '' || stored === DEFAULT_INVITE_CODE)) {
     return { ...form, inviteCode: newInviteCode() };

@@ -42,8 +42,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Sending, cancelling, arriving and withdrawing troops (M7a) between two registered players; the
- * clock is moved by hand and the event worker is called directly. The attacker has 100 spearmen (18
+ * Sending, cancelling, arriving and withdrawing troops between two registered players; the clock is
+ * moved by hand and the event worker is called directly. The attacker has 100 spearmen (18
  * min/field), 50 axemen and 10 light cavalry (10 min/field) at home; the defender has no beginner
  * protection. Villages are at least one field apart, so spearmen are on the way for more than the
  * cancel window (600 s).
@@ -196,7 +196,7 @@ class CommandFlowTest {
                 .andExpect(jsonPath("$.code").value("VILLAGE_NOT_FOUND"));
     }
 
-    // ---- attack trains (M37) ----
+    // ---- attack trains ----
 
     @Test
     void aTrainWalksAtItsSlowestUnitAndArrivesTogetherInOrder() throws Exception {

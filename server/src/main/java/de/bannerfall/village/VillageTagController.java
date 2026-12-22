@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The player's own tag on one of his villages (1.7); {@code /api/me} carries it back. */
+/** The player's own tag on one of his villages; {@code /api/me} carries it back. */
 @RestController
 class VillageTagController {
 

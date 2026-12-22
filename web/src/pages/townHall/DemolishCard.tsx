@@ -20,7 +20,7 @@ interface DemolishCardProps {
 }
 
 /**
- * The demolish side of the Town Hall's switch (1.6, 02-game-rules §4.5): every built building with
+ * The demolish side of the Town Hall's switch (02-game-rules §4.5): every built building with
  * what its next demolition takes, frees and costs, and the button for it. A demolition can't be
  * undone once it is done, so it never happens on a single tap: a sheet names the levels, the time
  * and what it locks first. Phones show one slim line per building (time and a "−1" button); the freed
@@ -77,7 +77,7 @@ export function DemolishCard({ villageId, buildings, queueFull }: DemolishCardPr
               <Button type="button" variant="secondary" onClick={close}>
                 {t.townHall.demolish.keep}
               </Button>
-              {/* solid red (1.6 UI review): the one irreversible step here; `danger` only turns red on hover */}
+              {/* solid red: the one irreversible step here; `danger` only turns red on hover */}
               <Button
                 type="button"
                 variant="attack"

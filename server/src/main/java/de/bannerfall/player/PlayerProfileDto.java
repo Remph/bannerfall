@@ -10,13 +10,13 @@ import java.util.List;
 
 /**
  * {@code GET /api/players/{id}}. An NPC lord's personality is never part of it (02-game-rules
- * §11b). {@code guild} is the player's guild (M15a), null if he is in none. {@code achievements}
- * are the ones he earned (M16, 02-game-rules §19), highest level of each; empty for an NPC lord.
- * {@code stats} (1.5) are his statistics (02-game-rules §24), NPC lords' too. {@code careerUrl}
- * (1.5) is his career page at the account server, for a player who logs in through it on a world
- * that reports careers (01-architecture §4.9b); null otherwise. {@code lordVariant} (2.1) is an NPC
- * lord's variant once the viewer has met the lord (09-npc-lords §16.7), with a null key for a lord
- * without a variant; null before the first contact and for every other player.
+ * §11b). {@code guild} is the player's guild, null if he is in none. {@code achievements} are the
+ * ones he earned (02-game-rules §19), highest level of each; empty for an NPC lord. {@code stats}
+ * are his statistics (02-game-rules §24), NPC lords' too. {@code careerUrl} is his career page at
+ * the account server, for a player who logs in through it on a world that reports careers
+ * (01-architecture §4.9b); null otherwise. {@code lordVariant} is an NPC lord's variant once the
+ * viewer has met the lord (09-npc-lords §16.7), with a null key for a lord without a variant; null
+ * before the first contact and for every other player.
  */
 public record PlayerProfileDto(
         long id,

@@ -69,7 +69,7 @@ class TravelTest {
 
     @Test
     void aPaladinMakesASupportWalkAtHisSpeed() {
-        // M31: spearmen (18) and rams (30) in a support with a paladin (14) walk at 14 …
+        // Spearmen (18) and rams (30) in a support with a paladin (14) walk at 14 …
         assertThat(
                         Travel.supportMinutesPerField(
                                 data,

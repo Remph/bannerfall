@@ -19,15 +19,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Refuses requests for a foreign host on a world without Caddy (2.1 security review, finding 2):
- * the solo world on a PC (compose.solo.yaml) is reached at {@code http://localhost:8461}, and
- * without this check a website could rebind its own name to 127.0.0.1 and talk to the game as its
- * own origin. On when {@code bannerfall.host-check.domain} (env {@code BANNERFALL_DOMAIN}) carries
- * a scheme: then only that host and the loopback names are answered, on any port (the health check
- * and the host console talk to port 8080 inside the container), everything else gets 421. A domain
- * without a scheme is a world behind Caddy, which only routes that domain: no check. A request
- * without a {@code Host} header (HTTP/1.0, the image's health check) passes: a browser always sends
- * one.
+ * Refuses requests for a foreign host on a world without Caddy: the solo world on a PC
+ * (compose.solo.yaml) is reached at {@code http://localhost:8461}, and without this check a website
+ * could rebind its own name to 127.0.0.1 and talk to the game as its own origin. On when {@code
+ * bannerfall.host-check.domain} (env {@code BANNERFALL_DOMAIN}) carries a scheme: then only that
+ * host and the loopback names are answered, on any port (the health check and the host console talk
+ * to port 8080 inside the container), everything else gets 421. A domain without a scheme is a
+ * world behind Caddy, which only routes that domain: no check. A request without a {@code Host}
+ * header (HTTP/1.0, the image's health check) passes: a browser always sends one.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)

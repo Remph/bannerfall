@@ -8,7 +8,7 @@ export function marketPath(villageId: number, target?: Coords): string {
 
 /**
  * `/v/1/market?x=48&y=52&wood=400&iron=200`: the market with the target and the amounts filled in
- * (2.1 S4: "Send resources" on an ally's help request).
+ * ("Send resources" on an ally's help request).
  */
 export function marketSendPath(villageId: number, target: Coords, amounts: ResourceAmounts): string {
   const list = resourceTypes

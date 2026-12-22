@@ -23,7 +23,7 @@ interface DismissUnitProps {
 /**
  * "Dismiss" in the "…" of a unit with units at home (02-game-rules §5.2a): a sheet with the count,
  * the time it takes and what happens, then one confirmation. Dismissing can't be undone for the
- * units already gone, so it never happens on a single tap. Since the 1.7 design review it sits
+ * units already gone, so it never happens on a single tap. It sits
  * behind "…", so the row's one visible button is Recruit (a rare action that costs troops looked
  * stronger than the main one while no count was typed).
  */

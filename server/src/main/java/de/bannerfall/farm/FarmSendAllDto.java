@@ -4,8 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * What "send all" did (M39, 04-api <i>Farm helper</i>): the list was worked through from the top to
- * the end (since 1.3 an entry the units don't cover no longer ends the run, it is skipped).
+ * What "send all" did (04-api <i>Farm helper</i>): the list was worked through from the top to the
+ * end (an entry the units don't cover does not end the run, it is skipped).
  *
  * @param sent the entries whose attack went out, in list order
  * @param skipped the entries passed over, with the reason, in list order

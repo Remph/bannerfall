@@ -6,7 +6,7 @@ import type { Language } from '../i18n/language';
 type Schemas = components['schemas'];
 
 /**
- * The words for ATTACKS_RETURNED (1.6): one attack back or lost, a train or a farm list run; the
+ * The words for ATTACKS_RETURNED: one attack back or lost, a train or a farm list run; the
  * toast and the push say the same. `village` is the home village as the caller names it.
  */
 export function attacksReturnedText(
@@ -29,7 +29,7 @@ export function attacksReturnedText(
 
 const resourceKeys = { WOOD: 'wood', CLAY: 'clay', IRON: 'iron' } as const;
 
-/** The words for STORAGE_FULL (1.6): "Warehouse full in Hilltop: wood, clay." */
+/** The words for STORAGE_FULL: "Warehouse full in Hilltop: wood, clay." */
 export function storageFullText(event: Schemas['StorageFull'], village: string, t: PushTexts): string {
   return t.realtime.storageFull(village, event.full.map((resource) => t.resources[resourceKeys[resource]]).join(', '));
 }

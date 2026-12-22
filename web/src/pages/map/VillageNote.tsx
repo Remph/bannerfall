@@ -12,7 +12,7 @@ import { useI18n } from '../../i18n';
 import styles from './VillageNote.module.css';
 
 /**
- * The player's own note in the village panel (1.4, 02-game-rules §23): under the name, cut after
+ * The player's own note in the village panel (02-game-rules §23): under the name, cut after
  * two lines; a tap opens the editor. Without a note the panel only has a pencil in its head.
  */
 export function NoteBox({ note, onOpen }: { note: string; onOpen: () => void }) {

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-/** The court of a lord guild (2.1 S2b, 12-solo-and-allies §6). */
+/** The court of a lord guild (12-solo-and-allies §6). */
 class CourtNamesTest {
 
     @Test

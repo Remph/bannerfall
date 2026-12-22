@@ -6,8 +6,8 @@ import de.bannerfall.world.WorldSettings;
 import java.util.List;
 
 /**
- * What a building does at a level, for the Town Hall preview (M24, 02-game-rules §4.4). The numbers
- * come from the same functions the game itself uses, so the preview can't drift from the rules. The
+ * What a building does at a level, for the Town Hall preview (02-game-rules §4.4). The numbers come
+ * from the same functions the game itself uses, so the preview can't drift from the rules. The
  * Harvest and Treasury banner of the village is in the numbers (02-game-rules §21.2), so the
  * preview shows what the village will really make. Pure functions.
  */

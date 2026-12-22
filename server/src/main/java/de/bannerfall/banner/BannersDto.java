@@ -13,7 +13,7 @@ import java.util.Map;
  * @param effects per type the effect of tier I, II and III as a fraction (0.05 = 5 %), the paladin
  *     standards' too
  * @param banners all banners of the player, stash and equipped, oldest first; paladin standards
- *     among them (1.4)
+ *     among them
  * @param villages the player's villages with their hall and slots
  * @param paladinsEnabled whether the world has paladins: only they carry standards (1.4,
  *     02-game-rules §21.18)
@@ -40,7 +40,7 @@ public record BannersDto(
      * @param effectiveTier the tier that banner works at ({@code min(tier, hallLevel)}), 0 =
      *     dormant or no banner
      * @param locked an attack is on its way: equipping, swapping and unequipping are refused
-     * @param standardId the paladin standard equipped here (1.4); null = the slot is empty
+     * @param standardId the paladin standard equipped here; null = the slot is empty
      * @param standardEffectiveTier the tier it works at ({@code min(tier, paladinLevel)}, 0 without
      *     a hall), 0 = asleep or no standard
      * @param standardLocked the standard slot is locked: an attack is on its way to the village, or

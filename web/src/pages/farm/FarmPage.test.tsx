@@ -48,7 +48,7 @@ function open(list: FarmTarget[] = targets, language: 'en' | 'de' = 'en') {
   });
 }
 
-/** The render test of the farm list page (2.1 H1): the list with its bar and rows, the empty list, templates. */
+/** The render test of the farm list page: the list with its bar and rows, the empty list, templates. */
 describe('FarmPage', () => {
   beforeEach(() => {
     localStorage.clear();

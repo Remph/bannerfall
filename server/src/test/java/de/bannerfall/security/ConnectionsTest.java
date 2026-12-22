@@ -35,7 +35,7 @@ import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
 
 /**
- * M14e: the server ends a player's open WebSocket connections when his sessions end (ban, logout,
+ * The server ends a player's open WebSocket connections when his sessions end (ban, logout,
  * password change) and refuses new ones; a frame to a destination clients may not use lands in the
  * suspicion log. Real connections, like {@code WebSocketTest}.
  */
@@ -114,8 +114,8 @@ class ConnectionsTest {
     }
 
     /**
-     * Code review 1.2: the guard used to look at the raw request URI, so {@code /%61pi/me} (which
-     * routing decodes to {@code /api/me}) slipped past the ban and the session check.
+     * The guard used to look at the raw request URI, so {@code /%61pi/me} (which routing decodes to
+     * {@code /api/me}) slipped past the ban and the session check.
      */
     @Test
     void anEncodedPathIsNoWayRoundABanOrAPasswordChange() throws Exception {
@@ -172,7 +172,7 @@ class ConnectionsTest {
      * The count is world-wide, and the connections earlier tests closed on the client side close on
      * the server a little later. So the test first waits until nobody is online any more and then
      * counts from zero: a count taken right away could still include such a connection, which then
-     * goes away in the middle of the test (1.7.1).
+     * goes away in the middle of the test.
      */
     @Test
     void thePublicStatusCountsPlayersWithAnOpenConnectionOnce() throws Exception {

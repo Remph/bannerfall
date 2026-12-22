@@ -80,7 +80,7 @@ function TabContent({ tab }: { tab: (typeof adminTabs)[number] }) {
     case 'players':
       return <PlayersCard />;
     case 'world':
-      // the five sections of the setup wizard with one save bar (1.6); the opening time stays on top
+      // the five sections of the setup wizard with one save bar; the opening time stays on top
       return <WorldTab opening={<OpeningCard />} />;
     case 'events':
       return <FailedEventsCard />;

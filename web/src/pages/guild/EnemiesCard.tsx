@@ -15,7 +15,7 @@ import styles from './Guild.module.css';
 import { guildPath } from './guildPaths';
 
 /**
- * The enemies the leader has marked (1.7, 02-game-rules §16.3), for every member to read. The
+ * The enemies the leader has marked (02-game-rules §16.3), for every member to read. The
  * leader takes a mark away here; marking happens on the enemy's guild, profile or map panel.
  */
 export function EnemiesCard({ isLeader }: { isLeader: boolean }) {

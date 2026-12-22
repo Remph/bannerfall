@@ -19,11 +19,11 @@ interface AddTargetCardProps {
   home: UnitMap;
   /** "48|52" from the map's or a report's "Add to farm list" button, or ''. */
   initialTarget: string;
-  /** The units an attack report sent, or {} (M38). */
+  /** The units an attack report sent, or {}. */
   initialUnits?: UnitMap;
 }
 
-/** Adds a target by its coordinates, with one of the templates or its own units (1.4). */
+/** Adds a target by its coordinates, with one of the templates or its own units. */
 export function AddTargetCard({ villageId, home, initialTarget, initialUnits = {} }: AddTargetCardProps) {
   const { t } = useI18n();
   const add = useAddFarmTarget(villageId);

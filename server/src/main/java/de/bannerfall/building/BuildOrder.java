@@ -13,10 +13,9 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * One upgrade, or since 1.6 one demolition, in a village's build queue (02-game-rules §4.3, §4.5).
- * The orders of a village run one after another: each starts when the one before it ends. Its
- * BUILD_COMPLETE event is due at {@link #getEndAt()}. Change orders only while the village is
- * locked.
+ * One upgrade, or one demolition, in a village's build queue (02-game-rules §4.3, §4.5). The orders
+ * of a village run one after another: each starts when the one before it ends. Its BUILD_COMPLETE
+ * event is due at {@link #getEndAt()}. Change orders only while the village is locked.
  *
  * <p>No {@code @Version}: every change happens under the village lock.
  */
@@ -40,7 +39,7 @@ public class BuildOrder {
     @JdbcTypeCode(SqlTypes.SMALLINT)
     private int targetLevel;
 
-    /** A demolition (1.6, 02-game-rules §4.5): one level less when it completes, nothing paid. */
+    /** A demolition (02-game-rules §4.5): one level less when it completes, nothing paid. */
     private boolean demolish;
 
     /** Kept so the queue can be re-timed after a cancel. */
@@ -58,7 +57,7 @@ public class BuildOrder {
 
     private Instant createdAt;
 
-    /** Placed by the village automation (1.6, 02-game-rules §25), not by a tap. */
+    /** Placed by the village automation (02-game-rules §25), not by a tap. */
     private boolean automated;
 
     protected BuildOrder() {}

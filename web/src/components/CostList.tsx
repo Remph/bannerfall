@@ -22,13 +22,13 @@ interface CostListProps {
   hideZero?: boolean;
   /** Extra class, e.g. for the grid of the screen the list sits in. */
   className?: string;
-  /** Shown after the costs, in the same row (the noble's price factor, 1.6 UI review). */
+  /** Shown after the costs, in the same row (the noble's price factor). */
   extra?: ReactNode;
 }
 
 /**
  * The cost rows (resource icons, population, time; red when the village is short) of the Town Hall,
- * the recruit screen and the market (M5b review, moved here in M13b).
+ * the recruit screen and the market.
  */
 export function CostList(props: CostListProps) {
   const {

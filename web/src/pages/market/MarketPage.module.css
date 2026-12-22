@@ -2,7 +2,7 @@
   display: grid;
   gap: var(--space-3);
   align-content: start;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -76,14 +76,14 @@
   justify-self: stretch;
 }
 
-/* ---------- own villages as the target (1.5.1) ---------- */
+/* ---------- own villages as the target ---------- */
 .pickOwn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* rows split by thin lines, the chosen one on a soft shade, like the village switcher (2.0 UI review) */
+/* rows split by thin lines, the chosen one on a soft shade, like the village switcher */
 .ownList {
   display: grid;
   margin: 0;

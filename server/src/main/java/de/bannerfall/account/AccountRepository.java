@@ -20,7 +20,7 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 
     /**
      * The admins that can still log in, locked: two demotions at the same moment can't both see a
-     * second admin and leave none ({@code LAST_ADMIN}, M14d).
+     * second admin and leave none ({@code LAST_ADMIN}).
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(

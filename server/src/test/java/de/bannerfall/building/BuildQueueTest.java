@@ -32,8 +32,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The build queue over time (M4b): what happens when an order is done, and what a cancel does to
- * the orders behind it. The clock is moved by hand and the event worker is called by hand.
+ * The build queue over time: what happens when an order is done, and what a cancel does to the
+ * orders behind it. The clock is moved by hand and the event worker is called by hand.
  */
 @IntegrationTest
 class BuildQueueTest {

@@ -4,9 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * What the chronicle knows of a moment (2.1 I1): each {@link ChronicleKind} fills the fields its
- * comment names, the rest stay null. Stored as {@code chronicle_event.data}; new fields must be
- * nullable so older rows still read.
+ * What the chronicle knows of a moment: each {@link ChronicleKind} fills the fields its comment
+ * names, the rest stay null. Stored as {@code chronicle_event.data}; new fields must be nullable so
+ * older rows still read.
  *
  * @param village the village it happened at (a conquest, an order, a help request)
  * @param keep the village is a banner keep (a conquest)

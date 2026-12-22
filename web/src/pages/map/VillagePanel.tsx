@@ -50,17 +50,17 @@ const ACTION_ICONS: Record<MapActionKey, IconName> = {
 
 interface VillagePanelProps {
   village: MapVillage;
-  /** The player's own movements to this village (M26), if any and if the markers are shown. */
+  /** The player's own movements to this village, if any and if the markers are shown. */
   movement?: MapMovement;
   kind: VillageKind;
-  /** The village belongs to an enemy of the player's guild, or is marked itself (1.7). */
+  /** The village belongs to an enemy of the player's guild, or is marked itself. */
   enemy?: boolean;
   /** The village of the URL: distances are measured from it, attacks will start there. */
   currentVillage: Village;
   onClose: () => void;
   /** The part of the map the panel covers, whenever it appears or changes its size (not when docked). */
   onCover: (cover: Cover) => void;
-  /** Desktop: a card in the map's side column instead of floating over the map (M11b). */
+  /** Desktop: a card in the map's side column instead of floating over the map. */
   docked?: boolean;
 }
 
@@ -80,15 +80,15 @@ export function VillagePanel({
   docked = false,
 }: VillagePanelProps) {
   const { t, language } = useI18n();
-  // the tutorial's "open a barbarian village" step (1.7) is done by opening one on the map
+  // the tutorial's "open a barbarian village" step is done by opening one on the map
   useTutorialAck('MAP_BARBARIAN', kind === 'barbarian');
   const titleId = useId();
   const ref = useRef<HTMLElement>(null);
   const isCurrent = village.id === currentVillage.id;
-  // the player's own tag (1.7), on his own villages only; /api/me carries it
+  // the player's own tag, on his own villages only; /api/me carries it
   const myVillages = useCurrentAccount().villages;
   const ownTag = kind === 'own' ? tagOfVillage(myVillages, village.id) : null;
-  // the guild leader's "…" (1.7): the village, its owner and the owner's guild
+  // the guild leader's "…": the village, its owner and the owner's guild
   const villageName = village.name ?? (village.keep ? t.map.keep : t.map.barbarianVillage);
   const enemyMenu = useEnemyItems([
     { kind: 'VILLAGE', targetId: village.id, name: villageName, ownerId: village.playerId },
@@ -100,17 +100,17 @@ export function VillagePanel({
       : [{ kind: 'GUILD' as const, targetId: village.guildId, name: bracketTag(village.guildTag) }]),
   ]);
   const actions = mapActions(village, kind, currentVillage.id);
-  // the farm list has its own line in the panel (1.4)
+  // the farm list has its own line in the panel
   const ready = actions.filter(
     (action): action is Required<MapAction> => action.to !== undefined && action.key !== 'farm',
   );
   const later = actions.filter((action) => action.to === undefined);
-  // orders to allies (2.1 S3): any village of a solo world, once the player has an ally
+  // orders to allies: any village of a solo world, once the player has an ally
   const canOrder = useCanOrderAllies();
   const [ordering, setOrdering] = useState(false);
   // own villages never have one (the server sends null)
   const bannerRollBack = bannerRollBackAt(village.nextBannerRollAt, gameTime(serverNow()));
-  // the note sheet (1.4); every opening counts up, so the sheet starts from the saved note
+  // the note sheet; every opening counts up, so the sheet starts from the saved note
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteOpenings, setNoteOpenings] = useState(0);
   const openNote = () => {
@@ -180,7 +180,7 @@ export function VillagePanel({
           <dd>{formatNumber(village.points, language)}</dd>
         </div>
         {/* barbarians included: nobles take them too (02-game-rules §10). Other villages show what the
-            player saw when he last attacked them, or nothing (M21). */}
+            player saw when he last attacked them, or nothing. */}
         <div>
           <dt>{t.map.loyalty}</dt>
           <dd>
@@ -199,7 +199,7 @@ export function VillagePanel({
           </dd>
         </div>
         {bannerRollBack !== undefined && (
-          // the faded banner of the canvas in words (v1.3), like the farm list's tag
+          // the faded banner of the canvas in words, like the farm list's tag
           <div>
             <dt>{t.map.bannerChance}</dt>
             <dd>{t.map.bannerChanceUsed(formatWhen(bannerRollBack, gameTime(serverNow()), language))}</dd>
@@ -214,7 +214,7 @@ export function VillagePanel({
           </dd>
         </div>
         {movement !== undefined && movement.nextArriveAt !== null && (
-          // the markers of the canvas in words (M26): screen readers and phones get them here
+          // the markers of the canvas in words: screen readers and phones get them here
           <div>
             <dt>{t.map.movements.onTheWay}</dt>
             <dd>
@@ -238,7 +238,7 @@ export function VillagePanel({
           </div>
         )}
         {movement !== undefined && movement.nextReturnAt !== null && (
-          // the return badge in words (M36), with when the first troops are back
+          // the return badge in words, with when the first troops are back
           <div>
             <dt>{t.map.movements.comingHome}</dt>
             <dd>
@@ -257,7 +257,7 @@ export function VillagePanel({
           </div>
         )}
       </dl>
-      {/* the farm line and the buttons before the hints (1.4): on a phone they stay in view */}
+      {/* the farm line and the buttons before the hints: on a phone they stay in view */}
       {kind !== 'own' && <FarmLine key={village.id} village={village} currentVillage={currentVillage} />}
       {(ready.length > 0 || canOrder) && (
         <PanelActions
@@ -294,7 +294,7 @@ export function VillagePanel({
 }
 
 /**
- * The panel's links by weight (1.3): one solid lead (attack in red, or open an own village), an
+ * The panel's links by weight: one solid lead (attack in red, or open an own village), an
  * outlined second choice next to it, the rest as a quiet row of icon links.
  */
 function PanelActions({ actions, extra }: { actions: Required<MapAction>[]; extra?: ReactNode }) {
@@ -333,8 +333,8 @@ function PanelActions({ actions, extra }: { actions: Required<MapAction>[]; extr
 }
 
 /**
- * The player can give orders (2.1 S3): a solo world, and at least one lord of his guild; not while the
- * world is paused or has ended (UI review 2.1, finding 04).
+ * The player can give orders: a solo world, and at least one lord of his guild; not while the
+ * world is paused or has ended.
  */
 function useCanOrderAllies(): boolean {
   const solo = useWorld().data?.soloMode === true;

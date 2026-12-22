@@ -1,5 +1,5 @@
 /**
- * The world chat's history in the client (M9b) – pure, so it can be tested without a server.
+ * The world chat's history in the client – pure, so it can be tested without a server.
  * `GET /api/chat/messages` answers the last 100 messages oldest first, `before` pages further back;
  * new messages come one by one over STOMP (`/topic/chat`).
  */
@@ -7,7 +7,7 @@
 /** The fields the helpers need (the generated `ChatMessageDto` has them). */
 export interface ChatLine {
   id: number;
-  /** null: a broadcast by the host (M14d). */
+  /** null: a broadcast by the host. */
   playerId: number | null;
 }
 

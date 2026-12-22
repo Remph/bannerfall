@@ -14,21 +14,21 @@ import java.util.Map;
  * luck. Unit maps hold only the types with a count above 0.
  *
  * @param scenarios ordered from the worst luck to the best
- * @param attackBonus the War banner the battles were fought with, as a fraction (M32c); 0 without
+ * @param attackBonus the War banner the battles were fought with, as a fraction; 0 without
  * @param defenceBonus the Bulwark banner, as a fraction, after the hall's cap; 0 without
- * @param guildDefenceBonus the defence the target's guild banner added (1.7, §16.4), as a fraction;
- *     0 without
- * @param plunderBonus the Plunder banner the loot capacity was counted with, as a fraction (code
- *     review 1.2); 0 without
+ * @param guildDefenceBonus the defence the target's guild banner added (§16.4), as a fraction; 0
+ *     without
+ * @param plunderBonus the Plunder banner the loot capacity was counted with, as a fraction; 0
+ *     without
  * @param oathBonus the Oath banner the loyalty outlook was counted with, as a fraction, after the
  *     hall's cap; 0 without
  * @param attackerStandard the attacking army's paladin standard as it worked (1.4, 02-game-rules
  *     §21.18); null without a standard or without a paladin in the army
  * @param defenderStandard the defenders' standard as it worked; null like {@code attackerStandard}
- * @param nightFactor the night bonus the defence was multiplied with (1.4, 02-game-rules §8.1),
- *     e.g. {@code 2.0}; 1 by day and in a world without it
- * @param morale the attacker's morale the attack was multiplied with (1.6, 02-game-rules §8.2),
- *     e.g. {@code 0.48}; 1 at full strength and in a world without it
+ * @param nightFactor the night bonus the defence was multiplied with (02-game-rules §8.1), e.g.
+ *     {@code 2.0}; 1 by day and in a world without it
+ * @param morale the attacker's morale the attack was multiplied with (02-game-rules §8.2), e.g.
+ *     {@code 0.48}; 1 at full strength and in a world without it
  */
 public record SimulationDto(
         List<Scenario> scenarios,
@@ -73,10 +73,10 @@ public record SimulationDto(
      * @param loyalty null unless the attacker wins with surviving nobles
      * @param lootCapacity what the survivors can carry home, with the Plunder banner (the stock
      *     decides what they take)
-     * @param theft what the banner thieves could do (M32c); null without thieves in the attack or
-     *     with banners switched off
+     * @param theft what the banner thieves could do; null without thieves in the attack or with
+     *     banners switched off
      * @param standardTheft what the defenders' thieves could do with the attacking army's standard
-     *     (1.4, §21.18): the chance that they take it, with {@code sent} and {@code survived} the
+     *     (§21.18): the chance that they take it, with {@code sent} and {@code survived} the
      *     defending thieves; null unless the attacker loses carrying a standard while the world
      *     lets the defenders take standards
      */

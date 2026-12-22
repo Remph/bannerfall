@@ -11,7 +11,7 @@ export const SLIM_OFF = 8;
 export const SLIM_ROOM = 140;
 
 /**
- * Whether the phone's sky is slim (2.0): `was` is the state so far, `scrollY` the scroll position and
+ * Whether the phone's sky is slim: `was` is the state so far, `scrollY` the scroll position and
  * `range` how far the page can scroll in all. The gap between on and off keeps it from flickering.
  */
 export function nextSlim(was: boolean, scrollY: number, range: number): boolean {
@@ -23,7 +23,7 @@ export function nextSlim(was: boolean, scrollY: number, range: number): boolean 
 
 /**
  * The sky header shrinks to one slim band once the player scrolls down, and comes back at the top
- * (2.0, phones; the CSS ignores it on wider screens). `always`: pages that never show the whole sky
+ * (phones; the CSS ignores it on wider screens). `always`: pages that never show the whole sky
  * (the map, which doesn't scroll).
  */
 export function useSlimSky(always: boolean): boolean {

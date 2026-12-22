@@ -1,4 +1,4 @@
-/* A switch (2.0): plain words on a thin line, the open one bold with a mark in the action colour
+/* A switch: plain words on a thin line, the open one bold with a mark in the action colour
    under it. `track` (settings) is the other kind: a track with the chosen segment in dark green. */
 .group {
   position: relative;

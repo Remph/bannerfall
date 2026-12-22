@@ -1,6 +1,6 @@
 import type { RankingKind } from '../../api/queries/ranking';
 
-/** The ranking tabs (1.5) in their order, and their name in the URL. */
+/** The ranking tabs in their order, and their name in the URL. */
 export const RANKING_KINDS: readonly RankingKind[] = ['POINTS', 'ATTACKER', 'DEFENDER', 'PLUNDERER'];
 
 /**
@@ -30,7 +30,7 @@ export function playerPath(playerId: number): string {
   return `/players/${playerId}`;
 }
 
-/** `/statistics`: the world statistics (1.5). */
+/** `/statistics`: the world statistics. */
 export const STATISTICS_PATH = '/statistics';
 
 /** `/players/12` → 12; anything else → undefined. */

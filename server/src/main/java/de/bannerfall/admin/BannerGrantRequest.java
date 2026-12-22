@@ -9,8 +9,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * POST /api/admin/players/{id}/banners (M32): gives a player a new banner in his stash. The
- * optional reason goes into the audit log and the banner log.
+ * POST /api/admin/players/{id}/banners: gives a player a new banner in his stash. The optional
+ * reason goes into the audit log and the banner log.
  */
 public record BannerGrantRequest(
         @NotNull BannerType type,

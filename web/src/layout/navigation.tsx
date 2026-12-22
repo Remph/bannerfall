@@ -33,9 +33,9 @@ import {
 
 /**
  * Which optional sections are in the navigation. The guild: while the host has guilds switched on,
- * and for the members of an existing guild even when it is off, so they keep their way to it
- * (M15a). The Banner Hall: while it can be built, i.e. paladins or banners are on (1.4). Diplomacy:
- * while guilds and lord guilds are on (2.1).
+ * and for the members of an existing guild even when it is off, so they keep their way to it.
+ * The Banner Hall: while it can be built, i.e. paladins or banners are on. Diplomacy:
+ * while guilds and lord guilds are on.
  */
 function useOptionalSections(): OptionalSections {
   const world = useWorld().data;
@@ -48,7 +48,7 @@ function useOptionalSections(): OptionalSections {
 }
 
 /**
- * The sections that are one building (newcomer review 2026-12, finding 06): while the village has not
+ * The sections that are one building: while the village has not
  * built it, its entry is quiet, so day 1 doesn't offer the Market and the Banner Hall as loudly as the
  * pages that work. It stays a link (its page says what the building needs).
  */
@@ -79,7 +79,7 @@ interface SectionLinkProps {
  * A link to a section, or a dimmed "coming soon" entry while its screen doesn't exist yet (or, for
  * a per-village section, while the player has no village).
  * The link of the open page's entry gets aria-current="page" (`useNavEntry`); the CSS highlights
- * that. The bars' links cross-fade the page (View Transitions, 1.3), except to the page already
+ * that. The bars' links cross-fade the page (View Transitions), except to the page already
  * open; the menu sheet's links don't, as the sheet closes.
  */
 function SectionLink({
@@ -166,7 +166,7 @@ function ChatBadge({ className }: { className: string | undefined }) {
   );
 }
 
-/** How much runs, on the Now tile of "More" (2.0); nothing while nothing does. */
+/** How much runs, on the Now tile of "More"; nothing while nothing does. */
 function NowBadge({ className }: { className: string | undefined }) {
   const t = useT();
   const now = useNow().data;
@@ -183,7 +183,7 @@ function NowBadge({ className }: { className: string | undefined }) {
   );
 }
 
-/** Unread private messages on the Messages entry, nothing while there are none (M17). */
+/** Unread private messages on the Messages entry, nothing while there are none. */
 function MessagesBadge({ className }: { className: string | undefined }) {
   const t = useT();
   const unread = useUnreadMessages().data ?? 0;
@@ -299,7 +299,7 @@ interface TabBarProps {
 export function TabBar({ villageId, onMore, inFlow = false }: TabBarProps) {
   const t = useT();
   const entry = useNavEntry();
-  // every page without a tab of its own is behind "More", so that tab is lit there (1.5.1)
+  // every page without a tab of its own is behind "More", so that tab is lit there
   const behindMore = entry !== undefined && !(phoneTabs as readonly NavEntry[]).includes(entry);
   return (
     <nav className={inFlow ? `${styles.tabBar} ${styles.tabBarInFlow}` : styles.tabBar} aria-label={t.nav.label}>
@@ -309,7 +309,7 @@ export function TabBar({ villageId, onMore, inFlow = false }: TabBarProps) {
             <Icon name={sections[key].icon} />
             {key === 'reports' && <UnreadBadge className={styles.tabBadge} />}
           </span>
-          {/* one name per place (1.7 design review): the tab says "Rally Point" like the page it
+          {/* one name per place: the tab says "Rally Point" like the page it
               opens; as "Troops" it read like the place to recruit, which is behind "More" */}
           <span className={styles.tabLabel}>{t.nav[key]}</span>
         </SectionLink>
@@ -335,14 +335,14 @@ interface MoreLinksProps {
   villageId: number | undefined;
   onNavigate: () => void;
   onOpenChat: () => void;
-  /** Phone: the first tile opens the Now sheet, for anyone who doesn't swipe the sky down (2.0). */
+  /** Phone: the first tile opens the Now sheet, for anyone who doesn't swipe the sky down. */
   onOpenNow?: () => void;
 }
 
 /**
  * Phone: the sections that don't fit into the tab bar (inside the More sheet), and the chat, in
- * the desktop's two groups: the village's pages, then the player's (1.4), which opens with the
- * player's own profile (1.5.1; on desktop it is in the gear menu). Unread counts sit on the icon,
+ * the desktop's two groups: the village's pages, then the player's, which opens with the
+ * player's own profile (on desktop it is in the gear menu). Unread counts sit on the icon,
  * like in the tab bar, so a long label never wraps under them.
  */
 export function MoreLinks({ villageId, onNavigate, onOpenChat, onOpenNow }: MoreLinksProps) {

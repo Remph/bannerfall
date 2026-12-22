@@ -28,7 +28,7 @@ import { TradeDetails } from './TradeDetails';
 
 /**
  * /reports/:reportId?filter=&page= – one report (05-frontend §3), a child of the list's route: on
- * desktop it is shown next to the list (1.3). Opening it marks it read.
+ * desktop it is shown next to the list. Opening it marks it read.
  */
 export function ReportPage() {
   const reportId = parseReportId(useParams().reportId);
@@ -100,7 +100,7 @@ function ReportContent({ report, back, onDeleted }: ReportContentProps) {
   const villageId = useCurrentVillageId();
   const navigate = useNavigate();
   const [deleteError, setDeleteError] = useState<Error | null>(null);
-  // who the report was sent to last on this page (M40)
+  // who the report was sent to last on this page
   const [sentTo, setSentTo] = useState<string[] | null>(null);
   const { kind, payload } = report;
   // `payload.type` tells TypeScript which of the payloads it is (a discriminated union)
@@ -113,11 +113,11 @@ function ReportContent({ report, back, onDeleted }: ReportContentProps) {
           ? { from: payload.from, to: payload.village, outcome: null }
           : { from: payload.from, to: payload.to, outcome: null };
   const { sharedBy } = report;
-  // a copy someone sent (M40) reads as its first owner saw it ("you" is that player)
+  // a copy someone sent reads as its first owner saw it ("you" is that player)
   const title = reportTitle(t, kind, summary, viewerOf(sharedBy, me.playerId));
   const farmVillage =
     payload?.type === 'BATTLE' ? farmCandidate(kind, payload.attacker, payload.defender, me.playerId) : null;
-  // the reader's villages that lost units (1.6.3); a copy someone sent is not the reader's battle
+  // the reader's villages that lost units; a copy someone sent is not the reader's battle
   const lossesOf =
     payload?.type === 'BATTLE' && sharedBy === null
       ? ownLosses(
@@ -183,7 +183,7 @@ function ReportContent({ report, back, onDeleted }: ReportContentProps) {
             <AddToFarmLink
               village={farmVillage}
               villageId={farmListOf}
-              // the reader's own attack: what it sent is a good first template (not a copy's, M40)
+              // the reader's own attack: what it sent is a good first template (not a copy's)
               sent={kind === 'ATTACK' && sharedBy === null ? payload.attackerUnits : undefined}
             />
           )}
@@ -198,7 +198,7 @@ function ReportContent({ report, back, onDeleted }: ReportContentProps) {
           ))}
           <BattleDetails kind={kind} battle={payload} villageId={villageId} />
           {villageId !== undefined && (
-            // the numbers of this battle in the attack simulator (M23)
+            // the numbers of this battle in the attack simulator
             <Link className={styles.reportAction} to={simulatorPath(villageId, report.id)}>
               {t.simulator.simulateReport}
               <Icon name="chevronRight" className={styles.reportArrow} />

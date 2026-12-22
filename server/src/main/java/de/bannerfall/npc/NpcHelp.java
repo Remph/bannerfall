@@ -54,10 +54,10 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Help requests from allied lords (2.1 S4, 12-solo-and-allies §9, 02-game-rules §31). In the lord's
- * round, after its village turns ("the help step", solo worlds only): its open request is looked at
- * (ended at the deadline, called off when the attack turned back), its thanks for an answer in time
- * go out, and it may ask: for defenders when an attack it can't hold is on the way to one of its
+ * Help requests from allied lords (12-solo-and-allies §9, 02-game-rules §31). In the lord's round,
+ * after its village turns ("the help step", solo worlds only): its open request is looked at (ended
+ * at the deadline, called off when the attack turned back), its thanks for an answer in time go
+ * out, and it may ask: for defenders when an attack it can't hold is on the way to one of its
  * villages, or for resources when a shortage has held its next noble or wall for 12 hours. Each
  * part runs in a transaction of its own and never throws out of {@link #run}.
  *
@@ -78,8 +78,8 @@ class NpcHelp {
     private final TransactionTemplate tx;
 
     /**
-     * A savepoint inside the battle's transaction for the report listener (2.1 feature review,
-     * finding 11): a bug here rolls back only its own writes, never the battle.
+     * A savepoint inside the battle's transaction for the report listener: a bug here rolls back
+     * only its own writes, never the battle.
      */
     private final Savepoint savepoint;
 
@@ -390,8 +390,8 @@ class NpcHelp {
      * A battle at a lord's village: the human it asked answered in time when a support he sent
      * after the request arrived and his support fought there (the supporters' copy of the report)
      * or stood there as the attack came (a battle of scouts only sends no copy), if the battle came
-     * by the deadline. Only the battle of the attack the lord asked about counts (2.1 feature
-     * review, finding 09): a scouting or another attacker landing first leaves the request open.
+     * by the deadline. Only the battle of the attack the lord asked about counts: a scouting or
+     * another attacker landing first leaves the request open.
      */
     private void defended(BattleReport battle, ReportsCreated created) {
         Long lord = battle.defender().playerId();
@@ -772,9 +772,9 @@ class NpcHelp {
     }
 
     /**
-     * Whether nothing the human sends could have landed in time (review 2026-11-19): spearmen from
-     * his village nearest the lord's, leaving when the lord asked, arrive after the attack. Saying
-     * no to such a request, or leaving it, costs him no trust.
+     * Whether nothing the human sends could have landed in time: spearmen from his village nearest
+     * the lord's, leaving when the lord asked, arrive after the attack. Saying no to such a
+     * request, or leaving it, costs him no trust.
      */
     boolean outOfReach(Request request) {
         if (request.kind() != NpcHelpKind.SUPPORT) {

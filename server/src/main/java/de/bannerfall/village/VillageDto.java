@@ -21,7 +21,7 @@ import java.util.Map;
  * @param buildings every building with its (current) level
  * @param buildQueue the queued upgrades in running order, the first one is running
  * @param unitsHome the village's own units at home; missing types mean 0
- * @param incomingAttacks attacks on the way to this village (M7)
+ * @param incomingAttacks attacks on the way to this village
  * @param banner the banner flying here, with the tier it works at; null = none (M32, only the owner
  *     sees it)
  */

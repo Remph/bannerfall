@@ -27,16 +27,16 @@ final class NpcTurn {
      * @param lordPoints the lord's player points
      * @param braked the rubber band's brake (09 §8) from the last finish step
      * @param farmBudgetSpent the lord's loot of the last 24 real hours, or of the last 2 hours (the
-     *     pace, balancing round 2), together with the loot on the way has reached its farm budget
-     *     (09 §6.2, v1.3): no farms or raids this round
+     *     pace), together with the loot on the way has reached its farm budget (09 §6.2): no farms
+     *     or raids this round
      * @param guildMates the lords of the lord's guild, itself left out (09 §13); empty without a
      *     guild or while lord guilds are off
      * @param mateTrainTargets the villages the guild mates' nobles are on the way to: no conquest
      *     target for the lord, so two mates don't send trains at the same village (09 §13.2)
      * @param falling the players whose points fell at least 3 % since their last daily snapshot (09
      *     §16.4); only loaded for a lord with {@code prefers-falling}, else empty
-     * @param orders what the lord's current order from a human means for its turns (2.1 S3): the
-     *     village it holds off, its ordered support, the units a planned march waits for
+     * @param orders what the lord's current order from a human means for its turns: the village it
+     *     holds off, its ordered support, the units a planned march waits for
      */
     record View(
             long lordId,
@@ -104,7 +104,7 @@ final class NpcTurn {
     boolean threatened;
 
     /**
-     * Set by the retaliation (v1.3): this village waits for its attack units to come home for a
+     * Set by the retaliation: this village waits for its attack units to come home for a
      * retaliation it can win with its whole army, so it doesn't farm with them meanwhile.
      */
     boolean gathering;
@@ -155,7 +155,7 @@ final class NpcTurn {
         return grudge != null && grudge.until().isAfter(now);
     }
 
-    /** The lord holds off this village on a human's order (2.1 S3): no farm, attack or scouting. */
+    /** The lord holds off this village on a human's order: no farm, attack or scouting. */
     boolean held(MapVillage target) {
         return view.orders().held().contains(target.id());
     }

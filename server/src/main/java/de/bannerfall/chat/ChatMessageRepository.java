@@ -20,7 +20,7 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> 
             """)
     List<ChatMessageDto> findNewestBefore(long before, Pageable pageable);
 
-    /** The same for the chat of one guild (M15b). */
+    /** The same for the chat of one guild. */
     @Query(
             """
             select new de.bannerfall.chat.ChatMessageDto(m.id, p.id, p.name, m.text, m.createdAt)

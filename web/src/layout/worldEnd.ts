@@ -2,8 +2,8 @@ import { createContext, useContext } from 'react';
 import { matchPath } from 'react-router';
 
 /**
- * The end of the world on screen (v1.3, 02-game-rules §22): `ended` once it is over, `frozen` where
- * the game's actions are off then. A solo world the host paused (2.1) is frozen the same way until he
+ * The end of the world on screen (02-game-rules §22): `ended` once it is over, `frozen` where
+ * the game's actions are off then. A solo world the host paused is frozen the same way until he
  * presses play, without having ended (`paused`). Outside the game frame (login, tests) all are false.
  */
 export interface WorldEnd {
@@ -16,7 +16,7 @@ export interface WorldEnd {
 
 export const WorldEndContext = createContext<WorldEnd>({ ended: false, frozen: false });
 
-/** Whether the host paused this solo world (2.1): it stands still until he presses play. */
+/** Whether the host paused this solo world: it stands still until he presses play. */
 export function useWorldPaused(): boolean {
   return useContext(WorldEndContext).paused === true;
 }

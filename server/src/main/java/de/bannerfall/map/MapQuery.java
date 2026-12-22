@@ -60,9 +60,9 @@ class MapQuery {
      * The villages on the fields {@code x … x+w−1} × {@code y … y+h−1}, ordered by row. The part of
      * the rectangle beyond the map edge simply has no villages. The loyalty of the asking player's
      * own villages is regenerated up to now on the fly (nothing is written: the map locks no
-     * village); for all others it is the last value he saw, if any (02-game-rules §10, M21). His
-     * own notes come along (1.4, §23). The used banner rolls come from one more query for the whole
-     * rectangle (v1.3).
+     * village); for all others it is the last value he saw, if any (02-game-rules §10). His own
+     * notes come along (§23). The used banner rolls come from one more query for the whole
+     * rectangle.
      */
     List<MapVillageDto> villagesIn(long me, int x, int y, int w, int h) {
         WorldSettings world = worldService.settings();

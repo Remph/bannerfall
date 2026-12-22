@@ -16,7 +16,7 @@ class PopulationTest {
 
     private final GameData data = TestGameData.load();
 
-    /** The whole table of 02-game-rules §3 (1.2.3). */
+    /** The whole table of 02-game-rules §3. */
     @ParameterizedTest(name = "farm {0} → {1}")
     @CsvSource({
         "1, 240",

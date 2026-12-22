@@ -44,13 +44,13 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Orders to allied lords in the lord's round (2.1 S3, 12-solo-and-allies §8): the orders step runs
- * before the village turns, so an order is carried out in the round that answers it. The lord
- * weighs an order with its own rules ({@link NpcOrderRules}): "No" below a trust of 20 or against
- * its own guild, an attack only when its estimate is a clear win (09 §6.1) with up to its
- * personality's share of attack units and within the caps (09 §7), a support with up to its support
- * share doubled, resources only above its own next goal. Every answer is a letter. Its villages are
- * tried nearest to the target first, each in a transaction of its own that locks only that village.
+ * Orders to allied lords in the lord's round (12-solo-and-allies §8): the orders step runs before
+ * the village turns, so an order is carried out in the round that answers it. The lord weighs an
+ * order with its own rules ({@link NpcOrderRules}): "No" below a trust of 20 or against its own
+ * guild, an attack only when its estimate is a clear win (09 §6.1) with up to its personality's
+ * share of attack units and within the caps (09 §7), a support with up to its support share
+ * doubled, resources only above its own next goal. Every answer is a letter. Its villages are tried
+ * nearest to the target first, each in a transaction of its own that locks only that village.
  */
 @Component
 class NpcOrders {

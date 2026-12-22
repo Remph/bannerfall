@@ -20,7 +20,7 @@ import { newestId, serverSeenId, unreadCount, withSeenMarker } from '../game/cha
  * badge re-renders when the chat is read. The guild's key holds the guild id: message ids are global,
  * so the seen id of an old guild would make the history of the next one look unread.
  *
- * Since 1.7 the server keeps the truth (`/api/chat/seen`), so a chat read on one device counts as read
+ * The server keeps the truth (`/api/chat/seen`), so a chat read on one device counts as read
  * on the others: what is stored here is the fast copy (no flicker on a reload), moved forward by what
  * the player reads here (and sent to the server) and by what the server tells (not sent back).
  */
@@ -141,7 +141,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 /**
- * The server's read markers (1.7). Answered markers are put on the device before the query counts as
+ * The server's read markers. Answered markers are put on the device before the query counts as
  * loaded, so the badges never see "loaded, but the device doesn't know yet".
  */
 export function useChatSeenMarkers() {

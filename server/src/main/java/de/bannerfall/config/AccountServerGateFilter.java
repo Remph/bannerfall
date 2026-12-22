@@ -13,9 +13,9 @@ import java.io.IOException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * In front of Spring's {@code /oauth2/authorization/accounts} (1.5): while the mode is {@code OFF}
- * or the account server can't be reached, the browser goes back to the login page with the problem
- * {@code UNAVAILABLE} instead of to Spring's error page.
+ * In front of Spring's {@code /oauth2/authorization/accounts}: while the mode is {@code OFF} or the
+ * account server can't be reached, the browser goes back to the login page with the problem {@code
+ * UNAVAILABLE} instead of to Spring's error page.
  */
 class AccountServerGateFilter extends OncePerRequestFilter {
 

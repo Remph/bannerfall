@@ -15,7 +15,7 @@ import styles from './WorldEndScreen.module.css';
 import { endScreenDue, loadWorldEndSeen, saveWorldEndSeen } from './worldEndSeen';
 
 /**
- * The first time the game opens after the world ended (v1.3), a moment for it: who won and how, the
+ * The first time the game opens after the world ended, a moment for it: who won and how, the
  * player's place and a few of his numbers, the way to the result. Once per end and browser
  * (worldEndSeen); the strip under the top bar stays.
  */
@@ -100,7 +100,7 @@ function EndScreen({ result, onClose: close }: { result: WorldResult; onClose: (
   );
 }
 
-/** The small replay on the end screen (2.1 I1): the whole world, from the first day to the end. */
+/** The small replay on the end screen: the whole world, from the first day to the end. */
 function EndReplay({ chronicle }: { chronicle: NonNullable<ReturnType<typeof useChronicle>['data']> }) {
   const { t } = useI18n();
   const [frame, setFrame] = useState(() => Math.max(0, chronicle.map.frames.length - 1));

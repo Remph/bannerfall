@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * The chats (04-api <i>Chat</i>, <i>WebSocket</i>): history over REST, sending over STOMP ({@code
  * /app/chat.send}), new messages arrive on {@code /topic/chat} (everyone, the sender too). The
- * guild chat (M15b) sends to {@code /app/guild-chat.send} and arrives on {@code
- * /user/queue/guild-chat}, so only the members hear it.
+ * guild chat sends to {@code /app/guild-chat.send} and arrives on {@code /user/queue/guild-chat},
+ * so only the members hear it.
  */
 @RestController
 class ChatController {
@@ -46,9 +46,7 @@ class ChatController {
         this.playerService = playerService;
     }
 
-    /**
-     * The host's popups of the last ten minutes, oldest first (1.7); the live ones come on STOMP.
-     */
+    /** The host's popups of the last ten minutes, oldest first; the live ones come on STOMP. */
     @GetMapping("/api/broadcasts")
     List<BroadcastDto> broadcasts() {
         return broadcastService.recent();
@@ -60,7 +58,7 @@ class ChatController {
         return chatService.history(before);
     }
 
-    /** The last 100 messages of the player's own guild (M15b), like {@link #history}. */
+    /** The last 100 messages of the player's own guild, like {@link #history}. */
     @GetMapping("/api/guilds/mine/chat")
     List<ChatMessageDto> guildHistory(
             @RequestParam(required = false) @Min(1) Long before,
@@ -68,15 +66,14 @@ class ChatController {
         return chatService.guildHistory(playerService.idOf(me.accountId()), before);
     }
 
-    /** The player's seen markers, one per channel he has read (1.7). */
+    /** The player's seen markers, one per channel he has read. */
     @GetMapping("/api/chat/seen")
     List<ChatSeenDto> seen(@AuthenticationPrincipal AccountPrincipal me) {
         return chatSeenService.markers(playerService.idOf(me.accountId()));
     }
 
     /**
-     * He has read a channel up to a message; moves forward only, answers the marker as it stands
-     * (1.7).
+     * He has read a channel up to a message; moves forward only, answers the marker as it stands.
      */
     @PutMapping("/api/chat/seen")
     ChatSeenDto markSeen(
@@ -86,7 +83,7 @@ class ChatController {
                 playerService.idOf(me.accountId()), request.guildId(), request.id());
     }
 
-    /** The leader hides a message of his guild's chat (M15b). */
+    /** The leader hides a message of his guild's chat. */
     @DeleteMapping("/api/guilds/mine/chat/{messageId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void hideGuildMessage(

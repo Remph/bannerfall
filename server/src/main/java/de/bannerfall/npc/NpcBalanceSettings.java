@@ -26,7 +26,7 @@ public record NpcBalanceSettings(Balance balance) {
      * @param thinkJitter a round's interval varies by ±this share
      * @param ledgerDecay the spending ledger is multiplied by this each round
      * @param nobleArmyShare a village saves for nobles only with clearing units of at least this
-     *     share of its farm's capacity (09 §6.6, 2.1)
+     *     share of its farm's capacity (09 §6.6)
      * @param guildRadius in fields: lords this close form guilds (09 §13.1)
      * @param learning the numbers of learning lords (09 §15)
      * @param difficulties EASY, NORMAL and HARD (CUSTOM lives in {@code world_settings.npc_custom})
@@ -168,11 +168,11 @@ public record NpcBalanceSettings(Balance balance) {
      * One difficulty (09 §8): also the shape of the CUSTOM values the admin edits. Times are in the
      * {@code quiet-zone}.
      *
-     * @param farmLootShare the farm budget (09 §6.2, v1.3): a lord farms only while its loot of the
-     *     last 24 real hours is below this share of its own daily production; 0 = no budget (also
-     *     what CUSTOM values stored before v1.3 read as)
+     * @param farmLootShare the farm budget (09 §6.2): a lord farms only while its loot of the last
+     *     24 real hours is below this share of its own daily production; 0 = no budget (also what
+     *     CUSTOM values stored before v1.3 read as)
      * @param farmRest the lords send no farms or raids during the build quiet hours either, like a
-     *     player who sleeps (09 §6.2, v1.3)
+     *     player who sleeps (09 §6.2)
      */
     public record Difficulty(
             double productionFactor,

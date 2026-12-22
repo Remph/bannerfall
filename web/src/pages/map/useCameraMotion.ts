@@ -12,7 +12,7 @@ interface Glide {
 }
 
 /**
- * Moves the map's camera frame by frame (UI review 1.3, game/mapMotion.ts): `glideTo` for "go to"
+ * Moves the map's camera frame by frame (game/mapMotion.ts): `glideTo` for "go to"
  * and centring, `zoomTo` for the + and − buttons, `drift` after a quick drag. Any direct move
  * (drag, wheel, pinch, keys) calls `stop` first. With reduced motion the camera jumps, as before.
  */

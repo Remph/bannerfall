@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The human's side of help requests (2.1 S4, 12-solo-and-allies §9) for the API: his open requests
- * and "Not this time". Answering them is an ordinary support or shipment, seen in the reports.
+ * The human's side of help requests (12-solo-and-allies §9) for the API: his open requests and "Not
+ * this time". Answering them is an ordinary support or shipment, seen in the reports.
  */
 @Component
 public class NpcHelpRequests {
@@ -50,7 +50,7 @@ public class NpcHelpRequests {
         return NpcHelpRules.fill(home, NpcHelp.DEFENDERS, wanted, seconds, secondsLeft);
     }
 
-    /** Whether nothing the player sends could land in time: no trust lost by a no (review). */
+    /** Whether nothing the player sends could land in time: no trust lost by a no. */
     public boolean outOfReach(NpcHelpStore.Request request) {
         return help.outOfReach(request);
     }

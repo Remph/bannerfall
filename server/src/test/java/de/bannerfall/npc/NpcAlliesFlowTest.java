@@ -58,10 +58,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * NPC lords as allies in a solo world (2.1 S2b, 12-solo-and-allies §4 to §7) end to end: trust from
- * real battles and reports, the invitation, the lord's answer by letter in its round, leaving on
- * low trust and at once on an attack, the court and its notice, the diplomacy page. The scene lies
- * far off the map (x ≥ 2000) like {@link NpcWarfareFlowTest}'s and is removed afterwards.
+ * NPC lords as allies in a solo world (12-solo-and-allies §4 to §7) end to end: trust from real
+ * battles and reports, the invitation, the lord's answer by letter in its round, leaving on low
+ * trust and at once on an attack, the court and its notice, the diplomacy page. The scene lies far
+ * off the map (x ≥ 2000) like {@link NpcWarfareFlowTest}'s and is removed afterwards.
  */
 @IntegrationTest
 class NpcAlliesFlowTest {
@@ -178,7 +178,7 @@ class NpcAlliesFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lords[0].playerId").value(lord))
                 .andExpect(jsonPath("$.lords[0].invitationId").isNumber())
-                // not met yet: the bar would give the personality away (security review 2.1)
+                // not met yet: the bar would give the personality away
                 .andExpect(jsonPath("$.lords[0].bar").value(nullValue()));
         assertThat(guildIdOf(lord)).isNull(); // it answers in its round, not at once
 
@@ -259,7 +259,7 @@ class NpcAlliesFlowTest {
                 .andExpect(jsonPath("$.lords[0].bar").value(70))
                 .andExpect(jsonPath("$.lords[0].variant.since").isString());
         // a multiplayer world with lord guilds shows no bar at all, met or not: nobody can invite
-        // there (feature review finding 03)
+        // there
         jdbc.sql("update world_settings set solo_mode = false").update();
         worldService.reload();
         TestPlayer stranger = human(7, 0);
@@ -341,7 +341,7 @@ class NpcAlliesFlowTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("WORLD_NOT_SOLO"));
         // the page itself is there in any world with lord guilds, with the lords but no trust
-        // and no bar: nobody can win a lord there (review finding 03)
+        // and no bar: nobody can win a lord there
         meet(human.playerId, lord);
         setTrust(lord, human.playerId, 40);
         human.browser
@@ -383,7 +383,7 @@ class NpcAlliesFlowTest {
         ally(lords.get(0), human);
         ally(lords.get(1), human);
 
-        // review finding 07: no "hand the lead over" to a lord that can't take it
+        // no "hand the lead over" to a lord that can't take it
         human.browser.post("/api/guilds/mine/leave", "").andExpect(status().isOk());
 
         assertThat(guildIdOf(human.playerId)).isNull();
@@ -455,7 +455,7 @@ class NpcAlliesFlowTest {
         long otherGuild = guildOf(other);
         setTrust(lord, other.playerId, 100);
 
-        // review finding 08: it would never answer
+        // it used to never answer
         other.browser
                 .post("/api/diplomacy/lords/" + lord + "/invite", "")
                 .andExpect(status().isConflict())
@@ -489,7 +489,7 @@ class NpcAlliesFlowTest {
         round(lord);
 
         assertThat(guildIdOf(lord)).isNull();
-        // at 5 it warned him first (S4)
+        // at 5 it warned him first
         assertThat(letters(human, lord)).containsExactly("WARNING", "LEFT_TRUST");
     }
 
@@ -503,7 +503,7 @@ class NpcAlliesFlowTest {
         setTrust(lord, leader.playerId, 60);
         joinGuild(friend, guild);
 
-        // review finding 02: trust 0 towards a stranger is no reason for a warning
+        // trust 0 towards a stranger is no reason for a warning
         round(lord);
         assertThat(letters(friend, lord)).isEmpty();
 
@@ -541,7 +541,7 @@ class NpcAlliesFlowTest {
         round(lord);
         assertThat(letters(friend, lord)).isEmpty();
 
-        // 2.1.1 (parked from the 2.1 feature review): the lead passes to him, so the ally's stay
+        // the lead passes to him, so the ally's stay
         // hangs on its trust in him now and its warning is ready for him
         leader.browser
                 .post("/api/guilds/mine/leader", "{\"playerId\":" + friend.playerId + "}")
@@ -809,7 +809,7 @@ class NpcAlliesFlowTest {
         }
         check();
 
-        // the taunt: in the lord's own voice only to a human who has met it (review finding 03)
+        // the taunt: in the lord's own voice only to a human who has met it
         assertThat(tauntVoice(human)).isEqualTo("STEADY");
         assertThat(tauntVoice(met)).isEqualTo("BOLD");
 

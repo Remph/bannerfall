@@ -8,12 +8,12 @@ import type { Coords } from './coords';
  */
 
 export const TILE_DEFAULT = 48;
-/** Far out enough to see a whole 100 × 100 map on a phone (05-frontend §6, asked for in the M6 review). */
+/** Far out enough to see a whole 100 × 100 map on a phone (05-frontend §6). */
 export const TILE_MIN = 8;
 /** Below this field size villages are drawn as simple squares instead of houses. */
 export const HOUSES_MIN_TILE = 20;
 export const TILE_MAX = 64;
-/** A link to a village opens the map at least this close (1.6.2): its house and name are easy to see. */
+/** A link to a village opens the map at least this close: its house and name are easy to see. */
 export const TILE_FOCUS = 56;
 /** One press of + / − changes the size of a field by this factor. */
 export const ZOOM_STEP = 1.25;
@@ -26,9 +26,9 @@ export const KEY_PAN_FIELDS = 2;
 
 /**
  * Village sizes on the map by points: below 280 small, below 1,600 medium, else large. A new
- * village has 39 points, a fully built one about 29,100 (02-game-rules §4.2). Until 1.2.2 the
- * limits were 300 and 2,000 on the old points growth of 1.2; the new ones are the same build
- * steps on the growth of 1.15, so a village changes size at the same point as before.
+ * village has 39 points, a fully built one about 29,100 (02-game-rules §4.2). The limits are
+ * the build steps that give 300 and 2,000 points on a points growth of 1.2, so a village changes
+ * size where it always did.
  */
 const MEDIUM_VILLAGE_POINTS = 280;
 const LARGE_VILLAGE_POINTS = 1600;
@@ -64,7 +64,7 @@ export interface Chunk {
   cy: number;
 }
 
-/** `mate` (1.6.3): a village of another player in the viewer's own guild. */
+/** `mate`: a village of another player in the viewer's own guild. */
 export type VillageKind = 'own' | 'mate' | 'player' | 'npc' | 'barbarian';
 
 export function clampTile(tile: number): number {
@@ -266,7 +266,7 @@ export function villageKind(
 }
 
 /**
- * The villages that get a short label at medium zoom (v1.3): the player's own villages (their name)
+ * The villages that get a short label at medium zoom: the player's own villages (their name)
  * and foreign ones (their owner's name). A foreign player gets one label per 5 × 5 block, under his
  * biggest village there, so a cluster of one player's villages isn't labelled over and over.
  * Barbarians and the villages in `skip` (the picked ones, which get their full name) get none.
@@ -337,7 +337,7 @@ export function villageNear<T extends Coords>(
 }
 
 /*
- * The overview map (M11b, 05-frontend §6): a broad area around the current village, one small
+ * The overview map (05-frontend §6): a broad area around the current village, one small
  * square per village. It uses the same Camera as the detailed map – its `tile` is the scale, the
  * pixels of one field – so toMap / toScreen / visibleFields work for it too.
  */
@@ -489,7 +489,7 @@ export function clipSegment(
  * with a dash) began `offset` px before it, as `clipSegment` skipped them: each dash's start and end
  * along the line, cut to 0..`length`. With `on` 0 every dash is a dot (start = end). The map works
  * the dashes out itself instead of using setLineDash, so no sliver of a dash a fraction of a pixel
- * long reaches the GPU (1.4.1).
+ * long reaches the GPU.
  */
 export function dashRuns(length: number, offset: number, on: number, off: number): [number, number][] {
   const period = on + off;

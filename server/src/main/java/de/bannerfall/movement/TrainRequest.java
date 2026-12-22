@@ -8,13 +8,12 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * POST /api/villages/{id}/commands/train and .../train/preview (M37, 02-game-rules §6.1): several
+ * POST /api/villages/{id}/commands/train and .../train/preview (02-game-rules §6.1): several
  * attacks from one village at one target, sent together, e.g. {@code {"target": {"x": 48, "y": 52},
  * "attacks": [{"units": {"AXEMAN": 300, "RAM": 20}}, {"units": {"AXEMAN": 50, "NOBLE": 1}}]}}. They
  * arrive in this order.
  *
- * @param notifyReturn tell the owner once when all attacks of the train are home (1.6); null means
- *     false
+ * @param notifyReturn tell the owner once when all attacks of the train are home; null means false
  */
 public record TrainRequest(
         @NotNull Coordinates target,

@@ -1,5 +1,5 @@
 /*
- * The map's landscape (v1.3): forests, hills and rivers made from the coordinates alone, so every
+ * The map's landscape: forests, hills and rivers made from the coordinates alone, so every
  * player sees the same land and nothing is stored or sent. Pure decoration with no effect on the
  * game; mapDraw.ts draws it under the villages.
  */

@@ -1,6 +1,6 @@
 package de.bannerfall.chronicle;
 
-/** What a moment of the chronicle is (2.1 I1, 02-game-rules §32). */
+/** What a moment of the chronicle is (02-game-rules §32). */
 public enum ChronicleKind {
     /**
      * A village changed hands ({@code village}, {@code from} or null for barbarians, {@code to}).

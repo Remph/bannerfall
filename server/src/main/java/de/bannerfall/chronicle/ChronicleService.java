@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reads the chronicle of an ended world (2.1 I1, 02-game-rules §32): the turning points ({@link
+ * Reads the chronicle of an ended world (02-game-rules §32): the turning points ({@link
  * ChronicleRules}) and the replay map from the daily frames, with the end as the last frame.
  */
 @Service

@@ -14,8 +14,8 @@ import { VillageError } from '../village/VillageError';
 import styles from './Warehouse.module.css';
 
 /**
- * /v/:villageId/warehouse – what the warehouse holds and when each resource will be full (M22). Reached from the village overview and from wood, clay and iron in the resource bar
- * (M35); it has no tab of its own.
+ * /v/:villageId/warehouse – what the warehouse holds and when each resource will be full. Reached from the village overview and from wood, clay and iron in the resource bar;
+ * it has no tab of its own.
  */
 export function WarehousePage() {
   const villageId = parseVillageId(useParams().villageId);

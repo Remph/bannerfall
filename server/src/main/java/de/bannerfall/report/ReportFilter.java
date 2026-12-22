@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * The filter chips above the report list (1.3, 05-frontend <i>Reports</i>): each groups the kinds a
+ * The filter chips above the report list (05-frontend <i>Reports</i>): each groups the kinds a
  * player looks for together, and every kind belongs to exactly one filter.
  */
 public enum ReportFilter {

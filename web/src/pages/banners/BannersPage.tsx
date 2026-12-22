@@ -45,8 +45,8 @@ import styles from './Banners.module.css';
 import { bannersPath } from './bannerPaths';
 
 /**
- * /v/:villageId/banners – the Banner Hall (M32a, 02-game-rules §21): the banner that flies in this
- * village, its paladin standard (1.4, §21.18), the stash of the player and his other villages. Reached from the village overview only;
+ * /v/:villageId/banners – the Banner Hall (02-game-rules §21): the banner that flies in this
+ * village, its paladin standard (§21.18), the stash of the player and his other villages. Reached from the village overview only;
  * it has no tab of its own.
  */
 export function BannersPage() {
@@ -99,12 +99,12 @@ function BannersView({ village, data, here }: { village: Village; data: Banners;
   const standard = data.banners.find((banner) => banner.id === here.standardId) ?? null;
   const busy = equip.isPending || unequip.isPending || unequipStandard.isPending;
   const error = equip.error ?? unequip.error ?? unequipStandard.error;
-  // 1.4: the paladin trains in the hall too, in worlds that have him
+  // the paladin trains in the hall too, in worlds that have him
   const paladins = (useWorld().data?.paladinMaxSlots ?? 0) > 0;
   // the standard's card shows in worlds with paladins, and wherever a standard is to be had
   const showStandards = data.paladinsEnabled || standard !== null || standardStash.length > 0;
-  // one attack locking both slots is said once above the cards, and the cards say nothing more (1.7 design
-  // review: two red boxes in a row said the same; 2.0 UI review: a "Locked" chip on each card said it twice more)
+  // one attack locking both slots is said once above the cards, and the cards say nothing more (two
+  // red boxes in a row said the same, and a "Locked" chip on each card said it twice more)
   const bothLocked = here.locked && here.standardLocked && showStandards;
 
   const stashRows = (banners: OwnBanner[]) => (
@@ -310,7 +310,7 @@ function Slot({
   );
 }
 
-/** The paladin standard of this village (1.4, §21.18): what it does at the paladin's level, or the empty slot. */
+/** The paladin standard of this village (§21.18): what it does at the paladin's level, or the empty slot. */
 function StandardSlot({
   data,
   here,
@@ -432,9 +432,9 @@ function StashRow({ banner, count, data, here, swapping, pending, disabled, onEq
 const FUSE_MS = 2900;
 
 /**
- * Fusing (M32c, 02-game-rules §21.4.2): choose three stash banners of one tier, pick the type the
- * new one takes, confirm. Paladin standards fuse only with standards (1.4, §21.18). The banners are buttons that toggle (`aria-pressed`), grouped by tier.
- * Once fused, the three fly together into the new one over the card (1.3, not with reduced motion).
+ * Fusing (02-game-rules §21.4.2): choose three stash banners of one tier, pick the type the
+ * new one takes, confirm. Paladin standards fuse only with standards (§21.18). The banners are buttons that toggle (`aria-pressed`), grouped by tier.
+ * Once fused, the three fly together into the new one over the card (not with reduced motion).
  */
 function FuseCard({ stash }: { stash: OwnBanner[] }) {
   const { t } = useI18n();
@@ -444,7 +444,7 @@ function FuseCard({ stash }: { stash: OwnBanner[] }) {
   const [type, setType] = useState<BannerType | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [done, setDone] = useState<{ type: BannerType; tier: number } | null>(null);
-  // the three banners flying together into the new one (1.3), shown over the card for a moment
+  // the three banners flying together into the new one, shown over the card for a moment
   const [fusing, setFusing] = useState<{ from: BannerLike[]; type: BannerType; tier: number } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -601,7 +601,7 @@ function asBannerLike(banner: OwnBanner): BannerLike {
   return { id: banner.id, type: banner.type, tier: banner.tier, villageId: banner.villageId ?? null };
 }
 
-/** One of the player's villages: its hall, its banner, its standard (1.4), and a link to its page. */
+/** One of the player's villages: its hall, its banner, its standard, and a link to its page. */
 function VillageRow({
   entry,
   data,
@@ -668,7 +668,7 @@ function VillageRow({
 }
 
 /**
- * A card's rules folded behind "How it works" (1.7 design review): the banners and the stash come
+ * A card's rules folded behind "How it works": the banners and the stash come
  * first for a player who knows the rules; a native <details>, so keyboard and screen readers work.
  */
 function HowItWorks({ children }: { children: ReactNode }) {

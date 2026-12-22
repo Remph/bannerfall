@@ -14,9 +14,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * V49 (1.5.2) on a world that has push devices: of a player's devices on one push service only the
- * newest stays (the browser's current address), other services and other players keep theirs, and
- * the players' switches stay.
+ * V49 on a world that has push devices: of a player's devices on one push service only the newest
+ * stays (the browser's current address), other services and other players keep theirs, and the
+ * players' switches stay.
  */
 class PushDeviceMigrationTest {
 

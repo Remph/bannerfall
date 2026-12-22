@@ -8,8 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * PUT /api/build-plans/{letter} (1.6). Leading and trailing spaces of the name are removed; the
- * lines are checked by {@link BuildPlanService#save}.
+ * PUT /api/build-plans/{letter}. Leading and trailing spaces of the name are removed; the lines are
+ * checked by {@link BuildPlanService#save}.
  */
 public record BuildPlanRequest(
         @NotBlank @Size(max = BuildPlanService.MAX_NAME_LENGTH) @Pattern(

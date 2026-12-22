@@ -2,8 +2,8 @@ package de.bannerfall.gamedata;
 
 /**
  * The numbers of a unit that a level changes (02-game-rules §5.4): attack and the three defence
- * values (against archers since 1.6). Everything else about a unit (speed, carry, cost, population,
- * recruit time) is the same on every level.
+ * values (one of them against archers). Everything else about a unit (speed, carry, cost,
+ * population, recruit time) is the same on every level.
  */
 public record UnitStats(int attack, int defenseInfantry, int defenseCavalry, int defenseArcher) {
 

@@ -23,7 +23,7 @@ function movement(attacks: number, nobleAttacks: number, supports: number, nextA
   } satisfies MapMovement;
 }
 
-/** The player's own village with only his troops walking home to it (M36). */
+/** The player's own village with only his troops walking home to it. */
 function returning(returns: number, nextReturnAt = '2026-10-13T10:00:00Z'): MapMovement {
   return { ...movement(0, 0, 0), returns, nextArriveAt: null, nextReturnAt };
 }

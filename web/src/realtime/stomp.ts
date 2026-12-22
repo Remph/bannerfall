@@ -25,13 +25,13 @@ export function brokerUrl(location: { protocol: string; host: string }): string 
 export interface RealtimeHandlers {
   /** A frame of `/user/queue/events`: a `GameNotification` (parsed JSON, not checked yet). */
   onEvent: (body: unknown) => void;
-  /** A frame of `/topic/chat`: a `ChatMessageDto`, or `{hiddenId}` when the admin hid a message (M14a). */
+  /** A frame of `/topic/chat`: a `ChatMessageDto`, or `{hiddenId}` when the admin hid a message. */
   onChat: (body: unknown) => void;
-  /** A frame of `/topic/broadcast` (1.7): a `BroadcastDto`, a popup message of the host. */
+  /** A frame of `/topic/broadcast`: a `BroadcastDto`, a popup message of the host. */
   onBroadcast: (body: unknown) => void;
-  /** A frame of `/user/queue/guild-chat` (M15b): a `ChatMessageDto` of the guild, or `{hiddenId}`. */
+  /** A frame of `/user/queue/guild-chat`: a `ChatMessageDto` of the guild, or `{hiddenId}`. */
   onGuildChat: (body: unknown) => void;
-  /** A frame of `/user/queue/chat-seen` (1.7): a `ChatSeenDto`, the player read a chat on another device. */
+  /** A frame of `/user/queue/chat-seen`: a `ChatSeenDto`, the player read a chat on another device. */
   onChatSeen: (body: unknown) => void;
   /** A frame of `/user/queue/errors`: a `ChatErrorDto` for a refused chat message of this tab. */
   onChatError: (body: unknown) => void;
@@ -53,7 +53,7 @@ export interface RealtimeHandlers {
 export interface RealtimeConnection {
   /** Sends a chat message; false when not connected (nothing was sent). */
   sendChat: (text: string) => boolean;
-  /** Sends a message to the player's guild (M15b); false when not connected. */
+  /** Sends a message to the player's guild; false when not connected. */
   sendGuildChat: (text: string) => boolean;
   /** Closes the connection for good (logout, leaving the game screens). */
   close: () => void;
@@ -69,8 +69,8 @@ function parse(message: IMessage): unknown {
 
 /**
  * Opens the connection and keeps it open: after a drop it reconnects with a growing pause (1 s,
- * 2 s, 4 s … up to 30 s) and subscribes again. Server and client send heartbeats every 10 s (M14f;
- * stompjs' default), so a connection that died silently is noticed within about 20 s.
+ * 2 s, 4 s … up to 30 s) and subscribes again. Server and client send heartbeats every 10 s
+ * (stompjs' default), so a connection that died silently is noticed within about 20 s.
  */
 export function connectRealtime(url: string, handlers: RealtimeHandlers): RealtimeConnection {
   let connectedBefore = false;

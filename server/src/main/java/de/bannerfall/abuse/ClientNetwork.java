@@ -5,10 +5,10 @@ import java.net.UnknownHostException;
 import java.util.HexFormat;
 
 /**
- * What the address limits count as one client (security review of 1.7). An IPv4 address is one
- * client. An IPv6 address counts by its /64 network, because whoever has an IPv6 connection has the
- * whole /64 (a home connection gets at least that): per full address a limit would be no limit at
- * all, since every request could come from a new one. The account server counts the same way.
+ * What the address limits count as one client. An IPv4 address is one client. An IPv6 address
+ * counts by its /64 network, because whoever has an IPv6 connection has the whole /64 (a home
+ * connection gets at least that): per full address a limit would be no limit at all, since every
+ * request could come from a new one. The account server counts the same way.
  */
 public final class ClientNetwork {
 

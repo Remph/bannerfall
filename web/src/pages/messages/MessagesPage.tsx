@@ -19,7 +19,7 @@ import styles from './Messages.module.css';
 
 /**
  * /messages and /messages/:playerId (the child route, `ConversationPage`). Phones: the inbox, or the
- * conversation as a page of its own. Desktop (1.3): the inbox with the open conversation next to
+ * conversation as a page of its own. Desktop: the inbox with the open conversation next to
  * it, or a hint to pick one.
  */
 export function MessagesPage() {

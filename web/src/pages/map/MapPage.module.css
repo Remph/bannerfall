@@ -6,12 +6,12 @@
   flex-direction: column;
 }
 
-/* Desktop (≥ 1024 px, M11b): the detailed map fills the window between the bars (AppLayout's wide
+/* Desktop (≥ 1024 px): the detailed map fills the window between the bars (AppLayout's wide
    mode), a side column with the overview, "go to" and the folded legend on the right. The column
    fits the window: the overview shrinks with a low one, and only below about 10 rem of overview
-   does the column scroll (1.3). The village panel floats over the map as on tablets on windows
-   narrower than 1280 px or lower than 1000 px (v1.3); otherwise it sits at the top of the side
-   column (1.3; a column of its own since 1.1.2), so its buttons never end up below the fold. */
+   does the column scroll. The village panel floats over the map as on tablets on windows
+   narrower than 1280 px or lower than 1000 px; otherwise it sits at the top of the side
+   column (a column of its own), so its buttons never end up below the fold. */
 .page {
   flex: 1;
   min-height: 0;
@@ -26,7 +26,7 @@
 .page > .viewport {
   flex: none;
   min-height: 0;
-  /* 2.0: no frame. The map's ground is the page's ground, so the land runs on into the map */
+  /* no frame. The map's ground is the page's ground, so the land runs on into the map */
 }
 
 .side {
@@ -46,7 +46,7 @@
 }
 
 /* From 1280 px: map | one side column with the selected village on top, then the overview, "go
-   to" and the legend (1.3; before, the village had a third column and the map less width). */
+   to" and the legend (before, the village had a third column and the map less width). */
 @media (min-width: 1280px) {
   .page {
     --side-width: 22rem;
@@ -72,7 +72,7 @@
   min-height: 14rem;
   display: flex;
   flex-direction: column;
-  /* 2.0: on the land, no card */
+  /* on the land, no card */
 }
 
 .sideHint {
@@ -98,11 +98,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  /* 2.0: the tools lie on the land above the map, no bar of their own */
+  /* the tools lie on the land above the map, no bar of their own */
   padding: var(--space-2) var(--space-3);
 }
 
-/* in the desktop side column: the legend as a list below the go-to row, a row line above (2.0) */
+/* in the desktop side column: the legend as a list below the go-to row, a row line above */
 .toolbarSide {
   padding-inline: 0;
   border-top: var(--line) var(--line-style) var(--color-divider);
@@ -268,7 +268,7 @@
   cursor: grabbing;
 }
 
-/* The focus ring goes with the crosshair, not :focus-visible: a tap that focuses the map shows neither (1.6). */
+/* The focus ring goes with the crosshair, not :focus-visible: a tap that focuses the map shows neither. */
 .canvas:focus-visible {
   outline: none;
 }
@@ -366,7 +366,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-1) var(--space-1) var(--space-2) var(--space-3);
-  /* 2.0: it floats over the map, so it keeps a plate; one plain line, not the double frame */
+  /* it floats over the map, so it keeps a plate; one plain line, not the double frame */
   background: var(--color-surface);
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
@@ -388,7 +388,7 @@
   width: auto;
   max-height: none;
   overflow: visible;
-  /* 2.0: in the side column it lies on the land */
+  /* in the side column it lies on the land */
   padding: 0 0 var(--space-2);
   border: 0;
   border-bottom: var(--line) var(--line-style) var(--color-divider);
@@ -451,14 +451,14 @@
 }
 
 .tag {
-  /* 2.0: a quiet note beside the value, no pill */
+  /* a quiet note beside the value, no pill */
   margin-left: 0.4rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   white-space: nowrap;
 }
 
-/* the links by weight (1.3): one solid lead, an outlined second, a quiet row of the rest */
+/* the links by weight: one solid lead, an outlined second, a quiet row of the rest */
 .actions {
   display: grid;
   gap: var(--space-1);
@@ -560,7 +560,7 @@
   text-decoration: underline;
 }
 
-/* a quiet action that opens a sheet instead of a page ("Order allies", 2.1 S3) */
+/* a quiet action that opens a sheet instead of a page ("Order allies") */
 .quietButton {
   padding: 0;
   border: 0;
@@ -593,7 +593,7 @@
   }
 }
 
-/* ---------- overview map (M11b): a square in the desktop side column, the whole map area on phones ---------- */
+/* ---------- overview map: a square in the desktop side column, the whole map area on phones ---------- */
 .overview {
   display: flex;
   flex-direction: column;
@@ -613,7 +613,7 @@
 }
 
 /* Phones: no box of its own. Desktop side column: as high as the column is wide, shrinking down to
-   10 rem when the window is low; the square inside is as big as fits (1.3). */
+   10 rem when the window is low; the square inside is as big as fits. */
 .overviewFit {
   display: contents;
 }
@@ -723,7 +723,7 @@
   font-size: var(--font-size-sm);
 }
 
-/* ---------- movement markers (M26): the badges of the canvas, for the legend and the panel ---------- */
+/* ---------- movement markers: the badges of the canvas, for the legend and the panel ---------- */
 .marker {
   width: 1rem;
   height: 1rem;
@@ -813,7 +813,7 @@
   gap: 0.35rem;
 }
 
-/* ---------- movement lines (v1.3): the bubble of a tapped or hovered line ---------- */
+/* ---------- movement lines: the bubble of a tapped or hovered line ---------- */
 .lineBubble {
   position: absolute;
   top: 0;
@@ -969,14 +969,14 @@
   gap: 0.5rem;
 }
 
-/* the link from a keep's row to the victory condition (1.3) */
+/* the link from a keep's row to the victory condition */
 .keepLink {
   color: var(--color-accent);
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* ---------- the panel's farm line (1.4): template buttons, add to the farm list ---------- */
+/* ---------- the panel's farm line: template buttons, add to the farm list ---------- */
 .farmLine {
   display: grid;
   gap: var(--space-2);
@@ -998,7 +998,7 @@
   font-size: var(--font-size-sm);
 }
 
-/* the night bonus (1.4): the templates that would arrive in it */
+/* the night bonus: the templates that would arrive in it */
 .farmLineNight {
   display: flex;
   align-items: center;
@@ -1060,7 +1060,7 @@
   gap: var(--space-2);
 }
 
-/* the tutorial's map step on a phone (newcomer review 2026-12): floats at the bottom of the map until
+/* the tutorial's map step on a phone: floats at the bottom of the map until
    a village is picked, like the map's other tools on their own surface */
 .mapHint {
   position: absolute;

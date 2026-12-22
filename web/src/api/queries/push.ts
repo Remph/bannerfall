@@ -7,7 +7,7 @@ export type PushSettings = components['schemas']['PushSettingsDto'];
 
 export const pushQueryKey = ['push'] as const;
 
-/** GET /api/push (1.5): whether the world sends push, its key, the player's devices and switches. */
+/** GET /api/push: whether the world sends push, its key, the player's devices and switches. */
 export function usePushSettings() {
   return useQuery({ queryKey: pushQueryKey, queryFn: () => expectData(api.GET('/api/push')) });
 }

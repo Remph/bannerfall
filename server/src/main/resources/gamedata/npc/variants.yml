@@ -1,4 +1,4 @@
-# The nine NPC lord variants (2.1, docs/plan/09-npc-lords.md §16): each is its base personality's
+# The nine NPC lord variants (docs/plan/09-npc-lords.md §16): each is its base personality's
 # template (offensive.yml, defensive.yml, balanced.yml) with only the fields named here changed. A
 # mix stage given replaces that stage; a list given (stages, unit lists, build) replaces the whole
 # list. The key goes into npc_brain.template; lords spawned before 2.1 keep the plain template.

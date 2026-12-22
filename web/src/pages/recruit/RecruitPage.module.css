@@ -1,7 +1,7 @@
 .page {
   display: grid;
   gap: var(--space-3);
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -22,7 +22,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-1);
-  /* 2.0: a switch like every other (ui-design-principles-2-0, Controls): the names stand on the
+  /* a switch like every other (ui-design-principles-2-0, Controls): the names stand on the
      land over one thin line, the open one is bold with the 4 px line in the action colour */
   border-bottom: var(--line) var(--line-style) var(--color-divider);
 }
@@ -71,8 +71,7 @@
   white-space: nowrap;
 }
 
-/* Five tabs on a phone: the names a little smaller, so "Bannerhalle" fits on one line at 390 px (1.6 UI
-   review); on narrower phones a long name still breaks onto a second line instead of being cut
+/* Five tabs on a phone: the names a little smaller, so "Bannerhalle" fits on one line at 390 px; on narrower phones a long name still breaks onto a second line instead of being cut
    ("Banner-halle" at its soft hyphen, t.recruit.bannerHallTab). The name takes the free height, so
    the level lines stay level at the bottom. */
 @media (max-width: 639px) {
@@ -92,7 +91,7 @@
   }
 }
 
-/* below 390 px the wider typeface of 2.0 no longer fits "Workshop", "Werkstatt" and "Akademie", which
+/* below 390 px the wider typeface no longer fits "Workshop", "Werkstatt" and "Akademie", which
    are one word and can't break: the five tabs give their side padding and half their gaps to the names */
 @media (max-width: 389.98px) {
   .tabs:has(> :nth-child(5)) {
@@ -138,7 +137,7 @@
 
 /* Name and level in one line only where every tab has the room for it (a German "Bannerhalle Stufe 10"
    with its count): the row of tabs decides, not the window, so an upright tablet keeps the two-line
-   tabs instead of cutting them to "Kas… Stu…" (2.0 UI review). Four tabs need less room than five. */
+   tabs instead of cutting them to "Kas… Stu…". Four tabs need less room than five. */
 .tabs {
   container: recruit-tabs / inline-size;
 }
@@ -243,7 +242,7 @@
   gap: var(--space-2);
 }
 
-/* the noble's raised price (1.6 UI review): a small neutral chip after his costs, opens the price sheet */
+/* the noble's raised price: a small neutral chip after his costs, opens the price sheet */
 .factorChip {
   position: relative;
   min-height: 1.6rem;
@@ -270,7 +269,7 @@
   border-color: var(--color-accent);
 }
 
-/* icon | name over the count | Dismiss, in the same columns on every row (1.3) */
+/* icon | name over the count | Dismiss, in the same columns on every row */
 .unitHead {
   min-width: 0;
   min-height: 2rem;
@@ -362,7 +361,7 @@
   }
 
   /* a fixed width with the stepper at its left edge, so − / count / + line up from row to row
-     whatever the "max" chip says (1.7 design review) */
+     whatever the "max" chip says */
   .controls {
     flex-direction: column;
     align-items: stretch;
@@ -385,7 +384,7 @@
   }
 }
 
-/* ---------- "recruit all" (M27): the total of every filled-in field and one button ---------- */
+/* ---------- "recruit all": the total of every filled-in field and one button ---------- */
 .all {
   display: grid;
   gap: var(--space-2);
@@ -429,7 +428,7 @@
   }
 }
 
-/* ---------- the paladin's slot counter under his name (M31) ---------- */
+/* ---------- the paladin's slot counter under his name ---------- */
 .paladin {
   display: grid;
   gap: 2px;
@@ -502,7 +501,7 @@
   gap: var(--space-2);
 }
 
-/* ---------- recruit templates (1.4): a row above the tabs that folds to its toggle ---------- */
+/* ---------- recruit templates: a row above the tabs that folds to its toggle ---------- */
 .templates {
   display: flex;
   flex-wrap: wrap;
@@ -625,7 +624,7 @@
   font-weight: 600;
 }
 
-/* the goal of a unit in the plan of lost units (1.6.3): a field in the table cell */
+/* the goal of a unit in the plan of lost units: a field in the table cell */
 .goalInput {
   width: 4.75rem;
   min-height: var(--touch-target);
@@ -653,7 +652,7 @@
   justify-content: start;
 }
 
-/* the recruiting buildings not built yet, in one quiet line under the tabs (newcomer review 2026-12) */
+/* the recruiting buildings not built yet, in one quiet line under the tabs */
 .later {
   margin: 0;
   color: var(--color-text-muted);

@@ -35,7 +35,7 @@ export interface PlateProps {
 }
 
 /**
- * The label under a building, written on the land (2.0): the name with a thin halo in the ground's
+ * The label under a building, written on the land: the name with a thin halo in the ground's
  * colour and the level in a small dark badge; a box only where the theme draws one. It is a second
  * link to the building's screen, so tapping the plate works too, but hidden from screen readers and
  * the tab order (the drawing's link has the label and the focus; `focused` draws the focus ring here).

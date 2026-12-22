@@ -1,6 +1,6 @@
 package de.bannerfall.npc;
 
-/** What a human orders an allied lord to do (2.1 S3, 12-solo-and-allies §8). */
+/** What a human orders an allied lord to do (12-solo-and-allies §8). */
 public enum NpcOrderKind {
     /** Attack a village with up to its personality's share of attack units. */
     ATTACK,

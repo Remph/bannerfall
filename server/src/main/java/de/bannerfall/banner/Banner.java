@@ -12,7 +12,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * One banner (02-game-rules §21.1), or one paladin standard (1.4, §21.18): standards are banners of
+ * One banner (02-game-rules §21.1), or one paladin standard (§21.18): standards are banners of
  * their own family ({@link BannerType#isStandard()}). It belongs to a player and is either in his
  * <b>stash</b> ({@link #getEquippedVillageId()} is null, safe) or <b>equipped</b> in exactly one
  * village (at most one banner and one standard per village: two partial unique indexes). A banner's
@@ -77,7 +77,7 @@ public class Banner {
         this.equippedAt = null;
     }
 
-    /** The banner goes to another player's stash (a conquest, M32b theft). */
+    /** The banner goes to another player's stash (a conquest or a theft). */
     public void passTo(long newOwnerId) {
         this.ownerId = newOwnerId;
         unequip();
@@ -92,7 +92,7 @@ public class Banner {
         return equippedVillageId != null;
     }
 
-    /** A paladin standard (1.4, 02-game-rules §21.18) rather than a village banner. */
+    /** A paladin standard (02-game-rules §21.18) rather than a village banner. */
     public boolean isStandard() {
         return type.isStandard();
     }

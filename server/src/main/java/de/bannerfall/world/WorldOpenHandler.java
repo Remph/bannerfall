@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * The end of the pre-game (M14g): creates the world's content and the players' villages ({@link
+ * The end of the pre-game: creates the world's content and the players' villages ({@link
  * WorldInitializer#open}). An event that arrives for a world that is open already, or before the
  * (moved) opening time, does nothing.
  */

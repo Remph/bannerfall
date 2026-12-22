@@ -126,7 +126,7 @@ describe('PlayerPage', () => {
   });
 
   it('names a met lord’s variant with its line, and says when the player has not met it yet', () => {
-    // 2.1 (09-npc-lords §16.7): the server sends the variant only after the first contact
+    // 09-npc-lords §16.7: the server sends the variant only after the first contact
     const lord = { ...profile, id: 9, name: 'Baron Wulfram', npc: true, achievements: [] };
     open({ ...lord, lordVariant: { key: 'ROBBER_KNIGHT', since: '2026-11-19T08:00:00Z' } });
     expect(screen.getByText('Baron Wulfram, the Robber Knight')).toBeTruthy();

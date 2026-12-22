@@ -12,7 +12,7 @@ import styles from './Smithy.module.css';
 
 /**
  * /v/:villageId/smithy – what every unit can do and, if the world has unit levels, the research
- * (M30, 02-game-rules §5.4). Reached from the village overview only; it has no tab of its own. The
+ * (02-game-rules §5.4). Reached from the village overview only; it has no tab of its own. The
  * values are shown with unit levels off too: the player sees what the units can do either way.
  */
 export function SmithyPage() {

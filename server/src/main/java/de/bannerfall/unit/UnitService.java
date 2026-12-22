@@ -9,8 +9,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
- * What a village's units look like. Units in recruit orders (M5), in movements (M7) and waiting to
- * be dismissed add their part to {@link VillageUnits#all()} here, once, so everything that counts
+ * What a village's units look like. Units in recruit orders, in movements and waiting to be
+ * dismissed add their part to {@link VillageUnits#all()} here, once, so everything that counts
  * population sees it.
  */
 @Service

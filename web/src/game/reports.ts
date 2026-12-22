@@ -16,7 +16,7 @@ export type ReportKind =
   | 'VILLAGE_LOST'
   | 'TRADE_ARRIVED';
 export type BattleOutcome = 'ATTACKER_WON' | 'DEFENDER_WON' | 'SCOUTS_ONLY';
-/** What an attack's banner thieves did (server enum TheftResult, M32b, 02-game-rules §21.6.2). */
+/** What an attack's banner thieves did (server enum TheftResult, 02-game-rules §21.6.2). */
 export type TheftResult = 'STOLEN' | 'FAILED' | 'NO_BANNER' | 'CONQUERED' | 'NO_SURVIVORS' | 'BATTLE_LOST';
 
 /** How a report ended for its reader: green, red, or neither (supports, scouts in the list). */
@@ -25,7 +25,7 @@ export type ReportResult = 'won' | 'lost' | 'none';
 /** Reports per page of the list (the server's default). */
 export const REPORTS_PAGE_SIZE = 25;
 
-/** The filter chips of the list (server enum ReportFilter, 1.3); every kind is in exactly one. */
+/** The filter chips of the list (server enum ReportFilter); every kind is in exactly one. */
 export const reportFilters = ['ATTACKS', 'DEFENSE', 'SCOUTING', 'SUPPORT', 'TRADE'] as const;
 export type ReportFilter = (typeof reportFilters)[number];
 
@@ -37,7 +37,7 @@ export interface ReportDay<T> {
 }
 
 /**
- * The list's reports by day (1.3): each report goes by `listedAt`, the moment the list sorts it by
+ * The list's reports by day: each report goes by `listedAt`, the moment the list sorts it by
  * (a copy someone sent: when it arrived), so the days follow the list's order.
  */
 export function groupByDay<T extends { listedAt: string }>(items: readonly T[], timeZone?: string): ReportDay<T>[] {
@@ -109,7 +109,7 @@ export function battleVerdict(
 ): { verdict: Verdict; result: ReportResult } {
   const defender = kind === 'DEFENSE';
   if (outcome === 'SCOUTS_ONLY' && !scoutsSent) {
-    // M32b: banner thieves alone have no attack, so there was no battle (02-game-rules §21.5)
+    // Banner thieves alone have no attack, so there was no battle (02-game-rules §21.5)
     return { verdict: defender ? 'enemyThievesAlone' : 'thievesAlone', result: 'none' };
   }
   if (outcome === 'SCOUTS_ONLY') {
@@ -193,7 +193,7 @@ export function hasSupporters(stacks: readonly { home: { id: number } }[], defen
 }
 
 /**
- * The village a battle report offers for the farm list (M38): the other side's. In the attacker's
+ * The village a battle report offers for the farm list: the other side's. In the attacker's
  * reports (ATTACK, SCOUT) the attacked village, in the defenders' (DEFENSE, also a supporter's) the
  * attacker's village. None for the reader's own villages, which a farm list can't hold, and none for
  * other kinds of report.
@@ -209,7 +209,7 @@ export function farmCandidate<V extends { playerId: number | null }>(
 }
 
 /**
- * Whose farm list a report's "Add to farm list" fills (M38): in the reader's own attack and scout
+ * Whose farm list a report's "Add to farm list" fills: in the reader's own attack and scout
  * reports the village that sent them, while it is still the reader's (the units it sent become the
  * template, so they belong on its list); otherwise the current village, like the map's button.
  */
@@ -224,11 +224,11 @@ export function farmListVillageId(
     : currentVillageId;
 }
 
-/** Players one report can be sent to at once (the server's limit, M40). */
+/** Players one report can be sent to at once (the server's limit). */
 export const MAX_SHARE_RECIPIENTS = 10;
 
 /**
- * The names typed into "Send report" (M40): separated by commas, semicolons or spaces (names have
+ * The names typed into "Send report": separated by commas, semicolons or spaces (names have
  * none of them), each once ignoring case, in the order typed.
  */
 export function shareNames(input: string): string[] {
@@ -247,7 +247,7 @@ export function shareNames(input: string): string[] {
 }
 
 /**
- * Adds a name to the typed list (a quick pick, M40) unless it is in it already; keeps what was
+ * Adds a name to the typed list (a quick pick) unless it is in it already; keeps what was
  * typed and ends with ", " so the next name can follow.
  */
 export function addShareName(input: string, name: string): string {
@@ -259,7 +259,7 @@ export function addShareName(input: string, name: string): string {
 }
 
 /**
- * The quick picks of "Send report" (1.3.1): the players last sent a report to first, then those of
+ * The quick picks of "Send report": the players last sent a report to first, then those of
  * the inbox, each once ignoring case, at most `max`.
  */
 export function sharePicks(recentRecipients: string[], inbox: string[], max: number): string[] {
@@ -277,7 +277,7 @@ export function sharePicks(recentRecipients: string[], inbox: string[], max: num
 }
 
 /**
- * The player a report's "you" means (M40): for a copy someone sent, the player whose report it was
+ * The player a report's "you" means: for a copy someone sent, the player whose report it was
  * first; else the reader. Texts that depend on whose units they are (a support sent back) use it.
  */
 export function viewerOf(sharedBy: { viewOfPlayerId: number } | null, readerId: number): number {
@@ -291,7 +291,7 @@ export interface VillageLosses<V> {
 }
 
 /**
- * The reader's own villages that lost units in a battle (1.6.3), for "Re-recruit losses": the
+ * The reader's own villages that lost units in a battle, for "Re-recruit losses": the
  * attacker's sending village in the reader's own attack, the reader's stacks (the defended village
  * and the villages his supports came from) in a defence. A village counts once the player owns it
  * (`ownVillageIds`), so a conquered one is left out.

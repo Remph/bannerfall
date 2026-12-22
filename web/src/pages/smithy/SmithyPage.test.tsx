@@ -52,6 +52,17 @@ describe('SmithyPage', () => {
     ).toEqual(['Lv 1', 'Lv 2']);
   });
 
+  it('spells out the defence columns under one "Defence against" header', () => {
+    open();
+
+    const table = screen.getByRole('table', { name: 'Values of Spearman' });
+    const headers = within(table)
+      .getAllByRole('columnheader')
+      .map((cell) => cell.textContent);
+    expect(headers).toEqual(['Attack', 'Defence against', 'infantry', 'cavalry']);
+    expect(within(table).queryByText(/Def\. /)).toBeNull();
+  });
+
   it('with levels off shows only the base values and no research', () => {
     open({ ...smithy, levelsEnabled: false });
 

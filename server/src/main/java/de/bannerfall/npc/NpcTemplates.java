@@ -22,7 +22,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * The personality templates, bound from {@code gamedata/npc/offensive.yml}, {@code balanced.yml}
  * and {@code defensive.yml} (09-npc-lords §9), and the nine lord variants from {@code variants.yml}
- * (2.1, 09 §16): each an overlay on its personality's template, resolved here into a full {@link
+ * (09 §16): each an overlay on its personality's template, resolved here into a full {@link
  * Template}. The checks that need the game data are made by {@link NpcTemplateValidation}.
  */
 @ConfigurationProperties("npc")
@@ -208,19 +208,19 @@ public final class NpcTemplates {
     }
 
     /**
-     * One personality. The warfare fields (everything after {@code mix}) are used from M12c; they
-     * are bound and validated now so that the files are complete.
+     * One personality. The warfare fields (everything after {@code mix}) are bound and validated
+     * with the rest so that the files are complete.
      *
      * @param build the ordered build steps, each {@code building → target level}
      * @param villageRatio / humanPlayerRatio null = no limit (09 §6.4)
      * @param bannerFavourites all nine village banners, the lord's favourite first (lord banners,
-     *     1.4, 09 §14.3)
+     *     09 §14.3)
      * @param standardFavourites all seven paladin standards, the favourite first (09 §14.3)
      * @param thieves the banner thieves each village with a Banner Hall keeps for retaliations (09
      *     §14.4); 0 = none
      * @param paladinRetaliates the village's paladin joins its retaliations (09 §14.5)
      * @param raidFirst raids (player villages with fresh intel and no defenders) come before the
-     *     barbarians in the farm order (2.1, 09 §16.4)
+     *     barbarians in the farm order (09 §16.4)
      * @param humansOnlyOnGrudge a human's villages are targets only while a grudge against him is
      *     active (09 §16.4)
      * @param grudgeFactor multiplies {@code grudge-hours} for the lord's own and shared grudges

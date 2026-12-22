@@ -23,8 +23,8 @@ import { recruitPath } from '../recruit/recruitPaths';
 import styles from './Smithy.module.css';
 
 /**
- * The parts of a research page (M30), shared by the smithy page and the Banner Hall's training
- * (Hall training, 1.4): the running research with its cancel button, and one row per unit with its
+ * The parts of a research page, shared by the smithy page and the Banner Hall's training
+ * (Hall training): the running research with its cancel button, and one row per unit with its
  * values and the next level. `place` is the building whose page shows them: it picks the texts
  * ("Research" or "Train") and offers the next level only for the units researched there.
  */
@@ -179,9 +179,9 @@ export function UnitRow(props: UnitRowProps) {
 }
 
 /**
- * Attack and the defence values (against archers only in a world with archers, 1.6). With unit
- * levels the current level (marked) and the next one, what a research would change (1.7 design
- * review: every level made one unit fill a phone screen); otherwise (levels off, or a unit without
+ * Attack and the defence values (against archers only in a world with archers). With unit
+ * levels the current level (marked) and the next one, what a research would change (once
+ * every level made one unit fill a phone screen); otherwise (levels off, or a unit without
  * levels) one row with the values it has.
  */
 function StatsTable({ unit, leveled }: { unit: SmithyUnit; leveled: boolean }) {
@@ -197,22 +197,21 @@ function StatsTable({ unit, leveled }: { unit: SmithyUnit; leveled: boolean }) {
     <table className={styles.levels}>
       <caption className="sr-only">{s.statsLabel(t.units[unit.unit])}</caption>
       <thead>
+        {/* spelled out, since short forms like "Def. inf." are opaque to new players; the group
+            header keeps the columns narrow enough for a phone */}
         <tr>
-          <td />
-          <th scope="col">
-            <abbr title={s.attack}>{s.attack}</abbr>
+          <td rowSpan={2} />
+          <th scope="col" rowSpan={2}>
+            {s.attack}
           </th>
-          <th scope="col">
-            <abbr title={s.defenseInfantry}>{s.defenseInfantryShort}</abbr>
+          <th scope="colgroup" colSpan={archers ? 3 : 2} className={styles.groupHead}>
+            {s.defenseAgainst}
           </th>
-          <th scope="col">
-            <abbr title={s.defenseCavalry}>{s.defenseCavalryShort}</abbr>
-          </th>
-          {archers && (
-            <th scope="col">
-              <abbr title={s.defenseArcher}>{s.defenseArcherShort}</abbr>
-            </th>
-          )}
+        </tr>
+        <tr className={styles.subHead}>
+          <th scope="col">{s.againstInfantry}</th>
+          <th scope="col">{s.againstCavalry}</th>
+          {archers && <th scope="col">{s.againstArchers}</th>}
         </tr>
       </thead>
       <tbody>

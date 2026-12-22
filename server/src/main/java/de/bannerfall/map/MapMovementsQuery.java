@@ -11,10 +11,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * The movement markers of the map (M26, M36, 02-game-rules §6): one plain SQL query, no entities,
- * like {@link MapQuery}. It reveals nothing the player can't already see at his rally points: his
- * own commands and returns, and what is on the way to his own villages (without the units of
- * foreign attacks).
+ * The movement markers of the map (02-game-rules §6): one plain SQL query, no entities, like {@link
+ * MapQuery}. It reveals nothing the player can't already see at his rally points: his own commands
+ * and returns, and what is on the way to his own villages (without the units of foreign attacks).
  */
 @Component
 class MapMovementsQuery {
@@ -22,8 +21,8 @@ class MapMovementsQuery {
     /*
      * The two halves of the union each use an index (home village, target village), which a single
      * "owner = me or target owner = me" could not. A RETURN's target is its home village (02 §6),
-     * so the first half finds the player's own returns, grouped on the village they walk home to
-     * (M36); the second half leaves RETURNs out, so it can never add somebody else's. Left out as
+     * so the first half finds the player's own returns, grouped on the village they walk home to;
+     * the second half leaves RETURNs out, so it can never add somebody else's. Left out as
      * well: the player's own attacks on a village he owns by now (they arrive like a support and
      * don't count as incoming attacks either, 02 §10).
      */
@@ -60,7 +59,7 @@ class MapMovementsQuery {
                     """;
 
     /*
-     * The same movements one by one, for the lines of the map (v1.3), with both ends. The start
+     * The same movements one by one, for the lines of the map, with both ends. The start
      * time of somebody else's attack stays hidden: with the distance it would give away the pace
      * of its slowest unit (a noble, say), which the rally point doesn't tell either.
      */

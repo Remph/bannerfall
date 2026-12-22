@@ -5,7 +5,7 @@ import { OpeningCountdown } from './OpeningCountdown';
 import styles from './Pregame.module.css';
 
 /**
- * Under the login and register forms while the world has not opened (M14g): when it opens, and
+ * Under the login and register forms while the world has not opened: when it opens, and
  * that an account can be created already. Nothing once the world is open.
  */
 export function PregameNotice() {

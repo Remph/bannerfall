@@ -1,15 +1,15 @@
 # Unit numbers: docs/plan/02-game-rules.md §5.1 (the rulebook wins if they ever disagree).
 # minutes-per-field = walking speed, base-seconds = recruit time per unit at level 1 of its building (speed 1).
-# levels (M30, 02-game-rules §5.4) = the research steps above level 1, only used when the world turns unit levels on:
+# levels (02-game-rules §5.4) = the research steps above level 1, only used when the world turns unit levels on:
 # the first entry is level 2, the second level 3. The stats are whole numbers (about +10 % and +20 % of the base
 # stats, never the same twice in a row); cost = 20x and 50x the unit's recruit cost; base-seconds = research time at
 # Smithy level 1 and world speed 1 (12 h and 30 h; the smithy level and the speed shorten it); requires = what the
 # village that researches needs besides the unit's own requirements (Smithy 10 for level 2, Smithy 15 for level 3).
 # A unit without a levels list has no levels (ram, catapult, noble); the scout has level 2 only.
-# Hall training (1.4, 02-game-rules §5.4): the levels of the Banner Hall's own units (paladin, banner thief) are trained
+# Hall training (02-game-rules §5.4): the levels of the Banner Hall's own units (paladin, banner thief) are trained
 # in the Banner Hall instead of researched in the Smithy, also with unit levels off; base-seconds count at Banner Hall
 # level 1, and requires names the hall level (2 for level 2, 3 for level 3).
-# defense-archer (1.6, 02-game-rules §8) = the defence against units of attack-type ARCHER; it only counts in a world
+# defense-archer (02-game-rules §8) = the defence against units of attack-type ARCHER; it only counts in a world
 # with archers, so without them every battle comes out as before.
 gamedata:
   units:
@@ -215,9 +215,9 @@ gamedata:
       minutes-per-field: 35
       carry: 0
       base-seconds: 10800
-    # 1.4 (02-game-rules §5.5): trained in the Banner Hall, no longer in the Barracks (6 h base before). Small level
-    # steps on purpose (+5 % and +10 %); level cost 5x and 15x his recruit cost. 2.1.1: attack 150, defence 250 /
-    # 400 / 150 (Tribal Wars' paladin; he was the weakest buy per resource with 120 / 150 / 150 / 150).
+    # 02-game-rules §5.5: trained in the Banner Hall. Small level steps on purpose (+5 % and +10 %); level cost
+    # 5x and 15x his recruit cost. Attack 150, defence 250 / 400 / 150 (Tribal Wars' paladin; with
+    # 120 / 150 / 150 / 150 he was the weakest buy per resource).
     PALADIN:
       building: BANNER_HALL
       requires: { BANNER_HALL: 1 }
@@ -246,8 +246,8 @@ gamedata:
           cost: { wood: 15000, clay: 15000, iron: 15000 }
           base-seconds: 108000
           requires: { BANNER_HALL: 3 }
-    # M32b (02-game-rules §21.5): steals the banner of a village after a won battle; adds nothing to a fight
-    # (attack 0) and dies in it like a scout. Recruited in the Banner Hall. Its levels (1.4) keep the stats and
+    # 02-game-rules §21.5: steals the banner of a village after a won battle; adds nothing to a fight
+    # (attack 0) and dies in it like a scout. Recruited in the Banner Hall. Its levels keep the stats and
     # raise the theft chance per thief instead (banners.yml theft.chance-per-thief).
     BANNER_THIEF:
       building: BANNER_HALL
@@ -277,7 +277,7 @@ gamedata:
           cost: { wood: 5000, clay: 6000, iron: 7500 }
           base-seconds: 108000
           requires: { BANNER_HALL: 3 }
-    # 1.6 (02-game-rules §5.6): the two archers, only recruited in a world with archersEnabled. They attack as their own
+    # 02-game-rules §5.6: the two archers, only recruited in a world with archersEnabled. They attack as their own
     # class (attack-type ARCHER), so the defenders' defense-archer counts against them. Numbers adapted from Tribal Wars:
     # its totals with some wood moved onto clay and iron (like the 1.2.2 wood balance), the mounted archer's attack below
     # light cavalry's.

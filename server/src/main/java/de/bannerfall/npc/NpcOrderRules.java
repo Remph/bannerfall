@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The rules an allied lord weighs an order with (2.1 S3, 12-solo-and-allies §8), without the world:
- * when it says no, how much of its army an order may take, the "land together" timing and the
- * resources it may spare. Unit-tested ({@code NpcOrderRulesTest}); {@link NpcOrders} applies them.
+ * The rules an allied lord weighs an order with (12-solo-and-allies §8), without the world: when it
+ * says no, how much of its army an order may take, the "land together" timing and the resources it
+ * may spare. Unit-tested ({@code NpcOrderRulesTest}); {@link NpcOrders} applies them.
  */
 final class NpcOrderRules {
 

@@ -6,7 +6,7 @@ export interface RealtimeValue {
   connected: boolean;
   /** Sends a chat message; false when not connected. A refusal comes back to the error listeners. */
   sendChat: (text: string) => boolean;
-  /** Sends a message to the player's guild (M15b); false when not connected. */
+  /** Sends a message to the player's guild; false when not connected. */
   sendGuildChat: (text: string) => boolean;
   /** Listens for refused chat messages of this tab; returns the function that stops listening. */
   onChatError: (listener: (error: ChatError) => void) => () => void;

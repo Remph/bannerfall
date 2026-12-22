@@ -11,8 +11,7 @@ import de.bannerfall.rules.BannerEffect;
  * @param attack War: attack strength +
  * @param carry Plunder: carry capacity +
  * @param haste Haste: travel time −
- * @param standard the paladin standard an attack with a paladin takes along (1.4, §21.18); null
- *     without
+ * @param standard the paladin standard an attack with a paladin takes along (§21.18); null without
  */
 public record CommandBanner(double attack, double carry, double haste, Standard standard) {
 

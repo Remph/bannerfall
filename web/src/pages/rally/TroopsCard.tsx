@@ -26,7 +26,7 @@ interface StackReturn {
 }
 
 /**
- * The troops of and in this village (04-api, GET …/troops): an overview of all of them (M33), then
+ * The troops of and in this village (04-api, GET …/troops): an overview of all of them, then
  * supports of other villages standing here (can be sent back) and this village's units standing
  * elsewhere (can be withdrawn) – each all or in part.
  */

@@ -7,7 +7,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 
-/** The night bonus window (1.4, 02-game-rules §8.1). */
+/** The night bonus window (02-game-rules §8.1). */
 class NightBonusTest {
 
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");

@@ -20,7 +20,7 @@ interface AddToFarmLinkProps {
 }
 
 /**
- * "Add to farm list" on a battle report (M38): opens a farm list (the sending village's for the
+ * "Add to farm list" on a battle report: opens a farm list (the sending village's for the
  * reader's attacks, else the current village's) with the village (and the units the attack sent) filled in, where the player checks the template and adds
  * it. A village already on that list gets a plain link to the list instead.
  */

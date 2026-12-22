@@ -1,4 +1,4 @@
-# The production image (M14b): builds the web app and the server jar inside Docker, so a broken
+# The production image: builds the web app and the server jar inside Docker, so a broken
 # Dockerfile shows up before a release. Nothing is pushed. The release workflow builds the image
 # again for every tag.
 # Pull requests and integration branches are not checked here: Actions minutes on private

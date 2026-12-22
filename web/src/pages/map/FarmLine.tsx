@@ -29,12 +29,12 @@ import styles from './MapPage.module.css';
 const ARMED_MS = 4000;
 /**
  * A template tap this soon after the panel opened is the second tap of a double tap on the village,
- * not a pick (1.6): the first one opened the panel with a button under the finger.
+ * not a pick: the first one opened the panel with a button under the finger.
  */
 const OPENING_GUARD_MS = 500;
 
 /**
- * The panel's farm line (1.4) for a village that isn't the player's: one button per template sends
+ * The panel's farm line for a village that isn't the player's: one button per template sends
  * it as an attack from the current village right away, and the village goes onto the current
  * village's farm list through a sheet over the map, so the map stays where it is.
  */
@@ -53,9 +53,9 @@ export function FarmLine({ village, currentVillage }: { village: MapVillage; cur
   const endsProtection = farmSendEndsProtection(Date.parse(me.protectedUntil), village.playerId, serverNow());
   const home = currentVillage.unitsHome;
   const short = templates.filter((template) => !fitsHome(template.units, home));
-  // the night bonus (1.4, 02 §8.1): which templates would arrive in it, sent now; the server's travel
+  // the night bonus (02 §8.1): which templates would arrive in it, sent now; the server's travel
   // times (Haste included). Only asked for at an owned village in a world with the bonus.
-  // Morale (1.6, 02 §8.2) comes with the same previews: one for all templates (it depends on the points only).
+  // Morale (02 §8.2) comes with the same previews: one for all templates (it depends on the points only).
   const world = useWorld().data;
   const night = world?.nightBonus;
   const sendable = templates.filter((template) => fitsHome(template.units, home));
@@ -175,7 +175,7 @@ interface AddToFarmSheetProps {
   onClose: () => void;
 }
 
-/** "Zur Farmliste" on the map (1.4): pick the troops, add, and the map is still there. */
+/** "Zur Farmliste" on the map: pick the troops, add, and the map is still there. */
 function AddToFarmSheet({ open, village, currentVillage, templates, onClose }: AddToFarmSheetProps) {
   const t = useT();
   const add = useAddFarmTarget(currentVillage.id);

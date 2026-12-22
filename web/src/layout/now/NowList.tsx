@@ -44,7 +44,7 @@ interface NowListProps {
 }
 
 /**
- * Everything that runs in the player's villages (2.0): attacks on the way in, the build queue, the
+ * Everything that runs in the player's villages: attacks on the way in, the build queue, the
  * units in training (and being dismissed, and researched), and commands, supports and merchants on
  * the way. The same list sits in the column from 1600 px, the drawer on the map and on narrower
  * desktops, and the phone's pull-down sheet. Attacks show for every village whatever the switch says.
@@ -202,7 +202,7 @@ interface LineProps {
   time?: ReactNode;
   /** 0 to 1: the bar under the line. */
   bar?: number;
-  /** Troops on the way: the bar fills in their march colour (2.1). */
+  /** Troops on the way: the bar fills in their march colour. */
   march?: MovementKind;
   war?: boolean;
   children?: ReactNode;

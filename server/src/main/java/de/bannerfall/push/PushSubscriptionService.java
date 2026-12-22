@@ -20,8 +20,8 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * The devices that get push for a player, and his switches (1.5). Plain SQL ({@code
- * push_subscription}, {@code push_preference}).
+ * The devices that get push for a player, and his switches. Plain SQL ({@code push_subscription},
+ * {@code push_preference}).
  *
  * <p>A device's subscription belongs to the player who logged in last on it: the endpoint is
  * unique, so the same browser logging in as somebody else moves to him. It goes when the player

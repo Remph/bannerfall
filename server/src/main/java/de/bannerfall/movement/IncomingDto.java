@@ -12,9 +12,9 @@ import java.util.Map;
  * an attack stay hidden.
  *
  * @param sourcePlayerName the owner of the source village; null for a barbarian village
- * @param departAt when it set off (the web's progress bars, 1.3): for the village owner's own
- *     movements and for every support, whose line the map shows too; null for someone else's
- *     attack, whose start stays hidden as on the map (M26)
+ * @param departAt when it set off (the web's progress bars): for the village owner's own movements
+ *     and for every support, whose line the map shows too; null for someone else's attack, whose
+ *     start stays hidden as on the map
  * @param units null for someone else's ATTACK; missing types mean 0
  */
 public record IncomingDto(

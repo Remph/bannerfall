@@ -4,10 +4,10 @@ import java.time.Instant;
 import java.time.ZoneId;
 
 /**
- * The night bonus (1.4, 02-game-rules §8.1): an attack that arrives between {@code startHour} and
- * {@code endHour} in {@code zone} meets a defence {@code factor} times as strong, if the village
- * has an owner (barbarians never get it). The window may run across midnight (23 to 7); the start
- * hour belongs to it, the end hour doesn't. Pure value, built from the world settings.
+ * The night bonus (02-game-rules §8.1): an attack that arrives between {@code startHour} and {@code
+ * endHour} in {@code zone} meets a defence {@code factor} times as strong, if the village has an
+ * owner (barbarians never get it). The window may run across midnight (23 to 7); the start hour
+ * belongs to it, the end hour doesn't. Pure value, built from the world settings.
  *
  * @param enabled the world's switch; off means a factor of 1 at any time
  * @param startHour 0–23, the first hour of the night

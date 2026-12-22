@@ -7,7 +7,7 @@ import { useWorld } from './world';
 
 /** A chat message as `GET /api/chat/messages` and `/topic/chat` send it. */
 export type ChatMessage = components['schemas']['ChatMessageDto'];
-/** `/topic/chat` when the admin hid a message (M14a): open chats remove it. */
+/** `/topic/chat` when the admin hid a message: open chats remove it. */
 export interface ChatHidden {
   hiddenId: number;
 }
@@ -21,7 +21,7 @@ export type ChatError = components['schemas']['ChatErrorDto'];
  */
 export const chatQueryKey = ['chat'] as const;
 
-/** The two channels of the chat panel: everybody, and (M15b) the player's guild. */
+/** The two channels of the chat panel: everybody, and the player's guild. */
 export type ChatChannel = 'world' | 'guild';
 
 /**
@@ -83,7 +83,7 @@ export function useGuildChatId(): number | undefined {
   return guildsEnabled ? guildId : undefined;
 }
 
-/** GET /api/guilds/mine/chat (M15b): the same for the player's guild; waits while he has no guild channel. */
+/** GET /api/guilds/mine/chat: the same for the player's guild; waits while he has no guild channel. */
 export function useGuildChat() {
   const guildId = useGuildChatId();
   return useChannelLog(guildChatQueryKey(guildId ?? 0), fetchGuildMessages, guildId !== undefined);
@@ -165,7 +165,7 @@ export function useHideGuildChatMessage() {
   });
 }
 
-/** A read marker as `GET/PUT /api/chat/seen` and `/user/queue/chat-seen` send it (1.7). */
+/** A read marker as `GET/PUT /api/chat/seen` and `/user/queue/chat-seen` send it. */
 export type ChatSeen = components['schemas']['ChatSeenDto'];
 
 /** What the server knows of the chats the player has read, on any of his devices (`ChatSeen[]`). */

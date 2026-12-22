@@ -5,8 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * {@code GET /api/diplomacy} (2.1 S2b, 12-solo-and-allies §7): the court, the human's allies and
- * the other lords with their trust in him.
+ * {@code GET /api/diplomacy} (12-solo-and-allies §7): the court, the human's allies and the other
+ * lords with their trust in him.
  *
  * @param soloMode lords can be invited (a solo world)
  * @param leader the human leads a guild: he may invite lords (in a solo world)

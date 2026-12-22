@@ -12,9 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * The host's popups (1.7): sent live to everyone, kept for ten minutes for players who connect
- * later, never in the chat. The REST side is in {@code HostConsoleTest}, the real connections in
- * {@code WebSocketTest}.
+ * The host's popups: sent live to everyone, kept for ten minutes for players who connect later,
+ * never in the chat. The REST side is in {@code HostConsoleTest}, the real connections in {@code
+ * WebSocketTest}.
  */
 @IntegrationTest
 class BroadcastTest {

@@ -24,12 +24,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The first admin of a new world (1.6, guided world setup, 08-host-console §5): {@code
- * bannerfall-admin setup} asks for a one-time code, and the logged-in account that sends it becomes
- * an admin and lands in the setup wizard. Pre-game only. One code at a time, kept in memory (a
- * restart forgets it), valid for {@link #LIFETIME} and used once. After {@link #MAX_WRONG_CLAIMS}
- * wrong claims the code is gone and the host runs the command again (security review of 1.7: the
- * write limit alone made guessing slow, not impossible).
+ * The first admin of a new world (guided world setup, 08-host-console §5): {@code bannerfall-admin
+ * setup} asks for a one-time code, and the logged-in account that sends it becomes an admin and
+ * lands in the setup wizard. Pre-game only. One code at a time, kept in memory (a restart forgets
+ * it), valid for {@link #LIFETIME} and used once. After {@link #MAX_WRONG_CLAIMS} wrong claims the
+ * code is gone and the host runs the command again (the write limit alone made guessing slow, not
+ * impossible).
  */
 @Service
 public class SetupCodeService {

@@ -3,7 +3,7 @@ import type { Diplomacy, Lord } from '../api/queries/diplomacy';
 /** Why the player can invite no lord right now, the first cause that holds; null when he can. */
 export type InviteBlock = 'notSolo' | 'needGuild' | 'notLeader' | 'guildFull';
 
-/** 2.1 S2b (12-solo-and-allies §4): only a solo world, only the leader of a guild with room. */
+/** 12-solo-and-allies §4: only a solo world, only the leader of a guild with room. */
 export function inviteBlock(page: Diplomacy, inGuild: boolean): InviteBlock | null {
   const causes: readonly [boolean, InviteBlock][] = [
     [!page.soloMode, 'notSolo'],

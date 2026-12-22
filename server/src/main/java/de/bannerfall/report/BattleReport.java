@@ -21,23 +21,23 @@ import java.util.Map;
  * @param luck the luck of the main battle, e.g. {@code -0.12}; null without one (scouts only)
  * @param attackerUnits the units that attacked
  * @param attackerLosses the attacking units that died
- * @param attackerLevels the research levels (above 1) of the attacking unit types (M30); empty with
- *     unit levels off, without research, and in reports from before M30
+ * @param attackerLevels the research levels (above 1) of the attacking unit types; empty with unit
+ *     levels off, without research, and in reports from before unit levels
  * @param catapultTarget the building the catapults aimed at; null without catapults
  * @param defenderSide the defending units, the wall and the catapult damage; null if the attacker
  *     may not see it
  * @param scouting null if the attack had no scouts (or the attacker may not see anything)
  * @param loot what the attackers took home (all 0 unless they won)
  * @param loyalty what surviving nobles did to the village's loyalty; null if none survived (and in
- *     reports from before M11)
- * @param banners what banners did in and after the battle (M32b, 02-game-rules §21.9); null if
- *     nothing (and in reports from before M32b)
- * @param haulCapacity what the surviving attackers could carry, Plunder banner included (1.3), only
- *     in the attacker's copy and only when they took loot; null otherwise and in older reports
- * @param nightBonus the night bonus factor the defence had (1.4, 02-game-rules §8.1), e.g. {@code
- *     2.0}, in every copy; null by day, without a main battle and in older reports
- * @param morale the attacker's morale (1.6, 02-game-rules §8.2), e.g. {@code 0.48}, in every copy;
- *     null at full strength, without a main battle and in older reports
+ *     reports from before loyalty)
+ * @param banners what banners did in and after the battle (02-game-rules §21.9); null if nothing
+ *     (and in reports from before banners)
+ * @param haulCapacity what the surviving attackers could carry, Plunder banner included, only in
+ *     the attacker's copy and only when they took loot; null otherwise and in older reports
+ * @param nightBonus the night bonus factor the defence had (02-game-rules §8.1), e.g. {@code 2.0},
+ *     in every copy; null by day, without a main battle and in older reports
+ * @param morale the attacker's morale (02-game-rules §8.2), e.g. {@code 0.48}, in every copy; null
+ *     at full strength, without a main battle and in older reports
  */
 public record BattleReport(
         VillageRefDto attacker,
@@ -247,8 +247,8 @@ public record BattleReport(
     }
 
     /**
-     * The survivors carried all they could (1.3): there was more to take. Only the attacker's copy
-     * knows the capacity; reports from before 1.3 never show it.
+     * The survivors carried all they could: there was more to take. Only the attacker's copy knows
+     * the capacity; reports from before 1.3 never show it.
      */
     private boolean fullHaul() {
         return haulCapacity != null && haulCapacity > 0 && loot.total() >= haulCapacity;
@@ -256,10 +256,10 @@ public record BattleReport(
 
     /**
      * The banners the recipient's side gained in this battle: the one it found, the one its thieves
-     * stole, and the same for paladin standards (1.4). Each copy only holds what its recipient may
-     * know (a supporter's copy has no found banner, the defenders' copy no theft), so the payload
-     * alone decides; only the standard theft is in both copies, a gain for the defenders and a loss
-     * for the attacker.
+     * stole, and the same for paladin standards. Each copy only holds what its recipient may know
+     * (a supporter's copy has no found banner, the defenders' copy no theft), so the payload alone
+     * decides; only the standard theft is in both copies, a gain for the defenders and a loss for
+     * the attacker.
      */
     private List<ScoutedBanner> bannersGained(ReportKind kind) {
         if (banners == null) {
@@ -297,8 +297,8 @@ public record BattleReport(
      * @param catapultLevelAfter its level after the battle; null without catapults
      * @param levels the highest research level above 1 per unit type among the defenders, only in
      *     the attacker's copy and only when his scouts were upgraded to level 2 or more and
-     *     scouting succeeded (M31 follow-up, 02-game-rules §5.4); empty otherwise. The defenders'
-     *     copy has the levels per stack instead
+     *     scouting succeeded (02-game-rules §5.4); empty otherwise. The defenders' copy has the
+     *     levels per stack instead
      */
     public record DefenderSide(
             Map<UnitType, Integer> units,
@@ -342,9 +342,9 @@ public record BattleReport(
      * The units of one home village that stood in the attacked village.
      *
      * @param home the village they belong to (snapshot)
-     * @param levels the research levels (above 1) of these unit types, those of their owner (M30);
-     *     empty with unit levels off and in reports from before M30
-     * @param standard the paladin standard the stack carried (1.4, 02-game-rules §21.18): its home
+     * @param levels the research levels (above 1) of these unit types, those of their owner; empty
+     *     with unit levels off and in reports from before unit levels
+     * @param standard the paladin standard the stack carried (02-game-rules §21.18): its home
      *     village's, with a paladin in the stack; null without (and in reports from before 1.4)
      */
     public record DefenderStack(
@@ -395,11 +395,10 @@ public record BattleReport(
      * @param banner the banner flying in the village (M32, 02-game-rules §21.7: besides its owner
      *     only a successful scout sees it); like {@code resources}, and null if none flies there
      * @param away the village owner's own units away from the village, per unit type: in support
-     *     elsewhere and on the way (balancing round 2, 02-game-rules §7.1); only in the attacker's
-     *     copy, only if scouting succeeded and at least 75 % of the scouts survived the scouting
-     *     phase, else null (empty: nothing away)
-     * @param standard the paladin standard equipped in the village (1.4, §21.18); like {@code
-     *     banner}
+     *     elsewhere and on the way (02-game-rules §7.1); only in the attacker's copy, only if
+     *     scouting succeeded and at least 75 % of the scouts survived the scouting phase, else null
+     *     (empty: nothing away)
+     * @param standard the paladin standard equipped in the village (§21.18); like {@code banner}
      */
     public record ScoutingReport(
             boolean succeeded,
@@ -447,7 +446,7 @@ public record BattleReport(
     public record StandardReport(BannerType type, int tier, int effectiveTier) {}
 
     /**
-     * The defenders' thieves and the standard of an attack they beat (1.4, §21.18).
+     * The defenders' thieves and the standard of an attack they beat (§21.18).
      *
      * @param thieves the village owner's own thieves at home that survived; null in the attacker's
      *     copy
@@ -462,7 +461,7 @@ public record BattleReport(
             ScoutedBanner standard) {}
 
     /**
-     * The banner block (M32b, 02-game-rules §21.9). Each part is null when it says nothing.
+     * The banner block (02-game-rules §21.9). Each part is null when it says nothing.
      *
      * @param attackBonus the War banner the attack took along, as a fraction (both copies: the
      *     defenders see everything about the attackers)

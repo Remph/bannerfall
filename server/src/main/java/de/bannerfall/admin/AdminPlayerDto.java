@@ -10,9 +10,9 @@ import java.util.List;
  * A human player in {@code GET /api/admin/players} (08-host-console §2), with his villages (the
  * host cheats take village ids).
  *
- * @param lastLoginAt null if he never logged in since M14d
- * @param deleted the admin deleted the player (M14a): no login, no actions
- * @param bannedUntil the end of a ban that lasts now (M14e); null when not banned
+ * @param lastLoginAt null if no login of his was recorded
+ * @param deleted the admin deleted the player: no login, no actions
+ * @param bannedUntil the end of a ban that lasts now; null when not banned
  * @param banReason null when not banned
  */
 public record AdminPlayerDto(

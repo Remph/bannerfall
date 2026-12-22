@@ -2,7 +2,7 @@ import type { Camera, Point } from './mapView';
 import { easeInOut } from './motion';
 
 /**
- * Map motion (UI review 1.3): the zoom buttons zoom smoothly, "go to" and "centre on my village"
+ * Map motion: the zoom buttons zoom smoothly, "go to" and "centre on my village"
  * glide to the target (zooming out a little on long jumps), and a quick drag lets the map drift on
  * and slow down. The mouse wheel, pinching and the keys stay direct. Pure helpers; the page runs
  * them frame by frame (useCameraMotion).

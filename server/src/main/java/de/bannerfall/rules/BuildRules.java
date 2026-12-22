@@ -84,8 +84,8 @@ public final class BuildRules {
     }
 
     /**
-     * A demolition takes this share of the build time of the level it removes (1.6, decided
-     * 2026-10-20: the same ratio as dismissing units, 02-game-rules §4.5).
+     * A demolition takes this share of the build time of the level it removes (the same ratio as
+     * dismissing units, 02-game-rules §4.5).
      */
     static final int DEMOLISH_TIME_DIVISOR = 5;
 
@@ -166,7 +166,7 @@ public final class BuildRules {
 
     /**
      * Like {@link #levelsWithQueued(Map, Collection)}, with one level less per queued demolition
-     * (1.6, 02-game-rules §4.5).
+     * (02-game-rules §4.5).
      *
      * @param upgrades the building of every queued upgrade, in any order
      * @param demolitions the building of every queued demolition, in any order
@@ -217,8 +217,7 @@ public final class BuildRules {
 
     /**
      * Each level of a building is worth this much more than the one below it (02-game-rules §4.2):
-     * 1.15 since 1.2.3 (1.2 in 1.2.2 and earlier), so a fully built village is worth about 29 000
-     * points instead of 70 000.
+     * 1.15, so a fully built village is worth about 29 000 points (1.2 would make it 70 000).
      */
     static final double POINTS_GROWTH = 1.15;
 

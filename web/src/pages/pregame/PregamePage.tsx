@@ -15,7 +15,7 @@ import styles from './Pregame.module.css';
 import { WorldInfo } from './WorldInfo';
 
 /**
- * What a player sees instead of a village while the world has not opened (M14g): when it opens, a
+ * What a player sees instead of a village while the world has not opened: when it opens, a
  * countdown, how many have registered and the world settings. The chat is in the frame around it.
  */
 export function PregamePage() {
@@ -23,7 +23,7 @@ export function PregamePage() {
   const me = useCurrentAccount();
   const world = useWorld();
   if (pendingSetupCode() !== null) {
-    // back from the login or registration the setup link sent the host to (1.6)
+    // back from the login or registration the setup link sent the host to
     return <Navigate to="/setup" replace />;
   }
   if (world.isError) {
@@ -33,7 +33,7 @@ export function PregamePage() {
     return <p>{t.common.loading}</p>;
   }
   const { name, opensAt, registeredPlayers, guildsEnabled, guildStartTogether, soloMode } = world.data;
-  // a solo world (newcomer review 2026-12, finding 02): the host opens it himself, and nobody else is
+  // a solo world: the host opens it himself, and nobody else is
   // waiting for it, so the page speaks to him and offers the opening right here
   const soloHost = soloMode && me.role === 'ADMIN';
   return (
@@ -79,7 +79,7 @@ export function PregamePage() {
   );
 }
 
-/** The solo host's opening (newcomer review 2026-12): what happens, and the button that does it. */
+/** The solo host's opening: what happens, and the button that does it. */
 function SoloOpen() {
   const { t } = useI18n();
   const settings = useAdminWorldSettings();
@@ -101,7 +101,7 @@ function SoloOpen() {
   );
 }
 
-/** The guided world setup (1.6), offered to the host until he finishes or skips it. */
+/** The guided world setup, offered to the host until he finishes or skips it. */
 function SetupOffer() {
   const { t } = useI18n();
   const settings = useAdminWorldSettings();

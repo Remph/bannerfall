@@ -41,7 +41,7 @@ function open(lords: NpcLord[]) {
   });
 }
 
-/** The NPC lords card with the lord variants (2.1, 09-npc-lords §16.8). */
+/** The NPC lords card with the lord variants (09-npc-lords §16.8). */
 describe('NpcLordsCard', () => {
   afterEach(() => {
     cleanup();

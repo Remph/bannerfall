@@ -23,7 +23,7 @@
   padding: var(--space-2) var(--space-1);
 }
 
-/* A short explanation (login through the account server, 1.5). */
+/* A short explanation (login through the account server). */
 .hint {
   margin: 0;
   color: var(--color-text-muted);

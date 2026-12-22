@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The player's recruit templates A to E (04-api <i>Recruitment</i>, 1.4). */
+/** The player's recruit templates A to E (04-api <i>Recruitment</i>). */
 @RestController
 @RequestMapping("/api/recruit-templates")
 class RecruitTemplateController {

@@ -2,7 +2,7 @@ import type { Victory, VictorySide } from '../api/queries/world';
 import { bracketTag } from './guilds';
 
 /**
- * Helpers for the victory card (v1.3, 02-game-rules §22). The server decides who wins; these only
+ * Helpers for the victory card (02-game-rules §22). The server decides who wins; these only
  * say how the standings read.
  */
 
@@ -13,7 +13,7 @@ interface CourtTexts {
 
 /**
  * "[KN] Knights of the North" for a guild, the name alone for a player; the court of a solo world
- * (2.1 S2b) by its court name, "The Raven Court".
+ * by its court name, "The Raven Court".
  */
 export function sideName(
   side: Pick<VictorySide, 'name' | 'tag'> & { court?: VictorySide['court'] },
@@ -57,12 +57,12 @@ export function keepsNeeded(keepCount: number, percent: number): number {
   return Math.max(1, Math.ceil((keepCount * percent) / 100 - 1e-9));
 }
 
-/** Whether the side is the asking player's own (1.3): himself, or his guild (`guildId`, undefined without one). */
+/** Whether the side is the asking player's own: himself, or his guild (`guildId`, undefined without one). */
 export function isMine(side: VictorySide, playerId: number, guildId: number | undefined): boolean {
   return isPlayer(side, playerId) || (side.kind === 'GUILD' && side.id === guildId);
 }
 
-/** NPC lords show in the standings only among the first ones (1.3): a lord with one village isn't in the race. */
+/** NPC lords show in the standings only among the first ones: a lord with one village isn't in the race. */
 export const NPC_SHOWN_TOP = 3;
 
 /** The standings as the card lists them: without the NPC lords below the top {@link NPC_SHOWN_TOP}. */

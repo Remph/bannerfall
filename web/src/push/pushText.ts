@@ -19,7 +19,7 @@ export interface PushNotificationContent {
 }
 
 /**
- * The notification for a push (1.5), with the same words as the toast where there is one; undefined
+ * The notification for a push, with the same words as the toast where there is one; undefined
  * for a message that says nothing (it isn't shown). `nowMs` is the device's clock: "today 14:02".
  */
 export function pushNotificationContent(
@@ -98,7 +98,7 @@ export function pushNotificationContent(
         tag: `storage-${event.villageId}`,
       };
     case 'HELP_REQUESTED':
-      // 2.1 S4: the strip on every page opens the request; `?help=` opens its sheet at once
+      // the strip on every page opens the request; `?help=` opens its sheet at once
       return {
         title,
         body: t.realtime.helpRequested(event.lordName, event.kind),

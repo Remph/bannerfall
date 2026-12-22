@@ -7,7 +7,7 @@ export type RankingEntry = components['schemas']['RankingEntryDto'];
 export type PlayerProfile = components['schemas']['PlayerProfileDto'];
 export type PlayerStats = components['schemas']['PlayerStatsDto'];
 export type PlayerHistory = components['schemas']['PlayerHistoryDto'];
-/** What a ranking sorts by: points, or a statistics total (the tabs, 1.5). */
+/** What a ranking sorts by: points, or a statistics total (the tabs). */
 export type RankingKind = NonNullable<NonNullable<operations['ranking']['parameters']['query']>['by']>;
 
 /** Lines per page of the ranking. */
@@ -37,7 +37,7 @@ export function usePlayerProfile(playerId: number) {
   });
 }
 
-/** GET /api/players/{id}/history: points, villages and rank per day, today's last (1.5). */
+/** GET /api/players/{id}/history: points, villages and rank per day, today's last. */
 export function usePlayerHistory(playerId: number) {
   return useQuery({
     queryKey: [...playerQueryKey, playerId, 'history'],

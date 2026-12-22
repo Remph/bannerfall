@@ -15,13 +15,12 @@ import org.springframework.stereotype.Component;
  * username is blocked for that address until {@link #BLOCK_DURATION} after the last failure. A
  * restart forgets everything.
  *
- * <p>Per name and address, not per name alone (code review 1.2, D1): usernames are public in the
- * ranking, so a script could otherwise keep every player locked out of his own account. Spreading
- * guesses over many addresses is held back by the per-address limit ({@code AuthAddressLimiter}).
- * An IPv6 address counts by its /64 network, the way that whole network is one client (security
- * review of 1.7).
+ * <p>Per name and address, not per name alone: usernames are public in the ranking, so a script
+ * could otherwise keep every player locked out of his own account. Spreading guesses over many
+ * addresses is held back by the per-address limit ({@code AuthAddressLimiter}). An IPv6 address
+ * counts by its /64 network, the way that whole network is one client.
  *
- * <p>On top of that the account has a budget of its own, over all addresses (2.0, F4): {@value
+ * <p>On top of that the account has a budget of its own, over all addresses: {@value
  * #ACCOUNT_MAX_FAILURES} failed logins within {@link #ACCOUNT_WINDOW} (counted from the first) stop
  * the logins of that name until the window is over. Without it, guesses from many networks (each
  * with its own five) were limited only by the address limits. The price: someone who knows a name
@@ -70,8 +69,7 @@ class LoginRateLimiter {
     /**
      * Counts an attempt as failed before the password is checked, and {@link #recordSuccess} takes
      * it back. Checking first and counting after the slow password hash let a burst of parallel
-     * requests all pass the check, hundreds of guesses instead of {@value #MAX_FAILURES} (code
-     * review 1.2).
+     * requests all pass the check, hundreds of guesses instead of {@value #MAX_FAILURES}.
      *
      * @return false, and nothing counted for the name, if the username is blocked for this address
      *     or the name used up its budget over all addresses ({@link #isLocked})
@@ -114,7 +112,7 @@ class LoginRateLimiter {
         return allowed[0];
     }
 
-    /** True while the name has used up its failures over all addresses (2.0, F4). */
+    /** True while the name has used up its failures over all addresses. */
     boolean isLocked(String usernameKey) {
         AccountFailures failures = failuresByAccount.get(usernameKey);
         return failures != null && failures.count() >= ACCOUNT_MAX_FAILURES && !isOver(failures);

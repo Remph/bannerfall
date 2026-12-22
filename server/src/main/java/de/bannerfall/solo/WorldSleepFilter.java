@@ -19,8 +19,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * A game request or the opening of a game connection by a logged-in human wakes a sleeping solo
- * world before anything reads the game (2.1, 12-solo-and-allies §3; {@link WorldSleep}). Not
- * counted: the admin API (the host's token or his speed control), login and the public status.
+ * world before anything reads the game (12-solo-and-allies §3; {@link WorldSleep}). Not counted:
+ * the admin API (the host's token or his speed control), login and the public status.
  *
  * <p>While the host has paused the world, every request that writes is answered {@code 409
  * WORLD_PAUSED}, except what stays open in an ended world ({@link

@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * Guilds (04-api <i>Guilds</i>). Everybody who is logged in may read every guild; the changes are
  * the player's own (his guild, his invitations) and the leader's. All of them answer with the new
- * {@link MyGuildDto}, except the enemy marks (1.7), which answer with {@link EnemiesDto}, and the
- * guild banner (1.7), which answers with {@link GuildBannerDto}. Open in the pre-game ({@code
+ * {@link MyGuildDto}, except the enemy marks, which answer with {@link EnemiesDto}, and the guild
+ * banner, which answers with {@link GuildBannerDto}. Open in the pre-game ({@code
  * PregameGateFilter}).
  */
 @RestController
@@ -116,8 +116,8 @@ class GuildController {
         return guildService.transferLeadership(playerOf(me), body.playerId());
     }
 
-    /** The enemies the leader has marked (1.7); every member reads them. */
-    /** The guild banner (1.7): fund, level and donors; every member reads it. */
+    /** The enemies the leader has marked; every member reads them. */
+    /** The guild banner: fund, level and donors; every member reads it. */
     @GetMapping("/mine/banner")
     GuildBannerDto guildBanner(@AuthenticationPrincipal AccountPrincipal me) {
         return banner.get(playerOf(me));

@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The rules an ally weighs an order with (2.1 S3, 12-solo-and-allies §8). */
+/** The rules an ally weighs an order with (12-solo-and-allies §8). */
 class NpcOrderRulesTest {
 
     private static final Instant NOW = Instant.parse("2026-11-20T12:00:00Z");

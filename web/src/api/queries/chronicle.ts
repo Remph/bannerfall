@@ -13,7 +13,7 @@ export type ChronicleMapSide = components['schemas']['ChronicleMapSide'];
 export const chronicleQueryKey = ['chronicle'] as const;
 
 /**
- * GET /api/chronicle (2.1 I1, 02-game-rules §32): the story of the world once it has ended. Nothing
+ * GET /api/chronicle (02-game-rules §32): the story of the world once it has ended. Nothing
  * in it changes any more, so it is read once.
  */
 export function useChronicle(enabled = true) {

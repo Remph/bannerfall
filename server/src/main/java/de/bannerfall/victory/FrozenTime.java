@@ -19,24 +19,24 @@ import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.node.StringNode;
 
 /**
- * When the host takes the end of a world back (v1.3, 02-game-rules §22.4), the world picks up
- * exactly where it stopped: every game clock moves on by the time it stood frozen. Attacks keep the
- * travel time they had left, builds, recruits, dismissals and researches their remaining time, the
- * pending events (NPC rounds, barbarian growth, the victory check) their distance from now;
- * villages get no resources and no loyalty for the frozen time; beginner protection and the
- * cool-downs (banner chances, battle credits) keep what they had left.
+ * When the host takes the end of a world back (02-game-rules §22.4), the world picks up exactly
+ * where it stopped: every game clock moves on by the time it stood frozen. Attacks keep the travel
+ * time they had left, builds, recruits, dismissals and researches their remaining time, the pending
+ * events (NPC rounds, barbarian growth, the victory check) their distance from now; villages get no
+ * resources and no loyalty for the frozen time; beginner protection and the cool-downs (banner
+ * chances, battle credits) keep what they had left.
  *
  * <p>Moving every row by the same amount keeps each one's distance from "now" what it was from the
  * end, so rows long in the past stay in the past. History (reports, messages, chat, when something
  * was created) keeps its real time.
  *
- * <p>Since 2.1 the same move wakes a solo world that slept (12-solo-and-allies §2) and makes the
- * host's fast forward ({@link #shift} with a negative amount: every game clock comes closer). For
- * that it also moves the game clocks of the settings row (when the world opened, the end date, the
- * victory hold time: {@link WorldService#shiftClocks}), the guild banners' lock after a member left
- * and every time inside the NPC lords' memory (grudges, the attacks of the 24-hour caps, intel,
- * farm ages, conquest targets, wall goals). {@code FrozenTimeColumnsTest} fails on a timestamp
- * column that is neither moved here nor listed as real time.
+ * <p>The same move wakes a solo world that slept (12-solo-and-allies §2) and makes the host's fast
+ * forward ({@link #shift} with a negative amount: every game clock comes closer). For that it also
+ * moves the game clocks of the settings row (when the world opened, the end date, the victory hold
+ * time: {@link WorldService#shiftClocks}), the guild banners' lock after a member left and every
+ * time inside the NPC lords' memory (grudges, the attacks of the 24-hour caps, intel, farm ages,
+ * conquest targets, wall goals). {@code FrozenTimeColumnsTest} fails on a timestamp column that is
+ * neither moved here nor listed as real time.
  */
 @Component
 public class FrozenTime {
@@ -76,20 +76,20 @@ public class FrozenTime {
                     // the Avenger window (24 h ÷ speed) after a defeat
                     "update achievement_grudge set beaten_at ="
                             + " beaten_at + make_interval(secs => :secs)",
-                    // trust between lords and humans (2.1 S2b, 12 §5): drift anchor, the wait
+                    // trust between lords and humans (12 §5): drift anchor, the wait
                     // after a refusal, the day of the caps, the grudge a credit was for
                     "update npc_trust set trust_at = trust_at + make_interval(secs => :secs),"
                             + " invite_after = invite_after + make_interval(secs => :secs),"
                             + " day_start = day_start + make_interval(secs => :secs)",
                     "update npc_trust_credit set grudge_until ="
                             + " grudge_until + make_interval(secs => :secs)",
-                    // orders to allies (2.1 S3, 12 §8): a planned march's departure and every
+                    // orders to allies (12 §8): a planned march's departure and every
                     // arrival, and when the order was given and answered (the page's order)
                     "update npc_order set given_at = given_at + make_interval(secs => :secs),"
                             + " answered_at = answered_at + make_interval(secs => :secs),"
                             + " depart_at = depart_at + make_interval(secs => :secs),"
                             + " arrive_at = arrive_at + make_interval(secs => :secs)",
-                    // help requests (2.1 S4, 12 §9): the deadline, the daily cap's window and
+                    // help requests (12 §9): the deadline, the daily cap's window and
                     // the once-a-day thank-you shipment
                     "update npc_help_request set created_at = created_at + make_interval(secs =>"
                             + " :secs), deadline = deadline + make_interval(secs => :secs),"

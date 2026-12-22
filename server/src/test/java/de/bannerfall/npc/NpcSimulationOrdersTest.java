@@ -30,13 +30,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Orders to allies in a solo world (2.1 S3, 12-solo-and-allies §8): the Solo preset with the
- * scripted humans of {@link SimulatedHumans}. The first farmer, the commander, wins four lords as
- * allies at the start and keeps three of them with his support (+10 every game day); the fourth's
- * trust is set to 10 after it joined. Every six game hours he gives each ally an order, in turn an
- * attack on a barbarian village next to the ally ("land together" with a slow attack of his own on
- * the way), an attack on the nearest lord outside his guild, a support of his village, resources
- * for it and a hold on the nearest lord.
+ * Orders to allies in a solo world (12-solo-and-allies §8): the Solo preset with the scripted
+ * humans of {@link SimulatedHumans}. The first farmer, the commander, wins four lords as allies at
+ * the start and keeps three of them with his support (+10 every game day); the fourth's trust is
+ * set to 10 after it joined. Every six game hours he gives each ally an order, in turn an attack on
+ * a barbarian village next to the ally ("land together" with a slow attack of his own on the way),
+ * an attack on the nearest lord outside his guild, a support of his village, resources for it and a
+ * hold on the nearest lord.
  *
  * <p>The lords must never act on an order that breaks a rule: the low-trust ally refuses all of
  * them, no ordered army is bigger than its personality's share of the village's units, no ally

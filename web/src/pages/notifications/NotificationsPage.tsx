@@ -20,7 +20,7 @@ import styles from './NotificationsPage.module.css';
 import { Switch } from '../../components/Switch';
 
 /**
- * /notifications (1.5, 05-frontend §7b): push notifications for this device, and the switches of
+ * /notifications (05-frontend §7b): push notifications for this device, and the switches of
  * the kinds (one set per player, for all his devices).
  */
 export function NotificationsPage() {

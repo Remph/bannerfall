@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Build plans (02-game-rules §25, 1.6): up to five per player, each a name and an ordered list of
+ * Build plans (02-game-rules §25): up to five per player, each a name and an ordered list of
  * buildings and levels with at most one recruit line. A plan is only a list; the village automation
  * queues its levels through the normal build queue.
  */
@@ -110,11 +110,11 @@ public class BuildPlanService {
 
     /**
      * The lines as they are stored: a building line names a building and a level of 1 … its max
-     * level; the mines line (1.6.2) names a level of 1 … the lowest top level of the three mines
-     * and no building; the recruit line names a recruit template and nothing else (its level is
-     * stored as 0), and there is at most one. Each building's requirements must be met by the lines
-     * in front of it, starting from the levels of a new village, so the plan never waits on a
-     * building it doesn't build itself.
+     * level; the mines line names a level of 1 … the lowest top level of the three mines and no
+     * building; the recruit line names a recruit template and nothing else (its level is stored as
+     * 0), and there is at most one. Each building's requirements must be met by the lines in front
+     * of it, starting from the levels of a new village, so the plan never waits on a building it
+     * doesn't build itself.
      */
     static List<BuildPlanLine> checked(List<BuildPlanLine> lines, GameData data) {
         if (lines.isEmpty() || lines.size() > MAX_LINES) {

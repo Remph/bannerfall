@@ -53,7 +53,7 @@ function closure(entry: string): Set<string> {
 
 /**
  * The service worker (`/sw.js`) is a script of its own: whatever it imports ends up in it. With both
- * dictionaries it was 262 kB, with the push texts alone it is about 16 kB (F5, 2.0).
+ * dictionaries it was 262 kB, with the push texts alone it is about 16 kB.
  */
 describe('service worker imports', () => {
   it('does not reach the full dictionaries', () => {

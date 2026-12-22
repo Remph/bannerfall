@@ -55,7 +55,7 @@ function MeLoading() {
     return (
       <FullScreenMessage>
         <ErrorMessage>{errorMessage(t, me.error)}</ErrorMessage>
-        {/* reading again changes nothing, so it stays on in an ended world (v1.3) */}
+        {/* reading again changes nothing, so it stays on in an ended world */}
         <ActionsStayOn>
           <Button type="button" onClick={() => void me.refetch()}>
             {t.common.retry}

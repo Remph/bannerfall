@@ -39,8 +39,8 @@ export function SimulatorResult({ simulation, request }: SimulatorResultProps) {
 }
 
 /**
- * The banners the battles were fought with (M32c; Plunder and Oath since D4; the paladin standards
- * since 1.4), the night bonus (1.4) and morale (1.6); nothing without.
+ * The banners the battles were fought with (Plunder and Oath included; the paladin standards), the
+ * night bonus and morale; nothing without.
  */
 function BannerBonuses({ simulation }: { simulation: Simulation }) {
   const { t, language } = useI18n();
@@ -59,7 +59,7 @@ function BannerBonuses({ simulation }: { simulation: Simulation }) {
   ) {
     return null;
   }
-  // 1.4: a paladin standard, at the tier it worked at
+  // a paladin standard, at the tier it worked at
   const standard = (value: NonNullable<Simulation['attackerStandard']>) => (
     <div>
       <dt>{t.banners.types[value.type]}</dt>

@@ -7,7 +7,8 @@ import java.util.Map;
  * A player's statistics on his profile (02-game-rules §24, {@code GET /api/players/{id}}). Kills
  * and losses in population, loot in resources.
  *
- * @param since when the world started counting (the update to 1.5, or the world's setup)
+ * @param since when the world started counting (the update that brought statistics, or the world's
+ *     setup)
  */
 public record PlayerStatsDto(
         long attacksWon,

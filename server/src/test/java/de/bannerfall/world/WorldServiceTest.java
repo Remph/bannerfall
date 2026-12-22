@@ -55,7 +55,7 @@ class WorldServiceTest {
                 .andExpect(jsonPath("$.buildQueueMax").value(10))
                 .andExpect(jsonPath("$.recruitQueueSize").value(5))
                 .andExpect(jsonPath("$.startedAt").isString())
-                // the release of the build (M28): the tag next to the server time
+                // the release of the build: the tag next to the server time
                 .andExpect(jsonPath("$.version").isString())
                 .andExpect(jsonPath("$.inviteCode").doesNotExist());
     }

@@ -11,8 +11,8 @@ import java.util.List;
  * @param from the village that sent them (snapshot)
  * @param to the village they arrived at (snapshot)
  * @param resources what the merchants carried
- * @param lost the part of it that didn't fit into the warehouse (since M13b; reports written before
- *     have none, read as nothing lost)
+ * @param lost the part of it that didn't fit into the warehouse (older reports have none, read as
+ *     nothing lost)
  */
 public record TradeReport(
         VillageRefDto from, VillageRefDto to, ResourceAmounts resources, ResourceAmounts lost)

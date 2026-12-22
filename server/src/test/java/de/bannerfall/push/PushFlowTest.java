@@ -28,7 +28,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Push notifications (1.5, 04-api <i>Push</i>): devices sign up, the kinds the player keeps on are
+ * Push notifications (04-api <i>Push</i>): devices sign up, the kinds the player keeps on are
  * encrypted and sent to the push service with the right headers, and devices go when they should.
  * The push service is the {@link FakePushService}; the world sends on one thread, so pushes arrive
  * in the order they were caused.

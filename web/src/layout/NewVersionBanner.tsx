@@ -7,7 +7,7 @@ import { useI18n } from '../i18n';
 import styles from './NewVersionBanner.module.css';
 
 /**
- * A strip at the top when a patch went live while this tab was open (1.6.3): the tab still runs the
+ * A strip at the top when a patch went live while this tab was open: the tab still runs the
  * old client, which fits the new server, so it offers the reload instead of forcing it (a new
  * 1.x.0 still reloads at once, see ServerVersionWatch). Closing the strip hides it until another
  * version comes.

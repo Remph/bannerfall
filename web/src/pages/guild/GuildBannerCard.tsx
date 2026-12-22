@@ -20,7 +20,7 @@ const effectIcons: Record<GuildBanner['effects'][number]['kind'], IconName> = {
 };
 
 /**
- * The guild banner (1.7, 02-game-rules §16.4) for the members: the level with its three effects, the
+ * The guild banner (02-game-rules §16.4) for the members: the level with its three effects, the
  * fund towards the next level, who donated. One lead button: Donate while the fund lacks something,
  * Raise level once it covers the price (blocked for 24 hours after a member left).
  */

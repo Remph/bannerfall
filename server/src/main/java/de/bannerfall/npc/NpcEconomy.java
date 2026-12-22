@@ -160,8 +160,8 @@ class NpcEconomy {
     }
 
     /**
-     * The village's next step (2.1 S4): its key ({@code NOBLE}, {@code WALL:<level>}, the other
-     * buildings as {@code <BUILDING>:<level>}; null when fully built or waiting) and its cost.
+     * The village's next step: its key ({@code NOBLE}, {@code WALL:<level>}, the other buildings as
+     * {@code <BUILDING>:<level>}; null when fully built or waiting) and its cost.
      *
      * @see #nextCost
      */
@@ -215,7 +215,7 @@ class NpcEconomy {
 
         /**
          * The last round before the build quiet hours: the queue may fill the paid slots up to
-         * {@code buildQueueMax} (§5.1, M13c); otherwise it stays within {@code buildQueueSize}.
+         * {@code buildQueueMax} (§5.1); otherwise it stays within {@code buildQueueSize}.
          */
         final int buildSlots;
 
@@ -413,9 +413,9 @@ class NpcEconomy {
         }
 
         /**
-         * v1.3 (§5.4): trades with the market itself so that the stock pays {@code cost} now, if
-         * the village has a market and today's amounts and its spare resources allow it. Checked
-         * with the same rules first, so the trades don't throw.
+         * §5.4: trades with the market itself so that the stock pays {@code cost} now, if the
+         * village has a market and today's amounts and its spare resources allow it. Checked with
+         * the same rules first, so the trades don't throw.
          *
          * @return whether it traded (the next {@link #snap()} reloads)
          */
@@ -536,10 +536,10 @@ class NpcEconomy {
         }
 
         /**
-         * §5.3 (balancing round 2): from the template's second stage on, the village recruits one
-         * paladin while the world has paladins and the lord has a free slot (02 §5.5). Where he is
-         * recruited and what he needs come from the game data. He stays at home as a defender: no
-         * template lists him among its farm, attack or support units.
+         * §5.3: from the template's second stage on, the village recruits one paladin while the
+         * world has paladins and the lord has a free slot (02 §5.5). Where he is recruited and what
+         * he needs come from the game data. He stays at home as a defender: no template lists him
+         * among its farm, attack or support units.
          *
          * @return whether a paladin was ordered (the caller books his cost as troops)
          */
@@ -640,7 +640,7 @@ class NpcEconomy {
         /**
          * The stage's mix, with the lord's lessons blended in (09 §15.3), limited to the units the
          * village can recruit now, requirements met. The archers' shares count only in a world with
-         * archers (1.6, 09 §5.3): without them the mix is what it was before 1.6.
+         * archers (09 §5.3): without them the mix leaves them out.
          */
         Map<UnitType, Integer> recruitableMix(Map<BuildingType, Integer> current) {
             Map<UnitType, Integer> result = new EnumMap<>(UnitType.class);

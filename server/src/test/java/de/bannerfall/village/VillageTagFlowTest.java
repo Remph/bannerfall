@@ -17,10 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Tags per village (1.7, 02-game-rules §26): {@code PUT /api/villages/{id}/tag} and {@code
- * /api/me}.
- */
+/** Tags per village (02-game-rules §26): {@code PUT /api/villages/{id}/tag} and {@code /api/me}. */
 @IntegrationTest
 class VillageTagFlowTest {
 

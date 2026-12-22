@@ -59,9 +59,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Lord banners (1.4, 09-npc-lords §14) end to end: drops, conquest, theft on retaliations,
- * standards taken from beaten attacks, choosing and fusing, Hall training, and the switch. Like
- * {@code NpcWarfareFlowTest}, every scene lies far off the map (x ≥ 2000) and is removed after.
+ * Lord banners (09-npc-lords §14) end to end: drops, conquest, theft on retaliations, standards
+ * taken from beaten attacks, choosing and fusing, Hall training, and the switch. Like {@code
+ * NpcWarfareFlowTest}, every scene lies far off the map (x ≥ 2000) and is removed after.
  */
 @IntegrationTest
 class NpcBannersFlowTest {

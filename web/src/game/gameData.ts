@@ -1,7 +1,7 @@
 /**
  * The orders UI lists follow: 02-game-rules §4.1 and §5.1, the same as the server enums BuildingType
  * and UnitType, except that the Banner Hall shows between the Workshop and the Academy (1.2.2; the
- * server keeps it last, so nothing stored or computed there changes) and the archers (1.6) show next
+ * server keeps it last, so nothing stored or computed there changes) and the archers show next
  * to their building's other units: the archer after the axeman, the mounted archer after the light
  * cavalry (the server appends them). Lists the server sends in its own order are sorted with
  * `byBuildingOrder` and `byUnitOrder`. (The API sends buildings and units as maps keyed by these
@@ -57,7 +57,7 @@ export function byUnitOrder(a: UnitType, b: UnitType): number {
   return unitTypes.indexOf(a) - unitTypes.indexOf(b);
 }
 
-/** The two archers (1.6, 02-game-rules §5.6): only in a world with `archersEnabled`. */
+/** The two archers (02-game-rules §5.6): only in a world with `archersEnabled`. */
 export function isArcher(type: UnitType): boolean {
   return type === 'ARCHER' || type === 'MOUNTED_ARCHER';
 }
@@ -94,7 +94,7 @@ export const villageBannerTypes = [
   'OATH',
 ] as const;
 
-/** The seven paladin standards (1.4, 02-game-rules §21.18), in the server's order after the banners. */
+/** The seven paladin standards (02-game-rules §21.18), in the server's order after the banners. */
 export const standardTypes = [
   'SPEAR_STANDARD',
   'SWORD_STANDARD',

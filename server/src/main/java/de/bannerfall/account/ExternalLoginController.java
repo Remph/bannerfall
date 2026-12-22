@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The account server's side of the login (1.5, 01-architecture §4.9a, 04-api "Auth"). The login
- * itself runs through Spring Security's addresses {@code /oauth2/authorization/accounts} and {@code
+ * The account server's side of the login (01-architecture §4.9a, 04-api "Auth"). The login itself
+ * runs through Spring Security's addresses {@code /oauth2/authorization/accounts} and {@code
  * /login/oauth2/code/accounts} ({@code ExternalLoginService#loggedIn}).
  */
 @RestController

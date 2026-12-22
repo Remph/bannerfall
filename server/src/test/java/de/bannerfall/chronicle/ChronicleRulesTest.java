@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Which moments the chronicle tells (2.1 I1, 02-game-rules §32). */
+/** Which moments the chronicle tells (02-game-rules §32). */
 class ChronicleRulesTest {
 
     private static final Instant T0 = Instant.parse("2026-11-20T08:00:00Z");

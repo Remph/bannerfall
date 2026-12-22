@@ -21,7 +21,7 @@ import { TroopsCard } from './TroopsCard';
 /**
  * /v/:villageId/rally?x=&y= – the rally point (05-frontend §3): send attacks and supports, the
  * movements on the way, and the troops of and in the village. Phones and tablets show one part at a
- * time behind a switch (1.3); desktop: sending and troops on the left, the movements on the right
+ * time behind a switch; desktop: sending and troops on the left, the movements on the right
  * (what comes at the village first).
  */
 export function RallyPage() {
@@ -90,7 +90,7 @@ function RallyParts({ village, troops }: { village: Village; troops: Troops }) {
     }
   }
   const moving = troops.outgoing.length + troops.incoming.length;
-  // from 1600 px the Now column beside the page lists the movements, with their cancel buttons (2.0)
+  // from 1600 px the Now column beside the page lists the movements, with their cancel buttons
   const nowColumn = useMediaQuery(CHAT_COLUMN_QUERY);
   return (
     <div className={styles.page}>
@@ -121,7 +121,7 @@ function RallyParts({ village, troops }: { village: Village; troops: Troops }) {
         </div>
         {!nowColumn && (
           <div className={styles.moves}>
-            {/* what comes at the village first, also above a long list of own farm runs (1.3) */}
+            {/* what comes at the village first, also above a long list of own farm runs */}
             <IncomingCard
               villageId={village.id}
               incoming={troops.incoming}

@@ -47,8 +47,8 @@ import org.springframework.transaction.annotation.Transactional;
  * MovementArriveHandler} handles the arrival.
  *
  * <p>Locks: a command and its cancel lock the units' home village only. The target is read without
- * a lock: nothing of it changes here, and its owner can only change through a conquest (M11).
- * Withdraw and send back lock both villages of the stack.
+ * a lock: nothing of it changes here, and its owner can only change through a conquest. Withdraw
+ * and send back lock both villages of the stack.
  *
  * <p>Notifications (after commit): the target's owner hears of an attack when it is sent
  * (INCOMING_ATTACK) and of a cancelled command (VILLAGE_UPDATED, his incoming list changed); a
@@ -179,7 +179,7 @@ public class CommandService {
     /**
      * {@link #send}, but a command that breaks a rule is answered instead of thrown. An exception
      * marks the whole transaction for rollback, so a caller that sends several commands in one
-     * transaction (the farm list's "send all", M39) needs this to go on after a refused one.
+     * transaction (the farm list's "send all") needs this to go on after a refused one.
      *
      * @throws NotFoundException {@code TARGET_NOT_FOUND} if there is no village at the target
      */
@@ -218,8 +218,8 @@ public class CommandService {
     }
 
     /**
-     * What the attack train would look like if it were sent now (M37, 02-game-rules §6.1), with
-     * every rule each attack breaks. Locks the village and catches it up, but changes nothing else.
+     * What the attack train would look like if it were sent now (02-game-rules §6.1), with every
+     * rule each attack breaks. Locks the village and catches it up, but changes nothing else.
      *
      * @throws NotFoundException {@code TARGET_NOT_FOUND} if there is no village at the target
      */
@@ -240,7 +240,7 @@ public class CommandService {
 
     /**
      * The morale an attack from {@code source} would have at {@code target} with today's points
-     * (1.6, 02-game-rules §8.2); null at full strength and against a barbarian village.
+     * (02-game-rules §8.2); null at full strength and against a barbarian village.
      */
     private Double morale(Village source, Village target) {
         if (source.getPlayer() == null || target.getPlayer() == null) {
@@ -255,11 +255,11 @@ public class CommandService {
     }
 
     /**
-     * Sends an attack train (M37, 02-game-rules §6.1): all its attacks or none. They leave now, all
-     * at the pace of the slowest unit in the whole train, and arrive at the same moment in the
-     * order of the request (the event worker runs events of the same time in id order, and the ids
-     * are handed out in this order). Each one is an ordinary ATTACK from then on: it fights on its
-     * own and can be cancelled on its own. Beginner protection ends as for a single attack; the
+     * Sends an attack train (02-game-rules §6.1): all its attacks or none. They leave now, all at
+     * the pace of the slowest unit in the whole train, and arrive at the same moment in the order
+     * of the request (the event worker runs events of the same time in id order, and the ids are
+     * handed out in this order). Each one is an ordinary ATTACK from then on: it fights on its own
+     * and can be cancelled on its own. Beginner protection ends as for a single attack; the
      * target's owner hears of the train once.
      *
      * @return the new movements, in the order of the request
@@ -449,7 +449,7 @@ public class CommandService {
         UnitCounts units = UnitCounts.of(request.units());
         double distance = Travel.distance(source.coordinates(), target.coordinates());
         // War, Plunder and Haste as the source's banner gives them right now (02-game-rules §21.2),
-        // and its paladin standard for an attack with a paladin (1.4, §21.18)
+        // and its paladin standard for an attack with a paladin (§21.18)
         CommandBanner banner =
                 CommandBanner.of(
                         kind,

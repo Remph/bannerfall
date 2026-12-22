@@ -27,10 +27,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * GET /api/map/movements (M26, M36): the markers of the map show the player's own commands, his
- * units walking home and what is on the way to his own villages, and nothing about anybody else's
- * movements. The attacker has axemen, spearmen and a noble at home; the defender has no beginner
- * protection. Arrivals: the clock is moved by hand and the event worker is called directly.
+ * GET /api/map/movements: the markers of the map show the player's own commands, his units walking
+ * home and what is on the way to his own villages, and nothing about anybody else's movements. The
+ * attacker has axemen, spearmen and a noble at home; the defender has no beginner protection.
+ * Arrivals: the clock is moved by hand and the event worker is called directly.
  */
 @IntegrationTest
 class MapMovementsTest {

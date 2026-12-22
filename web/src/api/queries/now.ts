@@ -6,7 +6,7 @@ import { serverNow } from '../../game/serverTime';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 
-/** GET /api/now: everything that runs in the player's villages (2.0, the Now column). */
+/** GET /api/now: everything that runs in the player's villages (the Now column). */
 export type Now = components['schemas']['NowDto'];
 export type NowVillage = components['schemas']['NowVillageDto'];
 

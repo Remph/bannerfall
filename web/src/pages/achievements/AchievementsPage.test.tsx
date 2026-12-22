@@ -39,7 +39,7 @@ function open(list: Achievement[] = achievements, language: 'en' | 'de' = 'en') 
   });
 }
 
-/** The render test of the achievements page (2.1 H1): categories, earned and locked lines, the progress. */
+/** The render test of the achievements page: categories, earned and locked lines, the progress. */
 describe('AchievementsPage', () => {
   afterEach(cleanup);
 

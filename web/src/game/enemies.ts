@@ -1,5 +1,5 @@
 /**
- * The enemy marks of the player's guild (1.7, 02-game-rules §16.3) as sets of ids, and what a
+ * The enemy marks of the player's guild (02-game-rules §16.3) as sets of ids, and what a
  * marked guild or player means for the villages and people below it. The server lists the marks
  * that count; the red markers everywhere are derived from them here.
  */

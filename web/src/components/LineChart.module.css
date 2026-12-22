@@ -1,4 +1,4 @@
-/* A statistics chart (1.5): readout line (which names the lines, the legend), plot. Text in text colours, only marks in the
+/* A statistics chart: readout line (which names the lines, the legend), plot. Text in text colours, only marks in the
    chart colours. */
 .chart {
   display: grid;

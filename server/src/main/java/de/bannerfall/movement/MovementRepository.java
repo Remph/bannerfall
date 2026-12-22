@@ -69,7 +69,7 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
 
     /**
      * Attacks with a paladin that the village has sent and that haven't fought yet: while one is on
-     * the way, the village's paladin standard is locked (1.4, 02-game-rules §21.18).
+     * the way, the village's paladin standard is locked (02-game-rules §21.18).
      */
     @Query(
             """
@@ -92,7 +92,7 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
 
     /**
      * The player's attacks still on the way, from any of his villages, with their targets and the
-     * targets' owners (the farm list's banner chances, 1.2.3).
+     * targets' owners (the farm list's banner chances).
      */
     @Query(
             """

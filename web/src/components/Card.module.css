@@ -1,6 +1,6 @@
 .card {
   min-width: 0;
-  /* 2.0: a plain section on the land. No fill, no border, and nothing to clip: only what floats has a
+  /* A plain section on the land. No fill, no border, and nothing to clip: only what floats has a
      surface. A row's highlight may reach a little past the section's text. */
 }
 
@@ -49,7 +49,7 @@
 }
 
 .action {
-  /* never wider than the section: a long switch scrolls inside itself (the section clips nothing since 2.0) */
+  /* never wider than the section: a long switch scrolls inside itself (the section clips nothing) */
   min-width: 0;
   max-width: 100%;
   margin-left: auto;

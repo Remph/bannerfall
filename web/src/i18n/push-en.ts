@@ -1,5 +1,5 @@
 /**
- * The texts a push notification needs (1.5), kept apart from the rest of the dictionary: the service
+ * The texts a push notification needs, kept apart from the rest of the dictionary: the service
  * worker (`/sw.js`) imports only this file, so it doesn't carry the other 3,000 lines of both
  * languages. `en.ts` and `de.ts` take these sections from here, so the app and the worker read the
  * same words.
@@ -9,7 +9,7 @@ import type { PushKind } from '../push/pushMessage';
 
 export const enPushTexts = {
   /**
-   * 1.5: push notifications. The Notifications page, and the notifications themselves (the service
+   * Push notifications. The Notifications page, and the notifications themselves (the service
    * worker writes them; the realtime texts below are reused where they fit).
    */
   push: {
@@ -69,7 +69,7 @@ export const enPushTexts = {
     demolishedDone: (village: string, building: string, level: number) =>
       `${village}: the build queue is empty. ${building} was demolished to level ${level}.`,
   },
-  /** Live notifications (M9b): toasts, the red counter of incoming attacks, the connection. */
+  /** Live notifications: toasts, the red counter of incoming attacks, the connection. */
   realtime: {
     yourVillage: 'your village',
     incomingAttack: (target: string, from: string, player: string | null, arrival: string) =>
@@ -77,11 +77,11 @@ export const enPushTexts = {
         ? `Attack on ${target} from ${from} – arrives ${arrival}`
         : `${player} attacks ${target} from ${from} – arrives ${arrival}`,
     newReport: (kind: string) => `New report: ${kind}`,
-    /** M40: a copy of a report another player sent. */
+    /** A copy of a report another player sent. */
     reportShared: (player: string, kind: string) => `${player} sent you a report: ${kind}`,
     buildComplete: (village: string, building: string, level: number) =>
       `${village}: ${building} reached level ${level}`,
-    /** A demolition is done (1.6). */
+    /** A demolition is done. */
     demolished: (village: string, building: string, level: number) =>
       `${village}: ${building} demolished to level ${level}`,
     /** Screen-reader name of the red counter in the top bar. */
@@ -92,7 +92,7 @@ export const enPushTexts = {
     worldOpened: 'The world has opened. Your village is ready!',
     worldEnded: (winner: string | null) =>
       winner === null ? 'The world has ended.' : `The world has ended: ${winner} won!`,
-    /** v1.3: the victory clock started or passed on (`when` is "Sat 17 Oct, 01:49"), or stopped. */
+    /** The victory clock started or passed on (`when` is "Sat 17 Oct, 01:49"), or stopped. */
     victoryClock: (side: string, when: string) =>
       `${side} meets the victory condition: they win on ${when} unless someone stops them`,
     victoryClockYours: (when: string) => `Your guild meets the victory condition: you win on ${when} if you hold on`,
@@ -102,7 +102,7 @@ export const enPushTexts = {
     victoryClockStoppedYours: 'Your guild no longer meets the victory condition. The victory clock has stopped.',
     victoryClockStoppedYou: 'You no longer meet the victory condition. The victory clock has stopped.',
     /**
-     * 2.1 S2b (12-solo-and-allies §6): the court of a solo world, named after its lord guild ("Ordo
+     * 12-solo-and-allies §6: the court of a solo world, named after its lord guild ("Ordo
      * Corvi II" is "The Raven Court II"); a guild the host named is "the court of" its name.
      */
     courtName: (key: string | null, numeral: string | null, guild: string) => {
@@ -126,7 +126,7 @@ export const enPushTexts = {
     },
     /** Another lord guild became the court (the victory check). */
     courtChanged: (court: string) => `${court} is now the strongest court of the lords.`,
-    /** 2.1 S4: an allied lord asks for help (toast and push). */
+    /** An allied lord asks for help (toast and push). */
     helpRequested: (lord: string, kind: string) =>
       kind === 'RESOURCES' ? `${lord} asks you for resources.` : `${lord} asks you for defenders.`,
     guildInvited: (guild: string) => `${guild} invited you to join their guild`,
@@ -134,11 +134,11 @@ export const enPushTexts = {
     messageReceived: (player: string) => `New message from ${player}`,
     achievementEarned: (name: string, level: string | null) =>
       level === null ? `Achievement earned: ${name}` : `Achievement earned: ${name} (${level})`,
-    /** M32b; `banner` is "War banner, tier II". */
+    /** `banner` is "War banner, tier II". */
     bannerFound: (banner: string, village: string) => `Banner found at ${village}: ${banner}`,
     bannerLost: (banner: string, village: string) => `Banner stolen from ${village}: ${banner}`,
     bannerStolen: (banner: string, village: string) => `Your thieves stole a banner at ${village}: ${banner}`,
-    /** 1.6: attacks the player asked about are home; `loot` is "1,240" (resources), null for none. */
+    /** Attacks the player asked about are home; `loot` is "1,240" (resources), null for none. */
     troopsBack: (village: string, from: string, loot: string | null) =>
       loot === null
         ? `Your troops from ${from} are back in ${village}.`
@@ -156,7 +156,7 @@ export const enPushTexts = {
         from === null ? `Raid run back in ${village}: ${attacks}` : `${attacks} on ${from} back in ${village}`;
       return `${head}${loot === null ? '' : `, ${loot} resources`}${lost === 0 ? '' : `, ${lost} lost`}.`;
     },
-    /** 1.6: `resources` is "wood, clay". */
+    /** `resources` is "wood, clay". */
     storageFull: (village: string, resources: string) => `Warehouse full in ${village}: ${resources}.`,
   },
   resources: {

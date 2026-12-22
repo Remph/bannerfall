@@ -32,7 +32,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Demolishing a building (1.6, 02-game-rules §4.5): one level per order in the build queue, free, a
+ * Demolishing a building (02-game-rules §4.5): one level per order in the build queue, free, a
  * fifth of the build time, the level goes when the order is done. The clock is moved by hand and
  * the event worker is called by hand.
  */

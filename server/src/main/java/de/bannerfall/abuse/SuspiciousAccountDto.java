@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One account in {@code GET /api/admin/suspicious} (M14e).
+ * One account in {@code GET /api/admin/suspicious}.
  *
  * @param counts events per kind (kinds without events are missing)
  * @param lastAt the newest event

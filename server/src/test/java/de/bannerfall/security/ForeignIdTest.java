@@ -21,9 +21,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * M14e: a second player uses the first one's ids on every endpoint that takes an id. Every answer
- * is the same 404 as for an id that doesn't exist (no hint that it exists), nothing of the first
- * player changes, and each try lands in the suspicion log as {@code FOREIGN_ID}.
+ * A second player uses the first one's ids on every endpoint that takes an id. Every answer is the
+ * same 404 as for an id that doesn't exist (no hint that it exists), nothing of the first player
+ * changes, and each try lands in the suspicion log as {@code FOREIGN_ID}.
  */
 @IntegrationTest
 class ForeignIdTest {

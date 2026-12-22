@@ -41,11 +41,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Loyalty and conquest (M11, 02-game-rules §10): nobles that survive a won battle lower the
- * loyalty, at 0 the village changes owner. Luck is off ({@code luckRange = 0}) and the dice are
- * fixed after registering ({@link TestRandomSource}): {@code 0.0} makes every noble hit 20, {@code
- * 0.99} hits 35. The noble range is opened up, so any two test players can reach each other, and
- * loyalty doesn't grow back on the way (regeneration 0) unless a test says so.
+ * Loyalty and conquest (02-game-rules §10): nobles that survive a won battle lower the loyalty, at
+ * 0 the village changes owner. Luck is off ({@code luckRange = 0}) and the dice are fixed after
+ * registering ({@link TestRandomSource}): {@code 0.0} makes every noble hit 20, {@code 0.99} hits
+ * 35. The noble range is opened up, so any two test players can reach each other, and loyalty
+ * doesn't grow back on the way (regeneration 0) unless a test says so.
  */
 @IntegrationTest
 class ConquestFlowTest {
@@ -233,7 +233,7 @@ class ConquestFlowTest {
 
         setUnits(defender, Map.of());
         arriveAt(attack(attacker, defender, "{\"AXEMAN\":10}"));
-        // no nobles: the attacker sees the loyalty as it is (M21), the defender's copy has no entry
+        // no nobles: the attacker sees the loyalty as it is, the defender's copy has no entry
         assertThat(
                         JsonPath.<Map<String, Object>>read(
                                 attacker.newestReport("ATTACK"), "$.payload.loyalty"))
@@ -259,7 +259,7 @@ class ConquestFlowTest {
         assertThat(number(own, "$[0].loyalty").intValue()).isEqualTo(70);
         assertThat((Object) JsonPath.read(own, "$[0].loyaltySeenAt")).isNull();
         defender.village().andExpect(jsonPath("$.loyalty").value(70));
-        // ... the attacker's shows what he saw at the arrival, not what it is now (M21)
+        // ... the attacker's shows what he saw at the arrival, not what it is now
         String seen = body(attacker.browser.get(mapUrl));
         assertThat(number(seen, "$[0].loyalty").intValue()).isEqualTo(60);
         assertThat(Instant.parse(JsonPath.read(seen, "$[0].loyaltySeenAt"))).isEqualTo(arrival);
@@ -270,7 +270,7 @@ class ConquestFlowTest {
 
     @Test
     void aBannerFlyingInAConqueredVillageGoesIntoTheConquerorsStash() throws Exception {
-        // a tier II war banner flies in the defender's village (M32a, 02-game-rules §21.6.1)
+        // a tier II war banner flies in the defender's village (02-game-rules §21.6.1)
         long banner = flyBanner(defender, defender.villageId, "WAR", 2);
         dice.use(FixedRandomSource.constant(HIGH_HIT));
 
@@ -298,7 +298,7 @@ class ConquestFlowTest {
                 .andExpect(jsonPath("$.banners.length()").value(1))
                 .andExpect(jsonPath("$.banners[0].villageId").doesNotExist());
         defender.browser.get("/api/banners").andExpect(jsonPath("$.banners.length()").value(0));
-        // both conquest reports name the banner that moved (M32b)
+        // both conquest reports name the banner that moved
         Map<String, Object> moved = Map.of("type", "WAR", "tier", 2, "toStash", true);
         assertThat(
                         JsonPath.<Map<String, Object>>read(
@@ -312,14 +312,14 @@ class ConquestFlowTest {
         assertThat(attacker.bannersGainedIn("CONQUEST"))
                 .containsExactly(Map.of("type", "WAR", "tier", 2));
         assertThat(defender.bannersGainedIn("VILLAGE_LOST")).isEmpty();
-        // M32c: the conqueror took a banner that wasn't his, the defender lost his colours
+        // The conqueror took a banner that wasn't his, the defender lost his colours
         assertThat(achievementLevel(attacker, "BANNER_THIEF")).isEqualTo(1);
         assertThat(achievementLevel(defender, "COLOURS_LOST")).isEqualTo(1);
     }
 
     @Test
     void aStandardInAConqueredVillageGoesIntoTheStashWithTheBanner() throws Exception {
-        // 1.4 (02-game-rules §21.18): the standard has its own slot and moves like the banner
+        // 02-game-rules §21.18: the standard has its own slot and moves like the banner
         long banner = flyBanner(defender, defender.villageId, "WAR", 2);
         long standard = flyBanner(defender, defender.villageId, "SPEAR_STANDARD", 1);
         dice.use(FixedRandomSource.constant(HIGH_HIT));
@@ -493,7 +493,7 @@ class ConquestFlowTest {
     void aPaladinOutsideTheLostVillageIsLostAndFreesTheSlot() throws Exception {
         TestPlayer neighbour = TestPlayer.register(mockMvc);
         endProtection(neighbour);
-        // the defender's paladin stands in the neighbour's village as a support (M31)
+        // the defender's paladin stands in the neighbour's village as a support
         long supportId = insertStack(defender.villageId, neighbour.villageId, 0);
         jdbc.sql("update unit_stack set u_paladin = 1 where id = ?").param(supportId).update();
         defender.browser.get("/api/paladin").andExpect(jsonPath("$.used").value(1));
@@ -553,7 +553,7 @@ class ConquestFlowTest {
 
     @Test
     void aTrainClearsTheVillageAndItsNoblesConquerItInOrder() throws Exception {
-        // M37, 02-game-rules §6.1: one confirm, the attacks land one after another
+        // 02-game-rules §6.1: one confirm, the attacks land one after another
         dice.use(FixedRandomSource.constant(HIGH_HIT)); // every noble hits 35
         setUnits(attacker, Map.of(UnitType.AXEMAN, 300, UnitType.NOBLE, 4));
         setUnits(defender, Map.of(UnitType.SPEARMAN, 50));
@@ -633,7 +633,7 @@ class ConquestFlowTest {
                 .andExpect(jsonPath("$.code").value("RESPAWN_NOT_ALLOWED"));
     }
 
-    // ---- who sees the loyalty (M21, 02-game-rules §10) ----
+    // ---- who sees the loyalty (02-game-rules §10) ----
 
     @Test
     void aVillagesLoyaltyIsKnownOnlyToItsOwnerAndThoseWhoAttackedIt() throws Exception {

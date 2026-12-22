@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * The numbers of the guild banner (1.7, 02-game-rules §16.4), bound from {@code
+ * The numbers of the guild banner (02-game-rules §16.4), bound from {@code
  * gamedata/guild-banner.yml}. The constructor validates them, so a broken file stops the
  * application at startup. Level 1 switches on the production bonus, level 2 the support bonus,
  * level 3 the defence bonus; there are as many levels as prices.

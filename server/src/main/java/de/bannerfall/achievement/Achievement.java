@@ -14,7 +14,7 @@ public enum Achievement {
     NOBLE_BLOOD(Category.ARMY, false),
     FIRST_BLOOD(Category.COMBAT, false),
     BREACH(Category.COMBAT, false),
-    // battles (1.4, 02-game-rules §19.1)
+    // battles (02-game-rules §19.1)
     PYRRHIC_VICTORY(Category.COMBAT, false),
     AVENGER(Category.COMBAT, false),
     DEMOLISHER(Category.COMBAT, false),
@@ -32,7 +32,7 @@ public enum Achievement {
     FIRST_WORDS(Category.SOCIAL, false),
     GUILD_FOUNDER(Category.SOCIAL, false),
     GUILD_MEMBER(Category.SOCIAL, false),
-    // banners (M32c, 02-game-rules §21.8)
+    // banners (02-game-rules §21.8)
     STANDARD_BEARER(Category.BANNER, false),
     COLOURS_RAISED(Category.BANNER, false),
     COLOURS_LOST(Category.BANNER, false),

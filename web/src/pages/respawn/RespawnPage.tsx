@@ -12,7 +12,7 @@ import styles from './RespawnPage.module.css';
 /**
  * The player lost his last village (`needsRespawn`, 02-game-rules §10): what happened, the way to
  * the reports, and a new start with a fresh village. "/" shows it while there is no village. When
- * a guild mate has a village (`respawnNearGuild`, 1.6) the player picks: next to the guild (the
+ * a guild mate has a village (`respawnNearGuild`) the player picks: next to the guild (the
  * main button) or somewhere new.
  */
 export function RespawnPage() {

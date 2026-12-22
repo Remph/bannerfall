@@ -34,8 +34,8 @@ import styles from './ChatPanel.module.css';
 import { HideMessageButton } from './HideMessageButton';
 
 /**
- * The chat (M9b): the history with live messages and the field to write. With a guild (and the
- * guilds switched on) a switch above it chooses between the world chat and the guild's own (M15b).
+ * The chat: the history with live messages and the field to write. With a guild (and the
+ * guilds switched on) a switch above it chooses between the world chat and the guild's own.
  * Rendered while it is visible (the phone's full-screen sheet, the desktop panel when not
  * minimised), so whatever it shows counts as read.
  */

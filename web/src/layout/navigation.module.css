@@ -26,7 +26,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  /* room above the icon for the open tab's dot, so it does not touch the bar's top edge (2.0 UI review) */
+  /* room above the icon for the open tab's dot, so it does not touch the bar's top edge */
   padding: 10px 0 0;
   border: 0;
   background: transparent;
@@ -77,7 +77,7 @@
   font-weight: 700;
 }
 
-/* the open tab: its colour and a small dot above the icon (2.0; a lit pill before) */
+/* the open tab: its colour and a small dot above the icon (a lit pill before) */
 .tab[aria-current='page'] .tabIcon::before {
   content: '';
   position: absolute;
@@ -94,7 +94,7 @@
   cursor: default;
 }
 
-/* ---------- desktop: the rail at the left (2.0) ---------- */
+/* ---------- desktop: the rail at the left ---------- */
 .rail {
   display: none;
 }
@@ -120,8 +120,8 @@
     border-right: var(--line) var(--line-style) var(--color-divider);
   }
 
-  /* A window too low for every entry (the folded rail needs about 680 px under the sky): the rail lies in the
-     page and scrolls with it, instead of bringing a second scroll bar beside the page's (2.0 UI review) */
+  /* A window too low for every entry (the wide rail needs about 680 px under the sky): the rail lies in the
+     page and scrolls with it, instead of bringing a second scroll bar beside the page's */
   @media (max-height: 767.98px) {
     .rail {
       position: static;
@@ -201,11 +201,11 @@
   color: inherit;
 }
 
-/* the chat while its panel is open: an outline, so only one entry is filled (2.0 UI review: the page and
+/* the chat while its panel is open: an outline, so only one entry is filled (the page and
    the chat both were) */
 .railItem[aria-expanded='true'] {
   /* the sign colour: the bar's green nearly vanishes on the dark land (1.1 : 1), the sign keeps 1.7 : 1
-     and more in every mode, Black included (2.0 UI review follow-up) */
+     and more in every mode, Black included */
   box-shadow: inset 0 0 0 2px var(--color-badge);
 }
 
@@ -236,6 +236,18 @@
   .rail {
     width: 4rem;
     padding-inline: var(--space-2);
+  }
+
+  /* The folded rail's square entries (44 px, 16 of them) need about 725 px under the sky, more than
+     the wide rail's slim rows: a window lower than that gets the rail in the page, like the low
+     window above, instead of a rail that scrolls by one entry beside the page. */
+  @media (max-height: 819.98px) {
+    .rail {
+      position: static;
+      align-self: stretch;
+      height: auto;
+      overflow: visible;
+    }
   }
 
   .railHeading {
@@ -283,7 +295,7 @@
 }
 
 /* ---------- More sheet (phone) ---------- */
-/* two groups (1.4): the village's pages, then the player's, each under a small heading */
+/* two groups: the village's pages, then the player's, each under a small heading */
 .moreGroups {
   margin-bottom: var(--space-3);
 }
@@ -327,7 +339,7 @@
   align-items: center;
   column-gap: var(--space-2);
   padding: var(--space-2) var(--space-1);
-  /* 2.0: no plate; the pages are rows on the sheet, split by the thin line */
+  /* no plate; the pages are rows on the sheet, split by the thin line */
   border: 0;
   border-bottom: var(--line) var(--line-style) var(--color-divider);
   border-radius: 0;
@@ -345,7 +357,7 @@ button.moreItem {
 }
 
 /* the open page's entry, marked like the current village in the village switcher: a soft shade behind
-   the row, no plate (2.0 UI review) */
+   the row, no plate */
 .moreItem[aria-current='page'] {
   border-bottom-color: transparent;
   border-radius: var(--radius);
@@ -418,8 +430,8 @@ button.moreItem {
   view-transition-name: tab-bar;
 }
 
-/* Unread messages and chat are no war (UI review 2.1, finding 14; principles 4 and 5). One unread
-   mark everywhere (newcomer review 2026-12, finding 08): the action colour, on the phone's tab bar,
+/* Unread messages and chat are no war (principles 4 and 5). One unread
+   mark everywhere: the action colour, on the phone's tab bar,
    in "More", in the rail and in the message list. Red stays for unread reports and attacks. */
 .railBadge.badgeAction,
 .tabBadge.badgeAction,
@@ -428,9 +440,9 @@ button.moreItem {
   color: var(--color-on-action);
 }
 
-/* a building's entry while the village has not built it (newcomer review 2026-12, finding 06): quiet,
+/* a building's entry while the village has not built it: quiet,
    still a link; the open page keeps its full colour. The muted text colour, not opacity, so the label
-   keeps the contrast the muted text is made for (review of the fix round) */
+   keeps the contrast the muted text is made for */
 .railItem[data-not-built]:not([aria-current='page']),
 .railItem[data-not-built]:not([aria-current='page']) .railIcon,
 .moreItem[data-not-built]:not([aria-current='page']) .moreLabel {

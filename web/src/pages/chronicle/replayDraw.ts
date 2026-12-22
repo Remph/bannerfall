@@ -4,7 +4,7 @@ import { guildColor } from '../../game/politicalMap';
 import { drawKeepMark, type MapColors } from '../map/mapDraw';
 
 /*
- * Draws one day of the chronicle's replay map (2.1 I1): the whole map, one square per village in its
+ * Draws one day of the chronicle's replay map: the whole map, one square per village in its
  * owner's colour with a soft area around each side's villages (like the overview's political layer),
  * the banner keeps, and a ring around the village of the moment the player picked. Plain canvas calls
  * like overviewDraw.ts; the caller has scaled the context for the device pixel ratio.

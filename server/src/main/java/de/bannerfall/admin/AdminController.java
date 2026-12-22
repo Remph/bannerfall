@@ -90,8 +90,8 @@ class AdminController {
     }
 
     /**
-     * Switches the game's debug logs on or off while the server runs (1.6.3, 08-host-console §2a).
-     * Not stored: a restart is back at INFO. The audit row says who switched it.
+     * Switches the game's debug logs on or off while the server runs (08-host-console §2a). Not
+     * stored: a restart is back at INFO. The audit row says who switched it.
      */
     @PutMapping("/debug-logging")
     DebugLoggingDto setDebugLogging(@Valid @RequestBody DebugLoggingRequest body) {
@@ -122,8 +122,8 @@ class AdminController {
     }
 
     /**
-     * Pre-game only (M14g): sets the time the world opens, or clears it ({@code opensAt: null}; the
-     * world then waits for a time). A time in the past opens it at once.
+     * Pre-game only: sets the time the world opens, or clears it ({@code opensAt: null}; the world
+     * then waits for a time). A time in the past opens it at once.
      */
     @PutMapping("/world-opening")
     AdminWorldSettingsDto setWorldOpening(@Valid @RequestBody WorldOpeningRequest body) {
@@ -136,7 +136,7 @@ class AdminController {
         });
     }
 
-    /** Pre-game only (M14g): opens the world now. */
+    /** Pre-game only: opens the world now. */
     @PostMapping("/world-opening/now")
     AdminWorldSettingsDto openWorldNow() {
         return audit.inTransaction(() -> {
@@ -149,8 +149,8 @@ class AdminController {
     }
 
     /**
-     * Sets, moves or clears ({@code endsAt: null}) the end date (v1.3, 02-game-rules §22). A time
-     * in the past ends the world at once.
+     * Sets, moves or clears ({@code endsAt: null}) the end date (02-game-rules §22). A time in the
+     * past ends the world at once.
      */
     @PutMapping("/world-end")
     AdminWorldSettingsDto setWorldEnd(@Valid @RequestBody WorldEndRequest body) {
@@ -188,7 +188,7 @@ class AdminController {
         });
     }
 
-    /** A message from the host that pops up for everybody connected (1.7); not in the chat. */
+    /** A message from the host that pops up for everybody connected; not in the chat. */
     @PostMapping("/broadcast")
     @ResponseStatus(HttpStatus.CREATED)
     BroadcastDto broadcast(@RequestBody BroadcastRequest body) {
@@ -199,7 +199,7 @@ class AdminController {
         });
     }
 
-    /** A message from the host in everybody's chat, without an author (M14d). */
+    /** A message from the host in everybody's chat, without an author. */
     @PostMapping("/chat")
     @ResponseStatus(HttpStatus.CREATED)
     ChatMessageDto chatSay(@RequestBody BroadcastRequest body) {

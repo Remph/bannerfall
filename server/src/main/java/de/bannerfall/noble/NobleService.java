@@ -13,9 +13,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The rising noble price (1.6, 02-game-rules §5.7): a player's rank and the price of his next
- * noble, counted from what he owns at the moment. Nothing is stored: a lost village, a dead or
- * dismissed noble and a cancelled order lower the rank at once.
+ * The rising noble price (02-game-rules §5.7): a player's rank and the price of his next noble,
+ * counted from what he owns at the moment. Nothing is stored: a lost village, a dead or dismissed
+ * noble and a cancelled order lower the rank at once.
  */
 @Service
 public class NobleService {

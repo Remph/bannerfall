@@ -1,7 +1,7 @@
 import type { Language } from '../i18n/language';
 
 /**
- * What the server reports as its version (GET /api/world, M28): the release name the Docker image
+ * What the server reports as its version (GET /api/world): the release name the Docker image
  * was built with ("1.1.0"). A local Gradle build is "0.0.1-SNAPSHOT" and a build without build info
  * "unknown"; those are no release, so the client shows "dev" / nothing and no changelog banner.
  */
@@ -42,7 +42,7 @@ export function changelogUrl(version: string, language: Language): string {
 }
 
 /**
- * The beginner guide on the landing page (newcomer review 2026-12, finding 11): German at
+ * The beginner guide on the landing page: German at
  * /anleitung/, English at /en/guide/. Like the changelog, the project's own site.
  */
 export function guideUrl(language: Language): string {
@@ -50,7 +50,7 @@ export function guideUrl(language: Language): string {
 }
 
 /**
- * The public repository with the game's source code (1.6), linked as "GitHub" next to the server
+ * The public repository with the game's source code, linked as "GitHub" next to the server
  * time and in the settings menu. Not configurable either: a host running a modified version
  * changes it here, so the link points at the code that actually runs.
  */
@@ -74,7 +74,7 @@ function releaseLine(version: string): string {
  * Watches the `X-Server-Version` header of the API answers. The first one is the version this page
  * was loaded with; a different one later means the host deployed an update while the page was
  * open. A patch (1.6.2 to 1.6.3, which never changes the API: no migration) is only announced
- * (1.6.3, the new-version strip with its reload button). Any other update would run the old code
+ * (the new-version strip with its reload button). Any other update would run the old code
  * against data it doesn't know (unit, building or report types) and can break it, so the page
  * has to load again at once. A missing header changes nothing.
  */

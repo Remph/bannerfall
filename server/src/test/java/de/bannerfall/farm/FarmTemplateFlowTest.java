@@ -22,8 +22,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Farm templates (02-game-rules §18, 1.4): A to E per player, shared by his villages; an entry uses
- * one or its own units, and follows its template's changes.
+ * Farm templates (02-game-rules §18): A to E per player, shared by his villages; an entry uses one
+ * or its own units, and follows its template's changes.
  */
 @IntegrationTest
 class FarmTemplateFlowTest {

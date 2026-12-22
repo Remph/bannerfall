@@ -12,7 +12,7 @@ import { fromLocalInput, toLocalInput } from '../pregame/openingTime';
 import styles from './AdminPage.module.css';
 
 /**
- * The pre-game's opening time (M14g, 08-host-console §2): set it, take it back, or open the world
+ * The pre-game's opening time (08-host-console §2): set it, take it back, or open the world
  * now. Nothing but a note once the world is open.
  */
 export function OpeningCard() {

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The player's own note on any village (1.4); the map chunks carry it back. */
+/** The player's own note on any village; the map chunks carry it back. */
 @RestController
 class VillageNoteController {
 

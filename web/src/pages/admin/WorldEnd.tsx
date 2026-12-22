@@ -8,7 +8,7 @@ import { useI18n } from '../../i18n';
 import styles from './AdminPage.module.css';
 
 /**
- * "End now" with its confirmation (v1.3, 02-game-rules §22): it works at once, not through the World
+ * "End now" with its confirmation (02-game-rules §22): it works at once, not through the World
  * tab's save bar, which holds the end date.
  */
 export function EndNow() {

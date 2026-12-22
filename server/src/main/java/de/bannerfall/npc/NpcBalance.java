@@ -60,9 +60,9 @@ public class NpcBalance {
     }
 
     /**
-     * A solo world keeps no quiet hours (2.1, 12-solo-and-allies §3): they protect a human's real
-     * night, and a solo world sleeps while he does. No arrival quiet hours, no build quiet hours
-     * (an empty window) and no farm rest.
+     * A solo world keeps no quiet hours (12-solo-and-allies §3): they protect a human's real night,
+     * and a solo world sleeps while he does. No arrival quiet hours, no build quiet hours (an empty
+     * window) and no farm rest.
      */
     static Difficulty withoutQuietHours(Difficulty d) {
         return new Difficulty(
@@ -91,9 +91,9 @@ public class NpcBalance {
     }
 
     /**
-     * Whether a round at {@code now} is a lord's last one before the build quiet hours (09 §5.1,
-     * M13c): the window starts before the next round can come ({@code maxDelaySeconds}). Such a
-     * round may fill the paid build queue slots.
+     * Whether a round at {@code now} is a lord's last one before the build quiet hours (09 §5.1):
+     * the window starts before the next round can come ({@code maxDelaySeconds}). Such a round may
+     * fill the paid build queue slots.
      */
     public boolean lastRoundBeforeBuildQuietHours(Instant now, long maxDelaySeconds) {
         Difficulty difficulty = difficulty();
@@ -119,8 +119,8 @@ public class NpcBalance {
     /**
      * The rubber band with the brake per guild (09 §13.5): a lord in a lord guild is braked also
      * while its guild's points per member are above {@code leadMargin} × those of the strongest
-     * human side. Per member since 1.6: compared as sums, a guild of ten lords against two friends
-     * in one guild started five times ahead and never conquered.
+     * human side. Per member: compared as sums, a guild of ten lords against two friends in one
+     * guild would start five times ahead and never conquer.
      *
      * @param guildAverage the points of the lord's guild per member, null without one
      * @param strongestHumanSide the points per member of the strongest human side (a guild of
@@ -150,14 +150,14 @@ public class NpcBalance {
         return d.productionFactor() * (stance.boosted() ? d.boostFactor() : 1.0);
     }
 
-    // ---- the farm budget (09 §6.2, v1.3) ----
+    // ---- the farm budget (09 §6.2) ----
 
     /** The farm budget counts the loot of the last 24 real hours. */
     public static final Duration FARM_BUDGET_WINDOW = Duration.ofHours(24);
 
     /**
-     * The pace window (balancing round 2): within any 2 real hours a lord takes at most its share
-     * of the day's budget, so the farm runs spread over the day instead of one burst.
+     * The pace window: within any 2 real hours a lord takes at most its share of the day's budget,
+     * so the farm runs spread over the day instead of one burst.
      */
     public static final Duration FARM_PACE_WINDOW = Duration.ofHours(2);
 
@@ -252,8 +252,8 @@ public class NpcBalance {
 
     /**
      * Whether nobles may not go to this village (§7): it is a human's last village and the
-     * difficulty spares it, or it is another lord's last village (on every difficulty since M12d –
-     * no lord is wiped out by the others).
+     * difficulty spares it, or it is another lord's last village (on every difficulty: no lord is
+     * wiped out by the others).
      */
     public static boolean spared(Difficulty d, NpcWorld.MapVillage target) {
         return spared(d, null, target);

@@ -1,5 +1,5 @@
 /**
- * Achievements (M16, 02-game-rules §19): the keys in the server's order, and the little arithmetic
+ * Achievements (02-game-rules §19): the keys in the server's order, and the little arithmetic
  * of levels and progress. The texts are in the dictionaries; a test checks that every key has them.
  */
 

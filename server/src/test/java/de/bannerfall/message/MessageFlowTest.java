@@ -208,7 +208,7 @@ class MessageFlowTest {
                 .andExpect(jsonPath("$.code").value("PLAYER_NOT_FOUND"));
     }
 
-    /** Code review 1.2, D6: a deleted player takes his messages with him (§17). */
+    /** A deleted player takes his messages with him (§17). */
     @Test
     void aDeletedPlayersConversationsDisappear() throws Exception {
         sendOk(ben, anna, "hello anna");

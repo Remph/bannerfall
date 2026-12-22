@@ -26,8 +26,8 @@ public final class ProblemResponses {
     }
 
     /**
-     * With extra properties, e.g. {@code bannedUntil} of {@code ACCOUNT_BANNED} (M14e); null values
-     * are left out.
+     * With extra properties, e.g. {@code bannedUntil} of {@code ACCOUNT_BANNED}; null values are
+     * left out.
      */
     public static void write(
             HttpServletResponse response,

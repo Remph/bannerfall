@@ -26,15 +26,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Sending a report to other players (M40, 02-game-rules §14): each recipient gets a read-only copy
- * in his own list that says who sent it. The rules are those of private messages (§17): human
- * players only, not to yourself or to a player you blocked, one send per second (the same slot as a
+ * Sending a report to other players (02-game-rules §14): each recipient gets a read-only copy in
+ * his own list that says who sent it. The rules are those of private messages (§17): human players
+ * only, not to yourself or to a player you blocked, one send per second (the same slot as a
  * message), at most 30 unread copies from one sender with one recipient. A recipient who blocked
  * the sender is told nothing and the sender can't tell: the copy is stored as read, hidden from the
- * recipient's list while the block lasts, and the limit counts the copies since the block. Since
- * v1.2.3 a report can also go to the whole guild in one go ({@link #shareWithGuild}). Since 1.3.1
- * the players last sent a report to by name are remembered ({@link #recentRecipients}), so the send
- * sheet can offer them first.
+ * recipient's list while the block lasts, and the limit counts the copies since the block. A report
+ * can also go to the whole guild in one go ({@link #shareWithGuild}). The players last sent a
+ * report to by name are remembered ({@link #recentRecipients}), so the send sheet can offer them
+ * first.
  */
 @Service
 public class ReportShareService {
@@ -120,7 +120,7 @@ public class ReportShareService {
     }
 
     /**
-     * The players the sender last sent a report to by name (1.3.1), newest first, at most {@link
+     * The players the sender last sent a report to by name, newest first, at most {@link
      * #RECENT_RECIPIENTS}: the send sheet offers them first. A send to the whole guild doesn't
      * count (it has its own button). Left out: players he can't send to any more (blocked by him,
      * deleted or for good banned accounts); a recipient who blocked him stays, as he can't tell.

@@ -53,7 +53,7 @@ public final class Keeps {
     /**
      * The ideal fields of {@code count} keeps: evenly on a ring around the centre, the first one
      * straight north; a single keep sits on the centre itself. The ring grows with the count so
-     * neighbours keep their distance, and with the world's spread (1.6).
+     * neighbours keep their distance, and with the world's spread.
      */
     public static List<Coordinates> ring(int mapSize, double spread, int count) {
         int c = mapSize / 2;

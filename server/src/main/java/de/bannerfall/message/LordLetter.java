@@ -9,21 +9,20 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
- * A letter of an NPC lord to a human (2.1 S2b, 12-solo-and-allies §5, §8, §9): kept as a private
- * message from the lord, whose text the client writes in the reader's language from {@code kind}
- * and the fields the kind uses. Every field but {@code kind} is optional, so older letters still
- * read.
+ * A letter of an NPC lord to a human (12-solo-and-allies §5, §8, §9): kept as a private message
+ * from the lord, whose text the client writes in the reader's language from {@code kind} and the
+ * fields the kind uses. Every field but {@code kind} is optional, so older letters still read.
  *
  * @param guild the guild the letter is about (the one the lord joined, refused or left); null if
  *     none
- * @param target the village an order was about (S3); null for the guild letters
+ * @param target the village an order was about; null for the guild letters
  * @param units the units the lord sends on an order (attack, support); null if none
  * @param resources the resources it sends on a {@code SEND} order; null if none
  * @param arriveAt when its troops or merchants arrive (game time when written); null if none
  * @param departAt when a "land together" march leaves (game time when written); null if none
- * @param voice how the lord writes (S4: one voice per personality); set by {@code
+ * @param voice how the lord writes (one voice per personality); set by {@code
  *     MessageService.sendLetter}, null in older letters (the client then writes plainly)
- * @param request the help request the letter is (S4, 12 §9); null for every other letter
+ * @param request the help request the letter is (12 §9); null for every other letter
  * @param count the defenders a request for support asks for; null otherwise
  * @param attacker the name of the player whose attack a request for support is about; null if none
  * @param goal what a shortage holds up ({@code NOBLE} or {@code WALL}); null otherwise
@@ -44,7 +43,7 @@ public record LordLetter(
         @Schema(nullable = true) String goal,
         @Schema(nullable = true) CourtRefDto court) {
 
-    /** A letter without the fields of S4. */
+    /** A letter without the voice and help request fields. */
     public LordLetter(
             Kind kind,
             String guild,
@@ -63,7 +62,7 @@ public record LordLetter(
         this(kind, guild, null, null, null, null, null);
     }
 
-    /** A letter about an order on {@code target} (S3, 12 §8). */
+    /** A letter about an order on {@code target} (12 §8). */
     public static LordLetter order(Kind kind, VillageRefDto target) {
         return new LordLetter(kind, null, target, null, null, null, null);
     }
@@ -76,8 +75,8 @@ public record LordLetter(
     }
 
     /**
-     * How a lord writes (S4, 12 §9): one voice per personality, so the player hears who is careful
-     * and who is bold without being told the personality (09 §2).
+     * How a lord writes (12 §9): one voice per personality, so the player hears who is careful and
+     * who is bold without being told the personality (09 §2).
      */
     public enum Voice {
         /** The careful one (DEFENSIVE): warm, worried, grateful. */
@@ -100,7 +99,7 @@ public record LordLetter(
         LEFT_TRUST,
         /** The lord left the guild at once: the human attacked it. */
         LEFT_ATTACKED,
-        /** Order (S3): its attack is on the way ({@code units}, {@code arriveAt}). */
+        /** Order: its attack is on the way ({@code units}, {@code arriveAt}). */
         ORDER_ATTACK,
         /**
          * Order: it lands together with the human's attack, leaving at {@code departAt} and landing
@@ -134,24 +133,24 @@ public record LordLetter(
         /** Order refused: the target's owner is under beginner protection. */
         ORDER_PROTECTED,
         /**
-         * Help request (S4): {@code count} defenders at {@code target} before {@code arriveAt}, the
+         * Help request: {@code count} defenders at {@code target} before {@code arriveAt}, the
          * arrival of {@code attacker}'s attack.
          */
         HELP_SUPPORT,
         /**
-         * Help request (S4): {@code resources} at {@code target} before {@code arriveAt}, for its
-         * {@code goal}.
+         * Help request: {@code resources} at {@code target} before {@code arriveAt}, for its {@code
+         * goal}.
          */
         HELP_RESOURCES,
         /**
-         * Thanks for a request answered in time (S4), with the thank-you shipment ({@code
-         * resources}, {@code arriveAt}) when there is one.
+         * Thanks for a request answered in time, with the thank-you shipment ({@code resources},
+         * {@code arriveAt}) when there is one.
          */
         THANKS,
-        /** Warning (S4): the lord's trust in the human is falling towards 0. */
+        /** Warning: the lord's trust in the human is falling towards 0. */
         WARNING,
         /**
-         * The court started the victory clock (S4): {@code court} of {@code guild} wins at {@code
+         * The court started the victory clock: {@code court} of {@code guild} wins at {@code
          * arriveAt} unless somebody stops it.
          */
         COURT_TAUNT

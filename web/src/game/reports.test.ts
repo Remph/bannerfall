@@ -62,7 +62,7 @@ describe('battleVerdict', () => {
     expect(battleVerdict('SCOUT', 'SCOUTS_ONLY', undefined)).toEqual({ verdict: 'scoutsCaught', result: 'lost' });
     expect(battleVerdict('DEFENSE', 'SCOUTS_ONLY', true)).toEqual({ verdict: 'enemyScoutsThrough', result: 'lost' });
     expect(battleVerdict('DEFENSE', 'SCOUTS_ONLY', false)).toEqual({ verdict: 'enemyScoutsCaught', result: 'won' });
-    // M32b: banner thieves without scouts or fighters
+    // Banner thieves without scouts or fighters
     expect(battleVerdict('SCOUT', 'SCOUTS_ONLY', undefined, false)).toEqual({
       verdict: 'thievesAlone',
       result: 'none',

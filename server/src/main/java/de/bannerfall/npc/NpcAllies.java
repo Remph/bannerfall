@@ -20,11 +20,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 /**
- * The allies step of a lord's round (2.1 S2b, 12-solo-and-allies §4, §5): an ally whose trust in a
- * human of its guild fell below 0 leaves with a letter; otherwise the lord answers its open
- * invitations, yes when its trust in the inviting human reaches its bar and the guild has room, no
- * with the reason. Every answer is a letter. Runs once per round, before the guild step, so a lord
- * that left can find a lord guild again in the same round.
+ * The allies step of a lord's round (12-solo-and-allies §4, §5): an ally whose trust in a human of
+ * its guild fell below 0 leaves with a letter; otherwise the lord answers its open invitations, yes
+ * when its trust in the inviting human reaches its bar and the guild has room, no with the reason.
+ * Every answer is a letter. Runs once per round, before the guild step, so a lord that left can
+ * find a lord guild again in the same round.
  */
 @Component
 class NpcAllies {
@@ -80,7 +80,7 @@ class NpcAllies {
         Guild guild = guildOf(lordId);
         if (guild != null && !guild.humans().isEmpty()) {
             // an ally doesn't look for another guild while it stays: it declines, so no
-            // invitation waits for ever (finding 08; one from before the refusal at the invite)
+            // invitation waits for ever (one from before the refusal at the invite)
             invitations(lordId).forEach(i -> guildService.declineForLord(lordId, i.id()));
             leaveIfDistrusted(lordId, guild, now);
             return;
@@ -98,10 +98,9 @@ class NpcAllies {
     }
 
     /**
-     * An ally whose trust in the guild's leader is below 0 leaves (12 §5). Only the leader counts
-     * (2.1 feature review, finding 02): a friend who joins later starts at 0 and must not take the
-     * leader's allies with one scouting. An attack of any human of the guild still makes it leave
-     * at once ({@link NpcTrust}).
+     * An ally whose trust in the guild's leader is below 0 leaves (12 §5). Only the leader counts:
+     * a friend who joins later starts at 0 and must not take the leader's allies with one scouting.
+     * An attack of any human of the guild still makes it leave at once ({@link NpcTrust}).
      */
     private void leaveIfDistrusted(long lordId, Guild guild, Instant now) {
         long leader = leaderOf(guild, lordId, now);
@@ -125,8 +124,8 @@ class NpcAllies {
     }
 
     /**
-     * The warning (2.1 S4, 12 §9): an ally whose trust in a human of its guild falls towards 0
-     * writes him once; again only after its trust rose well above the mark.
+     * The warning (12 §9): an ally whose trust in a human of its guild falls towards 0 writes him
+     * once; again only after its trust rose well above the mark.
      */
     private void warn(long lordId, Guild guild, Instant now) {
         for (long human : guild.humans()) {
@@ -146,10 +145,10 @@ class NpcAllies {
     }
 
     /**
-     * A new leader of a guild with allies (2.1.1): an ally's stay now hangs on its trust in him
-     * ({@link #leaveIfDistrusted}), so its warning letter is ready for him, as it is for the
-     * inviter at the join. A lord that never dealt with him starts at 0 and writes at its next
-     * round; one that warned him before writes again, now that it matters.
+     * A new leader of a guild with allies: an ally's stay now hangs on its trust in him ({@link
+     * #leaveIfDistrusted}), so its warning letter is ready for him, as it is for the inviter at the
+     * join. A lord that never dealt with him starts at 0 and writes at its next round; one that
+     * warned him before writes again, now that it matters.
      */
     @EventListener
     void onLeaderChanged(GuildLeaderChanged changed) {

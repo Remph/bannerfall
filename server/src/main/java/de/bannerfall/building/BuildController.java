@@ -43,7 +43,7 @@ class BuildController {
         return buildService.enqueue(villageId, playerService.idOf(me.accountId()), body.building());
     }
 
-    /** A demolition of one level (1.6, 02-game-rules §4.5): the same queue as the upgrades. */
+    /** A demolition of one level (02-game-rules §4.5): the same queue as the upgrades. */
     @PostMapping("/demolitions")
     @ResponseStatus(HttpStatus.CREATED)
     BuildOrderDto demolish(

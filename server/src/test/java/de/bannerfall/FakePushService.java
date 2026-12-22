@@ -14,9 +14,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * A push service for the tests of push notifications (1.5): it takes every POST to {@code
- * /push/...} and keeps it, answering 201 or what a test set for that address. The test world sends
- * pushes only here ({@link TestPushConfiguration}).
+ * A push service for the tests of push notifications: it takes every POST to {@code /push/...} and
+ * keeps it, answering 201 or what a test set for that address. The test world sends pushes only
+ * here ({@link TestPushConfiguration}).
  */
 public final class FakePushService {
 

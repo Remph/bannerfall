@@ -28,7 +28,7 @@ import { PlanEditor, PlanPicker } from './PlanSheets';
 import { Switch } from '../../components/Switch';
 
 /**
- * /v/:villageId/automation – the village automation (02-game-rules §25, 1.6): the switch and the
+ * /v/:villageId/automation – the village automation (02-game-rules §25): the switch and the
  * plan of this village, what it does now, and the whole plan with the lines already reached.
  */
 export function AutomationPage() {
@@ -78,7 +78,7 @@ function Automation({ villageId }: { villageId: number }) {
           <Card
             title={t.automation.villageTitle}
             action={
-              // 1.6 UI review: the switch says what it does, and waits for a plan ("Plan wählen" starts it)
+              // the switch says what it does, and waits for a plan ("Plan wählen" starts it)
               status.data.plan === null ? undefined : (
                 <label className={styles.switchRow}>
                   <span id={switchStateId} className={styles.switchState}>

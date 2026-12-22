@@ -52,7 +52,7 @@ interface Sent {
   count: number;
 }
 
-/** What the confirmation sheet shows: one command, or an attack train (M37). */
+/** What the confirmation sheet shows: one command, or an attack train. */
 type ToConfirm = { type: 'command'; request: CommandRequest } | { type: 'train'; request: TrainRequest };
 
 /**
@@ -60,7 +60,7 @@ type ToConfirm = { type: 'command'; request: CommandRequest } | { type: 'train';
  * support buttons), how many of each unit, Attack / Support. Both buttons first open a sheet with
  * the server's preview (distance, travel time, arrival, broken rules); only its Confirm sends.
  *
- * Attack train (M37, 02-game-rules §6.1): "Add to train" lines up the picked units as an attack and
+ * Attack train (02-game-rules §6.1): "Add to train" lines up the picked units as an attack and
  * keeps what still fits in the form, so the next noble attack is one more tap; Attack then sends the
  * attacks lined up plus the picked units as the last one, all with one confirm.
  */
@@ -70,7 +70,7 @@ export function SendCard({ village, home }: SendCardProps) {
   // useState with a function: the URL is only read for the first render
   const [target, setTarget] = useState(() => targetFromSearch(searchParams));
   const [targetError, setTargetError] = useState<string | undefined>();
-  // "Send support" on an ally's help request (2.1 S4) fills in the units, at most what is at home
+  // "Send support" on an ally's help request fills in the units, at most what is at home
   const [counts, setCounts] = useState<UnitMap>(() => capCounts(unitsFromSearch(searchParams), home));
   const templates = useFarmTemplates().data ?? [];
   const [unitsError, setUnitsError] = useState(false);

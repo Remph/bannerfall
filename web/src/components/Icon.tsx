@@ -5,7 +5,7 @@ import { MEDIEVAL_FILLS, MEDIEVAL_ICONS } from './medievalIcons';
 /**
  * The classic icons, hand-made for Bannerfall (05-frontend §8). Line icons use `currentColor`, so they
  * take the text colour of their parent; the three resource icons have fixed colours. Each entry:
- * viewBox size + drawing. Since 1.6 the medieval silhouettes in `medievalIcons.ts` replace most of
+ * viewBox size + drawing. The medieval silhouettes in `medievalIcons.ts` replace most of
  * them, unless the player picks the classic icons in the settings.
  */
 const stroke = {
@@ -77,7 +77,7 @@ const icons = {
     <path d="M2 5 H11 C11 7 12.5 8 14 8 V9 H10 L11 11 H12 V13 H4 V11 H5 L6 9 C4 9 2 7.5 2 5 Z" fill="currentColor" />,
   ],
   RALLY_POINT: [16, <path d="M4 14 V2 M4 3 H12 L10 5.5 L12 8 H4" {...stroke} />],
-  // a pair of scales (1.4; a coin with a line read as the info sign)
+  // a pair of scales (a coin with a line read as the info sign)
   MARKET: [
     16,
     <>
@@ -208,7 +208,7 @@ const icons = {
       <path d="M8 4.5 V10.5 M5.5 7 H10.5" {...stroke} strokeWidth={1.4} />
     </>,
   ],
-  // M32b: a banner carried off at a run (a slanted pole with its flag, speed lines behind)
+  // A banner carried off at a run (a slanted pole with its flag, speed lines behind)
   BANNER_THIEF: [
     16,
     <>
@@ -217,7 +217,7 @@ const icons = {
       <path d="M1 7 H4.5 M1.5 10 H4 M2 13 H3.5" {...stroke} strokeWidth={1.2} />
     </>,
   ],
-  // 1.6: a drawn bow with its arrow
+  // a drawn bow with its arrow
   ARCHER: [
     16,
     <>
@@ -228,7 +228,7 @@ const icons = {
       <path d="M2 8 L1 6.6 M2 8 L1 9.4" {...stroke} strokeWidth={1} />
     </>,
   ],
-  // 1.6: the light cavalry's horse with a bow beside it
+  // the light cavalry's horse with a bow beside it
   MOUNTED_ARCHER: [
     16,
     <>
@@ -294,7 +294,7 @@ const icons = {
       />
     </>,
   ],
-  /** One person, drawn like the guild's: the player's own profile (1.5.1). */
+  /** One person, drawn like the guild's: the player's own profile. */
   profile: [
     24,
     <>
@@ -323,7 +323,7 @@ const icons = {
       <circle cx="12" cy="12" r="3" {...stroke} strokeWidth={1.8} />
     </>,
   ],
-  /** A podium: the ranking (1.4; it used the rally point's flag). */
+  /** A podium: the ranking (it used the rally point's flag). */
   ranking: [
     24,
     <path
@@ -341,7 +341,7 @@ const icons = {
       <path d="M12 2 V5 M12 19 V22 M2 12 H5 M19 12 H22" {...stroke} strokeWidth={1.8} />
     </>,
   ],
-  /** The movement lines on the map (v1.3): solid behind the troops, dotted ahead. */
+  /** The movement lines on the map: solid behind the troops, dotted ahead. */
   route: [
     24,
     <>
@@ -350,7 +350,7 @@ const icons = {
       <path d="M15.5 8.5 L15.51 8.49 M18 6 L18.01 5.99 M20.5 3.5 L20.51 3.49" {...stroke} strokeWidth={2.4} />
     </>,
   ],
-  /** A banner keep (1.3): a small fort with a flag. */
+  /** A banner keep: a small fort with a flag. */
   keep: [
     24,
     <>
@@ -359,7 +359,7 @@ const icons = {
       <path d="M12 11 V2.8 M12 3.2 L17.5 5 L12 6.8" {...stroke} strokeWidth={1.8} />
     </>,
   ],
-  /** The map's layers (1.3): two sheets stacked on a third. */
+  /** The map's layers: two sheets stacked on a third. */
   layers: [
     24,
     <>
@@ -367,7 +367,7 @@ const icons = {
       <path d="M3 12.5 L12 17.5 L21 12.5 M3 16.5 L12 21.5 L21 16.5" {...stroke} strokeWidth={1.8} />
     </>,
   ],
-  /** The overview map (M11b): the map with the visible part as a small rectangle. */
+  /** The overview map: the map with the visible part as a small rectangle. */
   overview: [
     24,
     <>
@@ -384,22 +384,22 @@ const icons = {
       <path d="M8 11 V8 A4 4 0 0 1 16 8 V11" {...stroke} strokeWidth={2} />
     </>,
   ],
-  /** The source code (1.6): angle brackets. */
+  /** The source code: angle brackets. */
   code: [24, <path d="M8 7 L3 12 L8 17 M16 7 L21 12 L16 17 M13.5 5 L10.5 19" {...stroke} strokeWidth={2} />],
-  /** A link that leaves the game (1.6): a box with an arrow pointing out of it. */
+  /** A link that leaves the game: a box with an arrow pointing out of it. */
   external: [24, <path d="M14 4 H20 V10 M20 4 L11 13 M18 14 V20 H4 V6 H10" {...stroke} strokeWidth={2} />],
   chevronLeft: [24, <path d="M15 6 L9 12 L15 18" {...stroke} strokeWidth={2} />],
   chevronRight: [24, <path d="M9 6 L15 12 L9 18" {...stroke} strokeWidth={2} />],
   chevronUp: [24, <path d="M6 15 L12 9 L18 15" {...stroke} strokeWidth={2} />],
   chevronDown: [24, <path d="M6 9 L12 15 L18 9" {...stroke} strokeWidth={2} />],
   close: [24, <path d="M6 6 L18 18 M18 6 L6 18" {...stroke} strokeWidth={2} />],
-  /** A finished order (1.3). */
+  /** A finished order. */
   check: [24, <path d="M5 12.5 L10 17.5 L19 7" {...stroke} strokeWidth={2.4} />],
   plus: [24, <path d="M12 5 V19 M5 12 H19" {...stroke} strokeWidth={2} />],
   minus: [24, <path d="M5 12 H19" {...stroke} strokeWidth={2} />],
-  /** Sending a report to other players (M40): a paper plane. */
+  /** Sending a report to other players: a paper plane. */
   send: [24, <path d="M3.5 11 L20.5 3.5 L13 20.5 L11 13 Z M11 13 L20.5 3.5" {...stroke} strokeWidth={1.8} />],
-  /** The night bonus (1.4): a crescent. */
+  /** The night bonus: a crescent. */
   sack: [
     16,
     <path
@@ -409,7 +409,7 @@ const icons = {
     />,
   ],
   moon: [16, <path d="M10.5 2.5 A5.75 5.75 0 1 0 13.5 11.5 A4.5 4.5 0 0 1 10.5 2.5 Z" {...stroke} strokeWidth={1.4} />],
-  /** Push notifications (1.5): a bell. */
+  /** Push notifications: a bell. */
   bell: [
     24,
     <>
@@ -426,7 +426,7 @@ const icons = {
       strokeWidth={1.8}
     />,
   ],
-  // the guild banner's three effects and its fund (1.7)
+  // the guild banner's three effects and its fund
   effectProduction: [
     16,
     <path
@@ -451,7 +451,7 @@ export type IconName = keyof typeof icons;
 
 type IconProps = SVGProps<SVGSVGElement> & { name: IconName };
 
-/** How much of each side of the 512 canvas the medieval icons leave out (1.6), so they fill the em like the classic ones. */
+/** How much of each side of the 512 canvas the medieval icons leave out, so they fill the em like the classic ones. */
 const MEDIEVAL_CROP = 24;
 
 /** Decorative by default (aria-hidden): put the meaning into text next to it or into an aria-label. */

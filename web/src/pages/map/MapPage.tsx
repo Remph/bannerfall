@@ -160,7 +160,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
       mapFocusFromSearch(searchParams, mapSize) === undefined ? loadTile() : focusTile(loadTile()),
     ),
   );
-  // glides, smooth zoom and the drift after a drag (1.3); every direct move stops them first
+  // glides, smooth zoom and the drift after a drag; every direct move stops them first
   const cameraMotion = useCameraMotion(camera, setCamera, mapSize);
   const stopMotion = cameraMotion.stop;
   const [size, setSize] = useState<Size | null>(null);
@@ -177,11 +177,11 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
   const [announcement, setAnnouncement] = useState('');
   // Desktop (≥ 1024 px): a normal page – detailed map on the left, a side column with the overview,
   // "go to", legend and village panel. Phones and tablets: the full-screen map, with a toolbar
-  // button that switches to the overview (M11b; not remembered, the detailed map is the default).
+  // button that switches to the overview (not remembered, the detailed map is the default).
   const desktop = useMediaQuery(DESKTOP_QUERY);
   // Wide and high windows (≥ 1280 × 1000 px): the village panel sits at the top of the side column,
-  // above the overview (1.3; a column of its own since 1.1.2), so its actions are in view without
-  // scrolling. Narrower or lower desktops (v1.3) show it over the map like phones and tablets do:
+  // above the overview (a column of its own), so its actions are in view without
+  // scrolling. Narrower or lower desktops show it over the map like phones and tablets do:
   // in the column it would push the overview and "go to" below the fold.
   const panelColumn = useMediaQuery(PANEL_COLUMN_QUERY);
   const panelOnMap = !desktop || !panelColumn;
@@ -209,16 +209,16 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
   const range = size === null ? undefined : visibleFields(camera, size, mapSize);
   const map = useMapVillages(range === undefined ? [] : chunksFor(range));
   const villages = map.villages;
-  // the villages of the guild's enemies (1.7): marked, or owned by a marked player or guild
+  // the villages of the guild's enemies: marked, or owned by a marked player or guild
   const enemyIds = useMemo(() => {
     const sets = enemySets(enemies);
     return new Set(villages.filter((entry) => isEnemyVillage(sets, entry)).map((entry) => entry.id));
   }, [villages, enemies]);
-  // the movement markers (M26), on unless switched off on this device
+  // the movement markers, on unless switched off on this device
   const [showMovements, setShowMovements] = useState(loadShowMovements);
-  // the movement lines (v1.3), off unless switched on on this device; a tapped line opens its panel
+  // the movement lines, off unless switched on on this device; a tapped line opens its panel
   const [showLines, setShowLines] = useState(loadShowLines);
-  // Only the village the player is in (1.6.3), unless he asks for all. The lines say which village
+  // Only the village the player is in, unless he asks for all. The lines say which village
   // a movement belongs to, so then the markers are made from them, and the markers' own answer
   // (all villages, grouped on the target) is not asked for.
   const [villageOnly, setVillageOnly] = useState(loadVillageOnly);
@@ -640,7 +640,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
 
   const selectedPanel = panel || linePanel || (
     <>
-      {/* the tutorial's "find a barbarian village" step says what to do here as well (newcomer review 2026-12) */}
+      {/* the tutorial's "find a barbarian village" step says what to do here as well */}
       <TutorialHint steps={['MAP_BARBARIAN']} />
       <p className={styles.sideHint}>{t.map.pickHint}</p>
     </>
@@ -783,11 +783,11 @@ function MapToolbar({
   onCentre: () => void;
   /** Phones: the button that switches between the detailed map and the overview. */
   overview?: { open: boolean; onToggle: () => void };
-  /** The switch for the movement markers (M26). */
+  /** The switch for the movement markers. */
   movements: { shown: boolean; onToggle: () => void };
-  /** The switch for the movement lines (v1.3). */
+  /** The switch for the movement lines. */
   lines: { shown: boolean; onToggle: () => void };
-  /** "Only this village" (1.6.3): markers and lines of the village the player is in, or of all. */
+  /** "Only this village": markers and lines of the village the player is in, or of all. */
   villageOnly: { shown: boolean; onToggle: () => void };
   /** In the desktop side column: stacked, with the legend as a list below. */
   side?: boolean;
@@ -962,7 +962,7 @@ function MapToolbar({
       )}
       {side ? (
         // the desktop side column: folded unless the player opened it (remembered), so the overview
-        // keeps its room on a low window (1.3)
+        // keeps its room on a low window
         <details
           className={styles.legendFold}
           open={legendOpen}
@@ -1009,7 +1009,7 @@ function LayerRow({ label, hint, on, onToggle }: { label: string; hint: string; 
 
 /**
  * Desktop extra: name, owner and points above the village under the mouse, and the first line of
- * the player's note (1.4). Nothing depends on it.
+ * the player's note. Nothing depends on it.
  */
 function MapTooltip({ village, position }: { village: MapVillage; position: Point }) {
   const { t, language } = useI18n();

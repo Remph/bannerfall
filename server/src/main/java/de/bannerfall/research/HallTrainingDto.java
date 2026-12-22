@@ -4,9 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * {@code GET /api/villages/{id}/banner-hall} (Hall training 1.4, 04-api): the units whose levels
- * the Banner Hall trains, the paladin and the banner thief, each listed only in a world that has
- * it. The entries are the smithy page's, with {@code trainedIn = BANNER_HALL}.
+ * {@code GET /api/villages/{id}/banner-hall} (Hall training, 04-api): the units whose levels the
+ * Banner Hall trains, the paladin and the banner thief, each listed only in a world that has it.
+ * The entries are the smithy page's, with {@code trainedIn = BANNER_HALL}.
  *
  * @param hallLevel the village's Banner Hall level (0 = not built)
  * @param units the paladin, then the banner thief

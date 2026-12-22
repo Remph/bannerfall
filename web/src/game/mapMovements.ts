@@ -1,15 +1,15 @@
 import type { MapMovement, MapMovementLine } from '../api/queries/map';
 
 /*
- * The movement markers of the map (M26, M36, 02-game-rules §6, 05-frontend §6): which badges a
+ * The movement markers of the map (02-game-rules §6, 05-frontend §6): which badges a
  * village gets from the player's own movements towards it. Pure, so the rules are tested without a
  * canvas.
  */
 
 /**
  * Red crossed swords: attacks. Yellow crossed swords: attacks of the player's own that carry
- * nobles (only he knows; an incoming attack hides its units). Green sword: supports. Blue arrow
- * (M36): his own troops walking home to this village.
+ * nobles (only he knows; an incoming attack hides its units). Green sword: supports. Blue arrow:
+ * his own troops walking home to this village.
  */
 export type MarkerKind = 'attack' | 'noble' | 'support' | 'return';
 
@@ -37,7 +37,7 @@ export function movementMarkers(movement: MapMovement): Marker[] {
 }
 
 /**
- * The badge of the top right corner (M36): the player's own troops walking home to the village,
+ * The badge of the top right corner: the player's own troops walking home to the village,
  * after a battle, a cancelled command or a support withdrawn or sent back. The top right is free on
  * his villages: the NPC lord's pennant is only drawn on NPC villages.
  */
@@ -90,7 +90,7 @@ export const MARKER_PATHS: Record<MarkerKind, string> = {
 /** The order of the legend. */
 export const markerKinds: readonly MarkerKind[] = ['attack', 'noble', 'support', 'return'];
 
-/** Whether a movement leaves from or arrives at the village: what "only this village" keeps (1.6.3). */
+/** Whether a movement leaves from or arrives at the village: what "only this village" keeps. */
 export function lineOfVillage(line: MapMovementLine, villageId: number): boolean {
   return line.from.id === villageId || line.to.id === villageId;
 }

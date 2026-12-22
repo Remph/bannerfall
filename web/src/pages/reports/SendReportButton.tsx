@@ -26,8 +26,8 @@ interface SendReportButtonProps {
 }
 
 /**
- * "Send" on a report (M40): a sheet where the player names one or more players; each gets a copy
- * of the report in their list that says who sent it. The players last sent a report to (1.3.1) and
+ * "Send" on a report: a sheet where the player names one or more players; each gets a copy
+ * of the report in their list that says who sent it. The players last sent a report to and
  * those of the inbox are offered as quick picks, so on a phone a name is often one tap. A member
  * of a guild can also send it to the whole guild with one button, without knowing any name.
  */

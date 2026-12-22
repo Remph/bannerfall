@@ -51,14 +51,14 @@ interface TargetRowProps {
   villageId: number;
   target: FarmTarget;
   home: UnitMap;
-  /** What the last "send all" did with this entry (M39); none if it didn't reach it. */
+  /** What the last "send all" did with this entry; none if it didn't reach it. */
   note?: SendAllNote;
   /** A "send all" is running: the row's own Send waits for it. */
   sendingAll?: boolean;
 }
 
 /**
- * One target in two short lines (1.6, the farm list overhaul): the template letter, the village
+ * One target in two short lines (the farm list overhaul): the template letter, the village
  * and Send; under it the travel time, the loot (what the units can carry, and the last raid's haul
  * once one landed: "632/800", green when they carried all they could), small marks for what used
  * to take a line each (banner chance used, night bonus, morale, the target's beginner protection)
@@ -66,10 +66,10 @@ interface TargetRowProps {
  * facts in words, the full warnings and Edit / Remove in place, so the row keeps one button and a
  * list of 50 stays short. What matters right after a tap stays visible without opening: not enough
  * troops, the send's result, the reason "send all" skipped it.
- * While the sender's beginner protection lasts, an attack on a player's village ends it (02 §6, D9):
+ * While the sender's beginner protection lasts, an attack on a player's village ends it (02 §6):
  * Send takes two taps – the first turns it into "Send anyway?", without a second it turns back
  * after a few seconds – and a line under the row says why. Barbarian villages stay one tap. The player's
- * own note on the village (1.4) stays one muted line under the facts: all barbarian villages share
+ * own note on the village stays one muted line under the facts: all barbarian villages share
  * one name.
  */
 export function TargetRow({ villageId, target, home, note, sendingAll = false }: TargetRowProps) {
@@ -88,7 +88,7 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
   const template: UnitMap = target.units;
   const enough = fitsHome(template, home);
   const showNote = note !== undefined && note !== sentOverNote;
-  // "Send all" sent this row: its last-sent fact gets a check instead of a line of its own (1.3)
+  // "Send all" sent this row: its last-sent fact gets a check instead of a line of its own
   const sentByRun = showNote && note.kind === 'sent';
   // the run's "Not sent: not enough troops at home" says the same as the live line and more
   const shortNote = showNote && note.kind === 'skipped' && note.reason === 'NOT_ENOUGH_UNITS';
@@ -98,7 +98,7 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
   // serverNow(), not the ticking useGameNow(): up to 50 rows shouldn't re-render every second for a
   // protection that ends days later. A row rendered just before the end asks once too often at worst.
   const endsProtection = farmSendEndsProtection(Date.parse(me.protectedUntil), village.playerId, serverNow());
-  // the night bonus (1.4) at the arrival if sent now, as on the rally point's confirmation
+  // the night bonus at the arrival if sent now, as on the rally point's confirmation
   const night = nightBonusAt(
     useWorld().data?.nightBonus,
     serverNow() + target.travelSeconds * 1000,
@@ -188,7 +188,7 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
               )}
             </span>
             {target.note !== null && (
-              // the player's own note on the village (1.4): written on the map, one line here
+              // the player's own note on the village: written on the map, one line here
               <span className={styles.villageNote}>
                 <Icon name="pencil" />
                 <span className="sr-only">{t.map.note.label}: </span>
@@ -273,7 +273,7 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
                 <Icon name="moon" /> {nightText}
               </p>
             )}
-            {/* morale (1.6) with today's points, as on the rally point's confirmation; only below 100 % */}
+            {/* morale with today's points, as on the rally point's confirmation; only below 100 % */}
             {moraleText !== undefined && <p className={styles.notice}>{moraleText}</p>}
             <div className={styles.actions}>
               <Button type="button" variant="secondary" size="small" onClick={() => setEditing(true)}>
@@ -306,7 +306,7 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
 }
 
 /**
- * The loot fact of a row (1.6): "up to 800" before a raid landed, then the last haul over what the
+ * The loot fact of a row: "up to 800" before a raid landed, then the last haul over what the
  * units can carry now ("632/800"), the haul green when they carried all they could (the village had
  * more: send more), "lost" in the warning colour after a lost battle. Nothing for units that carry
  * nothing (scouts).

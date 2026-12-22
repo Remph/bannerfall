@@ -80,7 +80,7 @@ class NpcTemplatesTest {
 
     @Test
     void lordsBuildTheBannerHallForTheirPaladin() {
-        // since 1.4 the paladin trains in the Banner Hall (02-game-rules §5.5): Hall 1 right after
+        // the paladin trains in the Banner Hall (02-game-rules §5.5): Hall 1 right after
         // Town Hall 10, Hall 2 with Town Hall 15, Hall 3 with Town Hall 20
         for (NpcPersonality personality : NpcPersonality.values()) {
             NpcTemplates.Template template = TEMPLATES.of(personality);
@@ -165,7 +165,7 @@ class NpcTemplatesTest {
 
     @Test
     void aStageOfOnlyArchersFails() {
-        // the archers count only in a world with archers (1.6): without them nothing would be left
+        // the archers count only in a world with archers: without them nothing would be left
         NpcTemplates.Template base = base();
         Map<String, Map<UnitType, Integer>> mix = new java.util.HashMap<>(base.mix());
         mix.put("MID", Map.of(UnitType.ARCHER, 50, UnitType.MOUNTED_ARCHER, 50));

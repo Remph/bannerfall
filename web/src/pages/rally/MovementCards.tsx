@@ -29,7 +29,7 @@ import { villageLabel } from './villageLabel';
 import { VillageRefText } from './VillageRefText';
 
 const movementIcons: Record<MovementKind, IconName> = { ATTACK: 'troops', SUPPORT: 'shield', RETURN: 'returning' };
-/** The bar fills in the map's march colour of its kind (2.1). */
+/** The bar fills in the map's march colour of its kind. */
 const fillClass: Record<MovementKind, string | undefined> = {
   ATTACK: styles.fillAttack,
   SUPPORT: styles.fillSupport,
@@ -39,7 +39,7 @@ const fillClass: Record<MovementKind, string | undefined> = {
 /**
  * Attacks and supports this village has sent that are still on the way, next first. A command can
  * be cancelled for a short while after it left (the button shows how long), after a confirmation;
- * the troops then turn around. An attack has a bell (1.6) for "notify me when they're back".
+ * the troops then turn around. An attack has a bell for "notify me when they're back".
  */
 export function OutgoingCard({
   villageId,
@@ -167,7 +167,7 @@ export function OutgoingCard({
 }
 
 /**
- * The bell on an outgoing attack (1.6): lit while the player gets told when the troops are home,
+ * The bell on an outgoing attack: lit while the player gets told when the troops are home,
  * quiet while not; a tap switches it.
  */
 export function ReturnBell({
@@ -235,7 +235,7 @@ export function CancelConfirm({ movement, pending, onKeep, onConfirm }: CancelCo
 /**
  * Everything on its way to this village, next first: attacks (red, units hidden), supports, and
  * the village's own troops coming home. That another player's attack hides its troops and start is
- * said once above the list (1.3); each such attack links to the attacker on the map instead.
+ * said once above the list; each such attack links to the attacker on the map instead.
  */
 export function IncomingCard({
   villageId,
@@ -311,7 +311,7 @@ interface MovementLineProps {
   units: UnitMap | null;
   currentVillageId: number;
   hostile?: boolean;
-  /** The night bonus factor the attack will meet (1.4); null or left out without. */
+  /** The night bonus factor the attack will meet; null or left out without. */
   night?: number | null;
   action?: ReactNode;
 }

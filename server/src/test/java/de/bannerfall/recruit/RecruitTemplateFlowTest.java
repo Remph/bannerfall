@@ -12,8 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Recruit templates (02-game-rules §5.2b, 1.4): A to E per player, each a name and a goal army,
- * shared by his villages.
+ * Recruit templates (02-game-rules §5.2b): A to E per player, each a name and a goal army, shared
+ * by his villages.
  */
 @IntegrationTest
 class RecruitTemplateFlowTest {

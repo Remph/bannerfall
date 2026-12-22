@@ -36,9 +36,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Tells the account server how this world's linked players are doing (1.5, 01-architecture §4.9b):
- * name, points, villages, rank, achievements, a few statistics totals and, once the world has
- * ended, its result for them. The account server shows it on their career page.
+ * Tells the account server how this world's linked players are doing (01-architecture §4.9b): name,
+ * points, villages, rank, achievements, a few statistics totals and, once the world has ended, its
+ * result for them. The account server shows it on their career page.
  *
  * <p>Every few minutes ({@code bannerfall.account-server.career-interval}) the reporter builds the
  * report of every account that logs in through the account server and sends those that changed
@@ -80,7 +80,7 @@ public class CareerReporter {
      * @param rank null while the player is deleted here
      * @param deleted the host deleted the player on this world
      * @param result null until the world has ended
-     * @param stats his battle totals (1.5, 02-game-rules §24)
+     * @param stats his battle totals (02-game-rules §24)
      */
     public record PlayerReport(
             String subject,

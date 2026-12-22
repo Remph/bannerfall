@@ -19,31 +19,31 @@ interface SendAllBarProps {
   leavesPlayersOut: boolean;
   /**
    * The targets with a banner chance (`bannerChance`: no "Banner from …" pill, a template that can
-   * win a roll) for the second button (1.2.3); undefined hides it (a world without banner drops).
-   * At 0 the button gives way to a short line saying none is open (1.3).
+   * win a roll) for the second button; undefined hides it (a world without banner drops).
+   * At 0 the button gives way to a short line saying none is open.
    */
   bannerChances: number | undefined;
   pending: boolean;
   result: SendAllResult | undefined;
   error: unknown;
   /**
-   * "Notify me when this run is back" (1.6): one push when the run's last attack is home;
+   * "Notify me when this run is back": one push when the run's last attack is home;
    * undefined hides the switch (no push device).
    */
   notifyRun?: { on: boolean; onChange: (on: boolean) => void };
   onSend: (bannerChanceOnly: boolean) => void;
-  /** What each run would do now (1.6): shown on its first tap, in place of the hint. */
+  /** What each run would do now: shown on its first tap, in place of the hint. */
   preview: { all: RunPreview; bannerChances: RunPreview };
 }
 
 /**
- * "Send all" (M39, 02-game-rules §18) above the list, and next to it "Send banner chances", the same
- * run over only the targets without "Banner from …" (1.2.3). Both take two taps, since one sends up
+ * "Send all" (02-game-rules §18) above the list, and next to it "Send banner chances", the same
+ * run over only the targets without "Banner from …". Both take two taps, since one sends up
  * to 50 attacks. After the run a chip next to the buttons says how many attacks went out, how many
- * were skipped and how many of those for lack of troops (the run goes on past them since 1.3); the
- * rows say which. One hint line below (1.3); the banner chance rules open behind its (i) button.
+ * were skipped and how many of those for lack of troops (the run goes on past them); the
+ * rows say which. One hint line below; the banner chance rules open behind its (i) button.
  * On the first tap that line says what the run would do now: how many attacks and the most they
- * can bring home together (1.6).
+ * can bring home together.
  */
 export function SendAllBar({
   leavesPlayersOut,
@@ -147,7 +147,7 @@ interface TwoTapButtonProps {
 
 /**
  * The first tap turns the label into the question, without a second it turns back after a few
- * seconds (the bar's timer). Armed it is the red attack button (1.3), with a thin bar running down
+ * seconds (the bar's timer). Armed it is the red attack button, with a thin bar running down
  * over those seconds.
  */
 function TwoTapButton({ label, armedLabel, variant, disabled, armed, onArm, onSend }: TwoTapButtonProps) {

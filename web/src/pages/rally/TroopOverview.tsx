@@ -6,7 +6,7 @@ import { useI18n } from '../../i18n';
 import styles from './RallyPage.module.css';
 
 /**
- * The troop overview of the rally point (M33): one row per unit type with the village's own units
+ * The troop overview of the rally point: one row per unit type with the village's own units
  * at home, away and in all, plus the support of other villages standing here (a column only while
  * there is some). Unit types run down like the battle reports' unit tables, so it fits a phone.
  */

@@ -365,7 +365,7 @@ class NpcPlanningTest {
 
     @Test
     void theStepsANobleVillageRebuildsEndWithTheAcademy() {
-        // S2a (2.1): a village rebuilds these before it saves for nobles
+        // a village rebuilds these before it saves for nobles
         for (NpcPersonality personality : NpcPersonality.values()) {
             List<Map<BuildingType, Integer>> all =
                     TestNpcData.templates().of(personality).buildSteps(true);
@@ -385,7 +385,7 @@ class NpcPlanningTest {
 
     @Test
     void aVillageSavesForNoblesOnlyWithAnArmyOfAShareOfItsFarm() {
-        // S2a (2.1): farm 10 holds 1,151; 15 % of it is 172.65 population
+        // farm 10 holds 1,151; 15 % of it is 172.65 population
         List<UnitType> clearing = List.of(UnitType.AXEMAN, UnitType.LIGHT_CAVALRY);
         int farm = 10;
         assertThat(
@@ -435,7 +435,7 @@ class NpcPlanningTest {
                                 DATA.building(BuildingType.WAREHOUSE).maxLevel()));
     }
 
-    // ---- the market exchange (v1.3, §5.4) ----
+    // ---- the market exchange (§5.4) ----
 
     private static final Map<ResourceType, Integer> PLENTY =
             Map.of(ResourceType.WOOD, 5000, ResourceType.CLAY, 5000, ResourceType.IRON, 5000);

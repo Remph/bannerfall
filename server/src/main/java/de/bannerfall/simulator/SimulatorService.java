@@ -94,13 +94,13 @@ public class SimulatorService {
         }
         int loyalty = request.loyalty() == null ? (int) Loyalty.MAX : request.loyalty();
 
-        // unit levels (M30) only count in a world that has them, the levels trained in the Banner
-        // Hall (paladin, banner thief; 1.4) in every world
+        // unit levels only count in a world that has them, the levels trained in the Banner
+        // Hall (paladin, banner thief) in every world
         boolean levelsOn = worldService.settings().unitLevelsEnabled();
         UnitLevels attackerLevels = levels(request.attackerLevels(), levelsOn);
         UnitLevels defenderLevels = levels(request.defenderLevels(), levelsOn);
 
-        // banners (M32c) like in a real battle: War of the attacker's village, Bulwark capped by
+        // banners like in a real battle: War of the attacker's village, Bulwark capped by
         // the target's hall (02-game-rules §21.2); nothing while the world has them off
         boolean bannersOn = worldService.settings().bannersEnabled();
         double attackBonus = bannersOn ? effect(BannerType.WAR, request.warTier()) : 0;
@@ -108,7 +108,7 @@ public class SimulatorService {
                 bannersOn && positive(request.bulwarkTier())
                         ? banners.flying(BannerType.BULWARK, request.bulwarkTier(), hall).bonus()
                         : 0;
-        // the target owner's guild banner (1.7, §16.4): level 3 adds its defence, nothing while the
+        // the target owner's guild banner (§16.4): level 3 adds its defence, nothing while the
         // world has guild banners off
         double guildDefence =
                 guildBannersOn() && request.guildBannerLevel() != null
@@ -130,7 +130,7 @@ public class SimulatorService {
         int thieves = attacker.getOrDefault(UnitType.BANNER_THIEF, 0);
         boolean theft = bannersOn && thieves > 0;
 
-        // paladin standards (1.4, §21.18): only with a paladin on that side, at most at that side's
+        // paladin standards (§21.18): only with a paladin on that side, at most at that side's
         // paladin level; the defenders' sleeps without a Banner Hall
         StandardEffect attackStandard =
                 bannersOn
@@ -153,12 +153,12 @@ public class SimulatorService {
         boolean standardTheft =
                 attackStandard.type() != null && worldService.settings().standardTheftEnabled();
 
-        // the night bonus (1.4, §8.1) when the player says the attack lands at night
+        // the night bonus (§8.1) when the player says the attack lands at night
         double nightFactor =
                 Boolean.TRUE.equals(request.night()) && worldService.settings().nightBonusEnabled()
                         ? worldService.settings().nightBonusFactor()
                         : 1;
-        // morale (1.6, §8.2) as the player enters it, in percent; never below the world's floor,
+        // morale (§8.2) as the player enters it, in percent; never below the world's floor,
         // which no real battle goes under
         double morale =
                 request.morale() != null && worldService.settings().moraleEnabled()
@@ -383,7 +383,7 @@ public class SimulatorService {
                 conquered);
     }
 
-    /** A side's levels; with unit levels off only those of the Banner Hall's units (1.4). */
+    /** A side's levels; with unit levels off only those of the Banner Hall's units. */
     private UnitLevels levels(Map<UnitType, Integer> levels, boolean levelsOn) {
         if (levels == null) {
             return UnitLevels.NONE;

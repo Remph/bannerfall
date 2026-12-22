@@ -8,7 +8,7 @@ import { loadChangelogSeen, saveChangelogSeen, versionToAnnounce } from './chang
 
 /**
  * A slim, dismissible strip under the top bar: "Version 1.1.0 is live – see what's new" with a
- * link to the changelog on bannerfall.de (M28). It shows once per version and browser: after the
+ * link to the changelog on bannerfall.de. It shows once per version and browser: after the
  * host deploys a new build, until the player dismisses it or opens the changelog.
  */
 export function ChangelogBanner() {

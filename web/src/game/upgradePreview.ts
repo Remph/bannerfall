@@ -4,14 +4,14 @@ import { formatDecimal, formatNumber, formatShare } from './format';
 import { whenAffordable, type ResourceSnapshot } from './resources';
 
 /**
- * Why the next level of a building can't be queued right now (the Town Hall preview, M24). A tagged
+ * Why the next level of a building can't be queued right now (the Town Hall preview). A tagged
  * union like `Affordability`: `kind` says which case it is. The order is the order of usefulness –
  * waiting for resources doesn't help while the farm is too small.
  */
 export type UpgradeBlocker =
-  /** a Banner Hall while the world has banners switched off (the server says BANNERS_DISABLED, D11) */
+  /** a Banner Hall while the world has banners switched off (the server says BANNERS_DISABLED) */
   | { kind: 'bannersDisabled' }
-  /** a demolition of the building is queued (1.6): a building has upgrades or demolitions queued, not both */
+  /** a demolition of the building is queued: a building has upgrades or demolitions queued, not both */
   | { kind: 'demolition' }
   /** the requirements of the next level are not met yet (queued levels count) */
   | { kind: 'requirements'; missing: BuildingInfo['missing'] }

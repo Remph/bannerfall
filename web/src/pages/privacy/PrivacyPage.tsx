@@ -22,7 +22,7 @@ export function PrivacyPage() {
       : null;
   const sections: readonly (readonly [string, string])[] = [
     [privacy.accountTitle, privacy.account],
-    // only on a world that has one (1.5)
+    // only on a world that has one
     ...(accountServer === null
       ? []
       : ([

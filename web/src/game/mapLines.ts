@@ -4,7 +4,7 @@ import type { Coords } from './coords';
 import type { Point } from './mapView';
 
 /*
- * The movement lines of the map (v1.3, 02-game-rules §6, 05-frontend §6): every movement of the
+ * The movement lines of the map (02-game-rules §6, 05-frontend §6): every movement of the
  * markers as a line from where it started to where it arrives, solid behind the troops, dotted
  * ahead, with the marker's badge where the troops are now. Pure, so the rules are tested without a
  * canvas. Positions are in fields: the middle of field x|y is (x + 0.5, y + 0.5).

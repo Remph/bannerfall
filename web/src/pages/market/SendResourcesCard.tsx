@@ -36,7 +36,7 @@ export function SendResourcesCard({ village, market }: { village: Village; marke
   const [searchParams] = useSearchParams();
   const [target, setTarget] = useState(() => targetFromSearch(searchParams));
   const [targetError, setTargetError] = useState<string | undefined>();
-  // "Send resources" on an ally's help request (2.1 S4) fills in the amounts, at most what is in stock
+  // "Send resources" on an ally's help request fills in the amounts, at most what is in stock
   const [amounts, setAmounts] = useState<ResourceAmounts>(() => {
     const asked = amountsFromSearch(searchParams);
     const held = projectResources(village, now);

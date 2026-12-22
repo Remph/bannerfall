@@ -38,7 +38,7 @@ describe('WorldStatisticsPage (1.5)', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'World statistics' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Leading players' })).toBeTruthy();
-    // the read-out names the leaders (it is the legend, 1.7 design review)
+    // the read-out names the leaders (it is the legend)
     expect(screen.getAllByText('ada').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Sir Godwin').length).toBeGreaterThan(0);
     expect(screen.getByText('11 players · 44 villages · 28 barbarian villages')).toBeTruthy();

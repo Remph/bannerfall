@@ -236,10 +236,10 @@ class NpcIntel {
     }
 
     /**
-     * Units the lord lost come off the troop spending of their home village (09 §5.2, balancing
-     * round 2): the ledger counts what the army is worth, not what it once cost, so a village that
-     * lost its army has a troop debt and recruits back to its troop share before it builds on.
-     * Nobles count as building in the ledger and are left out.
+     * Units the lord lost come off the troop spending of their home village (09 §5.2): the ledger
+     * counts what the army is worth, not what it once cost, so a village that lost its army has a
+     * troop debt and recruits back to its troop share before it builds on. Nobles count as building
+     * in the ledger and are left out.
      */
     static void countLosses(
             NpcMemory.Draft memory,
@@ -351,7 +351,7 @@ class NpcIntel {
         if (scouting != null && scouting.succeeded() && scouting.buildings() != null) {
             buildings = scouting.buildings();
             banner = scouting.banner(); // null: none flies there now
-            standard = scouting.standard(); // the paladin standard (1.4), likewise
+            standard = scouting.standard(); // the paladin standard, likewise
             ResourceAmounts stock =
                     scouting.resources() == null ? ResourceAmounts.ZERO : scouting.resources();
             resources =

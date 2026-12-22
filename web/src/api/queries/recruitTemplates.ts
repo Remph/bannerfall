@@ -6,7 +6,7 @@ import { api, expectData } from '../client';
 
 export const recruitTemplatesQueryKey = ['recruit-templates'] as const;
 
-/** GET /api/recruit-templates (1.4): the player's templates, A to E as far as he has made them. */
+/** GET /api/recruit-templates: the player's templates, A to E as far as he has made them. */
 export function useRecruitTemplates() {
   return useQuery({
     queryKey: recruitTemplatesQueryKey,

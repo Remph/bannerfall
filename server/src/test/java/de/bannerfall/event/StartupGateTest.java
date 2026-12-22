@@ -13,8 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Code review 1.2, D3: after a start, game requests wait until the worker has caught up with what
- * came due during the downtime; the account, the chat and the world's settings stay open.
+ * After a start, game requests wait until the worker has caught up with what came due during the
+ * downtime; the account, the chat and the world's settings stay open.
  */
 @IntegrationTest
 class StartupGateTest {

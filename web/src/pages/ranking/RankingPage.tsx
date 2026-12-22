@@ -21,8 +21,8 @@ import styles from './RankingPage.module.css';
 import { VictoryCard } from './VictoryCard';
 
 /**
- * /ranking?by=&page= – how the world is won (v1.3), then all players by points or, in the other
- * tabs (1.5), by a statistics total, NPC lords marked (05-frontend §3); a line opens the profile.
+ * /ranking?by=&page= – how the world is won, then all players by points or, in the other
+ * tabs, by a statistics total, NPC lords marked (05-frontend §3); a line opens the profile.
  */
 export function RankingPage() {
   const { t } = useI18n();
@@ -37,7 +37,7 @@ export function RankingPage() {
     return (
       <div className={styles.page}>
         <ErrorMessage>{errorMessage(t, ranking.error)}</ErrorMessage>
-        {/* reading again changes nothing, so it stays on in an ended world (v1.3) */}
+        {/* reading again changes nothing, so it stays on in an ended world */}
         <ActionsStayOn>
           <div>
             <Button type="button" onClick={() => void ranking.refetch()}>
@@ -70,7 +70,7 @@ export function RankingPage() {
           </Link>
         </p>
       </header>
-      {/* desktop: the list left, the victory card at the right (1.3); phones: the card first */}
+      {/* desktop: the list left, the victory card at the right; phones: the card first */}
       <div className={styles.columns}>
         <div className={styles.victoryColumn}>
           <VictoryCard />
@@ -131,7 +131,7 @@ function Line({
   entry: RankingEntry;
   by: RankingKind;
   showRank: boolean;
-  /** The marks of the viewer's guild (1.7): a marked player, or one of a marked guild, gets the pill. */
+  /** The marks of the viewer's guild: a marked player, or one of a marked guild, gets the pill. */
   enemies: EnemySets;
 }) {
   const { t, language } = useI18n();

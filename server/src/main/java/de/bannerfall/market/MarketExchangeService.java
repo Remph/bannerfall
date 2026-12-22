@@ -106,7 +106,7 @@ public class MarketExchangeService {
         exchanges.save(
                 new MarketExchangeEntry(
                         villageId, request.give(), cost, request.receive(), amount, now));
-        // what the village pays counts like what an accepted offer gives (1.4, 02 §19.1)
+        // what the village pays counts like what an accepted offer gives (02 §19.1)
         achievements.count(village.getPlayer(), Achievement.MERCHANT_PRINCE, cost);
         return status(village, now);
     }
@@ -128,7 +128,7 @@ public class MarketExchangeService {
 
     /**
      * Per resource, what the market still gives the village today (all 0 while trading is off). For
-     * the NPC lords (v1.3), which check a trade before they make it.
+     * the NPC lords, which check a trade before they make it.
      */
     public Map<ResourceType, Integer> leftToday(Village village) {
         WorldSettings world = worldService.settings();

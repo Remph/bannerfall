@@ -4,7 +4,7 @@ import de.bannerfall.gamedata.BannerType;
 import de.bannerfall.gamedata.UnitType;
 
 /**
- * What a paladin standard does for one army or one defending stack (1.4, 02-game-rules §21.18): its
+ * What a paladin standard does for one army or one defending stack (02-game-rules §21.18): its
  * kind, its own tier, the tier it works at ({@link BannerRules#standardTier}) and the effect of
  * that tier as a fraction. It covers only the units of the army or stack that carries it. {@link
  * #NONE} without a standard, without a paladin in the army or stack, or while it sleeps. Pure

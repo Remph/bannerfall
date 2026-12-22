@@ -27,8 +27,8 @@ import java.util.Set;
  * @param supported the incoming attacks a village of the lord already answered (09 §6.5)
  * @param conquest per academy village id: its current conquest target (09 §6.6)
  * @param lessons what the attacks on the lord taught it (learning lords, 09 §15)
- * @param shortages per village id: the noble or wall its stock has been short of since when (2.1
- *     S4, 12 §9: held long enough, an ally asks a human for the resources); solo worlds only
+ * @param shortages per village id: the noble or wall its stock has been short of since when (12 §9:
+ *     held long enough, an ally asks a human for the resources); solo worlds only
  */
 public record NpcMemory(
         long lastReportId,
@@ -81,7 +81,7 @@ public record NpcMemory(
                 null);
     }
 
-    /** Memory without shortages (written before 2.1 S4, and tests). */
+    /** Memory without shortages (written before 2.1, and tests). */
     public NpcMemory(
             long lastReportId,
             Map<Long, Ledger> ledger,
@@ -141,7 +141,7 @@ public record NpcMemory(
      * @param outcome the outcome of the last visit
      * @param scoutFailures failed scoutings in a row (all scouts died)
      * @param leftAloneUntil after two failed scoutings the lord leaves the village alone until then
-     * @param banner the banner the last successful scouting saw flying there (M32c, 02-game-rules
+     * @param banner the banner the last successful scouting saw flying there (02-game-rules
      *     §21.11); null if none flew there or the village was never scouted. Kept like {@code
      *     buildings} until the next successful scouting
      * @param standard the paladin standard the last successful scouting saw equipped there (1.4,
@@ -315,7 +315,7 @@ public record NpcMemory(
     public record WallGoal(int level, Instant until) {}
 
     /**
-     * A shortage that holds a village's next step (2.1 S4, 12 §9).
+     * A shortage that holds a village's next step (12 §9).
      *
      * @param goal {@code NOBLE}, or {@code WALL} with the level ({@code WALL:5}): a new goal starts
      *     the wait again

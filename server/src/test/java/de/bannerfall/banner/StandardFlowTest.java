@@ -33,11 +33,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Paladin standards (1.4, 02-game-rules §21.18): the standard slot beside the banner, the locks,
- * fusing within the family, the effects in battle, the extra drop roll, the defenders' thieves
- * after a lost attack, scouting and the reports. Luck is off, the dice are fixed per test: {@code
- * 0.0} makes every roll succeed (a drop is then a tier I Harvest banner and a tier I Spear
- * Standard), {@code 0.99} makes every roll fail.
+ * Paladin standards (02-game-rules §21.18): the standard slot beside the banner, the locks, fusing
+ * within the family, the effects in battle, the extra drop roll, the defenders' thieves after a
+ * lost attack, scouting and the reports. Luck is off, the dice are fixed per test: {@code 0.0}
+ * makes every roll succeed (a drop is then a tier I Harvest banner and a tier I Spear Standard),
+ * {@code 0.99} makes every roll fail.
  */
 @IntegrationTest
 class StandardFlowTest {

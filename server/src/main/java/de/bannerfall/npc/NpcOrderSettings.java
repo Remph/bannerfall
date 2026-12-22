@@ -8,14 +8,14 @@ import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * The numbers of orders to allied NPC lords (2.1 S3, 12-solo-and-allies §8), bound from {@code
- * npc.orders} in {@code gamedata/npc/balance.yml}. Invalid values stop the application at startup.
+ * The numbers of orders to allied NPC lords (12-solo-and-allies §8), bound from {@code npc.orders}
+ * in {@code gamedata/npc/balance.yml}. Invalid values stop the application at startup.
  *
  * @param attackShare the most of a village's available attack units an ordered attack takes, per
  *     personality
  * @param supportFactor an ordered support takes up to the lord's support share times this
- * @param supportMinShare an ordered support takes at least this share (decided in S3: an OFFENSIVE
- *     lord's own share is 0)
+ * @param supportMinShare an ordered support takes at least this share (an OFFENSIVE lord's own
+ *     share is 0)
  * @param refuseBelowTrust below this trust in the human the lord answers every order with "No"
  * @param landAfterSeconds "land together": the lord aims to land this long after the human's attack
  * @param landWindowSeconds and goes only if it lands within this window after it

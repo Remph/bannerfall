@@ -12,11 +12,11 @@ import java.util.Map;
  * @param unread the player's unread reports (all pages)
  * @param newestId the id of the player's newest report (all pages), 0 without reports: "Delete all"
  *     sends it back, so a report that arrives while the player confirms isn't deleted unseen
- * @param barbarian how many reports "Delete barbarian reports" would delete with {@code newestId}
- *     (1.2.3): the player's own attack and scout reports on barbarian villages without a new banner
- *     and (1.4.1) without nobles
- * @param counts the player's reports per filter (1.3), every filter listed, 0 included; their sum
- *     is all his reports
+ * @param barbarian how many reports "Delete barbarian reports" would delete with {@code newestId}:
+ *     the player's own attack and scout reports on barbarian villages without a new banner and
+ *     without nobles
+ * @param counts the player's reports per filter, every filter listed, 0 included; their sum is all
+ *     his reports
  */
 public record ReportPageDto(
         List<ReportItemDto> items,

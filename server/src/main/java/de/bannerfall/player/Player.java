@@ -15,7 +15,7 @@ import org.hibernate.annotations.DynamicUpdate;
  * <p>{@code @DynamicUpdate}: an update writes only the columns that changed. Ending the beginner
  * protection is a bulk update that leaves {@code version} alone ({@link
  * PlayerRepository#endProtection}); without this, a worker that loaded the player just before and
- * then changed his points would write the old {@code protected_until} back (code review 1.2).
+ * then changed his points would write the old {@code protected_until} back.
  */
 @Entity
 @DynamicUpdate

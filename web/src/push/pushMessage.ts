@@ -2,7 +2,7 @@ import type { components } from '../api/schema';
 
 type Schemas = components['schemas'];
 
-/** The switches of the Notifications page (1.5): `PushKind` on the server. */
+/** The switches of the Notifications page: `PushKind` on the server. */
 export type PushKind = Schemas['PushKindDto']['kind'];
 
 /** The live notifications a push can carry (the server's `PushNotifier` picks them). */

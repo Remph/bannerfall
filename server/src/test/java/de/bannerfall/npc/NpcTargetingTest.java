@@ -58,7 +58,7 @@ class NpcTargetingTest {
 
     @Test
     void anExpectedTargetIsTheWallAloneUntilAPartIsAdded() {
-        // the battle setup (1.6): no catapult target, banners, standards, night bonus or morale
+        // the battle setup: no catapult target, banners, standards, night bonus or morale
         assertThat(Expected.at(5))
                 .isEqualTo(
                         new Expected(
@@ -130,7 +130,7 @@ class NpcTargetingTest {
         var axemen = Map.of(UnitType.AXEMAN, 100);
         var spearmen = Map.of(UnitType.SPEARMAN, 100);
 
-        // 1.4, 02 §8.1: D = 2212.5 by day, 4425 at night against A = 4000
+        // 02 §8.1: D = 2212.5 by day, 4425 at night against A = 4000
         Estimate day = NpcTargeting.estimate(DATA, axemen, spearmen, Expected.at(5), 1, 1);
         Estimate night =
                 NpcTargeting.estimate(DATA, axemen, spearmen, Expected.at(5).withNight(2), 1, 1);
@@ -144,7 +144,7 @@ class NpcTargetingTest {
         var axemen = Map.of(UnitType.AXEMAN, 100);
         var spearmen = Map.of(UnitType.SPEARMAN, 100);
 
-        // 1.6, 02 §8.2: A = 4000 at full strength, 2000 at 50 % against D = 2212.5
+        // 02 §8.2: A = 4000 at full strength, 2000 at 50 % against D = 2212.5
         Estimate full = NpcTargeting.estimate(DATA, axemen, spearmen, Expected.at(5), 1, 1);
         Estimate half =
                 NpcTargeting.estimate(DATA, axemen, spearmen, Expected.at(5).withMorale(0.5), 1, 1);
@@ -448,7 +448,7 @@ class NpcTargetingTest {
         assertThat(NpcTargeting.conquestScore(1000, 0)).isEqualTo(1000);
     }
 
-    /** v1.3: an Oath makes each noble count for {@code 25 × (1 − oath)}. */
+    /** An Oath makes each noble count for {@code 25 × (1 − oath)}. */
     @Test
     void anOathRaisesTheNoblesNeeded() {
         assertThat(NpcTargeting.noblesNeeded(100, 0)).isEqualTo(4);
@@ -475,7 +475,7 @@ class NpcTargetingTest {
         assertThat(NpcTargeting.oath(null, catalog)).isZero();
     }
 
-    /** 1.4 (02-game-rules §21.18): lords read a scouted standard at its own tier. */
+    /** 02-game-rules §21.18: lords read a scouted standard at its own tier. */
     @Test
     void theStandardTheLordExpectsNeedsAScoutedPaladinAndHall() {
         BannerCatalog catalog = banners();
@@ -524,7 +524,7 @@ class NpcTargetingTest {
                 standard);
     }
 
-    /** v1.3: the loyalty grows back while the nobles walk, up to 100. */
+    /** The loyalty grows back while the nobles walk, up to 100. */
     @Test
     void theLoyaltyAtArrivalHasGrownOnTheWay() {
         Instant arrival = NOW.plus(Duration.ofHours(10));
@@ -552,7 +552,7 @@ class NpcTargetingTest {
                 .isTrue();
     }
 
-    /** Code review 1.2, D5: with Haste banners about, the threshold drops by the strongest one. */
+    /** With Haste banners about, the threshold drops by the strongest one. */
     @Test
     void hastedCavalryIsNoLongerTakenForScouts() {
         Instant depart = NOW;

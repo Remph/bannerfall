@@ -1,5 +1,5 @@
 /**
- * Motion (UI review 1.3, 05-frontend §8): only where something changed in the game – an order
+ * Motion (05-frontend §8): only where something changed in the game – an order
  * finished, resources arrived, a page changed, a report came in, a banner was made – and none when
  * the device asks for reduced motion. CSS animations follow that setting by themselves (global.css);
  * motion driven from script asks here first.

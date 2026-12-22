@@ -191,7 +191,7 @@ describe('canSimulate', () => {
   });
 });
 
-/** A report's banner part without the paladin standards of 1.4. */
+/** A report's banner part without the paladin standards. */
 const noStandards = { attackStandard: null, foundStandard: null, standardTheft: null, guildDefenceBonus: null };
 
 describe('reportToForm after a lost attack on a barbarian village (newcomer review 2026-12)', () => {
@@ -504,7 +504,7 @@ describe('reportToForm with paladin standards (1.4)', () => {
   });
 });
 
-/** 1.6 UI review: after a fill-in a phone lists only the units it got. */
+/** After a fill-in a phone lists only the units it got. */
 describe('filledTypes', () => {
   it('lists the units with a count, or null for an empty side', () => {
     expect(filledTypes({ AXEMAN: 200, SPEARMAN: 0, RAM: 5 })).toEqual(['AXEMAN', 'RAM']);

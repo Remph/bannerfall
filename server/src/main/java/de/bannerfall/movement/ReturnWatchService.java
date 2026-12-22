@@ -20,10 +20,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * "Notify me when they're back" (1.6, 02-game-rules §6, 01-architecture §4.8b): a {@link
- * ReturnWatch} over the attacks the player sent together, and one ATTACKS_RETURNED for the player
- * when the last of them is home or died. The push for it has its own switch ({@code
- * PushKind.ATTACK_RETURNED}); the toast comes either way.
+ * "Notify me when they're back" (02-game-rules §6, 01-architecture §4.8b): a {@link ReturnWatch}
+ * over the attacks the player sent together, and one ATTACKS_RETURNED for the player when the last
+ * of them is home or died. The push for it has its own switch ({@code PushKind.ATTACK_RETURNED});
+ * the toast comes either way.
  *
  * <p>Everything here runs under the lock of the attacks' home village (sending, cancelling, the
  * battle and the arrival all hold it), so the last one is counted exactly once.
@@ -84,7 +84,7 @@ public class ReturnWatchService {
         attacks.forEach(attack -> attack.watchReturn(watch.getId()));
     }
 
-    /** A farm list run (1.6): {@link #watch} for the attacks it sent, by their ids. */
+    /** A farm list run: {@link #watch} for the attacks it sent, by their ids. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void watchFarmRun(long playerId, Village home, List<Long> movementIds, Instant now) {
         watch(playerId, home, null, true, movements.findAllById(movementIds), now);

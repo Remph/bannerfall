@@ -11,10 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The host's popup messages (1.7, 08-host-console §2), e.g. "update in 5 minutes". Not a chat
- * message: nothing goes to the database and the chat stays as it is. Pushed to everyone connected
- * on {@code /topic/broadcast} after commit, and kept in memory for {@link #KEEP}, so a player who
- * logs in (or reconnects) meanwhile still gets it once. A restart forgets them.
+ * The host's popup messages (08-host-console §2), e.g. "update in 5 minutes". Not a chat message:
+ * nothing goes to the database and the chat stays as it is. Pushed to everyone connected on {@code
+ * /topic/broadcast} after commit, and kept in memory for {@link #KEEP}, so a player who logs in (or
+ * reconnects) meanwhile still gets it once. A restart forgets them.
  */
 @Service
 public class BroadcastService {

@@ -21,8 +21,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 class EventSchedulingConfig {
 
     /**
-     * Spring Boot's default scheduler (one thread, "scheduling-1"), declared by hand since M9a: the
-     * STOMP broker brings its own {@code TaskScheduler} bean, Boot then skips its default, and
+     * Spring Boot's default scheduler (one thread, "scheduling-1"), declared by hand: the STOMP
+     * broker brings its own {@code TaskScheduler} bean, Boot then skips its default, and
      * {@code @Scheduled} would run on the broker's pool ("MessageBroker-N" threads, the tick and
      * the cleanup in parallel). With two schedulers {@code @Scheduled} takes the one named {@code
      * taskScheduler}.

@@ -8,7 +8,7 @@ import java.time.Instant;
  *
  * @param mine true if the caller wrote it
  * @param text empty for a letter of an NPC lord
- * @param letter what a lord's letter says (2.1 S2b); null for a message a player wrote
+ * @param letter what a lord's letter says; null for a message a player wrote
  */
 public record MessageDto(
         long id,

@@ -69,7 +69,7 @@ public class ReportService {
     /**
      * A page of the player's reports, newest first, with the summaries the list shows.
      *
-     * @param filter only the reports of this filter (1.3); null for all
+     * @param filter only the reports of this filter; null for all
      */
     @Transactional(readOnly = true)
     public ReportPageDto list(long playerId, int page, int size, ReportFilter filter) {
@@ -138,8 +138,8 @@ public class ReportService {
     }
 
     /**
-     * Deletes those of the given reports that are the player's (the list's select mode, 1.3). Ids
-     * of reports that are gone already (deleted in another tab) or someone else's are skipped.
+     * Deletes those of the given reports that are the player's (the list's select mode). Ids of
+     * reports that are gone already (deleted in another tab) or someone else's are skipped.
      *
      * @return the number of reports deleted
      */
@@ -161,8 +161,8 @@ public class ReportService {
 
     /**
      * Deletes the player's own attack and scout reports on barbarian villages up to {@code upToId},
-     * read or not, except those with a new banner (1.2.3) or with nobles (1.4.1); reports that came
-     * in after it stay.
+     * read or not, except those with a new banner or with nobles; reports that came in after it
+     * stay.
      *
      * @return the number of reports deleted
      */

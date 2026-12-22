@@ -246,7 +246,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.code").value("TOO_MANY_LOGIN_ATTEMPTS"));
     }
 
-    /** Code review 1.2, D1: wrong guesses from elsewhere don't lock the owner out. */
+    /** Wrong guesses from elsewhere don't lock the owner out. */
     @Test
     void aBlockedUsernameStillLogsInFromAnotherAddress() throws Exception {
         String name = uniqueName();
@@ -261,7 +261,7 @@ class AuthControllerTest {
         browser.from("198.51.100.7").login(name, PASSWORD).andExpect(status().isOk());
     }
 
-    /** Code review 1.2, D2: logins and registrations per address. */
+    /** Logins and registrations per address. */
     @Test
     void oneAddressGetsOnlySoManyLoginsAndRegistrations() throws Exception {
         String name = uniqueName();
@@ -286,7 +286,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
     }
 
-    /** Code review 1.2, D2: a login beyond the cap ends the account's oldest session. */
+    /** A login beyond the cap ends the account's oldest session. */
     @Test
     void aLoginBeyondTheSessionCapEndsTheOldestSession() throws Exception {
         String name = uniqueName();

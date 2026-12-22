@@ -1,8 +1,8 @@
 /**
- * Die Briefe der Fürsten auf Deutsch (2.1 S2b, S3 und S4, 12-solo-and-allies §5, §8, §9), in drei
+ * Die Briefe der Fürsten auf Deutsch (12-solo-and-allies §5, §8, §9), in drei
  * Stimmen, eine je Wesen: STEADY (schlicht und höflich), CAREFUL (warm, besorgt, dankbar) und BOLD
  * (kurz, stolz, derb). Die Stimme zeigt, wer ein Fürst ist, ohne sein Wesen zu nennen (09 §2). Ein
- * Brief von vor S4 hat keine Stimme und liest sich in der ruhigen. `de.ts` nimmt sie von hier.
+ * älterer Brief hat keine Stimme und liest sich in der ruhigen. `de.ts` nimmt sie von hier.
  */
 import type { LetterParts, LordLetter } from '../game/letters';
 import { opt, type LetterKindTexts } from './letters-en';

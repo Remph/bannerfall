@@ -3,7 +3,7 @@ import type { ComponentType } from 'react';
 /**
  * After an update the old chunk files are gone from the server, while a page that was open before
  * still asks for them when the player opens another page: Vite then fires `vite:preloadError`.
- * The fix is to load the new version (1.3, lazy pages). A reload that comes back to the same error
+ * The fix is to load the new version (lazy pages). A reload that comes back to the same error
  * within a few seconds would loop, so the second one in that time is left to the router's error.
  */
 
@@ -41,7 +41,7 @@ export function reloadOnStaleChunks(target: Window = window) {
 }
 
 /**
- * A route's `lazy` for a page whose code is a chunk of its own (1.3): `lazyPage(() =>
+ * A route's `lazy` for a page whose code is a chunk of its own: `lazyPage(() =>
  * import('./pages/map/MapPage'), 'MapPage')`. When the chunk is gone and {@link reloadOnStaleChunks}
  * reloads the app, Vite's import gives `undefined`: the route then waits for the reload instead of
  * flashing the error screen.

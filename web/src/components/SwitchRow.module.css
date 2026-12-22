@@ -1,4 +1,4 @@
-/* A quiet row with an on/off switch at the right (1.6): the whole row toggles it */
+/* A quiet row with an on/off switch at the right: the whole row toggles it */
 .row {
   min-height: var(--touch-target);
   display: flex;

@@ -35,10 +35,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Banners in battle (M32b, 02-game-rules §21.2, §21.5–§21.7): War, Bulwark, Haste, Plunder and
- * Oath, the drops with their filters, the banner thief and theft, and the report blocks. Luck is
- * off, the dice are fixed per test: {@code 0.0} makes every roll succeed (a drop is then a tier I
- * Harvest banner), {@code 0.99} makes every roll fail and the nobles hit 35.
+ * Banners in battle (02-game-rules §21.2, §21.5–§21.7): War, Bulwark, Haste, Plunder and Oath, the
+ * drops with their filters, the banner thief and theft, and the report blocks. Luck is off, the
+ * dice are fixed per test: {@code 0.0} makes every roll succeed (a drop is then a tier I Harvest
+ * banner), {@code 0.99} makes every roll fail and the nobles hit 35.
  */
 @IntegrationTest
 class BannerBattleFlowTest {
@@ -495,7 +495,7 @@ class BannerBattleFlowTest {
         attacker.recruit(UnitType.BANNER_THIEF, 2).andExpect(status().isCreated());
 
         setBanners(false, 1.0);
-        // the hall stays for the paladin (1.4), but trains no thieves
+        // the hall stays for the paladin, but trains no thieves
         assertThat(
                         JsonPath.<List<String>>read(
                                 body(attacker.recruitment()),

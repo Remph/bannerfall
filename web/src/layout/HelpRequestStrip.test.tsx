@@ -96,7 +96,7 @@ function open(
   });
 }
 
-/** The request strip and sheet (2.1 S4, 12-solo-and-allies §9). */
+/** The request strip and sheet (12-solo-and-allies §9). */
 describe('HelpRequestStrip', () => {
   beforeAll(() => {
     // jsdom has no modal dialogs

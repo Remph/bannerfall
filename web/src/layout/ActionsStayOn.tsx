@@ -2,7 +2,7 @@ import { useContext, useMemo, type ReactNode } from 'react';
 import { WorldEndContext } from './worldEnd';
 
 /**
- * A part that still works in an ended world (v1.3): the chat, the pages in `openWhenEnded`. Its
+ * A part that still works in an ended world: the chat, the pages in `openWhenEnded`. Its
  * buttons stay on while `open` (always the same element, so switching `open` keeps the tree).
  */
 export function ActionsStayOn({ open = true, children }: { open?: boolean; children: ReactNode }) {

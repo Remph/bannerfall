@@ -32,8 +32,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * base class already covers Spring MVC's own exceptions (405, 415, ...). Stack traces never leave
  * the server.
  *
- * <p>Answers the web client never causes in normal play go to the suspicion log as well (M14e):
- * every 400, and a 404 for an id that exists but is someone else's ({@link AbuseService}).
+ * <p>Answers the web client never causes in normal play go to the suspicion log as well: every 400,
+ * and a 404 for an id that exists but is someone else's ({@link AbuseService}).
  */
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {

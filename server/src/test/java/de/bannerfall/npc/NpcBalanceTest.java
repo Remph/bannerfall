@@ -35,7 +35,7 @@ class NpcBalanceTest {
 
     @Test
     void aLordGuildFarAheadOfTheStrongestHumanSideIsBraked() {
-        // 09 §13.5, per member since 1.6: a lord guild at 3000 a member against the strongest
+        // 09 §13.5, per member: a lord guild at 3000 a member against the strongest
         // human side at 4000 a member may grow to 5000 a member
         List<Integer> humans = List.of(5000, 4000, 3000, 900);
         assertThat(NpcBalance.stance(4000, 3000.0, 4000, humans, NORMAL).braked()).isFalse();
@@ -51,8 +51,8 @@ class NpcBalanceTest {
 
     @Test
     void aBigLordGuildIsNotBrakedForItsSizeAlone() {
-        // 1.6: ten lords of 1000 points (10,000 together) against two friends in one guild with
-        // 1000 each; compared as sums the lords were braked from the start and never conquered
+        // ten lords of 1000 points (10,000 together) against two friends in one guild with
+        // 1000 each; compared as sums the lords would be braked from the start and never conquer
         List<Integer> humans = List.of(1000, 1000);
         assertThat(NpcBalance.stance(1000, 1000.0, 1000, humans, NORMAL).braked()).isFalse();
         assertThat(NpcBalance.stance(1000, 1300.0, 1000, humans, NORMAL).braked()).isTrue();
@@ -106,7 +106,7 @@ class NpcBalanceTest {
 
     @Test
     void theFarmBudgetIsAShareOfTheLordsDailyProduction() {
-        // NORMAL: 75 % of a day's production (1.6); 1000 per hour make 24 000 a day, so 18 000
+        // NORMAL: 75 % of a day's production; 1000 per hour make 24 000 a day, so 18 000
         assertThat(NORMAL.farmLootShare()).isEqualTo(0.75);
         assertThat(NpcBalance.farmBudgetSpent(NORMAL, 17_999, 0, 0, 1000, 24)).isFalse();
         assertThat(NpcBalance.farmBudgetSpent(NORMAL, 18_000, 0, 0, 1000, 24)).isTrue();
@@ -288,7 +288,7 @@ class NpcBalanceTest {
 
     @Test
     void aSoloWorldKeepsNoQuietHours() {
-        // 2.1, 12-solo-and-allies §3: a solo world sleeps while its human does
+        // 12-solo-and-allies §3: a solo world sleeps while its human does
         Difficulty solo = NpcBalance.withoutQuietHours(NORMAL);
         assertThat(NORMAL.quietHours()).isTrue();
         assertThat(solo.quietHours()).isFalse();

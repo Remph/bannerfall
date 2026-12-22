@@ -61,7 +61,7 @@ tasks.withType<Test> {
 // `./gradlew simulationTest` runs only it and prints its summary tables.
 tasks.named<Test>("test") {
     useJUnitPlatform {
-        excludeTags("simulation")
+        excludeTags("simulation", "slow-only")
     }
     // OpenApiSnapshotTest compares the API with the web's copy (and writes it with -PupdateOpenApi)
     val updateOpenApi = project.hasProperty("updateOpenApi")
@@ -71,6 +71,36 @@ tasks.named<Test>("test") {
     val updateCareerSample = project.hasProperty("updateCareerSample")
     systemProperty("bannerfall.updateCareerSample", updateCareerSample)
     outputs.upToDateWhen { !updateOpenApi && !updateCareerSample }
+}
+
+// Slow mode (docs/plan/07-dev-setup.md, "Slow mode"): the same tests with a database that answers
+// late, so races show up locally instead of on a slow CI runner. Not a per-PR check; the script
+// tools/slow-mode.sh runs it several times and names every test that failed at least once.
+// Settings: SLOW_DB_STATEMENT_MS (default 3), SLOW_DB_COMMIT_MS (25), SLOW_SEED, SLOW_WORKERS (2).
+tasks.register<Test>("slowTest") {
+    description = "Runs the tests with a slow database (slow mode)."
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform {
+        excludeTags("simulation")
+    }
+    systemProperty("bannerfall.updateOpenApi", false)
+    systemProperty("bannerfall.updateCareerSample", false)
+    systemProperty("bannerfall.slow.enabled", true)
+    System
+        .getenv(
+            "SLOW_DB_STATEMENT_MS",
+        )?.let { systemProperty("bannerfall.slow.statement-ms", it) }
+    System.getenv("SLOW_DB_COMMIT_MS")?.let { systemProperty("bannerfall.slow.commit-ms", it) }
+    System.getenv("SLOW_SEED")?.let { systemProperty("bannerfall.slow.seed", it) }
+    // a busy machine is part of being slow: two test JVMs side by side, each with its own database
+    maxParallelForks = System.getenv("SLOW_WORKERS")?.toIntOrNull() ?: 2
+    // no retries, and never up to date: every call is a new run
+    outputs.upToDateWhen { false }
+    testLogging {
+        events("failed")
+    }
 }
 
 tasks.register<Test>("simulationTest") {
@@ -117,25 +147,25 @@ tasks.register<Test>("simulationTest") {
         "simDays" to "simulation.days",
         "simThinkMinutes" to "simulation.thinkMinutes",
         "simSeed" to "simulation.seed",
-        // balance variants (v1.3): -PsimWalls=true -PsimFarmShare=0.5 -PsimFarmRest=true
+        // balance variants: -PsimWalls=true -PsimFarmShare=0.5 -PsimFarmRest=true
         // -PsimFarmCooldown=1440 -PsimLabel=name
         "simWalls" to "simulation.walls",
         "simFarmShare" to "simulation.farmShare",
         "simFarmRest" to "simulation.farmRest",
         "simLabel" to "simulation.label",
-        // world speed, number of lords and an SQL file with the world settings (1.6.1)
+        // world speed, number of lords and an SQL file with the world settings
         "simSpeed" to "simulation.speed",
         "simLords" to "simulation.lords",
-        // lord variants (2.1, 09 §16.9): -PsimVariants=HOTHEAD,PLAIN,... in spawn order
+        // lord variants (09 §16.9): -PsimVariants=HOTHEAD,PLAIN,... in spawn order
         "simVariants" to "simulation.variants",
         "simSqlFile" to "simulation.sqlFile",
         // lord guilds (09 §13): -PsimLordGuilds=true
         "simLordGuilds" to "simulation.lordGuilds",
         // lord banners (09 §14): -PsimLordBanners=true
         "simLordBanners" to "simulation.lordBanners",
-        // archers (1.6, 02 §5.6): -PsimArchers=true
+        // archers (02 §5.6): -PsimArchers=true
         "simArchers" to "simulation.archers",
-        // morale (1.6, 02 §8.2; on by default): -PsimMorale=false
+        // morale (02 §8.2; on by default): -PsimMorale=false
         "simMorale" to "simulation.morale",
         // learning lords (09 §15): -PsimLordLearning=true
         "simLordLearning" to "simulation.lordLearning",

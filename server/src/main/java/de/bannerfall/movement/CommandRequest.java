@@ -15,8 +15,7 @@ import java.util.Map;
  *
  * @param units missing types send none
  * @param catapultTarget only used by an attack with catapults; null means HEADQUARTERS
- * @param notifyReturn an attack only: tell the owner when the units are home (1.6); null means
- *     false
+ * @param notifyReturn an attack only: tell the owner when the units are home; null means false
  */
 public record CommandRequest(
         @NotNull CommandKind kind,

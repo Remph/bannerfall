@@ -2,7 +2,7 @@ import { maxAffordableRising } from './recruitment';
 import { resourceTypes, type ResourceAmounts } from './resources';
 
 /**
- * The rising noble price on the client (1.6, 02-game-rules §5.7), the same arithmetic as the
+ * The rising noble price on the client (02-game-rules §5.7), the same arithmetic as the
  * server's NobleRules: the server decides, this shows what an order of several nobles costs and
  * how many the stock pays for while the player types.
  */

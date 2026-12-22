@@ -30,9 +30,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The night bonus in real battles (1.4, 02-game-rules §8.1). Luck is off. Each test sends the
- * attack first and then puts the night window around its arrival (or away from it): the battle
- * reads the settings at the arrival, like a host changing them while the attack walks.
+ * The night bonus in real battles (02-game-rules §8.1). Luck is off. Each test sends the attack
+ * first and then puts the night window around its arrival (or away from it): the battle reads the
+ * settings at the arrival, like a host changing them while the attack walks.
  */
 @IntegrationTest
 class NightBonusFlowTest {

@@ -130,7 +130,7 @@ public class AdminCli implements Callable<Integer> {
                     "tutorialEnabled",
                     "soloMode");
 
-    /** Only in the pre-game (M14g): fixed once the world's content exists. */
+    /** Only in the pre-game: fixed once the world's content exists. */
     static final List<String> PREGAME_SETTINGS =
             List.of("mapSize", "mapSpread", "barbarianInitialCount", "npcLordCount");
 
@@ -142,7 +142,7 @@ public class AdminCli implements Callable<Integer> {
 
     static final JsonMapper MAPPER = JsonMapper.builder().build();
 
-    // INHERIT: also after the command (`status --json`), not only before it (M14d review)
+    // INHERIT: also after the command (`status --json`), not only before it
     @Option(
             names = "--url",
             scope = ScopeType.INHERIT,
@@ -689,7 +689,7 @@ public class AdminCli implements Callable<Integer> {
 
             /**
              * {@code --password} alone asks for it without echo, so it stays out of the shell
-             * history and the process list (M14d review); a value after it is taken as it is.
+             * history and the process list; a value after it is taken as it is.
              */
             @Option(
                     names = "--password",
@@ -1743,7 +1743,7 @@ public class AdminCli implements Callable<Integer> {
             TREASURY,
             PLUNDER,
             OATH,
-            // paladin standards (1.4)
+            // paladin standards
             SPEAR_STANDARD,
             SWORD_STANDARD,
             AXE_STANDARD,

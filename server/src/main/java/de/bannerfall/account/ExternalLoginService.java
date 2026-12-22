@@ -23,9 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Logging in through the account server (1.5, 01-architecture §4.9a). Spring Security's OAuth2
- * login checks the account server's answer (state, PKCE, the signed ID token); this decides what
- * the checked login means on this world:
+ * Logging in through the account server (01-architecture §4.9a). Spring Security's OAuth2 login
+ * checks the account server's answer (state, PKCE, the signed ID token); this decides what the
+ * checked login means on this world:
  *
  * <ul>
  *   <li>A player of this world: logged in like after a password login.

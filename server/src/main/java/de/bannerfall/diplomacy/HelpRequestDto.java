@@ -10,8 +10,7 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
- * An open help request of an allied lord (2.1 S4, 12-solo-and-allies §9), for the request strip and
- * sheet.
+ * An open help request of an allied lord (12-solo-and-allies §9), for the request strip and sheet.
  *
  * @param village the lord's village that needs it
  * @param defenders the defenders a request for support asks for; 0 for resources

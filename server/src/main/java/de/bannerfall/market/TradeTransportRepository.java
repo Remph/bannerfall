@@ -41,8 +41,8 @@ public interface TradeTransportRepository extends JpaRepository<TradeTransport, 
 
     /**
      * Merchants of other players on their way to some of these villages, the next arrival first
-     * (Now list, 2.1): what the player's own merchants bring home between his villages is already
-     * in {@link #findOutgoingOf}.
+     * (Now list): what the player's own merchants bring home between his villages is already in
+     * {@link #findOutgoingOf}.
      */
     @Query(
             """

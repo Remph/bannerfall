@@ -37,9 +37,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The build queue of a village (02-game-rules §4.3): queueing an upgrade or (1.6, §4.5) a
- * demolition, cancelling or moving one, and the building overview. Finished orders are applied by
- * {@link BuildCompleteHandler}.
+ * The build queue of a village (02-game-rules §4.3): queueing an upgrade or (§4.5) a demolition,
+ * cancelling or moving one, and the building overview. Finished orders are applied by {@link
+ * BuildCompleteHandler}.
  *
  * <p>Every method locks the village first ({@code VillageLocker}), like every request that changes
  * a village. The order's BUILD_COMPLETE event is scheduled in the same transaction.
@@ -85,7 +85,7 @@ public class BuildService {
      * Queues an upgrade by one level. Pays the cost now, schedules the completion at the end of the
      * order. The checks run in this order, the first one that fails is the answer. Behind {@code
      * buildQueueSize} the paid slots up to {@code buildQueueMax} cost a surcharge by position
-     * (02-game-rules §4.3, M13c); it is stored with the cost, so a cancel refunds it too.
+     * (02-game-rules §4.3); it is stored with the cost, so a cancel refunds it too.
      *
      * @throws GameRuleException {@code QUEUE_FULL} (at {@code buildQueueMax}), {@code
      *     BUILD_ORDER_CONFLICT} (a demolition of the building is queued), {@code MAX_LEVEL_REACHED}
@@ -181,10 +181,10 @@ public class BuildService {
     }
 
     /**
-     * Queues a demolition of one level (1.6, 02-game-rules §4.5). It costs nothing and gives
-     * nothing back; it takes a place in the queue like an upgrade and a fifth of the build time of
-     * the level it removes. The level goes, with its population and points, when the order
-     * completes. The checks run in this order, the first one that fails is the answer.
+     * Queues a demolition of one level (02-game-rules §4.5). It costs nothing and gives nothing
+     * back; it takes a place in the queue like an upgrade and a fifth of the build time of the
+     * level it removes. The level goes, with its population and points, when the order completes.
+     * The checks run in this order, the first one that fails is the answer.
      *
      * @throws GameRuleException {@code QUEUE_FULL} (at {@code buildQueueMax}), {@code
      *     BUILD_ORDER_CONFLICT} (an upgrade of the building is queued), {@code MIN_LEVEL_REACHED}
@@ -313,9 +313,9 @@ public class BuildService {
      * its requirements are met by the orders in front of it, so upgrades of one building keep their
      * order. The waiting orders are then re-timed back to back behind the started ones (an order
      * may get later here, unlike after a cancel) and their events move with them. Costs and
-     * durations stay as they were paid. The paid slots behind {@code buildQueueSize} are fixed
-     * (M13c): an order there can't be moved and nothing can be moved there; once it has moved up
-     * into the normal slots it is movable like any other, its surcharge stays as paid.
+     * durations stay as they were paid. The paid slots behind {@code buildQueueSize} are fixed: an
+     * order there can't be moved and nothing can be moved there; once it has moved up into the
+     * normal slots it is movable like any other, its surcharge stays as paid.
      *
      * <p>Started orders are a prefix of the queue (start times grow along it). An order that has
      * started is never moved, and no event the worker may hold right now belongs to a waiting order
@@ -487,7 +487,7 @@ public class BuildService {
 
     /**
      * The built buildings whose requirements are met with {@code before} but not with {@code after}
-     * (1.6, the warning of a demolition): they keep their level but can't be upgraded.
+     * (the warning of a demolition): they keep their level but can't be upgraded.
      */
     private List<BuildingType> lockedBuildings(
             Map<BuildingType, Integer> before, Map<BuildingType, Integer> after) {
@@ -504,7 +504,7 @@ public class BuildService {
     }
 
     /**
-     * The units recruitable with {@code before} but not with {@code after} (1.6); like {@link
+     * The units recruitable with {@code before} but not with {@code after}; like {@link
      * #unlockedUnits}, never one the world doesn't have.
      */
     private List<UnitType> lockedUnits(
@@ -531,7 +531,7 @@ public class BuildService {
 
     /**
      * The buildings that this upgrade of {@code type} lets the player queue: their requirements are
-     * not met with {@code queued} but are with one more level of {@code type} (M24).
+     * not met with {@code queued} but are with one more level of {@code type}.
      */
     private List<BuildingType> unlockedBuildings(
             BuildingType type, Map<BuildingType, Integer> queued, boolean hall) {
@@ -550,7 +550,7 @@ public class BuildService {
         return unlocked;
     }
 
-    /** The units that this upgrade of {@code type} lets the player recruit (M24). */
+    /** The units that this upgrade of {@code type} lets the player recruit. */
     private List<UnitType> unlockedUnits(
             BuildingType type,
             Map<BuildingType, Integer> queued,
@@ -568,7 +568,7 @@ public class BuildService {
             if (unit == UnitType.BANNER_THIEF && !banners) {
                 continue;
             }
-            // nor a world without archers an archer (1.6, §5.6)
+            // nor a world without archers an archer (§5.6)
             if (unit.isArcher() && !archers) {
                 continue;
             }
@@ -607,8 +607,8 @@ public class BuildService {
      * queued orders stay valid and each still adds one level when it completes, so their target
      * levels move down by as much: the queue shows the right levels, and a later cancel or move
      * (which checks that every order is the next level of its building) still works. Costs and
-     * times stay as they were paid. Queued demolitions (1.6) aim lower the same way; the ones that
-     * would now go below the building's lowest level are dropped (they cost nothing, so nothing is
+     * times stay as they were paid. Queued demolitions aim lower the same way; the ones that would
+     * now go below the building's lowest level are dropped (they cost nothing, so nothing is
      * refunded) and the orders behind them move up like after a cancel. Only those demolitions go:
      * every other order stays, even an upgrade whose requirements the lost levels no longer meet,
      * as it always has after catapults. The caller has locked the village.
@@ -694,8 +694,8 @@ public class BuildService {
 
     /**
      * The farm level the free population is counted from: the current one, or lower while
-     * demolitions of the farm are queued (1.6), so nothing new takes the place the smaller farm
-     * won't have. A farm never has upgrades and demolitions queued at once.
+     * demolitions of the farm are queued, so nothing new takes the place the smaller farm won't
+     * have. A farm never has upgrades and demolitions queued at once.
      */
     private static int farmLevel(Village village, List<BuildOrder> queue) {
         int level = village.getBuildings().get(BuildingType.FARM);

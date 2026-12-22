@@ -5,7 +5,7 @@ import { resourceText, sumRefunds } from '../game/tutorial';
 import { useI18n } from '../i18n';
 
 /**
- * Keeps the tutorial (1.7) up to date on every game screen: it looks again whenever the current
+ * Keeps the tutorial up to date on every game screen: it looks again whenever the current
  * village's data changed (an order done or placed, units back), and tells about a refund the server
  * just paid with a toast. The query only asks the server for a card while the player has one on.
  *
@@ -34,7 +34,7 @@ export function useTutorialSync(villageUpdatedAt: number): void {
     }
     toasted.current = answeredAt;
     // one toast for all refunds of this answer; a full warehouse got nothing, so say that instead
-    // of an empty "Tutorial refund:" (design review 1.7)
+    // of an empty "Tutorial refund:"
     const { amount, villageId } = sumRefunds(refunds);
     if (villageId === undefined) {
       showToast({ tone: 'info', text: t.tutorial.refundLost });

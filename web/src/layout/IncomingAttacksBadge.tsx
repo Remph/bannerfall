@@ -16,7 +16,7 @@ export function IncomingAttacksBadge({ onOpen }: { onOpen: () => void }) {
   const t = useT();
   const me = useCurrentAccount();
   const total = totalIncomingAttacks(me);
-  // no attack lands in an ended world (v1.3)
+  // no attack lands in an ended world
   const ended = useWorldEnded();
   if (total === 0 || ended) {
     return null;

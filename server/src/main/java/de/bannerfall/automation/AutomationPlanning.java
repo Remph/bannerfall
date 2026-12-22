@@ -30,7 +30,7 @@ public final class AutomationPlanning {
     /** A recruiting building gets new automatic orders while its queue holds fewer than this. */
     public static final int RECRUIT_QUEUE_BUSY = 2;
 
-    /** Units the automation never recruits: they stay a decision of the player (decided in 1.6). */
+    /** Units the automation never recruits: they stay a decision of the player. */
     public static final Set<UnitType> BY_HAND = EnumSet.of(UnitType.NOBLE, UnitType.BANNER_THIEF);
 
     private AutomationPlanning() {}

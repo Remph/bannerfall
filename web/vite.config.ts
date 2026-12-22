@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 
 const serviceWorkerEntry = fileURLToPath(new URL('./src/push/serviceWorker.ts', import.meta.url));
 
-/** The push service worker (1.5) as one script without imports: `/sw.js`. */
+/** The push service worker as one script without imports: `/sw.js`. */
 function serviceWorkerBuild(outDir: string, write: boolean): InlineConfig {
   return {
     configFile: false,
@@ -62,7 +62,7 @@ export default defineConfig({
     // In development the browser talks to Vite (:5173); Vite forwards API and WebSocket calls to Spring (:8080).
     proxy: {
       '/api': 'http://localhost:8080',
-      // the login through an account server (1.5): Spring's OAuth2 login, not pages of this app
+      // the login through an account server: Spring's OAuth2 login, not pages of this app
       '/oauth2': 'http://localhost:8080',
       '/login/oauth2': 'http://localhost:8080',
       '/ws': { target: 'ws://localhost:8080', ws: true },
@@ -71,10 +71,15 @@ export default defineConfig({
   test: {
     environment: 'node',
     // Vitest hands tests empty CSS; these are read as text by src/theme/palettes.test.ts (1.6; the
-    // Diplomacy page's race bars since the 2.1 UI review; the navigation's quiet entries as `?raw` only, so the
+    // Diplomacy page's race bars; the navigation's quiet entries as `?raw` only, so the
     // navigation tests keep empty styles)
     css: {
-      include: [/styles\/(tokens|palettes|looks)\.css/, /DiplomacyPage\.module\.css/, /navigation\.module\.css\?raw/],
+      include: [
+        /styles\/(tokens|palettes|looks)\.css/,
+        /DiplomacyPage\.module\.css/,
+        /navigation\.module\.css\?raw/,
+        /VillagePage\.module\.css\?raw/,
+      ],
     },
   },
 });

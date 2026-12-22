@@ -6,7 +6,7 @@ export type WorldStatistics = components['schemas']['WorldStatisticsDto'];
 
 export const worldStatisticsQueryKey = ['statistics', 'world'] as const;
 
-/** GET /api/statistics/world: the world per day and its leaders' points (1.5). */
+/** GET /api/statistics/world: the world per day and its leaders' points. */
 export function useWorldStatistics() {
   return useQuery({
     queryKey: worldStatisticsQueryKey,

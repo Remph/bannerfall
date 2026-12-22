@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * {@code GET /api/build-plans/buildings}: what the plan editor needs of a building to write valid
- * lines (04-api <i>Village automation</i>, 1.6).
+ * lines (04-api <i>Village automation</i>).
  *
  * @param startLevel its level in a new village
  * @param requires the levels a line above it must reach

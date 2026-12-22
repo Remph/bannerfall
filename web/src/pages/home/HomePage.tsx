@@ -8,14 +8,14 @@ import { RespawnPage } from '../respawn/RespawnPage';
 
 /**
  * "/" opens the last village the player looked at in this browser session, else their first one,
- * the main village (also after a new start of the game, 1.4.1). A player who lost his last
- * village (M11) gets the respawn screen here.
+ * the main village (also after a new start of the game). A player who lost his last
+ * village gets the respawn screen here.
  */
 export function HomePage() {
   const t = useT();
   const me = useCurrentAccount();
   const world = useWorld();
-  // before the world opens nobody has a village: the countdown and the settings instead (M14g)
+  // before the world opens nobody has a village: the countdown and the settings instead
   if (world.data?.phase === 'PREGAME') {
     return <PregamePage />;
   }

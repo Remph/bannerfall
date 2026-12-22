@@ -8,11 +8,11 @@ import java.time.Instant;
  * {@code VillageDto.buildQueue}.
  *
  * @param targetLevel the level the building has when the order is done
- * @param demolish a demolition (1.6): the level goes down to {@code targetLevel}
+ * @param demolish a demolition: the level goes down to {@code targetLevel}
  * @param startAt when it starts (in the past for the running order, in the future for the next
  *     ones)
  * @param endAt when it is done
- * @param automated placed by the village automation (1.6), not by a tap
+ * @param automated placed by the village automation, not by a tap
  */
 public record BuildOrderDto(
         long id,

@@ -1,10 +1,10 @@
-/* The warehouse page (M22). Phone first: one column of cards. */
+/* The warehouse page. Phone first: one column of cards. */
 .page {
   display: grid;
   gap: var(--space-3);
   max-width: 44rem;
   align-content: start;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 

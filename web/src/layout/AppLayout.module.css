@@ -5,7 +5,7 @@
   flex-direction: column;
 }
 
-/* The sky (2.0): the header of every game screen. Behind the other grid items lie the sky itself
+/* The sky: the header of every game screen. Behind the other grid items lie the sky itself
    (.sky: three flat bands, stars at night), the sun or moon (.orbSlot) and two bands of hills (.hills);
    on phones they span the row with the village and the gap under it, and the four stocks follow on
    the land. */
@@ -186,7 +186,7 @@
 }
 
 /* phones: only the amounts, in one row; the whole row is one 44 px target that opens the details, like the
-   button with the arrow (2.0 UI review: three 25 px links side by side were too small to hit) */
+   button with the arrow (three 25 px links side by side were too small to hit) */
 @media (max-width: 1023.98px) {
   .resourcesSlim {
     min-height: var(--touch-target);
@@ -274,7 +274,7 @@
      row never gets wider than the window */
   @media (max-width: 1199.98px) {
     .topBar {
-      gap: 0.6rem;
+      gap: 0.3rem;
       padding-inline: var(--space-3);
     }
   }
@@ -344,9 +344,9 @@
     color: var(--color-accent);
   }
 
-  /* the narrow desktop windows (2.1): the village's name needs the room more than the game's name
+  /* the narrow desktop windows: the village's name needs the room more than the game's name
      does. A 22-letter name next to the attack alarm and full six-digit stocks was cut at 1024 px, and
-     with the wordmark back at 1280 to 1343 px (2.1 review); up to 1365 px a classic scroll bar
+     with the wordmark back at 1280 to 1343 px; up to 1365 px a classic scroll bar
      (1366 minus 17 = 1349 px) still leaves the name its room. The empty column goes too, so its gap
      doesn't take the name's room. The sidebar's Village link goes where the wordmark goes. */
   @media (max-width: 1365.98px) {
@@ -411,7 +411,7 @@
     --main-padding-block: calc(var(--space-4) + 5rem);
   }
 
-  /* the map on the desktop (M11b): the whole width and height between the sky and the footer */
+  /* the map on the desktop: the whole width and height between the sky and the footer */
   .main.mainWide {
     min-height: 0;
     display: flex;
@@ -420,7 +420,7 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  /* 1024 to 1599 px (2.0): the Now tab at the right edge lies over nothing of the page, its banners or the
+  /* 1024 to 1599 px: the Now tab at the right edge lies over nothing of the page, its banners or the
      footer; the page centres in what is left. Not on the map, which is a picture under the tab. */
   .appNowTab:not(.appFull) .column {
     padding-right: var(--now-tab-width);
@@ -438,7 +438,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* the source code link (1.6): underlined, so it reads as a link without hovering */
+  /* the source code link: underlined, so it reads as a link without hovering */
   .footerLink {
     color: inherit;
     text-underline-offset: 0.15em;
@@ -449,7 +449,7 @@
   }
 }
 
-/* The right column (the chat since 1.3, the Now list since 2.0; from 1600 px, not on the map): fixed at the
+/* The right column (the chat, the Now list; from 1600 px, not on the map): fixed at the
    right edge below the bars, so the page, the banners above it and the footer's server time make room for
    it. The page keeps its width and moves left, centred in what is left of the window. */
 .app:has([data-chat-column], [data-now-column]) .main {
@@ -460,7 +460,7 @@
 .app:has([data-chat-column], [data-now-column]) .column > aside {
   width: auto;
   margin-left: calc(max(0px, (100% - var(--content-width) - var(--chat-column-width)) / 2) + var(--space-3));
-  /* and as wide as the page beside the column, like below 1600 px (UI review 2.1, finding 02: an auto
+  /* and as wide as the page beside the column, like below 1600 px (an auto
      margin shrank the notices to their text) */
   margin-right: calc(
     max(0px, (100% - var(--content-width) - var(--chat-column-width)) / 2) + var(--chat-column-width) + var(--space-3)

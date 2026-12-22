@@ -17,8 +17,8 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The orders of humans to their allied lords (2.1 S3, 12-solo-and-allies §8), table {@code
- * npc_order}: one row per lord, a new order replaces the old one.
+ * The orders of humans to their allied lords (12-solo-and-allies §8), table {@code npc_order}: one
+ * row per lord, a new order replaces the old one.
  */
 @Component
 public class NpcOrderStore {

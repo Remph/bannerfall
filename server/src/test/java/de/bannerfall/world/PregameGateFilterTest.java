@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-/** What stays open in the pre-game and in an ended world (M14g, v1.3). */
+/** What stays open in the pre-game and in an ended world. */
 class PregameGateFilterTest {
 
     @Test
@@ -15,7 +15,7 @@ class PregameGateFilterTest {
 
     @Test
     void theAccountServerCanEndSessionsOnAnEndedWorld() {
-        // a ban or deletion there must still log the player out here (1.5)
+        // a ban or deletion there must still log the player out here
         assertThat(PregameGateFilter.isOpenWhenEnded("/api/auth/backchannel-logout")).isTrue();
         assertThat(PregameGateFilter.isClosed("/api/auth/backchannel-logout")).isFalse();
     }

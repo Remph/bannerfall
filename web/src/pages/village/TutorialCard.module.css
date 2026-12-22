@@ -27,7 +27,7 @@
   margin-top: var(--space-2);
 }
 
-/* the closing card's link to the guide (newcomer review 2026-12): a quiet button that leaves the game */
+/* the closing card's link to the guide: a quiet button that leaves the game */
 .guide {
   display: inline-flex;
   align-items: center;

@@ -245,7 +245,7 @@ describe('every theme stays readable (2.0 review)', () => {
     ['danger', 'danger-bg', 'surface'],
     ['on-danger', 'danger'],
     ['success', 'bg'],
-    // a won battle is a plain green word since the 2.0 UI review, also on an open or hovered report row
+    // a won battle is a plain green word, also on an open or hovered report row
     ['success', 'well'],
     ['success', 'success-bg', 'bg'],
     // the sky header (2.0 frame): the village and the stocks stand on the upper two bands on a desktop
@@ -286,7 +286,7 @@ describe('every theme stays readable (2.0 review)', () => {
     expect(low).toEqual([]);
   });
 
-  // where you are in a list of choices is a shade of its own (2.0 UI review follow-up: the well was 1.03 to
+  // where you are in a list of choices is a shade of its own (the well was 1.03 to
   // 1.13 : 1 against a sheet at night, so the current village could not be told apart)
   it.each(cases)('$name: the current row shows on a sheet, and its text stays readable', ({ all }) => {
     const get = (name: string, under?: Rgb) => colour(all.get(`--color-${name}`) ?? '', all, under);
@@ -314,8 +314,8 @@ describe('every theme stays readable (2.0 review)', () => {
     expect(low).toEqual([]);
   });
 
-  // the open chat in the rail is an outline in the sign colour: it must show on the land (2.0 UI review
-  // follow-up: the bar's colour was 1.1 : 1 on the dark land)
+  // the open chat in the rail is an outline in the sign colour: it must show on the land (the
+  // bar's colour was 1.1 : 1 on the dark land)
   it.each(cases)('$name: the open chat outline shows on the land', ({ all }) => {
     const ratio = contrast(colour(all.get('--color-badge') ?? '', all), colour(all.get('--color-bg') ?? '', all));
     expect(ratio).toBeGreaterThanOrEqual(1.5);
@@ -337,10 +337,10 @@ describe('every theme stays readable (2.0 review)', () => {
     expect(low).toEqual([]);
   });
 
-  // the march bars (2.1): attack, support and return fill on their own track (--march-track, see-through: the
+  // the march bars: attack, support and return fill on their own track (--march-track, see-through: the
   // track or a dark groove over whatever is under it). Each kind must stand out from it, and the track from its
   // ground, on both grounds the bars lie on: the land (rally point, Now column and sheet) and the Now drawer's
-  // sheet (the review found the attack bar at 2.4:1 in the drawer at night, where only the land was checked)
+  // sheet (the attack bar was once at 2.4:1 in the drawer at night, where only the land was checked)
   it.each(cases)('$name: each march colour stands out from its track, on the land and in the drawer', ({ all }) => {
     const get = (name: string) => colour(all.get(`--${name}`) ?? '', all);
     const see = /^color-mix\(in srgb, (var\(--color-track\)|#000000) (\d+)%, transparent\)$/.exec(
@@ -361,7 +361,7 @@ describe('every theme stays readable (2.0 review)', () => {
     expect(low).toEqual([]);
   });
 
-  // the court race on the Diplomacy page (UI review 2.1, finding 08: the court's fill was 1.14 : 1 on its
+  // the court race on the Diplomacy page (the court's fill was 1.14 : 1 on its
   // track in Frost by day): both fills stand out from the race's track at least 3 : 1, read from its CSS
   it.each(cases)('$name: both race bars stand out from their track', ({ all }) => {
     const rule = (name: string) =>

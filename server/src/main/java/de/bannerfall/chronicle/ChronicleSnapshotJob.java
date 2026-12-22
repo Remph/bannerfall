@@ -6,9 +6,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Writes the replay map's frame of each game day (2.1 I1, 02-game-rules §32): a check every few
- * minutes (real time), so a day ÷ speed is caught soon after it began, also under fast forward. A
- * world that is asleep, paused, ended or not open yet gets none.
+ * Writes the replay map's frame of each game day (02-game-rules §32): a check every few minutes
+ * (real time), so a day ÷ speed is caught soon after it began, also under fast forward. A world
+ * that is asleep, paused, ended or not open yet gets none.
  */
 @Component
 class ChronicleSnapshotJob {

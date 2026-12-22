@@ -46,7 +46,7 @@ public class Report {
 
     private Instant createdAt;
 
-    /** Who sent this copy (M40); null for a report the game created. Plain id, name a snapshot. */
+    /** Who sent this copy; null for a report the game created. Plain id, name a snapshot. */
     private Long sharedById;
 
     private String sharedByName;
@@ -82,8 +82,8 @@ public class Report {
     }
 
     /**
-     * A copy of {@code original} that {@code senderId} sends to {@code recipientId} (M40): the same
-     * kind, time and payload. A copy sent on keeps the player whose view it shows.
+     * A copy of {@code original} that {@code senderId} sends to {@code recipientId}: the same kind,
+     * time and payload. A copy sent on keeps the player whose view it shows.
      *
      * @param read true for a copy the recipient won't see (he blocked the sender)
      */
@@ -138,7 +138,7 @@ public class Report {
         return createdAt;
     }
 
-    /** Who sent this copy and whose view it shows (M40); null for a report the game created. */
+    /** Who sent this copy and whose view it shows; null for a report the game created. */
     public ReportSharedBy getSharedBy() {
         return sharedById == null
                 ? null

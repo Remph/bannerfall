@@ -7,7 +7,7 @@ type Texts = Pick<Dictionary, 'diplomacy'>;
 type VillageRef = OrderSheet['target'];
 
 /**
- * The allies ticked when the sheet opens (2.1 S3): every ally without an open order. One that
+ * The allies ticked when the sheet opens: every ally without an open order. One that
  * already carries one stays unticked, so a new order never replaces it unasked.
  */
 export function preselected(allies: readonly OrderAlly[]): ReadonlySet<number> {

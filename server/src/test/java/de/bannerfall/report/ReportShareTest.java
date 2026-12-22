@@ -31,8 +31,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Sending a report to other players (M40, 02-game-rules §14): the copies, who sent them and whose
- * view they show, and the rules of private messages (§17) that apply to it.
+ * Sending a report to other players (02-game-rules §14): the copies, who sent them and whose view
+ * they show, and the rules of private messages (§17) that apply to it.
  */
 @IntegrationTest
 class ReportShareTest {

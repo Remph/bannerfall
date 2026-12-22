@@ -1,4 +1,4 @@
-/* The World tab (1.6): phones show a section switch above one column of cards; desktop a list of the
+/* The World tab: phones show a section switch above one column of cards; desktop a list of the
    sections at the left and the section's cards in two columns. One save bar for every section. */
 .world {
   display: grid;
@@ -303,7 +303,7 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-3);
-  /* 2.0: it floats over the page, so it keeps a plate; one plain line */
+  /* it floats over the page, so it keeps a plate; one plain line */
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);

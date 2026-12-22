@@ -29,8 +29,8 @@ interface CurrentVillage {
 /**
  * Name and coordinates of the current village; opens a sheet with all own villages in the order of
  * `/api/me` (1.3: the one held longest first, tagged "Main village" once there are more). Villages
- * can carry the player's own tag (1.7); as soon as one does, words above the list filter by tag. On the
- * PC the list is a small menu under the name, like the gear's (2.0 UI review: a centred window far
+ * can carry the player's own tag; as soon as one does, words above the list filter by tag. On the
+ * PC the list is a small menu under the name, like the gear's (a centred window far
  * from its button); phones keep the sheet from below.
  */
 export function VillageSwitcher({ current }: { current: CurrentVillage | undefined }) {

@@ -7,8 +7,8 @@ import java.time.Instant;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code AUTOMATION_CHECK}, {@code refId} = the village (02-game-rules §25, 1.6). The look itself
- * runs in transactions of its own ({@link AutomationService#run}); the event's transaction only
+ * {@code AUTOMATION_CHECK}, {@code refId} = the village (02-game-rules §25). The look itself runs
+ * in transactions of its own ({@link AutomationService#run}); the event's transaction only
  * schedules the next one.
  *
  * <p>An exception to 01-architecture §4.6, like {@code NPC_THINK}: "now" is the clock, not the due

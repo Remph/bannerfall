@@ -58,7 +58,7 @@ import { parseRecruitBuilding, recruitPath } from './recruitPaths';
 /**
  * /v/:villageId/recruit/:building – train units in the Barracks, Stable, Workshop, Academy or, with
  * banners or the paladin on, the Banner Hall (05-frontend §3), whose tab also trains the paladin's
- * and the banner thief's levels (Hall training, 1.4).
+ * and the banner thief's levels (Hall training).
  */
 export function RecruitPage() {
   const params = useParams();
@@ -100,7 +100,7 @@ function Recruit({ villageId, building }: { villageId: number; building: Recruit
 
   const info = recruitment.data.find((entry) => entry.building === building);
   if (info === undefined) {
-    // M32b: the server leaves out the Banner Hall while banners and the paladin are switched off
+    // The server leaves out the Banner Hall while banners and the paladin are switched off
     return <Navigate to={recruitPath(villageId, 'BARRACKS')} replace />;
   }
   return (
@@ -110,7 +110,7 @@ function Recruit({ villageId, building }: { villageId: number; building: Recruit
         <VillagePlace village={village.data} />
         <TutorialHint steps={['SPEARMEN']} />
       </header>
-      {/* recruit templates (1.4): the same row above every building's tab */}
+      {/* recruit templates: the same row above every building's tab */}
       <RecruitTemplates village={village.data} buildings={recruitment.data} away={away} queueSize={queueSize} />
       <BuildingTabs villageId={villageId} buildings={recruitment.data} current={building} />
       <div className={styles.layout}>
@@ -130,7 +130,7 @@ function Recruit({ villageId, building }: { villageId: number; building: Recruit
         </div>
         <div className={styles.units}>
           <UnitList village={village.data} info={info} queueSize={queueSize} away={away} />
-          {/* Hall training (1.4): the hall trains the paladin's and the thief's levels too */}
+          {/* Hall training: the hall trains the paladin's and the thief's levels too */}
           {building === 'BANNER_HALL' && <HallTrainingCard village={village.data} />}
         </div>
         {import.meta.env.DEV && (
@@ -145,13 +145,12 @@ function Recruit({ villageId, building }: { villageId: number; building: Recruit
 
 /**
  * The recruiting buildings the server lists as tabs (links, so every building has its own URL): the
- * Barracks, Stable, Workshop and Academy, and the Banner Hall while banners or the paladin are on (M32b,
- * 1.4). `replace`: switching tabs doesn't fill the browser history, "back" leaves the screen.
+ * Barracks, Stable, Workshop and Academy, and the Banner Hall while banners or the paladin are on.
+ * `replace`: switching tabs doesn't fill the browser history, "back" leaves the screen.
  */
 /**
  * A tab per recruiting building the village has, or has orders in, or that is open; the ones not built
- * yet are named in one quiet line below, so day 1 doesn't show a row of "not built" tabs (newcomer
- * review 2026-12, finding 06).
+ * yet are named in one quiet line below, so day 1 doesn't show a row of "not built" tabs.
  */
 function BuildingTabs(props: {
   villageId: number;
@@ -225,17 +224,17 @@ interface UnitListProps {
 /**
  * The building's units in unit order; units whose requirements aren't met say what they need. The
  * typed counts live here, not in the rows: resources and population are shared, so every row's
- * maximum is what is left after the other rows (M27), and "recruit all" sends every filled-in row.
+ * maximum is what is left after the other rows, and "recruit all" sends every filled-in row.
  */
 function UnitList({ village, info, queueSize, away }: UnitListProps) {
   const t = useT();
   const now = useGameNow();
   const enqueue = useEnqueueRecruit(village.id);
   const enqueueAll = useEnqueueRecruitAll(village.id);
-  // M31: a paladin needs a free slot, on top of resources and population
+  // A paladin needs a free slot, on top of resources and population
   const paladin = usePaladin(info.units.some((unit) => unit.unit === 'PALADIN'));
   const freeSlots = paladin.data === undefined ? undefined : freePaladinSlots(paladin.data);
-  // 1.6: a noble's price rises with every one the player holds, also within one order (§5.7)
+  // a noble's price rises with every one the player holds, also within one order (§5.7)
   const noble = useNoble(info.units.some((unit) => unit.unit === 'NOBLE'));
   const pricing = noble.data;
   const priced = (unit: RecruitUnit): PricedUnit =>
@@ -351,7 +350,7 @@ interface RecruitAllProps {
 }
 
 /**
- * Below the rows: what all filled-in rows cost together and the "recruit all" button (M27). The
+ * Below the rows: what all filled-in rows cost together and the "recruit all" button. The
  * button needs every row to fit (then the total fits: each row's maximum is what the others leave)
  * and a free place in the queue per row; the server checks all of it again.
  */
@@ -393,7 +392,7 @@ function RecruitAll(props: RecruitAllProps) {
             ? t.recruit.recruiting
             : rows.length > 1
               ? `${t.recruit.recruitAll} (${formatNumber(rows.length, language)})`
-              : // one unit, or none yet: "Recruit" (newcomer review 2026-12, finding 07)
+              : // one unit, or none yet: "Recruit"
                 t.recruit.recruit}
         </Button>
       </div>
@@ -404,14 +403,14 @@ function RecruitAll(props: RecruitAllProps) {
 
 interface UnitRowProps {
   unit: RecruitUnit;
-  /** What an order of this unit costs (the noble's price rises with the count, 1.6). */
+  /** What an order of this unit costs (the noble's price rises with the count). */
   priced: PricedUnit;
-  /** The noble's price and rank (1.6): the row gets its info button; undefined for other units. */
+  /** The noble's price and rank: the row gets its info button; undefined for other units. */
   noble: Noble | undefined;
   village: Village;
   stock: ResourceAmounts;
   freePop: number;
-  /** The other filled-in rows: what they cost is not available to this one (M27). */
+  /** The other filled-in rows: what they cost is not available to this one. */
   others: readonly TypedRow[];
   /** All of the village's own units of this type, at home and away; undefined while loading. */
   total: number | undefined;
@@ -454,7 +453,7 @@ function UnitRow(props: UnitRowProps) {
     onRecruit,
   } = props;
   const { t, language } = useI18n();
-  // + and "max" stop at what the other filled-in rows leave (M27). The button sends this row
+  // + and "max" stop at what the other filled-in rows leave. The button sends this row
   // alone, so it only needs what this row costs by itself (the server checks the same).
   const max = cappedBySlots(sharedMax(stock, freePop, priced, others), slotLimit);
   const aloneMax = cappedBySlots(maxAffordableOf(stock, priced, freePop), slotLimit);
@@ -513,7 +512,7 @@ function UnitRow(props: UnitRowProps) {
               stock={stock}
               freePop={freePop}
               extra={
-                // 1.6 UI review: the raised noble price says so where it is shown; opens the price sheet
+                // the raised noble price says so where it is shown; opens the price sheet
                 noble !== undefined && noble.step > 0 && noble.factor > 1 ? (
                   <button
                     type="button"
@@ -557,7 +556,7 @@ function UnitRow(props: UnitRowProps) {
             />
             <div className={styles.action}>
               {hint !== null && <p className={styles.hint}>{hint}</p>}
-              {/* only once there is something to say or send (1.7 design review): an empty list no
+              {/* only once there is something to say or send: an empty list no
                   longer shows a grey "Recruit" in every row; "Recruit all" below says what to do */}
               {(count >= 1 || hint !== null) && (
                 <Button type="button" size="small" disabled={!canRecruit || pending} onClick={() => onRecruit(count)}>
@@ -578,7 +577,7 @@ function UnitRow(props: UnitRowProps) {
 }
 
 /**
- * The list item of a unit row: the noble's (1.6) carries the info button with his price and rank,
+ * The list item of a unit row: the noble's carries the info button with his price and rank,
  * like a building's row in the Town Hall; every other unit is a plain item.
  */
 function UnitRowItem(props: {
@@ -649,7 +648,7 @@ function LockedUnitRow(props: {
 
 /**
  * Icon, name and how many of them are at home, with the village's total once the troops are loaded;
- * the noble's info button (1.6) and the dismiss button at the end.
+ * the noble's info button and the dismiss button at the end.
  */
 function UnitHead(props: {
   unit: RecruitUnit;
@@ -678,7 +677,7 @@ function UnitHead(props: {
           )}
         </span>
       </span>
-      {/* the same place in every row, empty while no unit is home (1.3) */}
+      {/* the same place in every row, empty while no unit is home */}
       <span className={styles.dismissSlot}>
         {info}
         {dismiss}

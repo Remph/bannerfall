@@ -15,9 +15,9 @@ import java.time.Instant;
  * @param npcLords NPC lords that still own a village
  * @param events the event queue
  * @param cheatsEnabled {@code bannerfall.cheats.enabled}: the host cheats exist (08 §3)
- * @param abuse the abuse protection (M14e)
- * @param push push notifications (1.5)
- * @param debugLogging the game logs at DEBUG until the server restarts (1.6.3)
+ * @param abuse the abuse protection
+ * @param push push notifications
+ * @param debugLogging the game logs at DEBUG until the server restarts
  */
 public record AdminStatusDto(
         String version,
@@ -35,7 +35,7 @@ public record AdminStatusDto(
         boolean debugLogging) {
 
     /**
-     * Push notifications (1.5).
+     * Push notifications.
      *
      * @param enabled whether the world has push keys
      * @param devices devices that get push

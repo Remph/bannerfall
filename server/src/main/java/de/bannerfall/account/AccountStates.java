@@ -11,11 +11,11 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * What a logged-in request needs to know about its account (M14e, 01-architecture §4.9): deleted,
- * banned, and which sessions are still valid. Read for every request of a logged-in player, so it
- * is cached for {@link #MAX_AGE}; every change made through the app ({@link #changed}) throws the
- * entry away after the commit, so a ban counts at once. The cache only matters for a change made by
- * hand in SQL.
+ * What a logged-in request needs to know about its account (01-architecture §4.9): deleted, banned,
+ * and which sessions are still valid. Read for every request of a logged-in player, so it is cached
+ * for {@link #MAX_AGE}; every change made through the app ({@link #changed}) throws the entry away
+ * after the commit, so a ban counts at once. The cache only matters for a change made by hand in
+ * SQL.
  */
 @Component
 public class AccountStates {

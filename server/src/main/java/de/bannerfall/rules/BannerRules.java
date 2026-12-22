@@ -16,8 +16,8 @@ public final class BannerRules {
     }
 
     /**
-     * The tier a paladin standard works at (1.4, 02-game-rules §21.18): its own, but at most the
-     * owner's paladin level; 0 (asleep) while its village has no Banner Hall.
+     * The tier a paladin standard works at (02-game-rules §21.18): its own, but at most the owner's
+     * paladin level; 0 (asleep) while its village has no Banner Hall.
      */
     public static int standardTier(int tier, int paladinLevel, int hallLevel) {
         return hallLevel < 1 ? 0 : Math.max(0, Math.min(tier, paladinLevel));

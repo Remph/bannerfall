@@ -23,7 +23,7 @@ interface RecruitLossesButtonProps {
 }
 
 /**
- * "Re-recruit losses" on a battle report (1.6.3): opens the recruit plan sheet with the units the
+ * "Re-recruit losses" on a battle report: opens the recruit plan sheet with the units the
  * battle cost the village as the goal on top of what it owns now, so one tap queues them as far as
  * the resources go (every unit cut by the same share). The goals can be changed first. It is no
  * template; only a goal that was recruited is remembered, so opening the report again does not ask

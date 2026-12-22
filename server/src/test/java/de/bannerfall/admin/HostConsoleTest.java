@@ -227,7 +227,7 @@ class HostConsoleTest {
             only.browser
                     .post("/api/admin/players/" + only.playerId + "/role", "{\"role\":\"PLAYER\"}")
                     .andExpect(status().isConflict());
-            // nor can the host delete him (M14d review)
+            // nor can the host delete him
             hostPost("/api/admin/players/" + only.playerId + "/delete", "")
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code").value("LAST_ADMIN"));

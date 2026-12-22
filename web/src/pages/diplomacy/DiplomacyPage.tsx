@@ -29,11 +29,11 @@ import styles from './DiplomacyPage.module.css';
 import { OrderSheet } from './OrderSheet';
 
 /**
- * /diplomacy (2.1 S2b, 12-solo-and-allies §7): the court of the lords and the race against it, the
+ * /diplomacy (12-solo-and-allies §7): the court of the lords and the race against it, the
  * allies, and every other lord with its trust in the player. Only in a world with lord guilds.
  * One action per row at most: the quiet "Invite" of a lord the player can ask now. Outside a solo
  * world no lord can become an ally: the page lists the lords and their guilds only, without the
- * court, trust or invitations (2.1 feature review, finding 03).
+ * court, trust or invitations.
  */
 export function DiplomacyPage() {
   const { t } = useI18n();
@@ -211,7 +211,7 @@ function Race({
   );
 }
 
-/** The allies, each with the order it carries (2.1 S3) and the one action on it: take it back. */
+/** The allies, each with the order it carries and the one action on it: take it back. */
 function AlliesCard({ data }: { data: Diplomacy }) {
   const { t } = useI18n();
   const labels = t.diplomacy;
@@ -238,7 +238,7 @@ function AlliesCard({ data }: { data: Diplomacy }) {
 }
 
 /**
- * The guild's marked enemy villages (1.7) as the first targets for orders (2.1 S3, 12 §8): each opens
+ * The guild's marked enemy villages as the first targets for orders (12 §8): each opens
  * the order sheet. Any other village gets its orders from the map's panel.
  */
 function MarkedCard() {
@@ -246,7 +246,7 @@ function MarkedCard() {
   const labels = t.diplomacy.orders;
   const villages = useEnemies().data?.villages ?? [];
   const [villageId, setVillageId] = useState<number | null>(null);
-  // a paused or ended world takes no orders (UI review 2.1, finding 04)
+  // a paused or ended world takes no orders
   const still = useWorldStill();
   return (
     <Card title={labels.marked}>
@@ -336,7 +336,7 @@ interface LordRowProps {
   onInvite?: () => void;
   /** An ally's order is being taken back. */
   cancelling?: boolean;
-  /** Takes an ally's order back (2.1 S3); missing for the other lords. */
+  /** Takes an ally's order back; missing for the other lords. */
   onCancel?: () => void;
 }
 
@@ -357,10 +357,10 @@ function LordRow({ lord, canInvite = false, inviting = false, onInvite, cancelli
       : state.kind === 'waiting'
         ? labels.askAgain(formatWhen(state.until, now, language))
         : null;
-  // a paused or ended world takes no invite and no order back (UI review 2.1, finding 04)
+  // a paused or ended world takes no invite and no order back
   const still = useWorldStill();
   const showInvite = !still && canInvite && state.kind === 'open';
-  // an ally's order (2.1 S3): what, and where it stands; "Take back" while it isn't refused
+  // an ally's order: what, and where it stands; "Take back" while it isn't refused
   const order = lord.ally ? (lord.order ?? null) : null;
   const ordered = order === null ? null : orderLine(t, order, (ms) => formatDateTimeExact(ms, language));
   const showCancel = !still && order !== null && order.state !== 'REFUSED' && onCancel !== undefined;
@@ -387,7 +387,7 @@ function LordRow({ lord, canInvite = false, inviting = false, onInvite, cancelli
             {signedTrust(lord.trust)}
           </span>
           {!lord.ally && lord.bar !== null && <span className={styles.bar}>{labels.joinsAt(lord.bar)}</span>}
-          {/* the server sends the bar only after the first contact (09 §16.7, security review 2.1) */}
+          {/* the server sends the bar only after the first contact (09 §16.7) */}
           {!lord.ally && lord.bar === null && lord.variant === null && (
             <span className={styles.notMet}>{labels.notMet}</span>
           )}

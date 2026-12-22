@@ -7,7 +7,7 @@ interface SheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  /** Fills the phone's screen, its content takes the full height (the chat, M9b). */
+  /** Fills the phone's screen, its content takes the full height (the chat). */
   fullScreen?: boolean;
   children: ReactNode;
 }
@@ -15,7 +15,7 @@ interface SheetProps {
 /**
  * A modal panel: slides up from the bottom on phones, centred on wider screens. Built on the native
  * <dialog> element, which brings the dimmed backdrop, Escape to close and keeps keyboard focus inside.
- * Closing mirrors opening (1.3): it slides down (fades on wider screens) with what it showed, then
+ * Closing mirrors opening: it slides down (fades on wider screens) with what it showed, then
  * the dialog closes.
  */
 export function Sheet({ open, onClose, title, fullScreen = false, children }: SheetProps) {

@@ -27,6 +27,7 @@ import { forgetSetupCode, pendingSetupCode } from './setupCode';
 import styles from './SetupPage.module.css';
 import {
   applyPreset,
+  nextStepIndex,
   localToInstant,
   newInviteCode,
   noblesFromDays,
@@ -42,7 +43,7 @@ import {
 import { Switch } from '../../components/Switch';
 
 /**
- * /setup – the guided world setup (1.6): the host walks through the important world settings while
+ * /setup – the guided world setup: the host walks through the important world settings while
  * the world is in the pre-game. Opened with `?code=` from `bannerfall-admin setup`, it first makes
  * the logged-in account the admin.
  */
@@ -142,6 +143,9 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
   const lastSaved = useRef(JSON.stringify(setupToRequest(base)));
   const [savedDifficulty, setSavedDifficulty] = useState<NpcDifficulty>(settings.npcDifficulty);
   const [busy, setBusy] = useState(false);
+  // The Solo preset fills in every step, so its Next goes straight to the summary; Back from there
+  // returns to the presets rather than through the steps the host never saw.
+  const [jumped, setJumped] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const saveSettings = useUpdateWorldSettings();
@@ -150,11 +154,12 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
   const saveEnd = useSetWorldEnd();
   const openNow = useOpenWorldNow();
   const done = useSetupDone();
-  // a solo world without an opening time opens when the setup is finished (newcomer review 2026-12):
+  // a solo world without an opening time opens when the setup is finished:
   // its only player is the host, who is right here
   const opensAtOnce = form.soloMode && form.opensAt.trim() === '' && settings.phase === 'PREGAME';
 
   function go(index: number) {
+    setJumped(false);
     const next: Record<string, string> = { step: setupSteps[index] ?? 'start' };
     if (preset !== null) {
       next.preset = preset;
@@ -256,6 +261,15 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
     });
 
   const last = stepIndex === setupSteps.length - 1;
+
+  const next = () =>
+    run(async () => {
+      const target = nextStepIndex(step, preset);
+      if (await save()) {
+        go(target);
+        setJumped(target > stepIndex + 1);
+      }
+    });
   return (
     <div className={styles.page}>
       <nav className={styles.stepper} aria-label={t.setup.stepsLabel}>
@@ -293,7 +307,9 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
           <h1 id="setup-step-title" className={styles.title}>
             {t.setup.steps[step]}
           </h1>
-          <p className={styles.intro}>{t.setup.intros[step]}</p>
+          <p className={styles.intro}>
+            {step === 'opening' && preset === 'solo' ? t.setup.soloSummaryIntro : t.setup.intros[step]}
+          </p>
         </header>
         <div className={styles.body}>
           {step === 'start' && <StartStep base={base} preset={preset} onPick={pick} />}
@@ -310,7 +326,7 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
         </div>
         <footer className={styles.actions}>
           {stepIndex > 0 ? (
-            <Button variant="secondary" disabled={busy} onClick={() => go(stepIndex - 1)}>
+            <Button variant="secondary" disabled={busy} onClick={() => go(last && jumped ? 0 : stepIndex - 1)}>
               {t.setup.back}
             </Button>
           ) : (
@@ -318,7 +334,7 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
               {t.setup.skip}
             </button>
           )}
-          <Button disabled={busy} onClick={() => void (last ? finish() : goTo(stepIndex + 1))}>
+          <Button disabled={busy} onClick={() => void (last ? finish() : next())}>
             {last ? (opensAtOnce ? t.setup.finishOpen : t.setup.finish) : t.setup.next}
           </Button>
         </footer>
@@ -579,7 +595,7 @@ function MapStep({ form, update, stored }: StepProps & { stored: AdminWorldSetti
           value={form.npcDifficulty}
           onChange={(value) => update({ npcDifficulty: value })}
         />
-        {/* I3 (2.1): each difficulty says in one line what it means for you */}
+        {/* each difficulty says in one line what it means for you */}
         <p className={styles.hint}>
           <strong>{t.setup.difficultyNames[form.npcDifficulty]}.</strong> {t.setup.difficultyTexts[form.npcDifficulty]}
         </p>

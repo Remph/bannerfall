@@ -22,9 +22,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Trading with the market itself (v1.3, 02-game-rules §12.1). The village gets a level 5 market (a
- * cap of 5000 × speed per resource and day), a level 20 warehouse and 5000 of each resource; the
- * clock is moved by hand, so the village produces nothing between two calls.
+ * Trading with the market itself (02-game-rules §12.1). The village gets a level 5 market (a cap of
+ * 5000 × speed per resource and day), a level 20 warehouse and 5000 of each resource; the clock is
+ * moved by hand, so the village produces nothing between two calls.
  */
 @IntegrationTest
 class MarketExchangeFlowTest {

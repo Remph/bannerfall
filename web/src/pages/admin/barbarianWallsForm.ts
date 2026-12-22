@@ -1,7 +1,7 @@
 import type { AdminWorldSettings, WorldSettingsUpdate } from '../../api/queries/admin';
 import { worldFromForm, worldToForm } from './worldForm';
 
-/** The barbarian wall settings (M29) as the card holds them: numbers as the text in the field. */
+/** The barbarian wall settings as the card holds them: numbers as the text in the field. */
 export interface BarbarianWallsForm {
   barbarianWallsEnabled: boolean;
   /** Real days after the world opened before the walls start to grow. */

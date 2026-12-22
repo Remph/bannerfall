@@ -4,7 +4,7 @@ import de.bannerfall.gamedata.UnitType;
 import java.util.Map;
 
 /**
- * A recruit template (04-api <i>Recruitment</i>, 1.4).
+ * A recruit template (04-api <i>Recruitment</i>).
  *
  * @param units the goal per unit type, only the types above 0
  */

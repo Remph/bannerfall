@@ -8,7 +8,7 @@ export function farmPath(villageId: number, target?: Coords): string {
 }
 
 /**
- * The link state that fills in the add form's units too (M38: an attack report offers the units it
+ * The link state that fills in the add form's units too (an attack report offers the units it
  * sent). Router state, not the URL: a template is not worth a shareable address.
  */
 export function farmUnitsState(units: UnitMap): { farmUnits: UnitMap } {

@@ -48,9 +48,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Achievements (M16, 02-game-rules §19): what earns them, the filters, who sees them, and the
- * host's revoke. Battles are calculated by hand as in {@code BattleFlowTest}: luck is off, units
- * and levels are set with SQL, the clock is moved by hand and the event worker is called directly.
+ * Achievements (02-game-rules §19): what earns them, the filters, who sees them, and the host's
+ * revoke. Battles are calculated by hand as in {@code BattleFlowTest}: luck is off, units and
+ * levels are set with SQL, the clock is moved by hand and the event worker is called directly.
  */
 @IntegrationTest
 class AchievementFlowTest {
@@ -305,7 +305,7 @@ class AchievementFlowTest {
                 .isZero();
     }
 
-    // ---- battles (1.4, 02 §19.1) ----
+    // ---- battles (02 §19.1) ----
 
     @Test
     void slayerAndWardenCountTheKillsOfEveryBattleOnBothSides() throws Exception {

@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * POST /api/villages/{id}/farm-targets: the target and what it is sent, either one of the player's
- * templates or its own units (exactly one of the two, 1.4); the counts are checked by {@link
+ * templates or its own units (exactly one of the two); the counts are checked by {@link
  * FarmService} (0 … 30 000 each, at least one unit, no nobles).
  */
 public record FarmTargetRequest(

@@ -1,10 +1,10 @@
 package de.bannerfall.world;
 
 /**
- * How far apart the sides start (1.6, 02-game-rules §2): one factor for every distance on the map
- * that new villages and NPC lords use (the spawn radii, the barbarian and keep rings, the lords'
- * farm, conquest and guild radii). {@link #NORMAL} is the spread of every world before 1.6. Stored
- * as text; fixed once the world is open, like {@code mapSize}.
+ * How far apart the sides start (02-game-rules §2): one factor for every distance on the map that
+ * new villages and NPC lords use (the spawn radii, the barbarian and keep rings, the lords' farm,
+ * conquest and guild radii). {@link #NORMAL} is the spread of every world before 1.6. Stored as
+ * text; fixed once the world is open, like {@code mapSize}.
  */
 public enum MapSpread {
     /** Neighbours about 3.5 fields apart. */

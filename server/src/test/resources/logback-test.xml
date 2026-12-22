@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Tests log to the console only: no log files from ./gradlew test (M4d). Logback and Spring Boot
+  Tests log to the console only: no log files from ./gradlew test. Logback and Spring Boot
   both pick logback-test.xml before logback-spring.xml, so src/main/resources/logback-spring.xml
   (the file appenders) is not used in tests. Same console format and MDC ids as there.
 -->

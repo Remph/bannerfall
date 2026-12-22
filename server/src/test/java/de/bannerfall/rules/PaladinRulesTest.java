@@ -12,7 +12,7 @@ class PaladinRulesTest {
 
     @ParameterizedTest(name = "{0} villages, {1} per slot, max {2} → {3} slots")
     @CsvSource({
-        // The example from the M31 request: one at the start, the second at 5 villages, then 9, 13,
+        // The rulebook's example: one at the start, the second at 5 villages, then 9, 13,
         // …
         "1, 4, 5, 1",
         "4, 4, 5, 1",

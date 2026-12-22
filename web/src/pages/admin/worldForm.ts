@@ -1,11 +1,11 @@
 import type { AdminWorldSettings, WorldSettingsUpdate } from '../../api/queries/admin';
 
-/** The language of the names the game gives villages (v1.3): "Ben's village" or "Dorf von Ben". */
+/** The language of the names the game gives villages: "Ben's village" or "Dorf von Ben". */
 export type VillageNameLanguage = AdminWorldSettings['villageNameLanguage'];
 
 export const villageNameLanguages: readonly VillageNameLanguage[] = ['EN', 'DE'];
 
-/** How far apart the sides start (1.6, 02-game-rules §2). */
+/** How far apart the sides start (02-game-rules §2). */
 export type MapSpread = AdminWorldSettings['mapSpread'];
 
 export const mapSpreads: readonly MapSpread[] = ['CLOSE', 'NORMAL', 'WIDE', 'VAST'];
@@ -45,59 +45,59 @@ export interface WorldForm {
   barbariansPerNewPlayer: string;
   tradeMaxRatio: string;
   npcThinkMinutes: string;
-  /** Pre-game only (M14g): fixed once the world is open. */
+  /** Pre-game only: fixed once the world is open. */
   mapSize: string;
   mapSpread: MapSpread;
   barbarianInitialCount: string;
   npcLordCount: string;
   barbarianGrowthEnabled: boolean;
-  /** Guilds (M15a): can be founded and joined; the most members one may have. */
+  /** Guilds: can be founded and joined; the most members one may have. */
   guildsEnabled: boolean;
   guildMaxMembers: string;
-  /** 1.6 (02-game-rules §2): guild mates start next to each other at the opening and on a respawn. */
+  /** 02-game-rules §2: guild mates start next to each other at the opening and on a respawn. */
   guildStartTogether: boolean;
-  /** 1.7 (02-game-rules §16.4): guilds can raise a banner whose levels give small bonuses. */
+  /** 02-game-rules §16.4: guilds can raise a banner whose levels give small bonuses. */
   guildBannersEnabled: boolean;
-  /** The tutorial card, its menu row and its refunds (1.7, 02-game-rules §27). */
+  /** The tutorial card, its menu row and its refunds (02-game-rules §27). */
   tutorialEnabled: boolean;
-  /** 2.1 (12-solo-and-allies §1): a world for one human and the lords that sleeps while nobody plays. */
+  /** 12-solo-and-allies §1: a world for one human and the lords that sleeps while nobody plays. */
   soloMode: boolean;
   /** Lord guilds (09-npc-lords §13): NPC lords form guilds; the most lords one may have. */
   npcGuildsEnabled: boolean;
   npcGuildMaxMembers: string;
-  /** Unit levels (M30): the smithy can raise units; off = every unit has its base values. */
+  /** Unit levels: the smithy can raise units; off = every unit has its base values. */
   unitLevelsEnabled: boolean;
-  /** Archers (1.6, 02-game-rules §5.6): the archer and the mounted archer can be recruited. */
+  /** Archers (02-game-rules §5.6): the archer and the mounted archer can be recruited. */
   archersEnabled: boolean;
-  /** Paladin (M31): villages for each further slot, and the most slots (0 = no paladin). */
+  /** Paladin: villages for each further slot, and the most slots (0 = no paladin). */
   paladinVillagesPerSlot: string;
   paladinMaxSlots: string;
-  /** 1.6 (02-game-rules §5.7): how much dearer each village and noble beyond four makes the next noble; 0 = flat. */
+  /** 02-game-rules §5.7: how much dearer each village and noble beyond four makes the next noble; 0 = flat. */
   noblePriceStep: string;
-  /** Banners (M32): the Banner Hall and equipping work; the drop chance as a factor (0 = no drops, 1 = normal). */
+  /** Banners: the Banner Hall and equipping work; the drop chance as a factor (0 = no drops, 1 = normal). */
   bannersEnabled: boolean;
   bannerDropFactor: string;
-  /** 1.4 (02-game-rules §21.18): defenders' thieves can take the standard of an attack they beat. */
+  /** 02-game-rules §21.18: defenders' thieves can take the standard of an attack they beat. */
   standardTheftEnabled: boolean;
-  /** 1.4 (09-npc-lords §14): NPC lords find, fly and fuse banners like players. */
+  /** 09-npc-lords §14: NPC lords find, fly and fuse banners like players. */
   npcBannersEnabled: boolean;
-  /** 1.6 (09-npc-lords §15): NPC lords learn from the attacks on them and from human wins. */
+  /** 09-npc-lords §15: NPC lords learn from the attacks on them and from human wins. */
   npcLearningEnabled: boolean;
-  /** 1.6 (09-npc-lords §5.5): NPC lords ship what would overflow to their own villages. */
+  /** 09-npc-lords §5.5: NPC lords ship what would overflow to their own villages. */
   npcShipmentsEnabled: boolean;
-  /** Trading with the market (v1.3): what 1 of another resource costs; 0 = off, else 1 to 10. */
+  /** Trading with the market: what 1 of another resource costs; 0 = off, else 1 to 10. */
   marketExchangeRatio: string;
-  /** Default village names (v1.3); a switch renames the villages that still carry one. */
+  /** Default village names; a switch renames the villages that still carry one. */
   villageNameLanguage: VillageNameLanguage;
-  /** Night bonus (1.4, 02-game-rules §8.1): owned villages defend more strongly at night. */
+  /** Night bonus (02-game-rules §8.1): owned villages defend more strongly at night. */
   nightBonusEnabled: boolean;
   nightBonusStartHour: string;
   nightBonusEndHour: string;
   nightBonusFactor: string;
-  /** Morale (1.6, 02-game-rules §8.2): attacks on much smaller players hit weaker, down to the floor (percent). */
+  /** Morale (02-game-rules §8.2): attacks on much smaller players hit weaker, down to the floor (percent). */
   moraleEnabled: boolean;
   moraleFloor: string;
-  /** Village automation (1.6, 02-game-rules §25): from this many villages on; 0 = off. */
+  /** Village automation (02-game-rules §25): from this many villages on; 0 = off. */
   automationVillages: string;
 }
 
@@ -296,12 +296,12 @@ export function worldFromForm(form: WorldForm, pregame = false): WorldSettingsUp
     moraleEnabled: form.moraleEnabled,
     moraleFloor,
     automationVillages,
-    // null = keep: the wall settings have their own card (BarbarianWallsCard, M29)
+    // null = keep: the wall settings have their own card (BarbarianWallsCard)
     barbarianWallsEnabled: null,
     barbarianWallStartDays: null,
     barbarianWallMaxLevel: null,
     barbarianWallsRebuild: null,
-    // null = keep: the victory settings have their own card (VictoryCard, v1.3)
+    // null = keep: the victory settings have their own card (VictoryCard)
     victoryMode: null,
     dominationPercent: null,
     victoryHoldHours: null,

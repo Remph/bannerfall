@@ -4,7 +4,7 @@
   flex-direction: column;
 }
 
-/* The sky (2.0): three flat bands, the sun or moon, two bands of hills, as in the game's header
+/* The sky: three flat bands, the sun or moon, two bands of hills, as in the game's header
    (AppLayout), only higher. The name of the game stands on it; the forms lie on the land below. */
 .sky {
   position: relative;

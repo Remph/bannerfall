@@ -54,7 +54,7 @@ public class EventScheduler {
      * Makes sure an event of this kind and subject is due at {@code dueAt} or earlier: a pending
      * one that is due later moves to {@code dueAt}, one due earlier stays, and without one (or
      * while the worker holds it) a new one is scheduled. For a subject that needs one look at a
-     * time, however many reasons ask for it (the village automation, 1.6).
+     * time, however many reasons ask for it (the village automation).
      *
      * @param handling the event being handled right now (its handler schedules the next one): it is
      *     still PENDING and locked by this transaction, but done once the handler returns; null

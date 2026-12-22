@@ -22,7 +22,7 @@ interface PlanCodeSheetProps {
 }
 
 /**
- * Share a plan as a code (1.6.1) or paste one: the same text works in any world, since it holds
+ * Share a plan as a code or paste one: the same text works in any world, since it holds
  * only building names and levels. A pasted code is checked like a typed plan (`decodePlan`) before
  * the editor takes it over.
  */

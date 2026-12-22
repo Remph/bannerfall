@@ -4,10 +4,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * One village with the asking player's own movements on the way to it (M26, 04-api, Map): his
- * attacks and supports sent from his villages, the attacks and supports other players send to his
- * villages, and his units walking home to one of his villages (M36). The web draws markers on the
- * village's field from the counts.
+ * One village with the asking player's own movements on the way to it (04-api, Map): his attacks
+ * and supports sent from his villages, the attacks and supports other players send to his villages,
+ * and his units walking home to one of his villages. The web draws markers on the village's field
+ * from the counts.
  *
  * @param attacks attacks on the way to the village (his own and, for his own villages, foreign
  *     ones)

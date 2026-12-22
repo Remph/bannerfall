@@ -7,7 +7,7 @@ npc:
         - { name: MID, below-points: 4500, troop-share: 0.35 }
         - { name: LATE, troop-share: 0.45 }
       mix:
-        # ARCHER counts only in a world with archers (1.6, 09 §5.3); without it the mix renormalizes to before
+        # ARCHER counts only in a world with archers (09 §5.3); without it the mix renormalizes to before
         EARLY: { SPEARMAN: 65, SWORDSMAN: 35, ARCHER: 20 }
         MID: { SPEARMAN: 45, SWORDSMAN: 35, SCOUT: 5, LIGHT_CAVALRY: 5, HEAVY_CAVALRY: 10, ARCHER: 25 }
         LATE: { SPEARMAN: 35, SWORDSMAN: 25, SCOUT: 3, LIGHT_CAVALRY: 5, HEAVY_CAVALRY: 25, RAM: 4, CATAPULT: 3, ARCHER: 20 }
@@ -24,7 +24,7 @@ npc:
       farm-radius: 12
       conquest-radius: 15
       nobles: 4
-      # lord banners (1.4, 09-npc-lords §14, only with the world setting npcBannersEnabled): which
+      # lord banners (09-npc-lords §14, only with the world setting npcBannersEnabled): which
       # banner and standard a village flies (the favourite first), the thieves each village with a
       # Banner Hall keeps for retaliations, and whether the paladin rides along on them
       banner-favourites: [BULWARK, OATH, DRILL, HARVEST, BUILDERS, TREASURY, WAR, HASTE, PLUNDER]
@@ -49,7 +49,7 @@ npc:
         - { HIDING_PLACE: 2 }
         - { FARM: 4, WAREHOUSE: 4 }
         - { HEADQUARTERS: 5 }
-        - { MARKET: 2 }                                 # trades for the next building (09 §5.4, v1.3)
+        - { MARKET: 2 }                                 # trades for the next building (09 §5.4)
         - { SMITHY: 1 }
         - { WALL: 3 }
         - { WOODCUTTER: 8, CLAY_PIT: 7, IRON_MINE: 7 }
@@ -58,7 +58,7 @@ npc:
         - { BARRACKS: 5, SMITHY: 5 }
         - { WALL: 6 }
         - { HEADQUARTERS: 10 }
-        - { BANNER_HALL: 1 }                             # 1.4: the paladin trains in the Banner Hall
+        - { BANNER_HALL: 1 }                             # the paladin trains in the Banner Hall
         - { WOODCUTTER: 11, CLAY_PIT: 10, IRON_MINE: 10 }
         - { FARM: 10, WAREHOUSE: 10 }
         - { MARKET: 5 }
@@ -71,7 +71,7 @@ npc:
         - { SMITHY: 15, STABLE: 10 }                    # heavy cavalry
         - { WALL: 15, MARKET: 5 }
         - { HEADQUARTERS: 20, BANNER_HALL: 3 }
-        - { WOODCUTTER: 21, CLAY_PIT: 20, IRON_MINE: 20 }   # before the long Smithy 20 / Academy stretch (balancing round 2)
+        - { WOODCUTTER: 21, CLAY_PIT: 20, IRON_MINE: 20 }   # before the long Smithy 20 / Academy stretch
         - { SMITHY: 20 }
         - { MARKET: 10 }
         - { WAREHOUSE: 20 }

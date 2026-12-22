@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** The rules of trust between lords and humans (2.1 S2b, 12-solo-and-allies §5). */
+/** The rules of trust between lords and humans (12-solo-and-allies §5). */
 class NpcTrustRulesTest {
 
     private static final NpcTrustSettings SETTINGS =

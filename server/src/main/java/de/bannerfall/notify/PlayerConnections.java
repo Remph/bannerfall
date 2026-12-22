@@ -20,10 +20,10 @@ import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
 import org.springframework.web.socket.server.support.HttpSessionHandshakeInterceptor;
 
 /**
- * The open WebSocket connections (M14e), so the server can close them: all of a player's when his
+ * The open WebSocket connections, so the server can close them: all of a player's when his
  * account's sessions end ({@link SessionsEnded}: ban, deletion, password reset or change), and the
  * ones opened from an HTTP session when that session ends (logout, expiry, or ended by {@code
- * AccountGuardFilter}). Before M14e a connection outlived all of these until the page reloaded.
+ * AccountGuardFilter}). Otherwise a connection would outlive all of these until the page reloads.
  *
  * <p>{@code WebSocketConfig} wraps the STOMP handler with {@link #decorate} and copies the HTTP
  * session id into the connection's attributes ({@link HttpSessionHandshakeInterceptor}). Spring
@@ -62,7 +62,7 @@ public class PlayerConnections implements HttpSessionListener {
         };
     }
 
-    /** How many different players have a game connection open (M19, the landing page). */
+    /** How many different players have a game connection open (the landing page). */
     public int onlinePlayers() {
         return (int)
                 open.values().stream()

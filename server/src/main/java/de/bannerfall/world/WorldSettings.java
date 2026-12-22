@@ -9,47 +9,46 @@ import java.time.ZoneId;
 /**
  * The settings of 02-game-rules §1, one immutable snapshot. {@code WorldService} loads it from the
  * {@code world_settings} row ({@code started_at} is kept apart: {@code WorldService.startedAt()});
- * the NPC settings come from M12b ({@code npcCustom}: the CUSTOM difficulty's values, null until
- * the admin first picks CUSTOM). The four barbarian wall settings (M29) are explained in {@code
- * Barbarians}; their defaults leave a world as it was. {@code unitLevelsEnabled} (M30,
- * 02-game-rules §5.4) lets players research levels for their units; off means every unit is level
- * 1. {@code paladinVillagesPerSlot} and {@code paladinMaxSlots} (M31, 02-game-rules §5.5) give a
- * player one paladin slot at the start, one more per that many villages and at most {@code
- * paladinMaxSlots} (0 = no paladin in this world). {@code bannersEnabled} and {@code
- * bannerDropFactor} (M32, 02-game-rules §21.9) switch the banners on and scale the chance that a
- * won battle drops one (0 = no drops; the economy effects of a banner already in a village stay);
- * {@code standardTheftEnabled} (1.4, §21.18) lets the defenders' thieves take the paladin standard
- * of an attack they beat; {@code npcBannersEnabled} (1.4, 09-npc-lords §14) lets NPC lords find,
- * fly, fuse and lose banners and standards like players, only while banners are on; {@code
- * npcLearningEnabled} (1.6, 09 §15) lets NPC lords adapt their troop mix and wall to what attacks
- * them and to what wins for human players. {@code npcShipmentsEnabled} (1.6, 09-npc-lords §5.5)
+ * the NPC settings ({@code npcCustom}: the CUSTOM difficulty's values, null until the admin first
+ * picks CUSTOM). The four barbarian wall settings are explained in {@code Barbarians}; their
+ * defaults leave a world as it was. {@code unitLevelsEnabled} (02-game-rules §5.4) lets players
+ * research levels for their units; off means every unit is level 1. {@code paladinVillagesPerSlot}
+ * and {@code paladinMaxSlots} (02-game-rules §5.5) give a player one paladin slot at the start, one
+ * more per that many villages and at most {@code paladinMaxSlots} (0 = no paladin in this world).
+ * {@code bannersEnabled} and {@code bannerDropFactor} (02-game-rules §21.9) switch the banners on
+ * and scale the chance that a won battle drops one (0 = no drops; the economy effects of a banner
+ * already in a village stay); {@code standardTheftEnabled} (§21.18) lets the defenders' thieves
+ * take the paladin standard of an attack they beat; {@code npcBannersEnabled} (09-npc-lords §14)
+ * lets NPC lords find, fly, fuse and lose banners and standards like players, only while banners
+ * are on; {@code npcLearningEnabled} (09 §15) lets NPC lords adapt their troop mix and wall to what
+ * attacks them and to what wins for human players. {@code npcShipmentsEnabled} (09-npc-lords §5.5)
  * lets them ship what would overflow to their own villages that still build. {@code
- * marketExchangeRatio} (v1.3, 02-game-rules §12.1) is what trading with the market costs: {@code
- * ratio} of one resource for 1 of another (0 = no trading with the market). {@code victoryMode},
- * {@code dominationPercent}, {@code victoryHoldHours}, {@code keepCount} and {@code keepPercent}
- * (v1.3, 02-game-rules §22) decide how the world is won. {@code villageNameLanguage} (v1.3,
- * 02-game-rules §2) is the language of the names the game gives villages. {@code mapSpread} (1.6,
- * §2) is how far apart the sides start: every placement and NPC radius is scaled by it. {@code
- * nightBonusEnabled}, {@code nightBonusStartHour}, {@code nightBonusEndHour} and {@code
- * nightBonusFactor} (1.4, 02-game-rules §8.1) make owned villages defend more strongly against
- * attacks that arrive at night. {@code archersEnabled} (1.6, 02-game-rules §5.6) lets players and
- * NPC lords recruit the archer and the mounted archer; archers that exist keep fighting when it is
- * switched off. {@code moraleEnabled} and {@code moraleFloor} (1.6, 02-game-rules §8.2, the floor
- * in percent) weaken attacks on much smaller players. {@code noblePriceStep} (1.6, 02-game-rules
- * §5.7) makes every village and noble beyond the free rank raise a player's next noble price by
- * that share of the base price (0 = the flat price). {@code automationVillages} (1.6, 02-game-rules
- * §25) is the number of villages from which a player's villages can work through build plans by
- * themselves (0 = off). {@code guildStartTogether} (1.6, 02-game-rules §2) places guild mates next
- * to each other at the opening and on a respawn. {@code guildBannersEnabled} (1.7, 02-game-rules
- * §16.4) lets guilds raise a banner whose levels give their members small bonuses. {@code
- * tutorialEnabled} (1.7, 02-game-rules §27) shows the new players the tutorial and pays its
- * refunds. {@code soloMode} (2.1, 12-solo-and-allies §1) makes a world for one human and the NPC
- * lords: it sleeps while nobody plays ({@code WorldSleep}) and the lords keep no quiet hours.
+ * marketExchangeRatio} (02-game-rules §12.1) is what trading with the market costs: {@code ratio}
+ * of one resource for 1 of another (0 = no trading with the market). {@code victoryMode}, {@code
+ * dominationPercent}, {@code victoryHoldHours}, {@code keepCount} and {@code keepPercent}
+ * (02-game-rules §22) decide how the world is won. {@code villageNameLanguage} (v1.3, 02-game-rules
+ * §2) is the language of the names the game gives villages. {@code mapSpread} (1.6, §2) is how far
+ * apart the sides start: every placement and NPC radius is scaled by it. {@code nightBonusEnabled},
+ * {@code nightBonusStartHour}, {@code nightBonusEndHour} and {@code nightBonusFactor}
+ * (02-game-rules §8.1) make owned villages defend more strongly against attacks that arrive at
+ * night. {@code archersEnabled} (02-game-rules §5.6) lets players and NPC lords recruit the archer
+ * and the mounted archer; archers that exist keep fighting when it is switched off. {@code
+ * moraleEnabled} and {@code moraleFloor} (1.6, 02-game-rules §8.2, the floor in percent) weaken
+ * attacks on much smaller players. {@code noblePriceStep} (1.6, 02-game-rules §5.7) makes every
+ * village and noble beyond the free rank raise a player's next noble price by that share of the
+ * base price (0 = the flat price). {@code automationVillages} (1.6, 02-game-rules §25) is the
+ * number of villages from which a player's villages can work through build plans by themselves (0 =
+ * off). {@code guildStartTogether} (02-game-rules §2) places guild mates next to each other at the
+ * opening and on a respawn. {@code guildBannersEnabled} (1.7, 02-game-rules §16.4) lets guilds
+ * raise a banner whose levels give their members small bonuses. {@code tutorialEnabled}
+ * (02-game-rules §27) shows the new players the tutorial and pays its refunds. {@code soloMode}
+ * (12-solo-and-allies §1) makes a world for one human and the NPC lords: it sleeps while nobody
+ * plays ({@code WorldSleep}) and the lords keep no quiet hours.
  *
- * <p>Built by name through {@link Builder} (1.3); the canonical constructor is called only by
- * {@link Builder#build()}. {@code WorldSettingsTest} checks by reflection that every setting has
- * its builder method, survives {@link #toBuilder()} and is handed on by {@code
- * WorldSettingsEntity}, so a forgotten line fails a test instead of falling back to the default.
+ * <p>Built by name through {@link Builder}; the canonical constructor is called only by {@link
+ * Builder#build()}. {@code WorldSettingsTest} checks by reflection that every setting has its
+ * builder method, survives {@link #toBuilder()} and is handed on by {@code WorldSettingsEntity}, so
+ * a forgotten line fails a test instead of falling back to the default.
  */
 public record WorldSettings(
         String name,
@@ -191,18 +190,18 @@ public record WorldSettings(
                 .soloMode(soloMode);
     }
 
-    /** The night bonus of this world (1.4, 02-game-rules §8.1), its hours read in {@code zone}. */
+    /** The night bonus of this world (02-game-rules §8.1), its hours read in {@code zone}. */
     public NightBonus nightBonus(ZoneId zone) {
         return new NightBonus(
                 nightBonusEnabled, nightBonusStartHour, nightBonusEndHour, nightBonusFactor, zone);
     }
 
-    /** The morale of this world (1.6, 02-game-rules §8.2). */
+    /** The morale of this world (02-game-rules §8.2). */
     public Morale morale() {
         return new Morale(moraleEnabled, moraleFloor / 100.0);
     }
 
-    /** Same settings with morale switched on or off (1.6; tests, balancing). */
+    /** Same settings with morale switched on or off (tests, balancing). */
     public WorldSettings withMorale(boolean enabled) {
         return toBuilder().moraleEnabled(enabled).build();
     }
@@ -217,7 +216,7 @@ public record WorldSettings(
         return toBuilder().speed(newSpeed).build();
     }
 
-    /** Same settings with other barbarian wall settings (M29; tests, balancing). */
+    /** Same settings with other barbarian wall settings (tests, balancing). */
     public WorldSettings withBarbarianWalls(
             boolean enabled, int startDays, int maxLevel, boolean rebuild) {
         return toBuilder()
@@ -228,12 +227,12 @@ public record WorldSettings(
                 .build();
     }
 
-    /** Same settings with unit levels switched on or off (M30; tests, balancing). */
+    /** Same settings with unit levels switched on or off (tests, balancing). */
     public WorldSettings withUnitLevels(boolean enabled) {
         return toBuilder().unitLevelsEnabled(enabled).build();
     }
 
-    /** Same settings with other paladin settings (M31; tests, balancing). */
+    /** Same settings with other paladin settings (tests, balancing). */
     public WorldSettings withPaladin(int villagesPerSlot, int maxSlots) {
         return toBuilder()
                 .paladinVillagesPerSlot(villagesPerSlot)
@@ -242,22 +241,22 @@ public record WorldSettings(
     }
 
     /**
-     * Whether the Banner Hall can be built (1.4, 02-game-rules §21.3): it trains the paladin since
-     * 1.4 and serves the banners, so it is there while either of them is on.
+     * Whether the Banner Hall can be built (02-game-rules §21.3): it trains the paladin since 1.4
+     * and serves the banners, so it is there while either of them is on.
      */
     public boolean bannerHallAvailable() {
         return bannersEnabled || paladinMaxSlots > 0;
     }
 
     /**
-     * Whether NPC lords take part in banners and standards (1.4, 09-npc-lords §14): the lord
-     * setting and the banners themselves are on.
+     * Whether NPC lords take part in banners and standards (09-npc-lords §14): the lord setting and
+     * the banners themselves are on.
      */
     public boolean lordBanners() {
         return bannersEnabled && npcBannersEnabled;
     }
 
-    /** Same settings with other banner settings (M32; tests, balancing). */
+    /** Same settings with other banner settings (tests, balancing). */
     public WorldSettings withBanners(boolean enabled, double dropFactor) {
         return toBuilder().bannersEnabled(enabled).bannerDropFactor(dropFactor).build();
     }

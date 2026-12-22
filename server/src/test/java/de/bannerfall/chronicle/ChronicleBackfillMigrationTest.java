@@ -20,9 +20,9 @@ import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
 
 /**
- * V73's back-fill of the conquests a world kept in its reports before the chronicle (2.1 I1): on a
- * database migrated to V72 with conquest reports, then V73 runs. The Spring context of the other
- * tests starts on an empty database, where the back-fill never sees a row.
+ * V73's back-fill of the conquests a world kept in its reports before the chronicle: on a database
+ * migrated to V72 with conquest reports, then V73 runs. The Spring context of the other tests
+ * starts on an empty database, where the back-fill never sees a row.
  */
 class ChronicleBackfillMigrationTest {
 

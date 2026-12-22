@@ -3,8 +3,8 @@ package de.bannerfall.rules;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * What one level of a building changes, as a before/after pair for the Town Hall preview (M24). The
- * unit of the numbers depends on the {@link Kind}.
+ * What one level of a building changes, as a before/after pair for the Town Hall preview. The unit
+ * of the numbers depends on the {@link Kind}.
  *
  * @param from the value at the level the upgrade starts from; null if the building has no such
  *     effect yet (a new building)

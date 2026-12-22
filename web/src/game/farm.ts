@@ -11,7 +11,7 @@ export const FARM_LIST_MAX = 50;
 
 /**
  * The types a template can hold: everything but nobles, the paladin and banner thieves, which never
- * belong to "the usual troops" (the server refuses thieves in a template, M32b).
+ * belong to "the usual troops" (the server refuses thieves in a template).
  */
 export const farmUnitTypes: readonly UnitType[] = unitTypes.filter(
   (type) => type !== 'NOBLE' && type !== 'PALADIN' && type !== 'BANNER_THIEF',
@@ -53,7 +53,7 @@ export function farmSendEndsProtection(
 }
 
 /**
- * When the player's banner roll against this target comes back (02-game-rules §21.7, 1.2.2): the
+ * When the player's banner roll against this target comes back (02-game-rules §21.7): the
  * server's `nextBannerRollAt` while it is still ahead, undefined when a won battle would roll now
  * (or banners are off: the server sends null then).
  */
@@ -80,12 +80,12 @@ export function nextBannerRollBackIn(nextBannerRollAts: (string | null)[], nowMs
   return next === undefined ? undefined : next - nowMs;
 }
 
-/** What "send all" (M39) answers: what went out, what was skipped and why (the run always ends at the end of the list). */
+/** What "send all" answers: what went out, what was skipped and why (the run always ends at the end of the list). */
 export type SendAllResult = components['schemas']['FarmSendAllDto'];
 
 export type SendAllSkipReason = SendAllResult['skipped'][number]['reason'];
 
-/** What a row shows after a "send all": sent, or skipped with the reason (troops short included, 1.3). */
+/** What a row shows after a "send all": sent, or skipped with the reason (troops short included). */
 export type SendAllNote = { kind: 'sent' } | { kind: 'skipped'; reason: SendAllSkipReason };
 
 /** The note of each entry the run touched, by entry id; "Send banner chances" leaves some untouched. */
@@ -100,14 +100,14 @@ export function sendAllNotes(result: SendAllResult): Map<number, SendAllNote> {
   return notes;
 }
 
-/** What a run would do now (1.6): the attacks that would go out and what they can carry home at most. */
+/** What a run would do now: the attacks that would go out and what they can carry home at most. */
 export interface RunPreview {
   attacks: number;
   haul: number;
 }
 
 /**
- * "Send all" or "Send banner chances" (1.2.3) as the server would run it now (02-game-rules §18),
+ * "Send all" or "Send banner chances" as the server would run it now (02-game-rules §18),
  * for the first tap's line: top to bottom, each entry's units taken from what is left at home;
  * skipped are the entries the units don't cover, the player's own villages (conquered since they
  * were added), targets under beginner protection at the arrival and, while the sender's own

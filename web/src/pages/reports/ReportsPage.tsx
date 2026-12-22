@@ -46,9 +46,9 @@ const ARMED_MS = 4000;
 
 /**
  * /reports and /reports/:reportId (the child route, `ReportPage`). Phones: the list, or the report
- * as a page of its own. Desktop (1.3): the list with the open report next to it, or a hint to pick
+ * as a page of its own. Desktop: the list with the open report next to it, or a hint to pick
  * one; the list stays where it is while reports are opened. The title, the buttons and the filter
- * chips run across both columns there (1.4.1), each in one row.
+ * chips run across both columns there, each in one row.
  */
 export function ReportsPage() {
   const split = useMediaQuery(DESKTOP_QUERY);
@@ -62,12 +62,12 @@ export function ReportsPage() {
 
 /**
  * The player's reports, newest first (05-frontend §3): filter chips with counts and one heading per
- * day (1.3); unread ones bold, an icon per kind, coloured by the result, the loot and losses of a
- * battle; mark all as read, delete all (M38) or the reports on barbarian villages (1.2.3), pages of
- * 25. "Select" turns the lines into checkboxes with a bar to delete the chosen ones (1.3); the lines
+ * day; unread ones bold, an icon per kind, coloured by the result, the loot and losses of a
+ * battle; mark all as read, delete all or the reports on barbarian villages, pages of
+ * 25. "Select" turns the lines into checkboxes with a bar to delete the chosen ones; the lines
  * themselves have no buttons. `openId`: the report open next to it (desktop), marked in the list;
  * paging and filtering keep it open. `reportPages`: a report opens as a page of its own (phones), with the
- * cross-fade of a page change (1.3); next to the list it fades in by itself (ListDetail).
+ * cross-fade of a page change; next to the list it fades in by itself (ListDetail).
  */
 function ReportList({
   openId,
@@ -374,7 +374,7 @@ interface SelectBarProps {
 }
 
 /**
- * Select mode's bar (1.3), above the tab bar on phones: how many lines are chosen, all or none of
+ * Select mode's bar, above the tab bar on phones: how many lines are chosen, all or none of
  * the page, and Delete with two taps like a report's own Delete (the first asks, a second deletes).
  */
 function SelectBar({ count, allChosen, pending, onChooseAll, onDelete }: SelectBarProps) {
@@ -425,7 +425,7 @@ function SelectBar({ count, allChosen, pending, onChooseAll, onDelete }: SelectB
   );
 }
 
-/** The filter chips (1.3): all, attacks, defence … each with its count; links, so the back button and the detail's back link keep the filter. */
+/** The filter chips: all, attacks, defence … each with its count; links, so the back button and the detail's back link keep the filter. */
 function FilterChips({
   value,
   counts,
@@ -477,25 +477,25 @@ interface ReportLineProps {
   day: string;
   /** The report, with the list (filter and page) the line is on: the detail's "back" link returns there. */
   to: string;
-  /** The report is open next to the list (desktop, 1.3). */
+  /** The report is open next to the list (desktop). */
   open: boolean;
-  /** Opening it is a page change that cross-fades (phones, 1.3). */
+  /** Opening it is a page change that cross-fades (phones). */
   pageTransition: boolean;
-  /** Select mode (1.3): the line is a checkbox instead of a link to the report. */
+  /** Select mode: the line is a checkbox instead of a link to the report. */
   selecting: boolean;
   chosen: boolean;
   onToggle: () => void;
 }
 
 /**
- * One report: kind icon (coloured by the result, a gold ring for an attack with nobles, 1.4.1),
- * title, time and result, the banners the reader gained there, who sent it (a copy, M40); a
- * battle's loot and losses (1.3). It opens the report, or in select mode chooses it.
+ * One report: kind icon (coloured by the result, a gold ring for an attack with nobles),
+ * title, time and result, the banners the reader gained there, who sent it (a copy); a
+ * battle's loot and losses. It opens the report, or in select mode chooses it.
  */
 function ReportLine({ item, day, to, open, pageTransition, selecting, chosen, onToggle }: ReportLineProps) {
   const { t, language } = useI18n();
   const me = useCurrentAccount();
-  // a copy someone sent (M40) reads as its first owner saw it
+  // a copy someone sent reads as its first owner saw it
   const title = reportTitle(t, item.kind, item.summary, viewerOf(item.sharedBy, me.playerId));
   const result = resultFor(item.kind, item.summary?.outcome ?? null);
   const bannersGained = item.summary?.bannersGained ?? [];
@@ -566,7 +566,7 @@ function ReportLine({ item, day, to, open, pageTransition, selecting, chosen, on
 }
 
 /**
- * A battle's third line (1.3): the resources taken (the attacker's with "full haul" when his
+ * A battle's third line: the resources taken (the attacker's with "full haul" when his
  * survivors carried all they could), then the reader's own losses or "no losses". Nothing for
  * other reports and for scouting without losses.
  */

@@ -16,7 +16,7 @@ function open(shown: Village = village, language: 'en' | 'de' = 'en') {
   });
 }
 
-/** The warehouse page (M22): stock and a countdown per resource, reached from the resource bar. */
+/** The warehouse page: stock and a countdown per resource, reached from the resource bar. */
 describe('WarehousePage', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -32,7 +32,7 @@ describe('WarehousePage', () => {
     open();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Warehouse' })).toBeTruthy();
-    // the page frame of every village page: the village, its coordinates and the level (newcomer review)
+    // the page frame of every village page: the village, its coordinates and the level
     expect(screen.getByText(/^Aldric's village \(61.*58\) · Lv 10$/)).toBeTruthy();
     expect(screen.getByText('Holds 6,397 of each resource')).toBeTruthy();
     const list = screen.getByRole('heading', { name: 'When is it full?' }).closest('section') as HTMLElement;

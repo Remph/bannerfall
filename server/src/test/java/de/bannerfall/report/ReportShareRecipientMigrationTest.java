@@ -17,9 +17,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * V34's back-fill of {@code report_share_recipient} (1.3.1) on a database that already has copies
- * of reports: migrated to V33 first, then V34 runs. The Spring context of the other tests starts on
- * an empty database, where the back-fill never sees a row.
+ * V34's back-fill of {@code report_share_recipient} on a database that already has copies of
+ * reports: migrated to V33 first, then V34 runs. The Spring context of the other tests starts on an
+ * empty database, where the back-fill never sees a row.
  */
 class ReportShareRecipientMigrationTest {
 

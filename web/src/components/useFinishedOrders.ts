@@ -8,7 +8,7 @@ export const FINISH_MS = 1400;
 
 /**
  * A queue whose finished orders stay for a moment as "done" lines that fold away, and whose next
- * order slides into place, instead of the list jumping (UI review 1.3, motion). Cancelled orders
+ * order slides into place, instead of the list jumping (motion). Cancelled orders
  * leave at once, as before; with reduced motion so do finished ones. `scope` (the village, the
  * building) starts afresh when it changes.
  */

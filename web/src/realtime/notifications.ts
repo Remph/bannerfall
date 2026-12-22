@@ -120,22 +120,22 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
         troopsQueryKey(notification.villageId),
         buildingsQueryKey(notification.villageId),
         recruitmentQueryKey(notification.villageId),
-        // a delivery or somebody accepting the village's offer (M13)
+        // a delivery or somebody accepting the village's offer
         marketQueryKey(notification.villageId),
         offersQueryKey,
         meQueryKey,
-        // a cancelled attack towards the village, a support sent back: the markers on the map (M26)
+        // a cancelled attack towards the village, a support sent back: the markers on the map
         mapMovementsQueryKey,
         // a battle that landed unlocks the banner slot, catapults lower the Banner Hall or the
-        // Smithy, dead paladins free their slots (1.2)
+        // Smithy, dead paladins free their slots
         bannersQueryKey,
         smithyQueryKey(notification.villageId),
         paladinQueryKey,
-        // dead nobles and a conquest change the next noble's price (1.6)
+        // dead nobles and a conquest change the next noble's price
         nobleQueryKey,
-        // catapults also lower the hall that Hall training needs (1.4)
+        // catapults also lower the hall that Hall training needs
         hallTrainingQueryKey(notification.villageId),
-        // the automation placed orders, or lost levels it had reached (1.6)
+        // the automation placed orders, or lost levels it had reached
         automationQueryKey(notification.villageId),
       ];
     case 'INCOMING_ATTACK':
@@ -148,10 +148,9 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
         bannersQueryKey,
       ];
     case 'REPORT_CREATED':
-      // an attack's report brings the loyalty the player has just seen on the map (M21); a copy
-      // another player sent (M40) changes nothing there. A landed attack also changes the farm
+      // an attack's report brings the loyalty the player has just seen on the map; a copy
+      // another player sent changes nothing there. A landed attack also changes the farm
       // list's banner chances: the attack is no longer on the way, and it may have used the roll
-      // (1.2.3)
       if (notification.sharedBy !== null) {
         return [reportsQueryKey];
       }
@@ -160,46 +159,46 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
       }
       return notification.kind === 'SCOUT' ? [reportsQueryKey, mapQueryKey] : [reportsQueryKey];
     case 'BUILD_COMPLETE':
-      // a new level unlocks units and shortens recruit times (M5b review); points are in /api/me
+      // a new level unlocks units and shortens recruit times; points are in /api/me
       return [
         villageQueryKey(notification.villageId),
         buildingsQueryKey(notification.villageId),
         recruitmentQueryKey(notification.villageId),
         meQueryKey,
-        // the Banner Hall's level caps the banner, the Smithy's opens research (1.2)
+        // the Banner Hall's level caps the banner, the Smithy's opens research
         bannersQueryKey,
         smithyQueryKey(notification.villageId),
-        // the Banner Hall's level opens Hall training (1.4), the Market's gives merchants
+        // the Banner Hall's level opens Hall training, the Market's gives merchants
         hallTrainingQueryKey(notification.villageId),
         marketQueryKey(notification.villageId),
-        // a finished level moves the automation's line on (1.6)
+        // a finished level moves the automation's line on
         automationQueryKey(notification.villageId),
       ];
     case 'SUPPORT_ARRIVED':
       return [troopsQueryKey(notification.villageId), villageQueryKey(notification.villageId), mapMovementsQueryKey];
     case 'WORLD_OPENED':
       // the pre-game is over (the phase, the player's first village or the respawn screen), or the
-      // host took the end of the world back (v1.3) and every time in the game moved on: everything
+      // host took the end of the world back and every time in the game moved on: everything
       return [allQueries];
     case 'WORLD_TIME_MOVED':
-      // 2.1: a solo world woke up, was paused or played, or fast forward moved every game time: everything
+      // a solo world woke up, was paused or played, or fast forward moved every game time: everything
       return [allQueries];
     case 'WORLD_ENDED':
-      // v1.3: the phase and the result (['world', 'victory'] is under ['world']), and the host's
-      // admin cards; 2.1 I1: the chronicle opens
+      // the phase and the result (['world', 'victory'] is under ['world']), and the host's
+      // admin cards; the chronicle opens
       return [worldQueryKey, meQueryKey, worldSettingsKey, chronicleQueryKey];
     case 'VICTORY_CLOCK':
-      // v1.3: the leader and the clock on the victory card and the strip under the top bar; in a
-      // solo world the court's taunt is in the inbox (2.1 S4)
+      // the leader and the clock on the victory card and the strip under the top bar; in a
+      // solo world the court's taunt is in the inbox
       return [victoryQueryKey, messagesQueryKey];
     case 'HELP_REQUESTED':
-      // 2.1 S4: the strip and the lord's letter, which comes without its own MESSAGE_RECEIVED
+      // the strip and the lord's letter, which comes without its own MESSAGE_RECEIVED
       return [helpRequestsQueryKey, messagesQueryKey];
     case 'HELP_REQUESTS_CHANGED':
       // a request ended (answered, declined, ignored, called off): the strip, and the trust it moved
       return [diplomacyQueryKey];
     case 'COURT_CHANGED':
-      // 2.1 S2b: another lord guild is now the court: its name on the victory card and on Diplomacy
+      // another lord guild is now the court: its name on the victory card and on Diplomacy
       return [victoryQueryKey, diplomacyQueryKey];
     case 'GUILD_INVITED':
       // a new invitation shows on the guild page
@@ -214,17 +213,17 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
       // members, leader, description or tag changed: the guild pages, and wherever tags are shown
       return [guildsQueryKey, rankingQueryKey, playerQueryKey, mapQueryKey];
     case 'GUILD_BANNER_RAISED':
-      // 1.7: the level changes the production and the defence of every village of the guild's members
+      // the level changes the production and the defence of every village of the guild's members
       return [guildsQueryKey, ['village'], ['buildings']];
     case 'BANNER_FOUND':
-      // M32b: a new banner in the stash
+      // A new banner in the stash
       return [bannersQueryKey];
     case 'BANNER_STOLEN':
       // the stash of the thief; the slot of the robbed village, and what its banner did there
       return notification.lost ? [bannersQueryKey, villageQueryKey(notification.village.id)] : [bannersQueryKey];
     case 'ATTACKS_RETURNED':
     case 'STORAGE_FULL':
-      // 1.6, only words: the arrival brought its own VILLAGE_UPDATED, and resources tick on the screen
+      // only words: the arrival brought its own VILLAGE_UPDATED, and resources tick on the screen
       return [];
     case 'VILLAGE_LOST':
     case 'VILLAGE_CONQUERED':
@@ -237,11 +236,11 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
         recruitmentQueryKey(notification.villageId),
         // its movements went with it (02-game-rules §6)
         mapMovementsQueryKey,
-        // and its banner (M32b, 02-game-rules §21.6.1)
+        // and its banner (02-game-rules §21.6.1)
         bannersQueryKey,
         // the village count gives the paladin slots, and paladins outside a lost village are gone
         paladinQueryKey,
-        // the village count and the nobles that went with it set the next noble's price (1.6)
+        // the village count and the nobles that went with it set the next noble's price
         nobleQueryKey,
         hallTrainingQueryKey(notification.villageId),
         // its owner's colour on the map, and the village count on the profiles

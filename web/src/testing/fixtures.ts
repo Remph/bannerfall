@@ -9,7 +9,7 @@ import type { Village } from '../api/queries/villages';
 import type { World } from '../api/queries/world';
 
 /*
- * Answers of a real dev server (1.3), for the render tests: player Aldric with one village (59),
+ * Answers of a real dev server, for the render tests: player Aldric with one village (59),
  * a Banner Hall at level 2 with a Harvest banner II flying, a War banner III, two Bulwark banners I
  * and a Haste banner I in the stash, Smithy 10 with unit levels on and the spearman's level 2 being
  * researched. Typed with the API's types, so a changed API breaks them at compile time.
@@ -644,7 +644,7 @@ export const smithy: Smithy = {
   },
 };
 
-/** GET …/banner-hall (Hall training, 1.4): paladin at level 2 training level 3, thief at level 1. */
+/** GET …/banner-hall (Hall training): paladin at level 2 training level 3, thief at level 1. */
 export const hallTraining: HallTraining = {
   hallLevel: 3,
   units: [
@@ -717,7 +717,7 @@ export const paladin: Paladin = {
   minutesPerField: 14.0,
 };
 
-/** GET /api/noble of a player with 2 villages and 3 nobles at step 0.25 (1.6): rank 1. */
+/** GET /api/noble of a player with 2 villages and 3 nobles at step 0.25: rank 1. */
 export const noble: Noble = {
   villages: 2,
   nobles: 3,
@@ -732,7 +732,7 @@ export const noble: Noble = {
 };
 
 /**
- * The admin's world settings of a fresh pre-game world, before the guided setup (1.6). A new world
+ * The admin's world settings of a fresh pre-game world, before the guided setup. A new world
  * setting is added here once; tests pass only the fields they care about.
  */
 export function adminSettingsFixture(overrides: Partial<AdminWorldSettings> = {}): AdminWorldSettings {
@@ -808,7 +808,7 @@ const pregameDefaults: AdminWorldSettings = {
 
 export const pregameWorldSettings: AdminWorldSettings = adminSettingsFixture();
 
-/** A new player's tutorial (1.7): the first of 11 steps is up, the world has no unit levels. */
+/** A new player's tutorial: the first of 11 steps is up, the world has no unit levels. */
 export const tutorial: Tutorial = {
   enabled: true,
   active: true,

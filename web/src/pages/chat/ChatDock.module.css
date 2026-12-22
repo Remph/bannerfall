@@ -15,7 +15,7 @@
   gap: var(--space-2);
   min-height: var(--touch-target);
   padding: 0 1.1rem;
-  /* 2.0: a quiet button that floats over the page (the pre-game's chat entry; in the game the rail opens the chat) */
+  /* a quiet button that floats over the page (the pre-game's chat entry; in the game the rail opens the chat) */
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -96,13 +96,13 @@
   background: var(--color-well);
 }
 
-/* The Now tab at the right edge (1024 to 1599 px and on the map, 2.0): the panel stands left of it, so the
+/* The Now tab at the right edge (1024 to 1599 px and on the map): the panel stands left of it, so the
    two never share a corner */
 .dock.besideNowTab {
   right: calc(var(--now-tab-width) + var(--space-2));
 }
 
-/* From 1600 px (1.3): a column at the right edge, from below the bars to the bottom of the window */
+/* From 1600 px: a column at the right edge, from below the bars to the bottom of the window */
 .dock.column {
   top: var(--app-header-height, 0px);
   right: 0;
@@ -114,7 +114,7 @@
   box-shadow: none;
 }
 
-/* Under the Now list (2.0): the lower part of the strip */
+/* Under the Now list: the lower part of the strip */
 .dock.column.belowNow {
   top: auto;
   height: var(--chat-dock-height);

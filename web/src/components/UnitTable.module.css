@@ -43,7 +43,7 @@
   gap: var(--space-2);
 }
 
-/* the name wraps beside the icon ("Berittener Bogenschütze"); the level badge (M30) follows the
+/* the name wraps beside the icon ("Berittener Bogenschütze"); the level badge follows the
    last word and goes to the next line with it only when it doesn't fit there */
 .name {
   min-width: 0;

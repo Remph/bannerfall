@@ -27,9 +27,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Recruitment over time (M5a): units are done one by one and move home whenever the village is
- * caught up, the queues of different buildings run in parallel, and what a cancel does. The clock
- * is moved by hand. The village has barracks level 1: a spearman takes 1000 s.
+ * Recruitment over time: units are done one by one and move home whenever the village is caught up,
+ * the queues of different buildings run in parallel, and what a cancel does. The clock is moved by
+ * hand. The village has barracks level 1: a spearman takes 1000 s.
  */
 @IntegrationTest
 class RecruitQueueTest {

@@ -70,7 +70,7 @@ function panel(soloMode: boolean, allies: number) {
   });
 }
 
-/** "Order allies" in the map panel (2.1 S3, 12-solo-and-allies §8). */
+/** "Order allies" in the map panel (12-solo-and-allies §8). */
 describe('VillagePanel: Order allies', () => {
   beforeAll(() => {
     vi.stubGlobal(

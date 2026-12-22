@@ -16,7 +16,7 @@ import styles from './ChroniclePage.module.css';
 import { ReplayMap } from './ReplayMap';
 
 /**
- * /chronicle – the story of an ended world (2.1 I1, 02-game-rules §32): the replay of who owned what
+ * /chronicle – the story of an ended world (02-game-rules §32): the replay of who owned what
  * and the turning points, day by day. Reached from the world-end screen and the result above the
  * ranking; it stays open as long as the world does.
  */

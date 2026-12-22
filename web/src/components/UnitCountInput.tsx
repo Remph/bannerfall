@@ -21,7 +21,7 @@ interface UnitCountInputProps {
   step?: number;
   /**
    * How far + counts, if not to `max` (still never above `limit`). The farm template counts past the
-   * units at home while its chip says "all 20" (D12).
+   * units at home while its chip says "all 20".
    */
   stepMax?: number;
   /** Enter in the field (a valid number typed): the recruit page starts the order. */

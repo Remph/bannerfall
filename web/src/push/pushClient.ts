@@ -2,7 +2,7 @@ import { api, expectData } from '../api/client';
 import type { Language } from '../i18n/language';
 
 /**
- * The browser's side of push notifications (1.5, 05-frontend §7b): the service worker, the
+ * The browser's side of push notifications (05-frontend §7b): the service worker, the
  * browser's subscription and the server's copy of it. "On for this device" is remembered in
  * localStorage, so a later start can sign the device up again (a new password ends all devices on
  * the server) and a logout can tell the next player on this browser apart.
@@ -10,7 +10,7 @@ import type { Language } from '../i18n/language';
  * The browser's push address (the endpoint) can change: turned off and on again, a new world key,
  * or the push service handing out a new one. The server keeps one device per address, so the last
  * address it was told (and the world key it was made with) is remembered too, and the server
- * forgets that address when a new one comes (1.5.2; Firefox on Android had made ten).
+ * forgets that address when a new one comes (Firefox on Android had made ten).
  */
 
 const STORAGE_KEY = 'bannerfall.push';

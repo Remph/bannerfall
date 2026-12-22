@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** Registering creates account, player and starting village together (M3a). */
+/** Registering creates account, player and starting village together. */
 @IntegrationTest
 class RegistrationTest {
 

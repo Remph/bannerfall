@@ -80,8 +80,8 @@ export function BattleDetails({ kind, battle, villageId }: BattleDetailsProps) {
                 )}
               </dl>
             )}
-            {/* 1.6 (02-game-rules §8.2): both copies explain the attacker's morale below 100 %, in the
-                send sheet's words (1.6 UI review: a bare "30 %" next to luck was easy to miss) */}
+            {/* 02-game-rules §8.2: both copies explain the attacker's morale below 100 %, in the
+                send sheet's words (a bare "30 %" next to luck was easy to miss) */}
             {battle.morale != null && (
               <p className={styles.notice}>
                 {defenderView
@@ -98,7 +98,7 @@ export function BattleDetails({ kind, battle, villageId }: BattleDetailsProps) {
         <Card title={t.reports.defender}>
           <div className={styles.cardBody}>
             <ReportVillage village={battle.defender} villageId={villageId} />
-            {/* 1.4 (02-game-rules §8.1): both copies say when the defence had the night bonus */}
+            {/* 02-game-rules §8.1: both copies say when the defence had the night bonus */}
             {battle.nightBonus != null && (
               <p className={styles.night}>
                 <Icon name="moon" />
@@ -230,7 +230,7 @@ function LoyaltyFacts({ loyalty, defenderView }: { loyalty: LoyaltyReport; defen
           <dt>{t.reports.loyalty}</dt>
           <dd>
             {loyalty.before === loyalty.after ? (
-              // no noble hit it (M21): the attacker only learns the value
+              // no noble hit it: the attacker only learns the value
               <span>{loyalty.after}</span>
             ) : (
               <span className={styles.damaged}>{t.reports.loyaltyChange(loyalty.before, loyalty.after)}</span>
@@ -338,9 +338,9 @@ const noBanners: BannerReport = {
 };
 
 /**
- * What banners did in the battle (M32b, 02-game-rules §21): the War and Bulwark bonuses the reader may
+ * What banners did in the battle (02-game-rules §21): the War and Bulwark bonuses the reader may
  * know, the banner the reader's side found, what the attacker's thieves did, or (defenders) the banner
- * they stole; since 1.4 the paladin standards: the attack's and each defending stack's, a standard
+ * they stole; the paladin standards: the attack's and each defending stack's, a standard
  * found, and what the defenders' thieves did with the attack's. The server leaves out what the
  * reader's copy doesn't hold.
  */
@@ -364,7 +364,7 @@ function BannersCard({
   const standardTheft = banners.standardTheft;
   const standard = (value: { type: BannerType; tier: number; effectiveTier: number }) =>
     t.reports.standardState(name(value), value.effectiveTier, value.tier);
-  // 1.4: the standards the defending stacks carried; with supporters, each with its village
+  // the standards the defending stacks carried; with supporters, each with its village
   const defended = stacks.filter((stack) => stack.standard != null);
   const supporters = hasSupporters(stacks, defenderId);
   return (

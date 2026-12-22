@@ -9,7 +9,7 @@ import jakarta.persistence.Id;
 import java.time.Instant;
 import java.util.Locale;
 
-/** Login identity. The game identity (player) is a separate table from M3 on. */
+/** Login identity. The game identity (player) is a separate table. */
 @Entity
 public class Account {
 
@@ -27,8 +27,8 @@ public class Account {
     private String passwordHash;
 
     /**
-     * The OpenID Connect provider and its id of the account (1.5, 01-architecture §4.9a): set for
-     * an account that logs in through the account server, null for a local account.
+     * The OpenID Connect provider and its id of the account (01-architecture §4.9a): set for an
+     * account that logs in through the account server, null for a local account.
      */
     private String externalIssuer;
 
@@ -39,25 +39,25 @@ public class Account {
 
     private Instant createdAt;
 
-    /** Set when the admin deletes the player (M14a): no login, no respawn. */
+    /** Set when the admin deletes the player: no login, no respawn. */
     private boolean disabled;
 
-    /** The last successful login (or the registration); null before M14d. */
+    /** The last successful login (or the registration); null if none was recorded yet. */
     private Instant lastLoginAt;
 
-    /** Banned until then (M14e); null = not banned, {@link #PERMANENT_BAN} = for good. */
+    /** Banned until then; null = not banned, {@link #PERMANENT_BAN} = for good. */
     private Instant bannedUntil;
 
     /** Why, shown to the player on the login page; null when not banned. */
     private String banReason;
 
     /**
-     * Raised whenever the account's open sessions must end (ban, password reset or change, M14e). A
+     * Raised whenever the account's open sessions must end (ban, password reset or change). A
      * session remembers the value of its login ({@link AccountPrincipal#sessionVersion()}).
      */
     private int sessionVersion;
 
-    /** The end of a ban "for good" (M14e): far enough away to never come. */
+    /** The end of a ban "for good": far enough away to never come. */
     public static final Instant PERMANENT_BAN = Instant.parse("9999-12-31T00:00:00Z");
 
     protected Account() {}
@@ -92,8 +92,8 @@ public class Account {
     }
 
     /**
-     * A new password hash: the host's reset or the player's own change (M14d). Ends the account's
-     * open sessions (M14e): whoever knew the old password is out.
+     * A new password hash: the host's reset or the player's own change. Ends the account's open
+     * sessions: whoever knew the old password is out.
      */
     public void changePasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
@@ -101,8 +101,8 @@ public class Account {
     }
 
     /**
-     * The local account now belongs to the account server's account {@code subject} (1.5): from now
-     * on it logs in there, its password here is gone, and its open sessions end.
+     * The local account now belongs to the account server's account {@code subject}: from now on it
+     * logs in there, its password here is gone, and its open sessions end.
      */
     public void linkTo(String issuer, String subject) {
         this.externalIssuer = issuer;
@@ -130,7 +130,7 @@ public class Account {
         return externalSubject;
     }
 
-    /** Banned until {@code until} (M14e); ends the open sessions. */
+    /** Banned until {@code until}; ends the open sessions. */
     public void ban(Instant until, String reason) {
         this.bannedUntil = until;
         this.banReason = reason;
@@ -147,7 +147,7 @@ public class Account {
         return bannedUntil != null && bannedUntil.isAfter(now);
     }
 
-    /** Every open session of the account ends at its next request (M14e). */
+    /** Every open session of the account ends at its next request. */
     public void endSessions() {
         sessionVersion++;
     }
@@ -164,7 +164,7 @@ public class Account {
         return sessionVersion;
     }
 
-    /** Made admin or back to player by the host (M14d). */
+    /** Made admin or back to player by the host. */
     public void changeRole(Role role) {
         this.role = role;
     }

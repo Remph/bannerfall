@@ -7,8 +7,8 @@ type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role' |
 };
 
 /**
- * The sliding on/off switch (1.6), one for the whole game (1.7 design review: the settings rows,
- * push settings, automation, the setup and the admin's world tab each had a copy of it). A real
+ * The sliding on/off switch, one for the whole game (the settings rows,
+ * push settings, automation, the setup and the admin's world tab each had a copy of it once). A real
  * checkbox with role="switch", so the label around it, the keyboard and screen readers work.
  */
 export function Switch({ checked, onChange, ...rest }: SwitchProps) {

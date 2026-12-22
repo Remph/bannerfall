@@ -25,7 +25,7 @@ final class Json {
         return text == null ? "–" : text;
     }
 
-    /** "for good" for a ban to the year 9999 (M14e), else "until " and the time. */
+    /** "for good" for a ban to the year 9999, else "until " and the time. */
     static String banEnd(JsonNode node, String field) {
         String text = text(node, field);
         return text != null && Instant.parse(text).isAfter(Instant.parse("9000-01-01T00:00:00Z"))

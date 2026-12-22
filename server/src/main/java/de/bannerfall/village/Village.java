@@ -55,20 +55,20 @@ public class Village {
     private Instant createdAt;
 
     /**
-     * When the owner got the village (v1.3): founded or conquered. His village list puts the one he
-     * has held the longest first. Null for barbarian villages.
+     * When the owner got the village: founded or conquered. His village list puts the one he has
+     * held the longest first. Null for barbarian villages.
      */
     private Instant ownerSince;
 
     /**
-     * A ram knocked this barbarian village's wall down (M29): without "barbarians rebuild walls" it
-     * stays down. False for villages of players.
+     * A ram knocked this barbarian village's wall down: without "barbarians rebuild walls" it stays
+     * down. False for villages of players.
      */
     private boolean wallRazed;
 
     /**
-     * A banner keep (v1.3, 02-game-rules §22): counts for the KEEPS victory. Stays a keep whoever
-     * owns it.
+     * A banner keep (02-game-rules §22): counts for the KEEPS victory. Stays a keep whoever owns
+     * it.
      */
     private boolean keep;
 
@@ -129,7 +129,7 @@ public class Village {
         return wallRazed;
     }
 
-    /** Rams lowered the wall of this barbarian village (M29). */
+    /** Rams lowered the wall of this barbarian village. */
     public void markWallRazed() {
         this.wallRazed = true;
     }
@@ -181,8 +181,8 @@ public class Village {
 
     /**
      * Adds whole amounts <b>without</b> looking at the warehouse capacity: only for the dev cheat
-     * and the paladin refund of 1.4 ({@code PaladinHallMove}). Game rules use {@link
-     * #receiveResources}. The caller has caught the village up; the anchor time stays.
+     * and the paladin refund ({@code PaladinHallMove}). Game rules use {@link #receiveResources}.
+     * The caller has caught the village up; the anchor time stays.
      */
     public void addResources(ResourceAmounts amounts) {
         wood += amounts.wood();

@@ -5,7 +5,7 @@ import { useT } from '../i18n';
 import styles from './TutorialHint.module.css';
 
 /**
- * The tutorial's current step as one quiet line on the page it is about (1.7), so the hint is
+ * The tutorial's current step as one quiet line on the page it is about, so the hint is
  * still there where the player acts. Nothing unless that step is the current one.
  */
 export function TutorialHint({ steps, className }: { steps: TutorialStepKey[]; className?: string }) {

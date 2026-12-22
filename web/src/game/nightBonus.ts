@@ -1,6 +1,6 @@
 import type { World } from '../api/queries/world';
 
-/** The night bonus of a world that has it on (1.4, 02-game-rules §8.1). */
+/** The night bonus of a world that has it on (02-game-rules §8.1). */
 export type NightBonus = NonNullable<World['nightBonus']>;
 
 /** The hour (0–23) of `at` (ms) in an IANA time zone. */

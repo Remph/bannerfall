@@ -28,9 +28,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The longer build queue (M13c, 02-game-rules §4.3): five places at the normal price, the paid
- * places 6–10 with a surcharge by position, no moving from or to a paid place. The test world has
- * the default settings ({@code buildQueueSize} 5, {@code buildQueueMax} 10).
+ * The longer build queue (02-game-rules §4.3): five places at the normal price, the paid places
+ * 6–10 with a surcharge by position, no moving from or to a paid place. The test world has the
+ * default settings ({@code buildQueueSize} 5, {@code buildQueueMax} 10).
  */
 @IntegrationTest
 class BuildQueueSlotsTest {

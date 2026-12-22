@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * GET /api/auth/external (1.5): what happened at the last login through the account server in this
+ * GET /api/auth/external: what happened at the last login through the account server in this
  * browser.
  *
  * @param name the name of a player who logged in there but has no player on this world yet: the

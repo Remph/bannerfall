@@ -16,7 +16,7 @@ export type ExternalLogin = components['schemas']['ExternalLoginDto'];
 export type ExternalLoginProblem = NonNullable<ExternalLogin['problem']>;
 
 /**
- * Where the browser starts a login through the account server (1.5, 01-architecture §4.9a): a
+ * Where the browser starts a login through the account server (01-architecture §4.9a): a
  * page of the server (Spring's OAuth2 login), not of this app, so links to it reload the page.
  */
 export const ACCOUNT_SERVER_LOGIN = '/oauth2/authorization/accounts';
@@ -44,7 +44,7 @@ async function fetchMe(queryClient: QueryClient): Promise<Me | null> {
   return me;
 }
 
-/** Why a session ended because of a ban (M14e): when it ends and the reason, null if none was given. */
+/** Why a session ended because of a ban: when it ends and the reason, null if none was given. */
 export interface BanNotice {
   until: string;
   reason: string | null;
@@ -121,8 +121,8 @@ export function useLogin() {
 
 /** A new player of this world is logged in (registered here, or joined through the account server). */
 async function startAsNewPlayer(queryClient: QueryClient, me: Me): Promise<void> {
-  // A new player starts on the current version: no "new in 1.1.0" banner on the first screen
-  // (M28). Asked before the game screens open, so the banner reads the mark when it appears.
+  // A new player starts on the current version: no "new in 1.1.0" banner on the first screen.
+  // Asked before the game screens open, so the banner reads the mark when it appears.
   try {
     const world = await queryClient.fetchQuery({
       queryKey: publicWorldQueryKey,
@@ -145,7 +145,7 @@ export function useRegister() {
 }
 
 /**
- * GET /api/auth/options (1.5): whether this world has "Log in with …" and whether its own
+ * GET /api/auth/options: whether this world has "Log in with …" and whether its own
  * passwords still work (mode OFF, LINKING or REQUIRED). Set by the host; it changes with a restart.
  */
 export function useAuthOptions() {
@@ -157,7 +157,7 @@ export function useAuthOptions() {
 }
 
 /**
- * GET /api/auth/external (1.5): the name of a login at the account server that waits for the join
+ * GET /api/auth/external: the name of a login at the account server that waits for the join
  * page, and what went wrong with the last such login. The server forgets the problem once it has
  * told it, so this is asked once per visit of a page (no refetching, dropped when the page closes).
  */
@@ -173,7 +173,7 @@ export function useExternalLogin() {
   });
 }
 
-/** POST /api/auth/join (1.5): whoever logged in at the account server becomes a player here. */
+/** POST /api/auth/join: whoever logged in at the account server becomes a player here. */
 export function useJoin() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -183,7 +183,7 @@ export function useJoin() {
 }
 
 /**
- * POST /api/me/link (1.5): the player wants his account here to belong to his account at the
+ * POST /api/me/link: the player wants his account here to belong to his account at the
  * account server, confirmed with his current password (linking ends it). The browser goes there to
  * log in; the server finishes the link when it comes back.
  */
@@ -200,7 +200,7 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      // the next player on this browser gets none of this player's notifications (1.5)
+      // the next player on this browser gets none of this player's notifications
       await leavePush();
       await api.POST('/api/auth/logout');
     },
@@ -210,7 +210,7 @@ export function useLogout() {
 
 /**
  * POST /api/me/respawn: a player whose last village was conquered (`needsRespawn`) starts again
- * with a new village, next to his guild when `nearGuild` (1.6, `respawnNearGuild`). Afterwards
+ * with a new village, next to his guild when `nearGuild` (`respawnNearGuild`). Afterwards
  * /api/me is fetched again (village list, protection).
  */
 export function useRespawn() {
@@ -227,7 +227,7 @@ export function useChangePassword(language: Language) {
     mutationFn: async (body: { currentPassword: string; newPassword: string }) => {
       await api.POST('/api/me/password', { body });
     },
-    // a new password ends every device's notifications on the server; this one signs up again (1.5)
+    // a new password ends every device's notifications on the server; this one signs up again
     onSuccess: () => void refreshPush(language),
   });
 }

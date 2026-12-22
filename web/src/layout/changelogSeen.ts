@@ -1,7 +1,7 @@
 import { parseVersion } from '../game/version';
 
 /**
- * The "new version, see the changelog" banner (M28) remembers the last version the player dismissed
+ * The "new version, see the changelog" banner remembers the last version the player dismissed
  * (or opened the changelog for), per browser like the theme. A version change shows it again; a
  * dismissed one stays gone.
  */

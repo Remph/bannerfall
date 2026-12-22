@@ -6,8 +6,8 @@ import styles from './NowHintStrip.module.css';
 import { markNowHintSeen, nowHintSeen } from './nowHint';
 
 /**
- * Phones (2.0): the one-time hint about the pull-down sheet, a strip in the page under the sky like the
- * changelog's (it used to float over the village's name, 2.0 UI review). It goes for good once the
+ * Phones: the one-time hint about the pull-down sheet, a strip in the page under the sky like the
+ * changelog's (it used to float over the village's name). It goes for good once the
  * player closes it or opens the sheet.
  */
 export function NowHintStrip({ sheetOpen }: { sheetOpen: boolean }) {

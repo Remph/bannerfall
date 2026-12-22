@@ -36,7 +36,7 @@ import styles from './Messages.module.css';
 
 /**
  * /messages/:playerId – the conversation with one player (02-game-rules §17), a child of the inbox's
- * route: on desktop it is shown next to the inbox (1.3), as high as the window with its messages
+ * route: on desktop it is shown next to the inbox, as high as the window with its messages
  * scrolling inside.
  */
 export function ConversationPage() {
@@ -126,7 +126,7 @@ function Thread({ playerId, name, npc }: { playerId: number; name: string; npc: 
         ) : (
           <MessageList playerId={playerId} messages={messages} />
         )}
-        {/* a lord answers by letter only (2.1 S2b): no field to write into */}
+        {/* a lord answers by letter only: no field to write into */}
         {npc ? <LordNote /> : blocked ? <BlockedNote playerId={playerId} /> : <Composer playerId={playerId} />}
       </Card>
     </div>
@@ -164,7 +164,7 @@ function MessageList({ playerId, messages }: { playerId: number; messages: Priva
   const actionsReady = !asks || helpRequests.isFetched;
 
   // the newest message comes into view when the page opens and when one is added at the end, and
-  // again once the help actions under the newest letters are there (UI review 2.1, finding 03)
+  // again once the help actions under the newest letters are there
   useEffect(() => {
     scrollToEnd(end.current);
   }, [newest, actionsReady]);
@@ -194,7 +194,7 @@ function MessageList({ playerId, messages }: { playerId: number; messages: Priva
               <p className={styles.bubbleText}>
                 {message.letter != null ? letterText(t, message.letter, language) : message.text}
               </p>
-              {/* a lord's help request (2.1 S4): the same buttons as its sheet while it is open */}
+              {/* a lord's help request: the same buttons as its sheet while it is open */}
               <LetterRequest request={openRequest(message.letter?.request)} />
               <span className={styles.bubbleWhen}>
                 {formatRecent(Date.parse(message.createdAt), serverNow(), language)}
@@ -211,7 +211,7 @@ function MessageList({ playerId, messages }: { playerId: number; messages: Priva
 /**
  * The thread to its very end: its own scroller (beside the inbox on a PC) or the page (a phone, where
  * the lords' note and the room for the tab bar lie below the last letter, so `scrollIntoView` with
- * "nearest" stopped 163 px short behind the tab bar; UI review 2.1, finding 03).
+ * "nearest" stopped 163 px short behind the tab bar).
  */
 function scrollToEnd(end: HTMLElement | null) {
   if (end === null) {
@@ -306,7 +306,7 @@ function Composer({ playerId }: { playerId: number }) {
 
 /**
  * Instead of the composer in a lord's conversation: where lords are asked instead. Once the world
- * has ended nobody can be invited any more, so the note says so and drops the link (2.1.1).
+ * has ended nobody can be invited any more, so the note says so and drops the link.
  */
 function LordNote() {
   const { t } = useI18n();
@@ -344,7 +344,7 @@ function BlockedNote({ playerId }: { playerId: number }) {
 }
 
 /**
- * "Block" behind "…" next to Profile (2.0 UI review: as an outlined button right under "Send" it was
+ * "Block" behind "…" next to Profile (as an outlined button right under "Send" it was
  * the first thing under the message field, rarely needed and easy to hit), with a question first:
  * blocking hides the whole conversation.
  */

@@ -25,7 +25,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * A solo world sleeps while nobody plays (2.1, 12-solo-and-allies §2, §3; 02-game-rules §28): two
+ * A solo world sleeps while nobody plays (12-solo-and-allies §2, §3; 02-game-rules §28): two
  * minutes after the last game connection of a human closed it stands still like an ended world
  * ({@link WorldService#gameTime}, the event worker's cut-off), and the first game request or
  * connection of a human wakes it: {@link FrozenTime} moves every game clock on by the time asleep,
@@ -36,11 +36,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 30 seconds closer. Each move tells the humans {@code WORLD_TIME_MOVED}, so their clients load
  * everything again.
  *
- * <p>Time the server stood still (stopped, or the PC suspended) is no game time either (2.1 feature
- * review, finding 01): while an open solo world is awake, every tick writes a heartbeat ({@code
- * world_settings.heartbeat_at}). When the next tick, request or event round finds the heartbeat
- * more than {@link #GAP} old, the world falls asleep at the heartbeat, so the wake moves every game
- * clock on by the time the server stood still. A clean shutdown falls asleep at once.
+ * <p>Time the server stood still (stopped, or the PC suspended) is no game time either: while an
+ * open solo world is awake, every tick writes a heartbeat ({@code world_settings.heartbeat_at}).
+ * When the next tick, request or event round finds the heartbeat more than {@link #GAP} old, the
+ * world falls asleep at the heartbeat, so the wake moves every game clock on by the time the server
+ * stood still. A clean shutdown falls asleep at once.
  *
  * <p>Every change holds the settings row's lock ({@link WorldService#lockedClockState}), so falling
  * asleep, the wake, pause, play and a fast step never overlap.

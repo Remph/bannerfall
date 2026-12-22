@@ -32,9 +32,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The market (M13a) between two registered players: merchants, sending resources, offers and
- * accepting them. Both villages get a level 5 market (5 merchants), a level 10 warehouse (6397 per
- * resource) and 5000 of each resource; the clock is moved by hand.
+ * The market between two registered players: merchants, sending resources, offers and accepting
+ * them. Both villages get a level 5 market (5 merchants), a level 10 warehouse (6397 per resource)
+ * and 5000 of each resource; the clock is moved by hand.
  */
 @IntegrationTest
 class MarketFlowTest {
@@ -449,7 +449,7 @@ class MarketFlowTest {
                                 .query(Long.class)
                                 .single())
                 .isZero();
-        // its merchants were the old owner's: no longer busy here, no longer listed (D8)
+        // its merchants were the old owner's: no longer busy here, no longer listed
         alice.browser
                 .get(alice.villagePath() + "/market")
                 .andExpect(jsonPath("$.merchants.free").value(5))

@@ -27,9 +27,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The diplomacy page (2.1 S2b, 12-solo-and-allies §7): the court and its race against the human's
- * side, his allies and the other lords with their trust in him, and the invitation of a lord into
- * his guild. Shown while guilds and lord guilds are on; invitations only in a solo world.
+ * The diplomacy page (12-solo-and-allies §7): the court and its race against the human's side, his
+ * allies and the other lords with their trust in him, and the invitation of a lord into his guild.
+ * Shown while guilds and lord guilds are on; invitations only in a solo world.
  */
 @Service
 public class DiplomacyService {
@@ -80,8 +80,8 @@ public class DiplomacyService {
         trust.rowsOf(playerId).forEach(row -> rows.put(row.lordId(), row));
         Map<Long, Long> invitations = me.guildId() == null ? Map.of() : invitationsOf(me.guildId());
         Map<Long, OrderDto> given = orders.ordersOf(playerId);
-        // outside a solo world no lord can join a player: no trust, no bar, no changes (2.1
-        // feature review, finding 03); the page keeps the lords and their guilds
+        // outside a solo world no lord can join a player: no trust, no bar, no changes;
+        // the page keeps the lords and their guilds
         boolean solo = worldService.settings().soloMode();
         List<LordDto> allies = new ArrayList<>();
         List<LordDto> lords = new ArrayList<>();
@@ -91,7 +91,7 @@ public class DiplomacyService {
             boolean ally = me.guildId() != null && me.guildId().equals(lord.guildId());
             NpcBrain brain = brains.findById(lord.id()).orElse(null);
             // present only once the human has met the lord (09 §16.7): the bar gives its
-            // personality away (2.1 security review, finding 1), so it waits for the same contact
+            // personality away, so it waits for the same contact
             LordVariantDto variant = contacts.variantFor(playerId, lord.id()).orElse(null);
             Integer bar =
                     !solo || ally || brain == null || variant == null

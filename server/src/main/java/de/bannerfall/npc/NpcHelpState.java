@@ -1,6 +1,6 @@
 package de.bannerfall.npc;
 
-/** Where an allied lord's help request stands (2.1 S4, 12-solo-and-allies §9). */
+/** Where an allied lord's help request stands (12-solo-and-allies §9). */
 public enum NpcHelpState {
     /** Waiting for the human's answer. */
     OPEN,

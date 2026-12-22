@@ -17,7 +17,7 @@ public class AccountPrincipal extends User {
 
     private final long accountId;
 
-    /** {@code Account.sessionVersion} at the login: an older one ends the session (M14e). */
+    /** {@code Account.sessionVersion} at the login: an older one ends the session. */
     private final int sessionVersion;
 
     AccountPrincipal(Account account) {

@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The guided world setup (1.6, 04-api *Admin*): the one-time code for the first admin, claiming it,
- * and the end of the setup wizard. The wizard itself saves through the usual admin endpoints.
+ * The guided world setup (04-api *Admin*): the one-time code for the first admin, claiming it, and
+ * the end of the setup wizard. The wizard itself saves through the usual admin endpoints.
  */
 @RestController
 class WorldSetupController {

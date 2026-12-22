@@ -23,7 +23,7 @@ import { useI18n } from '../../i18n';
 import styles from './MarketPage.module.css';
 
 /**
- * Trading with the market itself (v1.3, 02-game-rules §12.1): `ratio` of one resource for 1 of
+ * Trading with the market itself (02-game-rules §12.1): `ratio` of one resource for 1 of
  * another, at once and without merchants, up to the day's amount per resource.
  */
 export function ExchangeCard({ village, exchange }: { village: Village; exchange: Exchange }) {

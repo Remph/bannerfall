@@ -7,7 +7,7 @@ import { useT } from '../i18n';
  * without colour (straight edge and one pip / swallow-tail, tassels and two pips / gold finial,
  * long tassels and three pips), the type through an emblem on a field colour. One component draws
  * all 27, so dark mode needs no second set; a thin ink outline carries the shapes. A paladin
- * standard (1.4, §21.18) hangs from a staff that reaches below the cloth, and its cloth ends in a
+ * standard (§21.18) hangs from a staff that reaches below the cloth, and its cloth ends in a
  * point; the tier reads from the same trim, tassels, finial and pips.
  */
 

@@ -3,7 +3,7 @@ import type { PushSettings } from '../api/queries/push';
 type Kinds = PushSettings['kinds'];
 
 /**
- * The push kinds this world can send (UI review 2.1, finding 11): help requests come only from the
+ * The push kinds this world can send: help requests come only from the
  * lords of a solo world (the server's `NpcHelp`), guild invitations only where guilds are on. Unknown
  * world (still loading): all of them.
  */

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The host's banner operations (M32, 04-api *Admin*, 02-game-rules §21.9). */
+/** The host's banner operations (04-api *Admin*, 02-game-rules §21.9). */
 @RestController
 @RequestMapping("/api/admin")
 class AdminBannersController {

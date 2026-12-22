@@ -33,8 +33,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * What the admin does with NPC lords (04-api *Admin*, M12d): the list, spawning one more, the
- * difficulty and the CUSTOM difficulty's values, and placing lords in lord guilds (09 §13.7).
+ * What the admin does with NPC lords (04-api *Admin*): the list, spawning one more, the difficulty
+ * and the CUSTOM difficulty's values, and placing lords in lord guilds (09 §13.7).
  */
 @Service
 public class NpcAdminService {

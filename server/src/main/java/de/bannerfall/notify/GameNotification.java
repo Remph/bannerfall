@@ -156,14 +156,14 @@ public sealed interface GameNotification {
     /**
      * The player got a new report.
      *
-     * @param sharedBy the name of the player who sent it (M40); null for a report of the game
+     * @param sharedBy the name of the player who sent it; null for a report of the game
      */
     record ReportCreated(long reportId, ReportKind kind, @Schema(nullable = true) String sharedBy)
             implements GameNotification {}
 
     /**
      * A building of the player's village reached {@code level}: one more, or one less after a
-     * demolition (1.6, {@code demolished}).
+     * demolition ({@code demolished}).
      */
     record BuildComplete(long villageId, BuildingType building, int level, boolean demolished)
             implements GameNotification {}
@@ -184,21 +184,21 @@ public sealed interface GameNotification {
     record VillageConquered(long villageId) implements GameNotification {}
 
     /**
-     * The pre-game is over (M14g): the world has opened and the player has a village now (or {@code
+     * The pre-game is over: the world has opened and the player has a village now (or {@code
      * needsRespawn} if the map had no room). The client loads the world and the player again.
      */
     record WorldOpened() implements GameNotification {}
 
     /**
-     * Every game time moved (2.1, 12-solo-and-allies §2): a solo world woke up, the host pressed
-     * pause or play, or a fast-forward step brought every clock closer. The client loads everything
+     * Every game time moved (12-solo-and-allies §2): a solo world woke up, the host pressed pause
+     * or play, or a fast-forward step brought every clock closer. The client loads everything
      * again, without a toast.
      */
     record WorldTimeMoved() implements GameNotification {}
 
     /**
-     * The world has ended (v1.3, 02-game-rules §22): a side won or the end date came. The client
-     * shows a toast and loads the world and the result.
+     * The world has ended (02-game-rules §22): a side won or the end date came. The client shows a
+     * toast and loads the world and the result.
      *
      * @param winnerName the winning guild's or player's name; null if nobody held a village
      */
@@ -206,10 +206,10 @@ public sealed interface GameNotification {
             implements GameNotification {}
 
     /**
-     * The victory clock started, passed to another side or stopped (v1.3, 02-game-rules §22.2): a
-     * side meets the victory condition now and wins at {@code winsAt} unless somebody stops it, or
-     * the side that met it no longer does. Sent to every player, so nobody misses the last hours of
-     * a world; the client shows a toast and loads the victory state.
+     * The victory clock started, passed to another side or stopped (02-game-rules §22.2): a side
+     * meets the victory condition now and wins at {@code winsAt} unless somebody stops it, or the
+     * side that met it no longer does. Sent to every player, so nobody misses the last hours of a
+     * world; the client shows a toast and loads the victory state.
      *
      * @param leader the side that meets the condition now; null when the clock stopped
      * @param winsAt when {@code leader} wins if nothing changes; null without a leader
@@ -226,9 +226,9 @@ public sealed interface GameNotification {
             implements GameNotification {}
 
     /**
-     * Another lord guild became the court of a solo world (2.1 S2b, 12-solo-and-allies §6): it has
-     * the most points of the lord guilds now. Sent to every human with the victory check; the
-     * client shows a toast ("The Bear Court is now the strongest") and loads the victory state.
+     * Another lord guild became the court of a solo world (12-solo-and-allies §6): it has the most
+     * points of the lord guilds now. Sent to every human with the victory check; the client shows a
+     * toast ("The Bear Court is now the strongest") and loads the victory state.
      *
      * @param court the new court's side ({@code court} set)
      * @param previous the court before; null if it owns no village any more
@@ -236,39 +236,39 @@ public sealed interface GameNotification {
     record CourtChanged(VictorySide court, @Schema(nullable = true) VictorySide previous)
             implements GameNotification {}
 
-    /** A guild leader invited the player (M15a); the client shows a toast and loads the list. */
+    /** A guild leader invited the player; the client shows a toast and loads the list. */
     record GuildInvited(long guildId, String guildName) implements GameNotification {}
 
     /**
      * Something changed in the player's guild or about his place in it: somebody joined, left or
      * was kicked, the lead moved, the guild was disbanded, the description changed, an invitation
-     * was withdrawn (M15a). The client loads the guild again.
+     * was withdrawn. The client loads the guild again.
      */
     record GuildChanged() implements GameNotification {}
 
     /**
-     * The guild raised its banner to {@code level} (1.7, 02-game-rules §16.4); every member gets a
+     * The guild raised its banner to {@code level} (02-game-rules §16.4); every member gets a
      * toast, and {@link GuildChanged} comes with it so the pages reload.
      */
     record GuildBannerRaised(int level) implements GameNotification {}
 
     /**
-     * Another player sent the player a private message (M17); the client shows a toast, bumps the
-     * counter and loads the conversation if it is open. Not sent for a blocked sender.
+     * Another player sent the player a private message; the client shows a toast, bumps the counter
+     * and loads the conversation if it is open. Not sent for a blocked sender.
      */
     record MessageReceived(long fromPlayerId, String fromPlayerName) implements GameNotification {}
 
     /**
-     * The player earned an achievement, or the next level of one (M16, 02-game-rules §19); the
-     * client shows a toast and loads the lists again. {@code level} is 1 for a one-time one, which
-     * is not {@code leveled}.
+     * The player earned an achievement, or the next level of one (02-game-rules §19); the client
+     * shows a toast and loads the lists again. {@code level} is 1 for a one-time one, which is not
+     * {@code leveled}.
      */
     record AchievementEarned(String achievement, boolean leveled, int level)
             implements GameNotification {}
 
     /**
-     * A won battle dropped a banner into the player's stash (M32b, 02-game-rules §21.7); the client
-     * shows a toast.
+     * A won battle dropped a banner into the player's stash (02-game-rules §21.7); the client shows
+     * a toast.
      *
      * @param village the village the battle was fought at
      */
@@ -276,8 +276,8 @@ public sealed interface GameNotification {
             implements GameNotification {}
 
     /**
-     * Banner thieves took a banner (M32b, 02-game-rules §21.6.2): sent to the player who lost it
-     * ({@code lost}) and to the thief's owner, who has it in his stash now.
+     * Banner thieves took a banner (02-game-rules §21.6.2): sent to the player who lost it ({@code
+     * lost}) and to the thief's owner, who has it in his stash now.
      *
      * @param village the village it flew in
      */
@@ -285,8 +285,8 @@ public sealed interface GameNotification {
             implements GameNotification {}
 
     /**
-     * Attacks the player asked to hear about are all home or dead (1.6): one manual attack, a train
-     * or a farm list run ({@code ReturnWatch}). The client shows a toast; also pushed.
+     * Attacks the player asked to hear about are all home or dead: one manual attack, a train or a
+     * farm list run ({@code ReturnWatch}). The client shows a toast; also pushed.
      *
      * @param villageId the home village of the attacks
      * @param target the one target of a single attack or a train; null for a farm list run
@@ -304,15 +304,15 @@ public sealed interface GameNotification {
             implements GameNotification {}
 
     /**
-     * A resource reached the warehouse limit in one of the player's villages (1.6), once until it
-     * drops below again. Only for players who switched it on for push; the client shows a toast.
+     * A resource reached the warehouse limit in one of the player's villages, once until it drops
+     * below again. Only for players who switched it on for push; the client shows a toast.
      *
      * @param full the resources at the limit
      */
     record StorageFull(long villageId, List<ResourceType> full) implements GameNotification {}
 
     /**
-     * An allied NPC lord asks the player for help (2.1 S4, 12-solo-and-allies §9): its letter is in
+     * An allied NPC lord asks the player for help (12-solo-and-allies §9): its letter is in
      * Messages, the request strip shows it. The client loads the requests and the inbox and shows a
      * toast; pushed under "Requests from allies".
      *

@@ -27,7 +27,7 @@ function storeSeenId(id: number): void {
 }
 
 /**
- * The host's messages (1.7): a sheet over any page with the texts and one OK button. A broadcast
+ * The host's messages: a sheet over any page with the texts and one OK button. A broadcast
  * that arrives while it is open joins the others in it. Dismissing remembers the newest one on this
  * device, so a reload or a reconnect within the ten minutes the server keeps them does not show it
  * again.

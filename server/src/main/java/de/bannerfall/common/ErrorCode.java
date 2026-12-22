@@ -2,7 +2,7 @@ package de.bannerfall.common;
 
 /**
  * Machine-readable error codes. Sent as {@code code} in every error response; the frontend maps
- * them to translated messages (web/src/i18n, section {@code errors}). Add codes in the milestone
+ * them to translated messages (web/src/i18n, section {@code errors}). Add codes with the change
  * that needs them (list in docs/plan/04-api.md).
  */
 public enum ErrorCode {
@@ -19,43 +19,43 @@ public enum ErrorCode {
     /** Any other 4xx Spring answers by itself: wrong HTTP method, unsupported media type ... */
     BAD_REQUEST,
 
-    // Accounts (M1)
+    // Accounts
     INVALID_INVITE_CODE,
     USERNAME_TAKEN,
     BAD_CREDENTIALS,
     TOO_MANY_LOGIN_ATTEMPTS,
     ACCOUNT_NOT_FOUND,
 
-    // World and villages (M3)
+    // World and villages
     WORLD_FULL,
     VILLAGE_NOT_FOUND,
 
-    // Buildings (M4)
+    // Buildings
     NOT_ENOUGH_RESOURCES,
     NOT_ENOUGH_POPULATION,
     REQUIREMENTS_NOT_MET,
     MAX_LEVEL_REACHED,
     QUEUE_FULL,
     BUILD_ORDER_NOT_FOUND,
-    /** Moving a build order that has started, or to a place in front of one (M4c). */
+    /** Moving a build order that has started, or to a place in front of one. */
     ORDER_NOT_MOVABLE,
     /**
-     * Demolishing a building that is at its lowest level already (1.6): level 0, or 1 for the Town
-     * Hall, farm, warehouse and rally point (queued demolitions count).
+     * Demolishing a building that is at its lowest level already: level 0, or 1 for the Town Hall,
+     * farm, warehouse and rally point (queued demolitions count).
      */
     MIN_LEVEL_REACHED,
     /**
-     * An upgrade of a building with a demolition in the build queue, or the other way round (1.6):
-     * a building has either kind queued, never both.
+     * An upgrade of a building with a demolition in the build queue, or the other way round: a
+     * building has either kind queued, never both.
      */
     BUILD_ORDER_CONFLICT,
 
-    // Recruitment (M5)
+    // Recruitment
     /**
      * Cancelling a recruit order the village doesn't have (any more), e.g. all its units are done.
      */
     RECRUIT_ORDER_NOT_FOUND,
-    /** Deleting a recruit template the player doesn't have (any more) (404, 1.4). */
+    /** Deleting a recruit template the player doesn't have (any more) (404). */
     RECRUIT_TEMPLATE_NOT_FOUND,
 
     // Dismissing units
@@ -65,11 +65,11 @@ public enum ErrorCode {
     DISMISS_ORDER_NOT_FOUND,
     /**
      * Cancelling a dismiss order while an attack is on its way to the village: the units of an
-     * order can't be hit, so a cancel then would be a way to hide troops (decided 2026-10-11).
+     * order can't be hit, so a cancel then would be a way to hide troops.
      */
     DISMISS_LOCKED,
 
-    // Movements (M7)
+    // Movements
     /** No village at the target coordinates (404). */
     TARGET_NOT_FOUND,
     /** Cancelling a movement the player doesn't have (any more), e.g. it has arrived (404). */
@@ -93,25 +93,25 @@ public enum ErrorCode {
     /** Cancelling after the cancel window, after (or at) the arrival, or a RETURN. */
     CANCEL_WINDOW_OVER,
 
-    // Reports (M8)
+    // Reports
     /** A report the player doesn't have (never had, someone else's, or deleted) (404). */
     REPORT_NOT_FOUND,
-    /** Sending a report whose stored payload can't be read any more (409, M40). */
+    /** Sending a report whose stored payload can't be read any more (409). */
     REPORT_UNREADABLE,
 
-    // Chat (M9)
+    // Chat
     /** More than one chat message per second. */
     CHAT_RATE_LIMIT,
 
-    // Barbarians (M10)
+    // Barbarians
     /** Dev cheat: the field for a barbarian village is off the map or already has a village. */
     FIELD_NOT_FREE,
 
-    // Conquest (M11)
+    // Conquest
     /** Respawning while the player still has a village (or is an NPC lord) (409). */
     RESPAWN_NOT_ALLOWED,
 
-    // Market (M13)
+    // Market
     /** More merchants than the village has free (busy on the way or reserved by offers). */
     NOT_ENOUGH_MERCHANTS,
     /** An offer whose want/offer ratio is outside {@code 1/tradeMaxRatio … tradeMaxRatio}. */
@@ -133,7 +133,7 @@ public enum ErrorCode {
     /** What the market would give doesn't fit into the warehouse. */
     WAREHOUSE_FULL,
 
-    // Ranking and admin (M14a)
+    // Ranking and admin
     /** A player that doesn't exist or was deleted by the admin (404). */
     PLAYER_NOT_FOUND,
     /** An admin tried to delete his own player (409). */
@@ -145,7 +145,7 @@ public enum ErrorCode {
     /** Retrying an event that isn't FAILED (409). */
     EVENT_NOT_FAILED,
 
-    // Host console (M14d)
+    // Host console
     /** Removing the admin role from the last admin (409). */
     LAST_ADMIN,
     /** Too many wrong host tokens within a minute (429). */
@@ -155,7 +155,7 @@ public enum ErrorCode {
     /** A new password that is among the most used ones, or is the account's own name (409). */
     PASSWORD_TOO_COMMON,
 
-    // Abuse protection (M14e)
+    // Abuse protection
     /** The account is banned (403): login, or a session of an account banned meanwhile. */
     ACCOUNT_BANNED,
     /** The write rate limit of the account (429). */
@@ -165,17 +165,15 @@ public enum ErrorCode {
     /** A request body larger than the API accepts (413). */
     BODY_TOO_LARGE,
 
-    // Pre-game (M14g)
+    // Pre-game
     /** A game request while the world has not opened yet (409): the pre-game has no map. */
     WORLD_NOT_OPEN,
     /** Pre-game only: map size, setting or moving the opening time once the world is open (409). */
     WORLD_ALREADY_OPEN,
-    /**
-     * Guided setup (1.6): a setup code that is wrong, used already or older than 30 minutes (400).
-     */
+    /** Guided setup: a setup code that is wrong, used already or older than 30 minutes (400). */
     SETUP_CODE_INVALID,
 
-    // World end (v1.3, 02-game-rules §22)
+    // World end (02-game-rules §22)
     /**
      * A request that would change the game after the world has ended (409): the world is frozen,
      * only reading, the chat and the account stay open.
@@ -184,7 +182,7 @@ public enum ErrorCode {
     /** Taking an end back while the world has not ended (409). */
     WORLD_NOT_ENDED,
 
-    // Solo world (2.1, 12-solo-and-allies §3)
+    // Solo world (12-solo-and-allies §3)
     /**
      * A request that would change the game while the host has paused the world (409): like an ended
      * world, only reading, the chat and the account stay open until he presses play.
@@ -193,14 +191,14 @@ public enum ErrorCode {
     /** Pause, play or fast forward in a world that is not a solo world (409). */
     WORLD_NOT_SOLO,
 
-    // Start-up (code review 1.2, D3)
+    // Start-up
     /**
      * A game request right after a restart, while the event worker still catches up with what came
      * due during the downtime (503 with Retry-After).
      */
     SERVER_STARTING,
 
-    // Guilds (M15a)
+    // Guilds
     /** Creating a guild, inviting or accepting while the host has guilds switched off (409). */
     GUILDS_DISABLED,
     /** A guild that doesn't exist (404). */
@@ -224,18 +222,16 @@ public enum ErrorCode {
     /** Inviting somebody the guild has invited already (409). */
     ALREADY_INVITED,
     /**
-     * Inviting an NPC lord that said no less than a day (÷ speed) ago (409; 2.1 S2b,
-     * 12-solo-and-allies §5).
+     * Inviting an NPC lord that said no less than a day (÷ speed) ago (409; 12-solo-and-allies §5).
      */
     LORD_NOT_READY,
     /**
-     * Inviting an NPC lord that is another player's ally, a member of a guild with a human (409;
-     * 2.1 feature review, finding 08).
+     * Inviting an NPC lord that is another player's ally, a member of a guild with a human (409).
      */
     LORD_ALLIED,
     /**
      * An order to a lord that is not an ally: not an NPC lord of the player's guild, or the owner
-     * of the order's target (409; 2.1 S3, 12-solo-and-allies §8).
+     * of the order's target (409, 12-solo-and-allies §8).
      */
     NOT_AN_ALLY,
     /**
@@ -245,7 +241,7 @@ public enum ErrorCode {
     ORDER_TARGET_INVALID,
     /**
      * "Not this time" on a help request that is no open request of the player's any more: answered,
-     * ended at its deadline or called off meanwhile (409; 2.1 S4, 12-solo-and-allies §9).
+     * ended at its deadline or called off meanwhile (409, 12-solo-and-allies §9).
      */
     HELP_REQUEST_CLOSED,
     /** Kicking or handing the lead to somebody who is not a member of the leader's guild (404). */
@@ -253,13 +249,13 @@ public enum ErrorCode {
     /** The invited player got another invitation less than a minute ago (429). */
     INVITATION_RATE_LIMIT,
     /**
-     * Marking as an enemy a guild mate, the own guild, a barbarian village or yourself (409; 1.7,
+     * Marking as an enemy a guild mate, the own guild, a barbarian village or yourself (409;
      * 02-game-rules §16.3).
      */
     ENEMY_NOT_ALLOWED,
     /** The guild has marked as many enemies as {@code ENEMY_MAX} allows (409). */
     ENEMY_LIMIT,
-    /** Guild banners are switched off in this world (409; 1.7, 02-game-rules §16.4). */
+    /** Guild banners are switched off in this world (409, 02-game-rules §16.4). */
     GUILD_BANNERS_DISABLED,
     /** The guild banner has its last level already (409). */
     BANNER_MAX_LEVEL,
@@ -272,14 +268,14 @@ public enum ErrorCode {
     /** No guild banner level can be raised for 24 h after a member left or was removed (409). */
     GUILD_BANNER_LOCKED,
 
-    // Private messages (M17)
+    // Private messages
     /** Messaging or blocking yourself (409). */
     OWN_PLAYER,
     /** More than one private message per second (429). */
     MESSAGE_RATE_LIMIT,
     /**
-     * The recipient already has 30 unread messages from this sender (409); since M40 also 30 unread
-     * reports the sender sent him.
+     * The recipient already has 30 unread messages from this sender (409); also 30 unread reports
+     * the sender sent him.
      */
     INBOX_FULL,
     /** Messaging a player the sender has blocked: unblock him first (409). */
@@ -287,33 +283,33 @@ public enum ErrorCode {
     /** Blocking when the block list has 100 players (409). */
     BLOCK_LIST_FULL,
 
-    // Achievements (M16)
+    // Achievements
     /** The host named an achievement that doesn't exist (404). */
     ACHIEVEMENT_NOT_FOUND,
 
-    // Farm helper (M18)
+    // Farm helper
     /** A farm list entry the village doesn't have (any more) (404). */
     FARM_TARGET_NOT_FOUND,
     /** The target is on the village's farm list already (409). */
     ALREADY_IN_FARM_LIST,
     /** The village's farm list has 50 targets (409). */
     FARM_LIST_FULL,
-    /** The player has no farm template with that letter (404, 1.4). */
+    /** The player has no farm template with that letter (404). */
     FARM_TEMPLATE_NOT_FOUND,
 
-    // Village automation (1.6)
+    // Village automation
     /** The player has no build plan with that letter (404). */
     BUILD_PLAN_NOT_FOUND,
     /** The player owns fewer villages than the world's automationVillages, or it is off (409). */
     AUTOMATION_LOCKED,
 
-    // Tutorial (1.7)
+    // Tutorial
     /** A tutorial step or lesson with that key doesn't exist (404). */
     TUTORIAL_STEP_NOT_FOUND,
     /** Ticking off a step whose turn has not come (409). */
     TUTORIAL_STEP_NOT_OPEN,
 
-    // Unit levels (M30)
+    // Unit levels
     /** Researching a unit level while the host has unit levels switched off (409). */
     UNIT_LEVELS_DISABLED,
     /**
@@ -325,7 +321,7 @@ public enum ErrorCode {
     /** Cancelling a research the village doesn't have (any more), e.g. it is done already (404). */
     RESEARCH_ORDER_NOT_FOUND,
 
-    // Paladin (M31)
+    // Paladin
     /**
      * Recruiting a paladin while every slot of the player is taken by a paladin he has, is training
      * or is waiting to be dismissed (409).
@@ -339,7 +335,7 @@ public enum ErrorCode {
      */
     ARCHERS_DISABLED,
 
-    // Banners (M32)
+    // Banners
     /** Equipping a banner while the host has banners switched off (409). */
     BANNERS_DISABLED,
     /** A banner the player doesn't have (any more), or that belongs to somebody else (404). */
@@ -351,25 +347,24 @@ public enum ErrorCode {
     /**
      * Equipping, swapping or unequipping while an attack is on its way to the village: a defender
      * can't hide the banner in the stash or pull a better one out at the last minute (409). A
-     * paladin standard is also locked while an attack with a paladin from the village is under way
-     * (1.4).
+     * paladin standard is also locked while an attack with a paladin from the village is under way.
      */
     BANNER_LOCKED,
     /** Unequipping from a village that flies no banner (409). */
     NO_BANNER_EQUIPPED,
-    /** Fusing banners of different tiers: the three must have the same tier (409, M32c). */
+    /** Fusing banners of different tiers: the three must have the same tier (409). */
     BANNER_TIERS_DIFFER,
-    /** Fusing banners of the highest tier: there is no tier above III (409, M32c). */
+    /** Fusing banners of the highest tier: there is no tier above III (409). */
     BANNER_TIER_MAX,
-    /** Fusing into a type none of the three banners has (409, M32c). */
+    /** Fusing into a type none of the three banners has (409). */
     BANNER_FUSE_TYPE,
     /**
-     * Fusing village banners with paladin standards: the three must be of one family (409, 1.4,
+     * Fusing village banners with paladin standards: the three must be of one family (409,
      * 02-game-rules §21.18).
      */
     BANNER_FAMILIES_DIFFER,
 
-    // Account server (1.5, 01-architecture §4.9a)
+    // Account server (01-architecture §4.9a)
     /**
      * Login or registration with a password while the world only takes the account server (403).
      */
@@ -383,7 +378,7 @@ public enum ErrorCode {
     /** Linking while the world doesn't allow it, or an account that is linked already (409). */
     LINK_NOT_ALLOWED,
 
-    // Push notifications (1.5, 01-architecture §4.8b)
+    // Push notifications (01-architecture §4.8b)
     /** Turning push on while the world has no push keys (409). */
     PUSH_UNAVAILABLE
 }

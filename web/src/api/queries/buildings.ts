@@ -12,7 +12,7 @@ import { villageQueryKey, type Village } from './villages';
 export type BuildOrder = components['schemas']['BuildOrderDto'];
 export type NextLevel = components['schemas']['NextLevelDto'];
 export type BuildingEffect = components['schemas']['BuildingEffect'];
-/** The next demolition of a building (1.6); null at its lowest level. */
+/** The next demolition of a building; null at its lowest level. */
 export type Demolition = components['schemas']['DemolishDto'];
 
 /** One building of GET …/buildings; `next` is null at the maximum level. */
@@ -33,7 +33,7 @@ export function useBuildings(villageId: number) {
 
 /**
  * A change of the build queue touches the village (resources, queue, population), the building
- * list and the automation's status (cancelling one of its orders pauses it, 1.6). Returning the promise keeps a mutation "pending" until the fresh data is there, so buttons
+ * list and the automation's status (cancelling one of its orders pauses it). Returning the promise keeps a mutation "pending" until the fresh data is there, so buttons
  * don't flash enabled in between.
  */
 function refreshBuildState(queryClient: QueryClient, villageId: number): Promise<unknown> {
@@ -57,7 +57,7 @@ export function useEnqueueBuild(villageId: number) {
   });
 }
 
-/** POST …/demolitions: queue a demolition of one level (1.6, 02-game-rules §4.5). */
+/** POST …/demolitions: queue a demolition of one level (02-game-rules §4.5). */
 export function useDemolish(villageId: number) {
   const queryClient = useQueryClient();
   return useMutation({

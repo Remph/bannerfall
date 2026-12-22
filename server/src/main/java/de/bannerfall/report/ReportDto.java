@@ -8,8 +8,7 @@ import java.time.Instant;
  *
  * @param payload null if the stored payload can't be read any more (see {@link
  *     ReportPayloadConverter})
- * @param sharedBy who sent this copy and whose view it shows (M40); null for a report the game
- *     created
+ * @param sharedBy who sent this copy and whose view it shows; null for a report the game created
  */
 public record ReportDto(
         long id,

@@ -20,8 +20,8 @@ const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 128;
 
 /**
- * /password – the player changes his own password (08-host-console §11.3, M14d). With the account
- * server (1.5): a linked account changes it there instead; on a world that allows linking, an
+ * /password – the player changes his own password (08-host-console §11.3). With the account
+ * server: a linked account changes it there instead; on a world that allows linking, an
  * unlinked one can link itself here.
  */
 export function PasswordPage() {

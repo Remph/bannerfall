@@ -5,8 +5,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * The write rate limit per account (M14e, 01-architecture §4.9): POST / PUT / PATCH / DELETE under
- * {@code /api/**}, {@code bannerfall.abuse.write-limit.per-second} on average with bursts of {@code
+ * The write rate limit per account (01-architecture §4.9): POST / PUT / PATCH / DELETE under {@code
+ * /api/**}, {@code bannerfall.abuse.write-limit.per-second} on average with bursts of {@code
  * …burst} (default 10 / 30: generous for a person tapping fast, a wall for a script). Login,
  * registration and the chat keep their own limits. Checked by {@link AccountGuardFilter}.
  */

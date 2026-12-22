@@ -26,8 +26,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The tutorial (1.7, 02-game-rules §27): a player's list of steps and lessons, which of them are
- * done or skipped, and the refunds. Plain SQL ({@code tutorial_state}, {@code tutorial_progress}).
+ * The tutorial (02-game-rules §27): a player's list of steps and lessons, which of them are done or
+ * skipped, and the refunds. Plain SQL ({@code tutorial_state}, {@code tutorial_progress}).
  *
  * <p>Every call ends with the same view. {@link #sync} is the heart: it records the steps the game
  * state shows as done and pays their refunds, once, because a step has one row per player.

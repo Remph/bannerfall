@@ -14,13 +14,13 @@ import java.util.Map;
  * @param pop population per unit
  * @param defenseInfantry defence value against infantry
  * @param defenseCavalry defence value against cavalry
- * @param defenseArcher defence value against archers (1.6)
+ * @param defenseArcher defence value against archers
  * @param attackType decides which defence value of the defender counts against this unit
  * @param minutesPerField walking speed
  * @param carry loot capacity per unit
  * @param baseSeconds recruit time per unit at barracks level 1, speed 1
- * @param levels the research steps above level 1 (M30): the first entry is level 2, the second
- *     level 3, … Empty for a unit that has no levels (scout, siege, noble)
+ * @param levels the research steps above level 1: the first entry is level 2, the second level 3, …
+ *     Empty for a unit that has no levels (scout, siege, noble)
  */
 public record UnitDef(
         BuildingType building,

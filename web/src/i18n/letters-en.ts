@@ -1,8 +1,8 @@
 /**
- * The lords' letters in English (2.1 S2b, S3 and S4, 12-solo-and-allies §5, §8, §9), in three voices,
+ * The lords' letters in English (12-solo-and-allies §5, §8, §9), in three voices,
  * one per personality: STEADY (plain and courteous), CAREFUL (warm, worried, grateful) and BOLD
  * (short, proud, blunt). The voice shows who a lord is without naming its personality (09 §2). A
- * letter written before S4 has no voice and reads in the steady one. `en.ts` takes them from here.
+ * older letter has no voice and reads in the steady one. `en.ts` takes them from here.
  */
 import type { LetterParts, LordLetter } from '../game/letters';
 
@@ -13,7 +13,7 @@ export type LetterKindTexts = Record<LordLetter['kind'], Write>;
 
 /**
  * `text` when its fact is there, else nothing: a letter whose fact is missing leaves the clause out
- * (UI review 2.1, finding 13; the help sheet leaves the time out on purpose, finding 06).
+ * (the help sheet leaves the time out on purpose).
  */
 export const opt = (fact: string, text: string): string => (fact === '' ? '' : text);
 
@@ -30,7 +30,7 @@ const steady: LetterKindTexts = {
   REFUSED_FULL: (p) => `${p.guild} has no place left for me. Make room, then ask again.`,
   LEFT_TRUST: (p) => `I no longer trust you. My banner leaves ${p.guild} today.`,
   LEFT_ATTACKED: (p) => `You sent your troops against me. I leave ${p.guild} this very hour, and I will not forget it.`,
-  // orders (2.1 S3, 12-solo-and-allies §8): the lord's answer, with the facts the server sent
+  // orders (12-solo-and-allies §8): the lord's answer, with the facts the server sent
   ORDER_ATTACK: (p) =>
     `On my way to ${p.target}${opt(p.troops, ` with ${p.troops}`)}.${opt(p.arrive, ` We land at ${p.arrive}.`)}`,
   ORDER_ATTACK_PLANNED: (p) =>
@@ -51,7 +51,7 @@ const steady: LetterKindTexts = {
     `I do not know what stands in ${p.target}, and no scout of mine could tell me. I will not march blind.`,
   ORDER_CAPS: (p) => `${p.target} has suffered enough from my men for now. Ask me again another day.`,
   ORDER_PROTECTED: (p) => `${p.target} is under protection. No army may touch it yet.`,
-  // help requests and what follows them (2.1 S4, 12-solo-and-allies §9)
+  // help requests and what follows them (12-solo-and-allies §9)
   HELP_SUPPORT: (p) =>
     `${army(p)} is on the road to ${p.target}. Send me ${defenders(p)}${opt(p.arrive, ` before it lands at ${p.arrive}`)}, and I will not forget it.`,
   HELP_RESOURCES: (p) =>

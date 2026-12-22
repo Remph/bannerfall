@@ -7,8 +7,8 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * {@code GET /api/diplomacy/orders/{villageId}} (2.1 S3, 12-solo-and-allies §8): the order sheet
- * for one target village.
+ * {@code GET /api/diplomacy/orders/{villageId}} (12-solo-and-allies §8): the order sheet for one
+ * target village.
  *
  * @param targetGuildTag the tag of the owner's guild; null without
  * @param kinds the orders the target takes, the sheet's first tab first

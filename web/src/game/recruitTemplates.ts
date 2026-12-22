@@ -6,7 +6,7 @@ import { resourceTypes, type ResourceAmounts } from './resources';
 import { presentUnits, type UnitMap } from './troops';
 
 /**
- * A recruit template (02-game-rules §5.2b, 1.4): a name and the army a village should have, one of
+ * A recruit template (02-game-rules §5.2b): a name and the army a village should have, one of
  * the player's five (A to E, the same letters as the farm templates but a set of their own).
  */
 export interface RecruitTemplate {
@@ -61,12 +61,12 @@ export interface PlanInput {
   readonly queueSize: number;
   /** Free paladin slots; undefined where the paladin isn't listed. */
   readonly freeSlots: number | undefined;
-  /** The noble's rising price (1.6, 02-game-rules §5.7); undefined where he isn't listed. */
+  /** The noble's rising price (02-game-rules §5.7); undefined where he isn't listed. */
   readonly noble?: NoblePricing;
 }
 
 /**
- * What each unit of a line of `count` costs: the noble's price rises with every one (1.6), the
+ * What each unit of a line of `count` costs: the noble's price rises with every one, the
  * others cost what the server lists.
  */
 export function linePrice(input: Pick<PlanInput, 'noble'>, unit: PlanUnit, count: number): ResourceAmounts {
@@ -74,7 +74,7 @@ export function linePrice(input: Pick<PlanInput, 'noble'>, unit: PlanUnit, count
 }
 
 /**
- * The goal that makes a plan re-recruit lost units (1.6.3): what the village owns of each lost unit
+ * The goal that makes a plan re-recruit lost units: what the village owns of each lost unit
  * (at home, away and still in its recruit orders, the same "have" the plan counts) plus the loss.
  */
 export function goalForLosses(

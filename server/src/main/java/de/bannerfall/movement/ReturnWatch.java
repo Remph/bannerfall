@@ -8,10 +8,10 @@ import jakarta.persistence.Id;
 import java.time.Instant;
 
 /**
- * Attacks whose return their owner wants pushed once (1.6, 01-architecture §4.8b): one manual
- * attack, an attack train or a farm list run. The movements point to it ({@code
- * movement.return_watch_id}); when the last of them is home or died, {@link ReturnWatchService}
- * sends ATTACKS_RETURNED and deletes the row. Changed only under the lock of its village.
+ * Attacks whose return their owner wants pushed once (01-architecture §4.8b): one manual attack, an
+ * attack train or a farm list run. The movements point to it ({@code movement.return_watch_id});
+ * when the last of them is home or died, {@link ReturnWatchService} sends ATTACKS_RETURNED and
+ * deletes the row. Changed only under the lock of its village.
  */
 @Entity
 public class ReturnWatch {

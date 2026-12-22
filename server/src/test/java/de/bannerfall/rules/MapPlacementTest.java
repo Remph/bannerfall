@@ -97,7 +97,7 @@ class MapPlacementTest {
         assertThat(spot).contains(new Coordinates(41, 50));
     }
 
-    // ---- next to a guild mate (1.6) ----
+    // ---- next to a guild mate ----
 
     @Test
     void aGuildMateStartsFourToSixFieldsAway() {
@@ -212,7 +212,7 @@ class MapPlacementTest {
         assertThat(spot).contains(new Coordinates(33, 50));
     }
 
-    // ---- map spread at the edges (1.6) ----
+    // ---- map spread at the edges ----
 
     /**
      * A crowded world on each spread's own map size: 5 keeps, 30 initial barbarians, then 100 sides

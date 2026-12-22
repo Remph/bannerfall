@@ -17,7 +17,7 @@ public interface BuildOrderRepository extends JpaRepository<BuildOrder, Long> {
      */
     List<BuildOrder> findByVillageIdOrderByEndAtAscIdAsc(long villageId);
 
-    /** The queues of several villages in running order, for the Now list (1.7 → 2.0 N1). */
+    /** The queues of several villages in running order, for the Now list. */
     List<BuildOrder> findByVillageIdInOrderByEndAtAscIdAsc(Collection<Long> villageIds);
 
     /**

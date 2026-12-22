@@ -13,8 +13,8 @@ import jakarta.persistence.Version;
 
 /**
  * Units of one home village standing in one location. {@code home == location} is the village's own
- * army at home; every village has that stack from its creation on. Support stacks (M7) are deleted
- * when they become empty.
+ * army at home; every village has that stack from its creation on. Support stacks are deleted when
+ * they become empty.
  */
 @Entity
 public class UnitStack {

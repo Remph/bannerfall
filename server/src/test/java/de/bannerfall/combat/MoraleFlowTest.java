@@ -29,8 +29,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Morale in real battles (1.6, 02-game-rules §8.2). Luck is off. The players' points are set
- * directly; the battle reads them at the arrival, the preview when it is asked.
+ * Morale in real battles (02-game-rules §8.2). Luck is off. The players' points are set directly;
+ * the battle reads them at the arrival, the preview when it is asked.
  */
 @IntegrationTest
 class MoraleFlowTest {

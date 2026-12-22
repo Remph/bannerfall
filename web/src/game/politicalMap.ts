@@ -1,5 +1,5 @@
 /*
- * The political layer of the overview map (M15c, 02-game-rules §16.2): villages coloured by guild.
+ * The political layer of the overview map (02-game-rules §16.2): villages coloured by guild.
  * Pure helpers; the drawing is in pages/map/overviewDraw.ts.
  */
 

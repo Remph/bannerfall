@@ -1,6 +1,6 @@
 package de.bannerfall.guild;
 
-/** What an enemy mark points at (1.7, 02-game-rules §16.3). */
+/** What an enemy mark points at (02-game-rules §16.3). */
 public enum EnemyKind {
     /** A whole guild: all its members and their villages. */
     GUILD,

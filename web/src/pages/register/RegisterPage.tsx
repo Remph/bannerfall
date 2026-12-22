@@ -41,7 +41,7 @@ export function RegisterPage() {
     register.mutate({ ...values, inviteCode: values.inviteCode.trim() });
   }
 
-  // a world without its own accounts (1.5): new players come through the account server
+  // a world without its own accounts: new players come through the account server
   if (options.data?.mode === 'REQUIRED' && options.data.accountServerName !== null) {
     return <Navigate to="/login" replace />;
   }

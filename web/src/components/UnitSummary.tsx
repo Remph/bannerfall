@@ -16,7 +16,7 @@ export function UnitSummary({
 }: {
   units: UnitMap;
   className?: string;
-  /** The research levels above 1 (M30): shown small after the count. */
+  /** The research levels above 1: shown small after the count. */
   levels?: UnitLevelMap;
 }) {
   const { t, language } = useI18n();

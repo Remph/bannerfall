@@ -1,4 +1,4 @@
-/** The phone's one-time hint about the pull-down sheet (2.0); once seen, never again on this device. */
+/** The phone's one-time hint about the pull-down sheet; once seen, never again on this device. */
 const STORAGE_KEY = 'bannerfall.nowHintSeen';
 
 export function nowHintSeen(): boolean {

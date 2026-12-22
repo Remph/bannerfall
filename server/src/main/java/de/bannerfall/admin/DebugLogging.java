@@ -7,10 +7,10 @@ import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.stereotype.Service;
 
 /**
- * The host's switch for debug logs (1.6.3, 08-host-console §2a): sets the level of the game's own
- * loggers ({@code de.bannerfall}) while the server runs, through Spring's {@link LoggingSystem}.
- * Nothing is stored, so a restart is back at INFO. Debug lines cost time and disk (the event
- * worker, every battle and every step of an NPC lord's round write one), so the console says so.
+ * The host's switch for debug logs (08-host-console §2a): sets the level of the game's own loggers
+ * ({@code de.bannerfall}) while the server runs, through Spring's {@link LoggingSystem}. Nothing is
+ * stored, so a restart is back at INFO. Debug lines cost time and disk (the event worker, every
+ * battle and every step of an NPC lord's round write one), so the console says so.
  */
 @Service
 class DebugLogging {

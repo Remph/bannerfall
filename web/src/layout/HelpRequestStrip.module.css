@@ -1,4 +1,4 @@
-/* An ally's help request under the sky (2.1 S4): a shade of the land like the victory clock, the time
+/* An ally's help request under the sky: a shade of the land like the victory clock, the time
    left as the biggest thing in it (in ink: red is an attack on you), a dot in the action colour */
 .wrap {
   width: calc(100% - 2 * var(--space-3));
@@ -57,7 +57,7 @@
 
 /* a phone keeps the lord, "asks for help" under it and the time: the need is in the sheet (and the
    strip's label). The words on their own line: after the name on one line, a long name left only
-   "Baronin Liut…" at 320 px (review of the fix round) */
+   "Baronin Liut…" at 320 px */
 .asks {
   display: none;
   overflow: hidden;

@@ -84,7 +84,7 @@ class CommandController {
         return commandService.cancel(movementId, playerService.idOf(me.accountId()));
     }
 
-    /** The bell (1.6): tell the player when the units of the attack or return are home. */
+    /** The bell: tell the player when the units of the attack or return are home. */
     @PutMapping("/movements/{movementId}/return-push")
     MovementDto returnPush(
             @PathVariable long movementId,

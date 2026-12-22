@@ -14,7 +14,7 @@ interface FloatingMenuProps {
 }
 
 /**
- * A small menu under the button that opened it, on the PC (2.0): the gear's settings and the village
+ * A small menu under the button that opened it, on the PC: the gear's settings and the village
  * switch, instead of a sheet in the middle of the window. Not modal: the page behind stays in sight.
  * A tap elsewhere, Escape, a resize or the focus moving on closes it; after Escape the focus is back
  * on the button. A link in it should call onClose too.

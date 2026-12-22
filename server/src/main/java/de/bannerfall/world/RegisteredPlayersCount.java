@@ -7,11 +7,11 @@ import java.time.Instant;
 import org.springframework.stereotype.Component;
 
 /**
- * The number of registered players for the public {@code GET /api/world/status} (M19). That path
- * needs no login, so anybody (and every visitor of the landing page, once a minute) can call it as
- * often as they like: the count is taken from the database at most once per {@link #MAX_AGE} and
- * the answers in between come from memory, so the load on the database does not depend on how often
- * the endpoint is asked. The numbers behind the login ({@code GET /api/world}) stay exact.
+ * The number of registered players for the public {@code GET /api/world/status}. That path needs no
+ * login, so anybody (and every visitor of the landing page, once a minute) can call it as often as
+ * they like: the count is taken from the database at most once per {@link #MAX_AGE} and the answers
+ * in between come from memory, so the load on the database does not depend on how often the
+ * endpoint is asked. The numbers behind the login ({@code GET /api/world}) stay exact.
  */
 @Component
 class RegisteredPlayersCount {

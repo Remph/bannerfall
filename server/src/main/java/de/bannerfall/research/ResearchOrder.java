@@ -11,11 +11,11 @@ import jakarta.persistence.Id;
 import java.time.Instant;
 
 /**
- * One research step of a player's unit (M30, 02-game-rules §5.4): the unit reaches {@link
- * #getLevel()} at {@link #getEndAt()}. The row is kept after that, because the level of a unit at a
- * time is the highest level among its rows that are done by then: nothing is applied when a
- * research finishes (no event, no catch-up). Only a running research can be cancelled; the village
- * where it runs keeps it from running another one. Change orders only while that village is locked.
+ * One research step of a player's unit (02-game-rules §5.4): the unit reaches {@link #getLevel()}
+ * at {@link #getEndAt()}. The row is kept after that, because the level of a unit at a time is the
+ * highest level among its rows that are done by then: nothing is applied when a research finishes
+ * (no event, no catch-up). Only a running research can be cancelled; the village where it runs
+ * keeps it from running another one. Change orders only while that village is locked.
  *
  * <p>No {@code @Version}: every change happens under the village lock.
  */

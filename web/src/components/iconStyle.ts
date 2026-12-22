@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Which icons the game shows (1.6): the medieval silhouettes from game-icons.net (default) or the
+ * Which icons the game shows: the medieval silhouettes from game-icons.net (default) or the
  * classic hand-drawn line icons, a choice in the settings. Stored per device in localStorage like the
  * theme; every <Icon> follows a change at once.
  */

@@ -4,7 +4,7 @@ import { bracketTag } from './guilds';
 import { sideName } from './victory';
 
 /*
- * The world chronicle (2.1 I1, 02-game-rules §32): pure helpers for the timeline and the replay map.
+ * The world chronicle (02-game-rules §32): pure helpers for the timeline and the replay map.
  * The server picks the turning points; these only read them.
  */
 

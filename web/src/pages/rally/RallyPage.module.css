@@ -1,7 +1,7 @@
 .page {
   display: grid;
   gap: var(--space-3);
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -17,7 +17,7 @@
   overflow-wrap: anywhere;
 }
 
-/* link to the attack simulator under the village name: a link to another page ends in "›" (2.0 UI review) */
+/* link to the attack simulator under the village name: a link to another page ends in "›" */
 .simulatorLink {
   width: fit-content;
   min-height: var(--touch-target);
@@ -91,7 +91,7 @@
     grid-area: dev;
   }
 
-  /* from 1600 px the movements are in the Now column (2.0): sending and troops side by side */
+  /* from 1600 px the movements are in the Now column: sending and troops side by side */
   .layout[data-without-moves] {
     grid-template-rows: auto auto;
     grid-template-areas:
@@ -174,7 +174,7 @@
   position: sticky;
   bottom: calc(3.5rem + 2px + env(safe-area-inset-bottom, 0px) + var(--space-2));
   z-index: 1;
-  /* no negative side margin: the section starts at the page's edge and clips (2.0), so the bar's
+  /* no negative side margin: the section starts at the page's edge and clips, so the bar's
      rounded corners would be cut off */
   padding: var(--space-2);
   border-radius: var(--radius);
@@ -189,7 +189,7 @@
     position: static;
     padding: 0;
     border-radius: 0;
-    /* not floating here, so no surface (2.0) */
+    /* not floating here, so no surface */
     background: none;
     box-shadow: none;
   }
@@ -238,7 +238,7 @@
   margin-top: var(--space-2);
 }
 
-/* ---------- attack train (M37) ---------- */
+/* ---------- attack train ---------- */
 /* the attacks lined up above the unit list, numbered in the order they land */
 .train {
   display: grid;
@@ -447,7 +447,7 @@
 }
 
 /* incoming attacks */
-/* room for the red line: the row itself starts at the page's edge (2.0) */
+/* room for the red line: the row itself starts at the page's edge */
 .hostile {
   padding-left: var(--space-2);
   box-shadow: inset 3px 0 0 var(--color-danger);
@@ -491,7 +491,7 @@
   font-weight: 700;
 }
 
-/* the night bonus (1.4): a moon tag on an attack that lands at night, and the send sheet's notice */
+/* the night bonus: a moon tag on an attack that lands at night, and the send sheet's notice */
 .nightTag {
   display: inline-flex;
   align-items: center;
@@ -510,7 +510,7 @@
   font-size: var(--font-size-sm);
 }
 
-/* how far an own command has come (1.3): the track, filled in the map's march colour of its kind
+/* how far an own command has come: the track, filled in the map's march colour of its kind
    (2.1: red attack, green support, blue return, like the lines on the map; tokens.css --march-*) */
 .moveBar {
   display: block;
@@ -552,7 +552,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* the bell on an outgoing attack (1.6): accent while on, quiet while off */
+/* the bell on an outgoing attack: accent while on, quiet while off */
 .bellOn {
   border-color: var(--color-accent);
   background: var(--color-accent);
@@ -591,7 +591,7 @@
   color: var(--color-title);
 }
 
-/* ---------- troop overview (M33): unit types down, counts across, like the reports' UnitTable ---------- */
+/* ---------- troop overview: unit types down, counts across, like the reports' UnitTable ---------- */
 /* the page never scrolls sideways; a too narrow screen scrolls this box instead */
 .overviewScroll {
   overflow-x: auto;
@@ -700,7 +700,7 @@
   padding: 0 var(--card-inset, var(--space-3)) var(--space-3);
 }
 
-/* incoming: said once above the list instead of "Units unknown" on every attack (1.3) */
+/* incoming: said once above the list instead of "Units unknown" on every attack */
 .incomingNote {
   margin: 0;
   padding: 0 var(--card-inset, var(--space-3)) var(--space-2);
@@ -724,7 +724,7 @@
   text-decoration: underline;
 }
 
-/* the farm templates (1.4): a tap fills the counts */
+/* the farm templates: a tap fills the counts */
 .templateRow {
   display: flex;
   flex-wrap: wrap;
@@ -732,8 +732,8 @@
   gap: var(--space-2);
 }
 
-/* what a folded movement card still says next to its title (1.6.1): how many, and hostile attacks in red;
-   plain words since the 2.0 UI review */
+/* what a folded movement card still says next to its title: how many, and hostile attacks in red;
+   plain words */
 .foldCount,
 .foldAttack {
   flex: none;

@@ -9,7 +9,7 @@ const storageKeys: Record<ReturnChoice, string> = {
   farmRun: 'bannerfall.push.notifyRun',
 };
 
-/** The switch as the player left it last time on this device (1.6); off at first. */
+/** The switch as the player left it last time on this device; off at first. */
 export function rememberedChoice(choice: ReturnChoice): boolean {
   try {
     return localStorage.getItem(storageKeys[choice]) === 'on';

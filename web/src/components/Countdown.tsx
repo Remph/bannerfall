@@ -14,7 +14,7 @@ export function Countdown({ until, className }: { until: string; className?: str
   const ended = useWorldEnded();
   const seconds = secondsUntil(Date.parse(until), now);
   if (ended) {
-    // an ended world is frozen (v1.3): nothing finishes any more
+    // an ended world is frozen: nothing finishes any more
     return <span className={className}>{t.worldEnd.paused}</span>;
   }
   return (

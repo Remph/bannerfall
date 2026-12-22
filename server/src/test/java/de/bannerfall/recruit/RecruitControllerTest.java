@@ -22,8 +22,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The recruit endpoints (M5a): queueing, the rule checks and their error codes, the overview. The
- * clock stands still here; what happens over time is in {@link RecruitQueueTest}.
+ * The recruit endpoints: queueing, the rule checks and their error codes, the overview. The clock
+ * stands still here; what happens over time is in {@link RecruitQueueTest}.
  */
 @IntegrationTest
 class RecruitControllerTest {
@@ -202,7 +202,7 @@ class RecruitControllerTest {
                 .andExpect(jsonPath("$.code").value("NOT_ENOUGH_RESOURCES"));
     }
 
-    // ---- recruit all (M27) ----
+    // ---- recruit all ----
 
     @Test
     void recruitAllQueuesEveryOrderAndPaysForAll() throws Exception {
@@ -429,8 +429,8 @@ class RecruitControllerTest {
                 .andExpect(jsonPath("$[2].units[*].unit").value(contains("RAM", "CATAPULT")))
                 .andExpect(jsonPath("$[3].building").value("ACADEMY"))
                 .andExpect(jsonPath("$[3].units[*].unit").value(contains("NOBLE")))
-                // M32b: the Banner Hall trains the banner thief (banners are on by default), and
-                // since 1.4 the paladin
+                // The Banner Hall trains the banner thief (banners are on by default) and the
+                // paladin
                 .andExpect(jsonPath("$[4].building").value("BANNER_HALL"))
                 .andExpect(
                         jsonPath("$[4].units[*].unit").value(contains("PALADIN", "BANNER_THIEF")));

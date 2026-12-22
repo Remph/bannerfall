@@ -13,13 +13,13 @@ import { highestLevels, levelsForRequest, toLevelMap, type UnitLevelMap } from '
 import { MIN_MORALE } from './morale';
 
 /**
- * The attack simulator's form (02-game-rules §20, M23) – pure. Everything is typed in or taken from
+ * The attack simulator's form (02-game-rules §20) – pure. Everything is typed in or taken from
  * the player's own village or reports; the server runs the real battle code on it.
  */
 export interface SimulatorForm {
   attacker: UnitMap;
   defender: UnitMap;
-  /** The research level of each unit type per side (M30); only matters in a world with unit levels. */
+  /** The research level of each unit type per side; only matters in a world with unit levels. */
   attackerLevels: UnitLevelMap;
   defenderLevels: UnitLevelMap;
   /** The wall level before the battle. */
@@ -30,18 +30,18 @@ export interface SimulatorForm {
   catapultTargetLevel: number;
   /** The village's loyalty before the battle; only matters with nobles. */
   loyalty: number;
-  /** M32c: the War banner of the attacking village, at the tier it works at there; 0 = none. */
+  /** The War banner of the attacking village, at the tier it works at there; 0 = none. */
   warTier: number;
   /** The tier of the Bulwark banner in the target village; 0 = none. The hall caps it. */
   bulwarkTier: number;
   /** The target's Banner Hall: caps the Bulwark and the Oath, makes theft harder. */
   bannerHall: number;
-  /** D4: the Plunder banner of the attacking village, at the tier it works at there; 0 = none. */
+  /** The Plunder banner of the attacking village, at the tier it works at there; 0 = none. */
   plunderTier: number;
   /** The tier of the Oath banner in the target village; 0 = none. The hall caps it. */
   oathTier: number;
   /**
-   * 1.4 (02-game-rules §21.18): the paladin standard the attack carries and its own tier (0 = none).
+   * 02-game-rules §21.18: the paladin standard the attack carries and its own tier (0 = none).
    * It works only with a paladin in the army, at most at his level.
    */
   attackerStandard: StandardType | null;
@@ -49,11 +49,11 @@ export interface SimulatorForm {
   /** The standard of the defenders' paladin; it sleeps without a Banner Hall. */
   defenderStandard: StandardType | null;
   defenderStandardTier: number;
-  /** 1.4 (02-game-rules §8.1): the attack arrives during the night bonus; counts only in a world that has it. */
+  /** 02-game-rules §8.1: the attack arrives during the night bonus; counts only in a world that has it. */
   night: boolean;
-  /** 1.6 (02-game-rules §8.2): the attacker's morale in percent, 30 to 100; counts only in a world that has it. */
+  /** 02-game-rules §8.2: the attacker's morale in percent, 30 to 100; counts only in a world that has it. */
   morale: number;
-  /** 1.7 (02-game-rules §16.4): the defender's guild banner level, 0 to 3; counts only in a world that has it. */
+  /** 02-game-rules §16.4: the defender's guild banner level, 0 to 3; counts only in a world that has it. */
   guildBannerLevel: number;
 }
 
@@ -79,6 +79,26 @@ export const emptyForm: SimulatorForm = {
   morale: 100,
   guildBannerLevel: 0,
 };
+
+/** Whether the form holds a banner or standard number on the attacker's side. */
+export function attackerBannerValues(form: SimulatorForm): boolean {
+  return form.warTier > 0 || form.plunderTier > 0 || form.attackerStandard !== null;
+}
+
+/** Whether the form holds a banner, standard or Banner Hall number on the defender's side. */
+export function defenderBannerValues(form: SimulatorForm): boolean {
+  return form.bulwarkTier > 0 || form.oathTier > 0 || form.bannerHall > 0 || form.defenderStandard !== null;
+}
+
+/** Whether the attacker's folded inputs (morale; empty and 100 are full strength) differ from their defaults. */
+export function attackerExtrasSet(form: SimulatorForm): boolean {
+  return form.morale > 0 && form.morale < 100;
+}
+
+/** Whether the defender's folded inputs (night bonus, guild banner) differ from their defaults. */
+export function defenderExtrasSet(form: SimulatorForm): boolean {
+  return form.night || form.guildBannerLevel > 0;
+}
 
 /** The banner fields of the form; a village flies one banner, so each side has two that exclude each other. */
 export type BannerTierField = 'warTier' | 'plunderTier' | 'bulwarkTier' | 'oathTier';
@@ -158,7 +178,7 @@ export function hasUnit(units: UnitMap, type: UnitType): boolean {
 
 /**
  * The units a fill-in gave a side (own troops, this village, a report): a phone lists only these, the
- * rest behind "show all units" (1.6 UI review). Null when there are none: an empty side keeps every
+ * rest behind "show all units". Null when there are none: an empty side keeps every
  * field.
  */
 export function filledTypes(units: UnitMap | undefined): UnitType[] | null {
@@ -246,7 +266,7 @@ export function simulatableReports<T extends Pick<ReportItem, 'kind'>>(items: re
   return items.filter(isSimulatable).slice(0, SIMULATOR_REPORT_CHOICES);
 }
 
-/** A lost attack on a barbarian village: the report tells nothing of its defence (newcomer review 2026-12). */
+/** A lost attack on a barbarian village: the report tells nothing of its defence. */
 export function unknownBarbarian(battle: BattleReport): boolean {
   return battle.outcome !== 'SCOUTS_ONLY' && battle.defenderSide === null && battle.defender.playerId === null;
 }
@@ -266,20 +286,20 @@ export function worstBarbarianWall(world: { barbarianWallsEnabled: boolean; barb
  *   report is meant to be combined with the army the player types in or takes from his village),
  * - the defenders, the wall and the catapult target only if someone came back to tell (attacker's
  *   copy) – the wall also from a successful scouting, which sees the real building levels,
- * - the unit levels the units had in that battle (M30; the defender's are the highest of its stacks,
+ * - the unit levels the units had in that battle (the defender's are the highest of its stacks,
  *   as the simulator knows one level per unit type),
  * - the loyalty before that battle, like everything else (the "after" of a conquering battle is 0,
  *   which would make any noble conquer),
- * - the banners (M32c): the War banner the attack took along, and the target's Bulwark and Banner
+ * - the banners: the War banner the attack took along, and the target's Bulwark and Banner
  *   Hall from a successful scouting (the hall from the scouted buildings); without a scouting, the
  *   Bulwark the defenders' copy names, in a hall just big enough for it. Turning the report's
  *   percent back into a tier needs the effect table (`effects`); without it they stay out. The Oath
  *   comes from a successful scouting only; a report never names the Plunder banner, so a War banner
  *   it names clears the Plunder field (one banner per village),
- * - the paladin standards (1.4): the one the attack carried, and the defenders' from a successful
+ * - the paladin standards: the one the attack carried, and the defenders' from a successful
  *   scouting or from the home stack of the defenders' copy, each at its own tier,
- * - whether the battle had the night bonus (1.4), from a real attack only,
- * - the attacker's morale (1.6), likewise.
+ * - whether the battle had the night bonus, from a real attack only,
+ * - the attacker's morale, likewise.
  */
 export function reportToForm(
   battle: BattleReport,
@@ -288,7 +308,7 @@ export function reportToForm(
 ): Partial<SimulatorForm> {
   const form: Partial<SimulatorForm> = {};
   if (unknownBarbarian(battle) && barbarianWall !== undefined) {
-    // nobody came back from a barbarian village (newcomer review 2026-12): it has no troops, and the
+    // nobody came back from a barbarian village: it has no troops, and the
     // wall is unknown, so the worst one it can have; the wall 0 of an empty form claimed a win
     form.defender = {};
     form.wall = barbarianWall;
@@ -302,7 +322,7 @@ export function reportToForm(
   const side = battle.defenderSide;
   if (side !== null) {
     form.defender = toUnitMap(side.units);
-    // the defenders' copy has the levels per stack, the attacker's (upgraded scouts, M31) the highest of each
+    // the defenders' copy has the levels per stack, the attacker's (upgraded scouts) the highest of each
     form.defenderLevels = highestLevels([
       ...side.stacks.map((stack) => toLevelMap(stack.levels)),
       toLevelMap(side.levels),

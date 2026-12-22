@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The diplomacy page (2.1 S2b, 04-api <i>Diplomacy</i>, 12-solo-and-allies §7): the court, the
- * player's allies and the other NPC lords with their trust, and inviting a lord into his guild;
- * since S3 the orders to allies (12 §8), since S4 the help requests of allies (12 §9).
+ * The diplomacy page (04-api <i>Diplomacy</i>, 12-solo-and-allies §7): the court, the player's
+ * allies and the other NPC lords with their trust, and inviting a lord into his guild; the orders
+ * to allies (12 §8) and the help requests of allies (12 §9).
  */
 @RestController
 @RequestMapping("/api/diplomacy")
@@ -38,7 +38,7 @@ class DiplomacyController {
         this.playerService = playerService;
     }
 
-    /** The player's open help requests from his allies (2.1 S4, 12-solo-and-allies §9). */
+    /** The player's open help requests from his allies (12-solo-and-allies §9). */
     @GetMapping("/requests")
     List<HelpRequestDto> requests(@AuthenticationPrincipal AccountPrincipal me) {
         return help.open(playerOf(me));
@@ -62,7 +62,7 @@ class DiplomacyController {
         return diplomacy.invite(playerOf(me), lordId);
     }
 
-    /** The order sheet for one target village (2.1 S3, 12-solo-and-allies §8). */
+    /** The order sheet for one target village (12-solo-and-allies §8). */
     @GetMapping("/orders/{villageId}")
     OrderSheetDto orderSheet(
             @PathVariable long villageId, @AuthenticationPrincipal AccountPrincipal me) {

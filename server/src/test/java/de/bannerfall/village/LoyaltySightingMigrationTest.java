@@ -21,7 +21,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * V23's back-fill (02-game-rules §10, M21) on a database that already has reports: the schema is
+ * V23's back-fill (02-game-rules §10) on a database that already has reports: the schema is
  * migrated to V22 first, reports are stored the way the running game stored them (through {@link
  * ReportPayloadConverter}), then V23 runs. The Spring context of the other tests starts on an empty
  * database, where the back-fill's SELECT never sees a row.

@@ -8,9 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The host's control over the end of the pre-game (M14g): set, move or clear the opening time. The
- * time is kept in the settings row ({@code opens_at}) and as a pending {@code WORLD_OPEN} event
- * that {@link WorldOpenHandler} answers; both change in one transaction.
+ * The host's control over the end of the pre-game: set, move or clear the opening time. The time is
+ * kept in the settings row ({@code opens_at}) and as a pending {@code WORLD_OPEN} event that {@link
+ * WorldOpenHandler} answers; both change in one transaction.
  */
 @Service
 public class WorldOpeningService {

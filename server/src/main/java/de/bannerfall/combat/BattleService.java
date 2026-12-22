@@ -208,7 +208,7 @@ public class BattleService {
         // left (the host's switch still turns them off), Bulwark and Oath are the target's now.
         CommandBanner trip = world.bannersEnabled() ? attack.getBanner() : CommandBanner.NONE;
         BannerEffect targetBanner = villageBanners.effectOf(target);
-        // Paladin standards (1.4, §21.18): the attack's came along like War, each defending stack
+        // Paladin standards (§21.18): the attack's came along like War, each defending stack
         // carries its home village's standard now, if a paladin stands in it
         StandardEffect attackStandard = villageBanners.effectOf(trip.standard());
         List<StandardEffect> defenderStandards =
@@ -226,7 +226,7 @@ public class BattleService {
                         .wall(wallBefore)
                         .catapults(catapultTarget, catapultLevelBefore)
                         .luck(Combat.drawLuck(random, world.luckRange()))
-                        // unit levels (M30): each side fights with its owners' levels as they are
+                        // unit levels: each side fights with its owners' levels as they are
                         // at the arrival; a support stack brings its own owner's
                         .attackerLevels(unitLevels.levelsOf(home.getPlayer(), at))
                         .defenderLevels(
@@ -239,9 +239,9 @@ public class BattleService {
                         .defenceBonus(targetBanner.defence())
                         .attackerStandard(attackStandard)
                         .defenderStandards(defenderStandards)
-                        // the night bonus (1.4, §8.1) at the arrival, for an owned village
+                        // the night bonus (§8.1) at the arrival, for an owned village
                         .nightFactor(nightBonus.current().factorAt(at, target.getPlayer() != null))
-                        // morale (1.6, §8.2) from both players' points at the arrival
+                        // morale (§8.2) from both players' points at the arrival
                         .morale(morale(world, home.getPlayer(), target.getPlayer()))
                         .build();
         BattleResult result = Combat.fight(gameData, input);
@@ -325,7 +325,7 @@ public class BattleService {
                 stealStandard(attack, target, trip, defenders, input, result, at);
         if (!conquered) {
             sendSurvivorsHome(attack, result.attackerSurvivors(), loot, trip, at, world);
-            // the farm list entry of this pair shows the haul (1.6, §18); the home is locked
+            // the farm list entry of this pair shows the haul (§18); the home is locked
             farmTargets.markRaid(
                     home.getId(),
                     target.getId(),
@@ -380,7 +380,7 @@ public class BattleService {
     }
 
     /**
-     * The attacker's morale (1.6, 02-game-rules §8.2) from both players' points now: full strength
+     * The attacker's morale (02-game-rules §8.2) from both players' points now: full strength
      * against a barbarian village, and for an army whose home village has no owner any more.
      */
     private static double morale(WorldSettings world, Player attacker, Player defender) {
@@ -410,7 +410,7 @@ public class BattleService {
 
     /**
      * Counted wins and defences, Plunderer and Breach (02-game-rules §19) and the battle
-     * achievements of 1.4 (§19.1). Called after the battle is decided and the loot taken, before a
+     * achievements (§19.1). Called after the battle is decided and the loot taken, before a
      * conquest changes the owner: {@code target} still belongs to the defender. Scouting-only
      * attacks and attacks of fewer than {@value AchievementService#MIN_UNITS_FOR_WIN} units count
      * for no win or defence; a win or a defence against the same village counts once per {@code 24
@@ -632,7 +632,7 @@ public class BattleService {
         village.getBuildings().set(building, levelAfter);
         buildService.levelsLost(village, building, before - levelAfter);
         if (building == BuildingType.WALL && village.getPlayer() == null) {
-            village.markWallRazed(); // barbarians rebuild it only if the world says so (M29)
+            village.markWallRazed(); // barbarians rebuild it only if the world says so
         }
         return true;
     }
@@ -640,7 +640,7 @@ public class BattleService {
     /**
      * The survivors walk home at the speed of the slowest survivor and carry the loot; the Haste
      * banner of the trip shortens the way back too (02-game-rules §21.2), and they keep the
-     * attack's "notify me when they're back" (1.6). Nobody survived: nothing walks.
+     * attack's "notify me when they're back". Nobody survived: nothing walks.
      */
     private void sendSurvivorsHome(
             Movement attack,
@@ -685,7 +685,7 @@ public class BattleService {
      * The banner thieves of the attack (02-game-rules §21.6.2); null without thieves or with
      * banners switched off. The target is still the defender's.
      *
-     * @param thiefLevel the attacker's thief level at the arrival (Hall training, 1.4)
+     * @param thiefLevel the attacker's thief level at the arrival (Hall training)
      */
     private BattleReport.TheftReport steal(
             Movement attack,
@@ -730,7 +730,7 @@ public class BattleService {
      * attacker's army. Scouting-only attacks roll nothing. The target is still the defender's.
      *
      * <p>If the winner's own paladin fought (in the attacking army, or in one of the village
-     * owner's stacks in the village), he rolls once more, for a paladin standard (1.4, §21.18).
+     * owner's stacks in the village), he rolls once more, for a paladin standard (§21.18).
      */
     private Found rollDrops(
             Movement attack,
@@ -787,7 +787,7 @@ public class BattleService {
 
     /**
      * After a lost attack the village owner's own thieves at home may take the paladin standard the
-     * attack carried (1.4, 02-game-rules §21.18); null if there is no roll. The target is still the
+     * attack carried (02-game-rules §21.18); null if there is no roll. The target is still the
      * defender's.
      */
     private BattleReport.StandardTheftReport stealStandard(
@@ -853,7 +853,7 @@ public class BattleService {
         reportService.create(
                 ReportKind.DEFENSE, at, BattleReports.forDefenders(battle), defenderPlayerId);
         if (result.mainBattle() != null) {
-            // their own copy: the banner the owner found or lost is his business (M32b)
+            // their own copy: the banner the owner found or lost is his business
             Long[] others =
                     supporters.stream()
                             .filter(id -> id != null && !id.equals(defenderPlayerId))

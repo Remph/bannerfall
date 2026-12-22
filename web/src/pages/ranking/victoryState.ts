@@ -14,7 +14,7 @@ export function useMySide(): (side: VictorySide | null | undefined) => boolean {
 }
 
 /**
- * Who holds what (1.3): "[IW] Iron Wolves holds 3 of 5 keeps", "Your guild holds …", "You hold 61 %
+ * Who holds what: "[IW] Iron Wolves holds 3 of 5 keeps", "Your guild holds …", "You hold 61 %
  * of the villages". `mine` says whether the side is the player's own.
  */
 export function stateText(
@@ -36,7 +36,7 @@ export function stateText(
     : labels.keepsState(who, side.keeps, victory.keepCount);
 }
 
-/** Who won an ended world (1.3): "Your guild won!", "You won!", "[IW] Iron Wolves won.", "Nobody won." */
+/** Who won an ended world: "Your guild won!", "You won!", "[IW] Iron Wolves won.", "Nobody won." */
 export function endHeadline(t: Dictionary, winner: VictorySide | null, mine: boolean): string {
   if (winner === null) {
     return t.victory.noWinner;

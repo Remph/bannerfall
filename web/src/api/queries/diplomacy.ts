@@ -9,7 +9,7 @@ export type TrustChange = components['schemas']['TrustChangeDto'];
 export type TrustReason = TrustChange['reason'];
 
 /**
- * GET /api/diplomacy (2.1 S2b): under the guilds' prefix, so every guild change (a lord joined,
+ * GET /api/diplomacy: under the guilds' prefix, so every guild change (a lord joined,
  * said no or left: GUILD_CHANGED) loads it again.
  */
 export const diplomacyQueryKey = [...guildsQueryKey, 'diplomacy'] as const;
@@ -46,7 +46,7 @@ export type OrderRequest = components['schemas']['OrderRequest'];
 /** The order sheet of one village; under the diplomacy key, so a given order reloads both. */
 export const orderSheetQueryKey = (villageId: number) => [...diplomacyQueryKey, 'orders', villageId] as const;
 
-/** GET /api/diplomacy/orders/{villageId} (2.1 S3): the orders the village takes and the allies' reach. */
+/** GET /api/diplomacy/orders/{villageId}: the orders the village takes and the allies' reach. */
 export function useOrderSheet(villageId: number, enabled = true) {
   return useQuery({
     queryKey: orderSheetQueryKey(villageId),
@@ -83,11 +83,11 @@ export function useCancelOrder() {
 
 export type HelpRequest = components['schemas']['HelpRequestDto'];
 
-/** The open help requests of the allies (2.1 S4); under the diplomacy key, so a trust change reloads them too. */
+/** The open help requests of the allies; under the diplomacy key, so a trust change reloads them too. */
 export const helpRequestsQueryKey = [...diplomacyQueryKey, 'requests'] as const;
 
 /**
- * GET /api/diplomacy/requests (2.1 S4, 12-solo-and-allies §9): the allies' open requests, nearest
+ * GET /api/diplomacy/requests (12-solo-and-allies §9): the allies' open requests, nearest
  * deadline first. HELP_REQUESTED and HELP_REQUESTS_CHANGED load it again.
  */
 export function useHelpRequests(enabled = true) {

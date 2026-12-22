@@ -10,7 +10,7 @@ export function AuthLayout() {
   const onPrivacy = useMatch('/privacy') !== null;
   return (
     <div className={styles.page}>
-      {/* 2.0: the same sky as in the game, higher, with the name of the game on it */}
+      {/* the same sky as in the game, higher, with the name of the game on it */}
       <header className={styles.sky}>
         <span className={styles.orb} aria-hidden="true" />
         <svg className={styles.hills} viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">

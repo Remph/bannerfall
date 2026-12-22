@@ -30,9 +30,7 @@ import java.util.Map;
  */
 final class BattleReports {
 
-    /**
-     * Scouts at this research level or higher show the attacker the defenders' levels (M30/M31).
-     */
+    /** Scouts at this research level or higher show the attacker the defenders' levels. */
     static final int MIN_SCOUT_LEVEL_TO_SEE_LEVELS = 2;
 
     private BattleReports() {}
@@ -46,16 +44,16 @@ final class BattleReports {
      *     input.defenderStacks()}
      * @param stockBefore the target's stock rounded down, before the loot
      * @param buildingsBefore the target's building levels before the battle
-     * @param bannerBefore the banner flying in the target before the battle (M32); null if none
-     * @param standardBefore the paladin standard equipped in the target before the battle (1.4);
-     *     null if none
+     * @param bannerBefore the banner flying in the target before the battle; null if none
+     * @param standardBefore the paladin standard equipped in the target before the battle; null if
+     *     none
      * @param loot what the attackers took
      * @param loyalty what surviving nobles did; null without
      * @param loyaltySeen what the attacker learns about the loyalty (02-game-rules §10): the same
      *     as {@code loyalty} with nobles, else the unchanged value; null if no attacker came back
-     * @param banners what banners did (M32b)
-     * @param haulCapacity what the surviving attackers could carry when they took loot (1.3); null
-     *     when they took none (lost, or conquered the village)
+     * @param banners what banners did
+     * @param haulCapacity what the surviving attackers could carry when they took loot; null when
+     *     they took none (lost, or conquered the village)
      * @param away the target owner's own units away from the village (in support elsewhere and on
      *     the way) when the attack arrived; the attacker's copy shows them only after good scouting
      */
@@ -213,18 +211,18 @@ final class BattleReports {
     }
 
     /**
-     * What banners did in one battle (M32b, 02-game-rules §21).
+     * What banners did in one battle (02-game-rules §21).
      *
      * @param attackBonus the War banner the attack took along; 0 without
      * @param defenceBonus the target's Bulwark banner; 0 without
      * @param attackerFound the banner the attacker found; null if none
      * @param defenderFound the banner the village owner found; null if none
      * @param theft what the attacker's thieves did; null without thieves
-     * @param attackStandard the paladin standard the attack carried (1.4, §21.18); null without
+     * @param attackStandard the paladin standard the attack carried (§21.18); null without
      * @param attackerFoundStandard the standard the attacker found; null if none
      * @param defenderFoundStandard the standard the village owner found; null if none
      * @param standardTheft the defenders' thieves' roll for the attack's standard; null without
-     * @param guildDefence the defence the village's guild banner gave (1.7, §16.4); 0 without
+     * @param guildDefence the defence the village's guild banner gave (§16.4); 0 without
      */
     record Banners(
             double attackBonus,
@@ -328,7 +326,7 @@ final class BattleReports {
 
     /**
      * The share of the scouts that must survive the scouting phase for the report to show the units
-     * away from the village (balancing round 2, 02-game-rules §7.1).
+     * away from the village (02-game-rules §7.1).
      */
     static final double AWAY_SURVIVORS = 0.75;
 
@@ -377,7 +375,7 @@ final class BattleReports {
                 null);
     }
 
-    /** A paladin standard for the report (1.4); null without one. */
+    /** A paladin standard for the report; null without one. */
     static BattleReport.StandardReport standardOf(StandardEffect standard) {
         return standard.type() == null
                 ? null
@@ -414,13 +412,13 @@ final class BattleReports {
                 loyalty,
                 banners,
                 haulCapacity,
-                // the night bonus (1.4, §8.1) only matters in a main battle; both copies show it
+                // the night bonus (§8.1) only matters in a main battle; both copies show it
                 result.mainBattle() != null && input.nightFactor() > 1 ? input.nightFactor() : null,
-                // morale (1.6, §8.2) likewise, and only below full strength
+                // morale (§8.2) likewise, and only below full strength
                 result.mainBattle() != null && input.morale() < 1 ? input.morale() : null);
     }
 
-    /** The levels above 1 of the unit types that are in {@code units} (M30). */
+    /** The levels above 1 of the unit types that are in {@code units}. */
     private static Map<UnitType, Integer> levelsOf(
             Map<UnitType, Integer> units, UnitLevels levels) {
         var result = new EnumMap<UnitType, Integer>(UnitType.class);

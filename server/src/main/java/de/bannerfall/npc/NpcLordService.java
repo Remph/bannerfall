@@ -145,9 +145,9 @@ public class NpcLordService {
     }
 
     /**
-     * {@link #spawn(NpcPersonality)} as {@code variant} (2.1, 09 §16.6, §16.8): one of the
-     * personality's variants, {@code PLAIN} for its classic template, or null to draw one among its
-     * least-used variants. The caller checks that the variant belongs to the personality.
+     * {@link #spawn(NpcPersonality)} as {@code variant} (09 §16.6, §16.8): one of the personality's
+     * variants, {@code PLAIN} for its classic template, or null to draw one among its least-used
+     * variants. The caller checks that the variant belongs to the personality.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<Player> spawn(NpcPersonality personality, String variant) {

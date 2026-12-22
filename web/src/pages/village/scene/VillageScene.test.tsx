@@ -29,9 +29,10 @@ function renderScene(data: Village, bannersOn = true, hallOn = bannersOn) {
 
 const allBuilt = Object.fromEntries(buildingTypes.map((type) => [type, 1]));
 
-describe('VillageScene', () => {
-  afterEach(cleanup);
+// every describe renders into the same document: unmount after each test, whatever the order
+afterEach(cleanup);
 
+describe('VillageScene', () => {
   it('makes every building one link to its screen, named with its level', () => {
     const scene = renderScene(village({ ...allBuilt, HEADQUARTERS: 12, SMITHY: 0 }));
     const links = within(scene).getAllByRole('link');
@@ -122,8 +123,6 @@ describe('VillageScene and the picture outline (look switch)', () => {
 });
 
 describe('VillageScene level pop', () => {
-  afterEach(cleanup);
-
   function sceneOf(data: Village) {
     return (
       <I18nContext value={{ language: 'en', t: en, setLanguage: () => {} }}>

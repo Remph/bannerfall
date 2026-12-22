@@ -1,7 +1,7 @@
 import type { Chronicle } from '../api/queries/chronicle';
 
 /**
- * A small ended world for the chronicle's tests (2.1 I1): three villages on a 10 × 10 map, Anna (the
+ * A small ended world for the chronicle's tests: three villages on a 10 × 10 map, Anna (the
  * reader, id 7) takes Boris's village on day 2, the world ends on day 3.
  */
 export const chronicleFixture: Chronicle = {

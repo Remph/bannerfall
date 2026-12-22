@@ -15,11 +15,11 @@ import styles from './Pregame.module.css';
 /** The pages that work without a village (the server closes the rest, `PregameGateFilter`). */
 const PREGAME_PATHS: readonly string[] = ['/', '/admin', '/setup', '/password', '/about', '/privacy', '/guild'];
 
-/** The pre-game pages with an id in the path (a guild's page, M15a). */
+/** The pre-game pages with an id in the path (a guild's page). */
 const PREGAME_PREFIXES: readonly string[] = ['/guilds/'];
 
 /**
- * The frame of the pre-game (M14g): a slim bar with the chat and the settings menu, no village
+ * The frame of the pre-game: a slim bar with the chat and the settings menu, no village
  * switcher, resources or tabs. Desktop has the chat dock like the game, phones a button in the bar.
  */
 export function PregameFrame() {

@@ -22,8 +22,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The chat read state (1.7): a marker per player and channel that only moves forward, is capped at
- * the newest message, belongs to the player's current guild, and is pushed to his devices when it
+ * The chat read state: a marker per player and channel that only moves forward, is capped at the
+ * newest message, belongs to the player's current guild, and is pushed to his devices when it
  * moves. Receiving the push over a real STOMP connection is in WebSocketTest.
  */
 @IntegrationTest

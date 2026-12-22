@@ -40,7 +40,7 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
   const preview = useCommandPreview(villageId, command);
   const world = useWorld();
   const send = useSendCommand(villageId);
-  // 1.6: "Notify me when they're back", as the player left it last time on this device
+  // "Notify me when they're back", as the player left it last time on this device
   const offersReturnPush = useOffersReturnPush();
   const [notifyReturn, setNotifyReturn] = useRememberedChoice('attack');
   const attack = command.kind === 'ATTACK';
@@ -68,7 +68,7 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
   // nobles (02 §6).
   const endsProtection =
     Date.parse(me.protectedUntil) > now && (targetVillage.playerName !== null || (command.units.NOBLE ?? 0) > 0);
-  // the night bonus (1.4) at the arrival if it were sent now; barbarian villages never have it
+  // the night bonus at the arrival if it were sent now; barbarian villages never have it
   const night =
     attack && travelSeconds !== null
       ? nightBonusAt(world.data?.nightBonus, now + travelSeconds * 1000, targetVillage.playerId !== null)
@@ -127,7 +127,7 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
           <Icon name="moon" /> {t.rally.nightBonus(formatFactor(night, language))}
         </p>
       )}
-      {/* 1.6: morale with today's points, only below full strength (the battle reads them at the arrival) */}
+      {/* morale with today's points, only below full strength (the battle reads them at the arrival) */}
       {preview.data.morale != null && (
         <p className={styles.notice}>{t.rally.morale(formatMorale(preview.data.morale, language))}</p>
       )}

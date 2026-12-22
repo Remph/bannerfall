@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Which chat messages a player has read (1.7), so the unread badge follows him from device to
- * device. One marker per channel, the id of the newest message he has seen; it only moves forward.
+ * Which chat messages a player has read, so the unread badge follows him from device to device. One
+ * marker per channel, the id of the newest message he has seen; it only moves forward.
  */
 @Service
 public class ChatSeenService {

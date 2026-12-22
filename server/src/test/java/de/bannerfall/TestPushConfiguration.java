@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 
 /**
- * The test world sends push notifications (1.5), with a fixed key pair, only to the {@link
+ * The test world sends push notifications, with a fixed key pair, only to the {@link
  * FakePushService}, on one thread so pushes leave in the order they were caused.
  */
 @TestConfiguration(proxyBeanMethods = false)

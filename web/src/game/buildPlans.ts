@@ -2,7 +2,7 @@ import type { TemplateLetter } from './farmTemplates';
 import { buildingTypes, type BuildingType } from './gameData';
 
 /**
- * Build plans of the village automation (02-game-rules §25, 1.6): up to five per player (A to E),
+ * Build plans of the village automation (02-game-rules §25): up to five per player (A to E),
  * each an ordered list of "building to level" lines with at most one line that starts recruiting a
  * recruit template. The server checks the same rules again (BuildPlanService.checked).
  */
@@ -15,7 +15,7 @@ export const MAX_PLAN_LINES = 80;
 
 export type PlanLine =
   | { readonly kind: 'build'; readonly building: BuildingType; readonly level: number }
-  /** All three mines to one level (1.6.2): the village builds whichever is lowest next. */
+  /** All three mines to one level: the village builds whichever is lowest next. */
   | { readonly kind: 'mines'; readonly level: number }
   | { readonly kind: 'recruit'; readonly template: TemplateLetter };
 
@@ -40,7 +40,7 @@ export interface ApiPlanLine {
   readonly building: BuildingType | null;
   readonly level: number;
   readonly recruit: TemplateLetter | null;
-  /** True on the mines line (1.6.2). */
+  /** True on the mines line. */
   readonly mines: boolean;
 }
 

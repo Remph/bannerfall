@@ -168,7 +168,7 @@ export function formatRecent(ms: number, nowMs: number, language: Language, time
 /**
  * A moment ahead, as short as possible: "21:14" today, "Wed 21:14" within the next six days, else with
  * the date. A weekday alone would be ambiguous from a week on ("Tue" – this one or the next?), which
- * happens when a big warehouse fills slowly (the warehouse page, M22).
+ * happens when a big warehouse fills slowly (the warehouse page).
  */
 export function formatUpcoming(ms: number, nowMs: number, language: Language, timeZone?: string): string {
   const sixDaysMs = 6 * 24 * 3_600_000;
@@ -181,7 +181,7 @@ export function calendarDay(ms: number, timeZone?: string): string {
 }
 
 /**
- * A day heading (the report list, 1.3): 'today', 'yesterday', or the day itself, "Wednesday 14
+ * A day heading (the report list): 'today', 'yesterday', or the day itself, "Wednesday 14
  * October" / "Mittwoch, 14. Oktober".
  */
 export function formatDay(
@@ -233,7 +233,7 @@ export function formatClock(ms: number, language: Language, timeZone?: string): 
 
 /**
  * Map coordinates as the game writes them: (48|52). A word joiner (U+2060) on both sides of the bar
- * keeps them on one line in Firefox, which breaks after "|" (UI review 2.1, finding 12); parseCoords
+ * keeps them on one line in Firefox, which breaks after "|"; parseCoords
  * drops it again when a player pastes them.
  */
 export const WORD_JOINER = '\u2060';
@@ -249,7 +249,7 @@ function pad2(value: number): string {
 const shortDayFormats = new Map<Language, Intl.DateTimeFormat>();
 
 /**
- * A calendar day of the statistics (1.5) as the server sends it, "2026-10-19" → "19 Oct" (en) /
+ * A calendar day of the statistics as the server sends it, "2026-10-19" → "19 Oct" (en) /
  * "19. Okt." (de). The day is a date, not a moment: no time zone moves it.
  */
 export function formatShortDay(day: string, language: Language): string {

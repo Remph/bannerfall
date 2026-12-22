@@ -243,7 +243,7 @@ describe('ReportsPage on desktop', () => {
   it('runs the title, the buttons and the filter chips across the list and the open report', () => {
     open('/reports/2');
 
-    // the list and the report share a row below the head, not the head itself (1.4.1)
+    // the list and the report share a row below the head, not the head itself
     const split = screen.getByRole('region', { name: 'Open report' }).parentElement!;
     expect(split.contains(screen.getByRole('heading', { level: 1, name: 'Reports' }))).toBe(false);
     expect(split.contains(screen.getByRole('button', { name: 'Delete all' }))).toBe(false);

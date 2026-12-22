@@ -14,7 +14,7 @@ import { VillagePage } from './pages/village/VillagePage';
  * Route table (docs/plan/05-frontend.md §3). Routes without `path` only add a wrapper:
  * a guard (redirects) or a layout (frame around the page). The page renders in their <Outlet />.
  * Every page but the login, the registration, the join page and the village overview is a chunk of its own,
- * loaded by `page()` when it is first opened (1.3); the router keeps the current page meanwhile.
+ * loaded by `page()` when it is first opened; the router keeps the current page meanwhile.
  */
 export const router = createBrowserRouter([
   {
@@ -30,7 +30,7 @@ export const router = createBrowserRouter([
             children: [
               { path: '/login', element: <LoginPage /> },
               { path: '/register', element: <RegisterPage /> },
-              // first visit after a login through the account server (1.5)
+              // first visit after a login through the account server
               { path: '/join', element: <JoinPage /> },
             ],
           },
@@ -56,30 +56,30 @@ export const router = createBrowserRouter([
               },
               { path: '/v/:villageId/map', lazy: page(() => import('./pages/map/MapPage'), 'MapPage') },
               { path: '/v/:villageId/rally', lazy: page(() => import('./pages/rally/RallyPage'), 'RallyPage') },
-              // the attack simulator (M23): linked from the rally point and from battle reports
+              // the attack simulator: linked from the rally point and from battle reports
               {
                 path: '/v/:villageId/rally/simulator',
                 lazy: page(() => import('./pages/rally/SimulatorPage'), 'SimulatorPage'),
               },
               { path: '/v/:villageId/farm', lazy: page(() => import('./pages/farm/FarmPage'), 'FarmPage') },
               { path: '/v/:villageId/market', lazy: page(() => import('./pages/market/MarketPage'), 'MarketPage') },
-              // the warehouse (M22): no section of its own, the village overview and the resource bar link to it
+              // the warehouse: no section of its own, the village overview and the resource bar link to it
               {
                 path: '/v/:villageId/warehouse',
                 lazy: page(() => import('./pages/warehouse/WarehousePage'), 'WarehousePage'),
               },
-              // the smithy (M30): no section of its own either
+              // the smithy: no section of its own either
               { path: '/v/:villageId/smithy', lazy: page(() => import('./pages/smithy/SmithyPage'), 'SmithyPage') },
-              // the Banner Hall (M32a): no section of its own either
+              // the Banner Hall: no section of its own either
               { path: '/v/:villageId/banners', lazy: page(() => import('./pages/banners/BannersPage'), 'BannersPage') },
               // not per village: a player's reports are about all of his villages. The report is a
-              // child of the list: on desktop the list stays next to it (1.3)
+              // child of the list: on desktop the list stays next to it
               {
                 path: '/reports',
                 lazy: page(() => import('./pages/reports/ReportsPage'), 'ReportsPage'),
                 children: [{ path: ':reportId', lazy: page(() => import('./pages/reports/ReportPage'), 'ReportPage') }],
               },
-              // private messages (M17): the inbox and one conversation, next to the inbox on desktop (1.3)
+              // private messages: the inbox and one conversation, next to the inbox on desktop
               {
                 path: '/messages',
                 lazy: page(() => import('./pages/messages/MessagesPage'), 'MessagesPage'),
@@ -93,24 +93,24 @@ export const router = createBrowserRouter([
               // not per village either: everybody's points, and the credits
               { path: '/ranking', lazy: page(() => import('./pages/ranking/RankingPage'), 'RankingPage') },
               { path: '/players/:playerId', lazy: page(() => import('./pages/ranking/PlayerPage'), 'PlayerPage') },
-              // the world over time (1.5), linked from the ranking
+              // the world over time, linked from the ranking
               {
                 path: '/statistics',
                 lazy: page(() => import('./pages/statistics/WorldStatisticsPage'), 'WorldStatisticsPage'),
               },
-              // the story of an ended world (2.1 I1), linked from the end screen, the ended strip and the result
+              // the story of an ended world, linked from the end screen, the ended strip and the result
               {
                 path: '/chronicle',
                 lazy: page(() => import('./pages/chronicle/ChroniclePage'), 'ChroniclePage'),
               },
-              // honours (M16): the player's own list with his progress
+              // honours: the player's own list with his progress
               {
                 path: '/achievements',
                 lazy: page(() => import('./pages/achievements/AchievementsPage'), 'AchievementsPage'),
               },
-              // guilds (M15a): the player's own, and any guild's page
+              // guilds: the player's own, and any guild's page
               { path: '/guild', lazy: page(() => import('./pages/guild/GuildPage'), 'GuildPage') },
-              // trust of the NPC lords and the court (2.1)
+              // trust of the NPC lords and the court
               { path: '/diplomacy', lazy: page(() => import('./pages/diplomacy/DiplomacyPage'), 'DiplomacyPage') },
               {
                 path: '/guilds/:guildId',
@@ -122,7 +122,7 @@ export const router = createBrowserRouter([
                 path: '/notifications',
                 lazy: page(() => import('./pages/notifications/NotificationsPage'), 'NotificationsPage'),
               },
-              // the guided world setup (1.6): the host's wizard in the pre-game. Not behind RequireAdmin:
+              // the guided world setup: the host's wizard in the pre-game. Not behind RequireAdmin:
               // the setup link (`?code=`) makes the logged-in account the admin first
               { path: '/setup', lazy: page(() => import('./pages/setup/SetupPage'), 'SetupPage') },
               // the host's page (04-api, "Admin"): only for ADMIN accounts

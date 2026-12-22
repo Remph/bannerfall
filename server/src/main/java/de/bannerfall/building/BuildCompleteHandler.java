@@ -25,9 +25,9 @@ import org.springframework.stereotype.Component;
  * An upgrade is done (01-architecture §4.6): the village is brought up to the moment the order
  * ended (so production up to then still uses the old level), the building gets one level more, the
  * order is deleted, the points are recalculated and the owner is notified (BUILD_COMPLETE).
- * Population needs no booking: queued levels were already counted. A demolition (1.6) takes one
- * level away the same way; its population is free from then on, and stock above a smaller warehouse
- * stays like after catapults (02-game-rules §3).
+ * Population needs no booking: queued levels were already counted. A demolition takes one level
+ * away the same way; its population is free from then on, and stock above a smaller warehouse stays
+ * like after catapults (02-game-rules §3).
  *
  * <p>Runs in the event worker's transaction: first the event row is locked (by the processor), then
  * the village (here), like in every handler.

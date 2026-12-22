@@ -33,7 +33,7 @@ class NobleRulesTest {
         assertThat(NobleRules.factor(0.25, 24)).isEqualTo(7.0);
         assertThat(NobleRules.factor(0.25, 100)).isEqualTo(7.0);
         assertThat(NobleRules.factor(0.5, 13)).isEqualTo(7.0);
-        // step 0 is the flat price of before 1.6
+        // step 0 is a flat price
         assertThat(NobleRules.factor(0, 50)).isEqualTo(1.0);
     }
 

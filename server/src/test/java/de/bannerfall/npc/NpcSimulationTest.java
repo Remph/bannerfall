@@ -42,12 +42,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The NPC simulation of 09-npc-lords §11 (M12d): a fresh world with only NPC lords, then the same
- * with two sleeping humans, then with four scripted active humans, at speed 3 for 30 days (the
- * clock moves from event to event, the real event engine runs everything). It prints the summary
- * tables of §11, checks the targets and fails on the ones that are hard rules (a build order in the
- * quiet hours, a FAILED event, an attack that breaks the human's quiet hours or cap, a human who
- * loses a spared last village).
+ * The NPC simulation of 09-npc-lords §11: a fresh world with only NPC lords, then the same with two
+ * sleeping humans, then with four scripted active humans, at speed 3 for 30 days (the clock moves
+ * from event to event, the real event engine runs everything). It prints the summary tables of §11,
+ * checks the targets and fails on the ones that are hard rules (a build order in the quiet hours, a
+ * FAILED event, an attack that breaks the human's quiet hours or cap, a human who loses a spared
+ * last village).
  *
  * <p>The base of the three scenario classes {@link NpcSimulationLordsOnlyTest}, {@link
  * NpcSimulationSleepingHumansTest} and {@link NpcSimulationActiveHumansTest}, tagged {@code
@@ -55,22 +55,21 @@ import org.springframework.test.web.servlet.MockMvc;
  * only them), side by side in three JVMs. The dice are seeded, so a run can be repeated. Knobs
  * (Gradle properties {@code -PsimQuick} (15 days, the targets that need the whole run are not
  * judged), {@code -PsimDays=…}, {@code -PsimThinkMinutes=…}, {@code -PsimSeed=…}); the tables are
- * also written to {@code build/simulation/}. Balance variants (v1.3): {@code -PsimWalls=true}
- * (barbarian walls with the default settings), {@code -PsimFarmShare=…} and {@code -PsimFarmRest=…}
- * (a CUSTOM difficulty: NORMAL with these farm values), {@code -PsimFarmCooldown=…} (minutes,
- * overrides {@code farm-cooldown-minutes}), {@code -PsimLabel=…} (added to the title and the file
- * name). Lord guilds: {@code -PsimLordGuilds=true}; lord banners (1.4, 09 §14): {@code
- * -PsimLordBanners=true}; archers (1.6, 02-game-rules §5.6): {@code -PsimArchers=true}; morale
- * (1.6, 02 §8.2, on by default): {@code -PsimMorale=false}; learning lords (1.6, 09 §15): {@code
- * -PsimLordLearning=true}; lord shipments (1.6, 09 §5.5) are on unless {@code
- * -PsimShipments=false}. World speed, lord count and the settings of a real world (1.6.1): {@code
- * -PsimSpeed=6}, {@code -PsimLords=3}, {@code -PsimSqlFile=…} (UPDATE statements for {@code
- * world_settings}, separated by semicolons). The run talks to its database by the container's own
- * address instead of Docker's published port (about 1.5x faster; {@code -PsimDirectDatabase=false}
- * turns it off, and where the address cannot be reached, as on Docker Desktop, the published port
- * is used anyway). Lord variants (2.1, 09 §16.9): {@code -PsimVariants=HOTHEAD,PLAIN,…} sets the
- * lords' templates in spawn order (the draw of §16.6 otherwise). A world that ends (a lord guild
- * wins by domination) ends the run at that day.
+ * also written to {@code build/simulation/}. Balance variants: {@code -PsimWalls=true} (barbarian
+ * walls with the default settings), {@code -PsimFarmShare=…} and {@code -PsimFarmRest=…} (a CUSTOM
+ * difficulty: NORMAL with these farm values), {@code -PsimFarmCooldown=…} (minutes, overrides
+ * {@code farm-cooldown-minutes}), {@code -PsimLabel=…} (added to the title and the file name). Lord
+ * guilds: {@code -PsimLordGuilds=true}; lord banners (09 §14): {@code -PsimLordBanners=true};
+ * archers (02-game-rules §5.6): {@code -PsimArchers=true}; morale (02 §8.2, on by default): {@code
+ * -PsimMorale=false}; learning lords (09 §15): {@code -PsimLordLearning=true}; lord shipments (09
+ * §5.5) are on unless {@code -PsimShipments=false}. World speed, lord count and the settings of a
+ * real world: {@code -PsimSpeed=6}, {@code -PsimLords=3}, {@code -PsimSqlFile=…} (UPDATE statements
+ * for {@code world_settings}, separated by semicolons). The run talks to its database by the
+ * container's own address instead of Docker's published port (about 1.5x faster; {@code
+ * -PsimDirectDatabase=false} turns it off, and where the address cannot be reached, as on Docker
+ * Desktop, the published port is used anyway). Lord variants (09 §16.9): {@code
+ * -PsimVariants=HOTHEAD,PLAIN,…} sets the lords' templates in spawn order (the draw of §16.6
+ * otherwise). A world that ends (a lord guild wins by domination) ends the run at that day.
  */
 abstract class NpcSimulationTest {
 
@@ -302,7 +301,7 @@ abstract class NpcSimulationTest {
     }
 
     /**
-     * {@code -PsimVariants=HOTHEAD,PLAIN,…} (2.1, 09 §16.9): the lords' templates in the order they
+     * {@code -PsimVariants=HOTHEAD,PLAIN,…} (09 §16.9): the lords' templates in the order they
      * spawned, each a variant of the lord's personality or PLAIN; a lord past the list keeps the
      * one it drew. Without the knob every lord keeps its draw.
      */
@@ -634,7 +633,7 @@ abstract class NpcSimulationTest {
                             .map(Timestamp::toInstant)
                             .toList()) {
                 arrivals.add(at);
-                // a solo world (2.1) has no quiet hours: the lords may arrive at any hour there
+                // a solo world has no quiet hours: the lords may arrive at any hour there
                 if (balance.difficulty().quietHours()
                         && NpcPlanning.inQuietWindow(
                                 at,
@@ -1174,7 +1173,7 @@ abstract class NpcSimulationTest {
 
     // ---- helpers ----
 
-    /** The lords' points at each checkpoint day the clock has passed (§11 summary, v1.3). */
+    /** The lords' points at each checkpoint day the clock has passed (§11 summary). */
     private void samplePoints(Instant start, int[] next, Map<Long, int[]> byLord) {
         double day = Duration.between(start, clock.instant()).toMinutes() / 1440.0;
         while (next[0] < CHECKPOINTS.length && day >= CHECKPOINTS[next[0]]) {
@@ -1200,9 +1199,9 @@ abstract class NpcSimulationTest {
                 .update();
         // lord banners (09 §14): -PsimLordBanners=true
         jdbc.sql("update world_settings set npc_banners_enabled = ?").param(lordBanners).update();
-        // archers (1.6, 02 §5.6): -PsimArchers=true
+        // archers (02 §5.6): -PsimArchers=true
         jdbc.sql("update world_settings set archers_enabled = ?").param(archers).update();
-        // morale (1.6, 02 §8.2): on like in a new world unless -PsimMorale=false
+        // morale (02 §8.2): on like in a new world unless -PsimMorale=false
         jdbc.sql("update world_settings set morale_enabled = ?").param(morale).update();
         // learning lords (09 §15): -PsimLordLearning=true
         jdbc.sql("update world_settings set npc_learning_enabled = ?").param(lordLearning).update();
@@ -1265,7 +1264,7 @@ abstract class NpcSimulationTest {
     /** The world settings of a scenario (after the variant); none by default. */
     void scenarioSettings() {}
 
-    /** A scenario's own setup once the humans are registered (2.1 S2b); {@code start} is day 0. */
+    /** A scenario's own setup once the humans are registered; {@code start} is day 0. */
     void scenarioStart(List<Long> humans, Instant start) {}
 
     /** A scenario's own work after each step of the run, at {@code now}. */
@@ -1316,8 +1315,8 @@ abstract class NpcSimulationTest {
     }
 
     /**
-     * What each lord has in units at the end, by type, everywhere (1.6.1): the only way to see
-     * whether lords recruit archers (09 §5.3, 02-game-rules §5.6), and how the armies are made up.
+     * What each lord has in units at the end, by type, everywhere: the only way to see whether
+     * lords recruit archers (09 §5.3, 02-game-rules §5.6), and how the armies are made up.
      */
     private String armyLines() {
         List<String> columns = unitColumns();
@@ -1381,8 +1380,8 @@ abstract class NpcSimulationTest {
 
     /**
      * A lord that ends with one village or none (the stuck lords of the 1.6 simulation): what its
-     * village holds, what it spent its last days on and what happened to it (1.6.1). Reading aid
-     * for the next run, not a target.
+     * village holds, what it spent its last days on and what happened to it. Reading aid for the
+     * next run, not a target.
      */
     private String oneVillageLines() {
         StringBuilder out = new StringBuilder();

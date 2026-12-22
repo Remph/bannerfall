@@ -166,7 +166,7 @@ public class CheatService {
         // Dismissed units left the home stack when the order was placed: all that's left is for
         // the order to be over, which frees their population.
         dismissOrders.deleteAll(dismissOrders.findByVillageIdOrderByEndAtAscIdAsc(villageId));
-        // A running research is done now (M30): its row stays and counts from this moment on.
+        // A running research is done now: its row stays and counts from this moment on.
         for (ResearchOrder order : researchOrders.findByVillageIdAndEndAtAfter(villageId, now)) {
             order.finishNow(now);
         }

@@ -4,7 +4,7 @@ import type { BannerType } from '../../game/gameData';
 import type { components } from '../schema';
 import { villageQueryKey } from './villages';
 
-/** The player's banners and what the Banner Hall page needs (M32a, 02-game-rules §21). */
+/** The player's banners and what the Banner Hall page needs (02-game-rules §21). */
 export type Banners = components['schemas']['BannersDto'];
 export type OwnBanner = components['schemas']['BannerDto'];
 export type BannerVillage = components['schemas']['BannerVillageDto'];
@@ -28,7 +28,7 @@ function applyBanners(queryClient: QueryClient, villageId: number, banners: Bann
 
 /**
  * PUT /api/villages/{villageId}/banner/{bannerId}: put a banner of the stash into the slot (a swap if one
- * flies there); a paladin standard goes into the standard slot (1.4).
+ * flies there); a paladin standard goes into the standard slot.
  */
 export function useEquipBanner(villageId: number) {
   const queryClient = useQueryClient();
@@ -51,7 +51,7 @@ export function useUnequipBanner(villageId: number) {
   });
 }
 
-/** DELETE /api/villages/{villageId}/standard (1.4): take the paladin standard out of its slot into the stash. */
+/** DELETE /api/villages/{villageId}/standard: take the paladin standard out of its slot into the stash. */
 export function useUnequipStandard(villageId: number) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -61,7 +61,7 @@ export function useUnequipStandard(villageId: number) {
   });
 }
 
-/** POST /api/banners/fuse (M32c): three stash banners of one tier become one of the next; the answer replaces the list. */
+/** POST /api/banners/fuse: three stash banners of one tier become one of the next; the answer replaces the list. */
 export function useFuseBanners() {
   const queryClient = useQueryClient();
   return useMutation({

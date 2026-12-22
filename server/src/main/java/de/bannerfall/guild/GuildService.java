@@ -277,8 +277,7 @@ public class GuildService {
     /**
      * Leaves the guild. A guild's last member takes it down with him; the leader of a guild with
      * other human members hands the lead over first. The last human takes it down too: its NPC
-     * allies go back to being lone lords (2.1 feature review, finding 07; a lord never leads a
-     * guild of humans).
+     * allies go back to being lone lords (a lord never leads a guild of humans).
      *
      * @throws GameRuleException {@code NOT_IN_GUILD}, {@code LEADER_MUST_TRANSFER}
      */
@@ -336,7 +335,7 @@ public class GuildService {
         }
         GuildMember successor = otherMemberOf(locked, newLeaderId);
         if (players.findById(newLeaderId).filter(Player::isNpc).isPresent()) {
-            // an allied lord (2.1 S2b) follows a human's guild, it doesn't lead one
+            // an allied lord follows a human's guild, it doesn't lead one
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     ErrorCode.VALIDATION,
@@ -381,11 +380,10 @@ public class GuildService {
     }
 
     /**
-     * The player stops being a member because the host deleted or banned him for good (M14a, M14e):
-     * his invitations are dropped, and a leader's guild goes to its longest member, or ends with
-     * its last. In a guild of humans the lead goes to the longest human; without one the guild ends
-     * and its NPC allies are lone lords again (2.1 feature review, finding 07). Nothing happens for
-     * a player in no guild.
+     * The player stops being a member because the host deleted or banned him for good: his
+     * invitations are dropped, and a leader's guild goes to its longest member, or ends with its
+     * last. In a guild of humans the lead goes to the longest human; without one the guild ends and
+     * its NPC allies are lone lords again. Nothing happens for a player in no guild.
      */
     @Transactional
     public void removeBecauseGone(long playerId) {
@@ -499,7 +497,7 @@ public class GuildService {
         removeBecauseGone(lordId);
     }
 
-    // ---- NPC lords as allies in a solo world (2.1 S2b, 12-solo-and-allies §4, §5) ----
+    // ---- NPC lords as allies in a solo world (12-solo-and-allies §4, §5) ----
 
     /**
      * Invites an NPC lord into the leader's guild (a solo world only). The lord answers in its next
@@ -534,7 +532,7 @@ public class GuildService {
             throw new GameRuleException(ErrorCode.ALREADY_IN_GUILD, "The lord is in your guild");
         }
         if (lordsGuild.filter(id -> members.countHumansOf(id) > 0).isPresent()) {
-            // another human's ally: it would never answer (finding 08)
+            // another human's ally: it would never answer
             throw new GameRuleException(
                     ErrorCode.LORD_ALLIED, "The lord is sworn to another guild");
         }

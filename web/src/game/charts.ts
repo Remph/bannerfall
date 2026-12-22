@@ -1,5 +1,5 @@
 /**
- * Pure helpers of the statistics charts (1.5, 05-frontend §3): the scale and where the lines go.
+ * Pure helpers of the statistics charts (05-frontend §3): the scale and where the lines go.
  * The drawing is in components/LineChart.tsx.
  */
 

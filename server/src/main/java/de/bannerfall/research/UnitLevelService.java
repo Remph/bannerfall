@@ -13,9 +13,9 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
- * The unit levels of a player at a point in time (M30, 02-game-rules §5.4), for everything that
- * fights: a battle reads them at its arrival time, so a research that finishes before the arrival
- * counts and one that finishes after it doesn't. Read only; the villages are not locked for this.
+ * The unit levels of a player at a point in time (02-game-rules §5.4), for everything that fights:
+ * a battle reads them at its arrival time, so a research that finishes before the arrival counts
+ * and one that finishes after it doesn't. Read only; the villages are not locked for this.
  */
 @Service
 public class UnitLevelService {
@@ -44,7 +44,7 @@ public class UnitLevelService {
         }
         if (player.isNpc()) {
             // lords keep no unit levels; with lord banners on they train the paladin in the
-            // Banner Hall (1.4, 09-npc-lords §14.6), their thieves stay at level 1
+            // Banner Hall (09-npc-lords §14.6), their thieves stay at level 1
             return worldService.settings().lordBanners()
                     ? levelsOf(player.getId(), at).only(type -> type == UnitType.PALADIN)
                     : UnitLevels.NONE;

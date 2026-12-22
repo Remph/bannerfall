@@ -166,7 +166,7 @@ class FarmFlowTest {
         long id = addOk(victimAt, "{\"AXEMAN\":10}");
         farmer.browser.get(path(farmer)).andExpect(jsonPath("$[0].morale").value(nullValue()));
 
-        // 0.3 + 3 × 0.1 = 60 % (1.6, 02-game-rules §8.2)
+        // 0.3 + 3 × 0.1 = 60 % (02-game-rules §8.2)
         setPoints(farmer, 10_000);
         setPoints(victim, 1_000);
         farmer.browser
@@ -183,7 +183,7 @@ class FarmFlowTest {
 
     // ---- rules of the list ----
 
-    // ---- the last raid (1.6) ----
+    // ---- the last raid ----
 
     @Test
     void aLandedAttackShowsItsHaulNextToWhatTheUnitsCanCarry() throws Exception {
@@ -275,7 +275,7 @@ class FarmFlowTest {
         add(victimAt, "{\"AXEMAN\":-1}").andExpect(status().isBadRequest());
         add(victimAt, "{\"AXEMAN\":30001}").andExpect(status().isBadRequest());
         add(victimAt, "{\"AXEMAN\":10,\"NOBLE\":1}").andExpect(status().isBadRequest());
-        // M31: the paladin is one hero, not part of "the usual troops"
+        // The paladin is one hero, not part of "the usual troops"
         add(victimAt, "{\"AXEMAN\":10,\"PALADIN\":1}").andExpect(status().isBadRequest());
         add(victimAt, "{\"DRAGON\":1}").andExpect(status().isBadRequest());
         farmer.browser
@@ -369,7 +369,7 @@ class FarmFlowTest {
             long barbarianEntry = addOk(barbarian.at(), "{\"AXEMAN\":5}");
             long playerEntry = addOk(victimAt, "{\"AXEMAN\":5}");
 
-            // M25: the same code as a normal command, so the barbarian target is free to hit
+            // The same code as a normal command, so the barbarian target is free to hit
             farmer.browser
                     .post(path(farmer) + "/" + barbarianEntry + "/send", "")
                     .andExpect(status().isCreated());
@@ -387,7 +387,7 @@ class FarmFlowTest {
         }
     }
 
-    // ---- send all (M39) ----
+    // ---- send all ----
 
     private String sendAll() throws Exception {
         return body(farmer.browser.post(path(farmer) + "/send-all", "").andExpect(status().isOk()));
@@ -413,7 +413,7 @@ class FarmFlowTest {
             long first = addOk(one.at(), "{\"AXEMAN\":8}");
             long second = addOk(two.at(), "{\"AXEMAN\":8}");
             long third = addOk(three.at(), "{\"AXEMAN\":8}");
-            // other units below it still go out (1.3; the run used to stop at the third)
+            // other units below it still go out (the run used to stop at the third)
             long cavalry = addOk(four.at(), "{\"LIGHT_CAVALRY\":5}");
             Instant now = clock.instant();
 
@@ -748,7 +748,7 @@ class FarmFlowTest {
         }
     }
 
-    // ---- copying a list to another village (1.6.1) ----
+    // ---- copying a list to another village ----
 
     private String copyBody(long toVillageId) {
         return "{\"toVillageId\":" + toVillageId + "}";

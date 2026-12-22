@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * PUT /api/villages/{id}/farm-targets/{targetId}: what the entry sends from now on, one of the
- * player's templates or its own units (exactly one of the two, 1.4).
+ * player's templates or its own units (exactly one of the two).
  */
 public record FarmUnitsRequest(
         @Schema(nullable = true) Map<UnitType, @NotNull Integer> units,

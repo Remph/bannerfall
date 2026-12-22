@@ -47,11 +47,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Orders to allied lords in a solo world (2.1 S3, 12-solo-and-allies §8) end to end: the order
- * sheet and the order through the API, the lord's answer by letter in its next round, the movement
- * it sends, "no" below a trust of 20, a lost estimate, the caps, "land together" with its planned
- * march, a support that stays, resources above the lord's next goal, hold. The scene lies far off
- * the map (x ≥ 2000) like {@link NpcAlliesFlowTest}'s and is removed afterwards.
+ * Orders to allied lords in a solo world (12-solo-and-allies §8) end to end: the order sheet and
+ * the order through the API, the lord's answer by letter in its next round, the movement it sends,
+ * "no" below a trust of 20, a lost estimate, the caps, "land together" with its planned march, a
+ * support that stays, resources above the lord's next goal, hold. The scene lies far off the map (x
+ * ≥ 2000) like {@link NpcAlliesFlowTest}'s and is removed afterwards.
  */
 @IntegrationTest
 class NpcOrdersFlowTest {
@@ -592,7 +592,7 @@ class NpcOrdersFlowTest {
         give(human, "SUPPORT", human.villageId, lord);
         round(lord);
 
-        // its own share is 0; the floor of 0.2 (decided in S3) of 200 less 15 % = 34
+        // its own share is 0; the floor of 0.2 of 200 less 15 % = 34
         assertThat(sentSupport(lord, UnitType.SPEARMAN)).isEqualTo(34);
     }
 

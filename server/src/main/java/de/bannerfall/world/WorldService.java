@@ -16,7 +16,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 /**
  * The world settings, loaded once from the {@code world_settings} row and cached. Changing the row
- * (admin, M14) must be followed by {@link #reload()}.
+ * (admin) must be followed by {@link #reload()}.
  */
 @Service
 public class WorldService {
@@ -44,14 +44,14 @@ public class WorldService {
     }
 
     /**
-     * When the world's content was created, i.e. when it opened (M29: barbarian walls count their
-     * delay from here); null in the pre-game.
+     * When the world's content was created, i.e. when it opened (barbarian walls count their delay
+     * from here); null in the pre-game.
      */
     public Instant initializedAt() {
         return snapshot().initializedAt();
     }
 
-    /** {@link WorldPhase#PREGAME} until the world opens (M14g); cached like the settings. */
+    /** {@link WorldPhase#PREGAME} until the world opens; cached like the settings. */
     public WorldPhase phase() {
         return snapshot().phase();
     }
@@ -61,7 +61,7 @@ public class WorldService {
         return snapshot().opensAt();
     }
 
-    /** The end date the host set (v1.3, 02-game-rules §22); null = none. */
+    /** The end date the host set (02-game-rules §22); null = none. */
     public Instant endsAt() {
         return snapshot().endsAt();
     }
@@ -71,24 +71,24 @@ public class WorldService {
         return snapshot().endedAt();
     }
 
-    /** When the world fell asleep or was paused (2.1, 12-solo-and-allies §3); null while awake. */
+    /** When the world fell asleep or was paused (12-solo-and-allies §3); null while awake. */
     public Instant asleepSince() {
         return snapshot().asleepSince();
     }
 
-    /** Whether the host paused the world (2.1): it stays asleep until he presses play. */
+    /** Whether the host paused the world: it stays asleep until he presses play. */
     public boolean paused() {
         return snapshot().paused();
     }
 
-    /** The host's fast forward (2.1): 1 (normal), 2 or 4. */
+    /** The host's fast forward: 1 (normal), 2 or 4. */
     public int clockSpeed() {
         return snapshot().clockSpeed();
     }
 
     /**
-     * Where the game time stands still: when the world ended (§22) or fell asleep (2.1), the
-     * earlier of the two; null while it runs.
+     * Where the game time stands still: when the world ended (§22) or fell asleep, the earlier of
+     * the two; null while it runs.
      */
     public Instant frozenAt() {
         Snapshot s = snapshot();
@@ -101,9 +101,9 @@ public class WorldService {
     }
 
     /**
-     * {@code now} in game time: the moment the world ended once it has (§22) or fell asleep (2.1),
-     * so nothing that is worked out from the time (resources, loyalty, recruiting, dismissing)
-     * moves on in a frozen or sleeping world; otherwise {@code now} itself.
+     * {@code now} in game time: the moment the world ended once it has (§22) or fell asleep, so
+     * nothing that is worked out from the time (resources, loyalty, recruiting, dismissing) moves
+     * on in a frozen or sleeping world; otherwise {@code now} itself.
      */
     public Instant gameTime(Instant now) {
         Instant frozenAt = frozenAt();
@@ -143,7 +143,7 @@ public class WorldService {
         }
     }
 
-    /** {@code 409 WORLD_ENDED}: the world is over and frozen (v1.3, 02-game-rules §22). */
+    /** {@code 409 WORLD_ENDED}: the world is over and frozen (02-game-rules §22). */
     public static ApiException ended() {
         return new ApiException(
                 HttpStatus.CONFLICT,
@@ -154,7 +154,7 @@ public class WorldService {
     /**
      * The phase as stored, read under the row lock: a registration uses it to wait for an opening
      * that is just creating the world's content, so a player is never left without a village
-     * between the last placement and the commit (M14g).
+     * between the last placement and the commit.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public WorldPhase lockedPhase() {
@@ -162,10 +162,10 @@ public class WorldService {
     }
 
     /**
-     * Claims the one-time creation of the world's content (initial barbarians; NPC lords from M12):
-     * locks the settings row and marks the world initialized, unless it already is. Only the first
-     * caller ever gets {@code true}; if its transaction rolls back, the mark goes with it and the
-     * next start tries again. The mark also ends the pre-game (M14g).
+     * Claims the one-time creation of the world's content (initial barbarians, NPC lords): locks
+     * the settings row and marks the world initialized, unless it already is. Only the first caller
+     * ever gets {@code true}; if its transaction rolls back, the mark goes with it and the next
+     * start tries again. The mark also ends the pre-game.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean claimInitialization(Instant now) {
@@ -181,7 +181,7 @@ public class WorldService {
 
     /**
      * Puts a world whose content does not exist yet into the pre-game (first start of a fresh
-     * production server, M14g). Does nothing for a world that is open already.
+     * production server). Does nothing for a world that is open already.
      *
      * @return whether the world is in the pre-game now
      */
@@ -213,7 +213,7 @@ public class WorldService {
     }
 
     /**
-     * The host finished or skipped the guided setup (1.6): the pre-game page stops offering it.
+     * The host finished or skipped the guided setup: the pre-game page stops offering it.
      *
      * @throws ApiException {@code 409 WORLD_ALREADY_OPEN} once the world is open
      */
@@ -222,7 +222,7 @@ public class WorldService {
         lockedPregameRow().markSetupDone();
     }
 
-    /** The victory state as stored, under the row lock (v1.3, 02-game-rules §22). */
+    /** The victory state as stored, under the row lock (02-game-rules §22). */
     @Transactional(propagation = Propagation.MANDATORY)
     public VictoryState lockedVictoryState() {
         WorldSettingsEntity row =
@@ -259,8 +259,8 @@ public class WorldService {
             Instant leaderSince) {}
 
     /**
-     * The sleep state as stored, read under the row lock (2.1): every change of it (falling asleep,
-     * the wake, pause, play, a fast-forward step) holds this lock, so they never overlap.
+     * The sleep state as stored, read under the row lock: every change of it (falling asleep, the
+     * wake, pause, play, a fast-forward step) holds this lock, so they never overlap.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public ClockState lockedClockState() {
@@ -274,7 +274,7 @@ public class WorldService {
                 row.getClockSpeed());
     }
 
-    /** The sleep state (2.1): asleep since (null = awake), paused, the fast-forward speed. */
+    /** The sleep state: asleep since (null = awake), paused, the fast-forward speed. */
     public record ClockState(
             WorldPhase phase, boolean soloMode, Instant asleepSince, boolean paused, int speed) {}
 
@@ -407,7 +407,7 @@ public class WorldService {
     }
 
     /**
-     * Changes the NPC difficulty and, when given, the CUSTOM difficulty's values (admin, M12d), and
+     * Changes the NPC difficulty and, when given, the CUSTOM difficulty's values (admin), and
      * reloads the cached settings once the transaction has committed. {@code custom == null} keeps
      * the stored values.
      */
@@ -423,7 +423,7 @@ public class WorldService {
     }
 
     /**
-     * Changes the settings the admin may change (M14a) and reloads the cached settings once the
+     * Changes the settings the admin may change and reloads the cached settings once the
      * transaction has committed. Everything that reads the settings uses the new values from the
      * next call on; running events keep their times.
      *
@@ -450,7 +450,7 @@ public class WorldService {
         }
         WorldSettingsEntity row =
                 repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
-        // Map size, spread, barbarians and lords are fixed once the content exists (M14g): the same
+        // Map size, spread, barbarians and lords are fixed once the content exists: the same
         // value is fine (a client sends the whole form), a different one is refused.
         if (phaseOf(row) != WorldPhase.PREGAME
                 && (changes(update.mapSize(), row.toSettings().mapSize())
@@ -488,8 +488,8 @@ public class WorldService {
     }
 
     /**
-     * Another language for the names the game gives villages (v1.3, 02-game-rules §2): the villages
-     * that still carry a default name of the old language get the new one, once. Names players gave
+     * Another language for the names the game gives villages (02-game-rules §2): the villages that
+     * still carry a default name of the old language get the new one, once. Names players gave
      * stay.
      */
     private void renameDefaultNames(VillageNameLanguage from, VillageNameLanguage to) {

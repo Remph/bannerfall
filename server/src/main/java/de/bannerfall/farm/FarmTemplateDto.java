@@ -4,7 +4,7 @@ import de.bannerfall.gamedata.UnitType;
 import java.util.Map;
 
 /**
- * A farm template (04-api <i>Farm helper</i>, 1.4).
+ * A farm template (04-api <i>Farm helper</i>).
  *
  * @param units only the types that are sent
  */

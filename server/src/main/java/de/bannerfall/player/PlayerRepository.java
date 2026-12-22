@@ -15,7 +15,7 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
 
     /**
      * {@code select ... for update} on the player row: serialises what must not run twice at once
-     * for one player although it spans several villages (the paladin slots, M31). Taken after the
+     * for one player although it spans several villages (the paladin slots). Taken after the
      * village lock, never before.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -64,8 +64,7 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
 
     /**
      * Human players without a village whose account is neither deleted nor banned for good, oldest
-     * first: the players who registered in the pre-game and get their village when the world opens
-     * (M14g).
+     * first: the players who registered in the pre-game and get their village when the world opens.
      */
     @Query(
             """
@@ -125,7 +124,7 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
     List<RankingRow> findRankingPage(int size, long offset);
 
     /**
-     * A page of a statistics ranking (1.5, 02-game-rules §24): the same players as {@link
+     * A page of a statistics ranking (02-game-rules §24): the same players as {@link
      * #findRankingPage}, by one {@code player_stat} total (0 without a row), best first; equal
      * totals share a rank.
      */

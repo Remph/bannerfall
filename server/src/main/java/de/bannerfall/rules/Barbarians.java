@@ -36,9 +36,9 @@ public final class Barbarians {
     }
 
     /**
-     * Same, but with {@code wallsGrowLater} (M29, "barbarians build walls" is on) the wall is 0:
-     * the growth round builds it later. The wall die is rolled anyway, so the other dice of a
-     * seeded run stay where they were.
+     * Same, but with {@code wallsGrowLater} ("barbarians build walls" is on) the wall is 0: the
+     * growth round builds it later. The wall die is rolled anyway, so the other dice of a seeded
+     * run stay where they were.
      */
     public static Map<BuildingType, Integer> startLevels(
             RandomSource random, boolean wallsGrowLater) {
@@ -81,10 +81,10 @@ public final class Barbarians {
     }
 
     /**
-     * Whether the growth round at {@code at} may build walls (M29): "barbarians build walls" is on,
-     * the world is open, and {@code barbarianWallStartDays} real days have passed since it opened.
-     * The delay is real time, like the beginner protection, not scaled by {@code speed}; it is
-     * measured at the round's due time, so a server that was down catches up the same way.
+     * Whether the growth round at {@code at} may build walls: "barbarians build walls" is on, the
+     * world is open, and {@code barbarianWallStartDays} real days have passed since it opened. The
+     * delay is real time, like the beginner protection, not scaled by {@code speed}; it is measured
+     * at the round's due time, so a server that was down catches up the same way.
      */
     public static boolean wallsBuildAt(WorldSettings world, Instant openedAt, Instant at) {
         return world.barbarianWallsEnabled()

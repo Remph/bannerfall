@@ -101,7 +101,7 @@ describe('staleQueries', () => {
       ['reports'],
       ['mapChunk'],
     ]);
-    // a copy another player sent (M40) changes nothing on the map
+    // a copy another player sent changes nothing on the map
     expect(staleQueries({ type: 'REPORT_CREATED', reportId: 7, kind: 'ATTACK', sharedBy: 'Anna' })).toEqual([
       ['reports'],
     ]);
@@ -133,7 +133,7 @@ describe('staleQueries', () => {
 
   it('reloads everything when the pre-game ends or the host takes the end of the world back', () => {
     expect(staleQueries({ type: 'WORLD_OPENED' })).toEqual([[]]);
-    // 2.1: a solo world woke, was paused or fast-forwarded: every time moved, so everything
+    // a solo world woke, was paused or fast-forwarded: every time moved, so everything
     expect(staleQueries({ type: 'WORLD_TIME_MOVED' })).toEqual([[]]);
   });
 
@@ -512,7 +512,7 @@ describe('every query key and the events', () => {
 
   /**
    * Keys no event changes, and why. A new query key goes either into an event's list in
-   * `staleQueries` or here, so a page that events change can't be forgotten again (1.5.1).
+   * `staleQueries` or here, so a page that events change can't be forgotten again.
    */
   const noEvents: Record<string, string> = {
     banNoticeKey: 'set by a refused login, not fetched',

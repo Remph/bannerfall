@@ -32,7 +32,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Attacks that arrive and fight (M8b, 02-game-rules §7–§9, §14) between registered players. Luck is
+ * Attacks that arrive and fight (02-game-rules §7–§9, §14) between registered players. Luck is
  * switched off ({@code luckRange = 0}), so every battle here can be calculated by hand; units,
  * levels and resources are set with SQL. The clock is moved by hand and the event worker is called
  * directly. Nothing touches the attacked village between sending and arrival unless a test says so,
@@ -124,7 +124,7 @@ class BattleFlowTest {
                 .andExpect(jsonPath("$.resources.iron").value(525.0));
     }
 
-    // ---- unit levels (M30) ----
+    // ---- unit levels ----
 
     @Test
     void theLevelsOfTheDefenderHoldABattleThatWouldBeLost() throws Exception {
@@ -737,7 +737,7 @@ class BattleFlowTest {
         assertThat(doneByArrival).isBetween(10, 29);
     }
 
-    // ---- the simulator (M23) ----
+    // ---- the simulator ----
 
     @Test
     void theSimulatorPredictsARealBattleExactly() throws Exception {
@@ -907,7 +907,7 @@ class BattleFlowTest {
         return insertBuildOrder(player, building, targetLevel, startAt, durationSeconds, false);
     }
 
-    /** A build order, or a demolition (1.6); no BUILD_COMPLETE event. */
+    /** A build order, or a demolition; no BUILD_COMPLETE event. */
     private long insertBuildOrder(
             TestPlayer player,
             BuildingType building,

@@ -6,8 +6,8 @@ import de.bannerfall.village.VillageRefDto;
 import java.time.Instant;
 
 /**
- * What one push carries to the service worker (1.5), as JSON; the web writes the text from it in
- * the device's language, with the same words as the toast (05-frontend §7b). At most a few hundred
+ * What one push carries to the service worker, as JSON; the web writes the text from it in the
+ * device's language, with the same words as the toast (05-frontend §7b). At most a few hundred
  * bytes: push services take 4 KB.
  *
  * @param lang the device's language

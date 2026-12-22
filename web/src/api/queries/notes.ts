@@ -4,7 +4,7 @@ import { farmListsQueryKey } from './farm';
 import { mapQueryKey, type MapVillage } from './map';
 
 /**
- * PUT /api/villages/{id}/note (1.4): the player's own note on a village; a blank text deletes it.
+ * PUT /api/villages/{id}/note: the player's own note on a village; a blank text deletes it.
  * The map chunks holding the village get the new note at once, the farm lists reload (their rows
  * show it too).
  */

@@ -22,7 +22,7 @@ public record GameData(Map<BuildingType, BuildingDef> buildings, Map<UnitType, U
 
     /**
      * The buildings that recruit units (02-game-rules §5.1), iterated in building order. The Banner
-     * Hall trains the banner thief (M32b, §21.5).
+     * Hall trains the banner thief (§21.5).
      */
     public static final Set<BuildingType> RECRUITING_BUILDINGS =
             Collections.unmodifiableSet(
@@ -71,8 +71,8 @@ public record GameData(Map<BuildingType, BuildingDef> buildings, Map<UnitType, U
      *       {@code ACADEMY} and among the unit's requirements (so a unit is never available without
      *       its building); population, base seconds, speed and every cost positive; attack, defence
      *       and carry not negative; attack type set.
-     *   <li>Unit levels (M30): stats never below the level before, cost and time positive,
-     *       requirements reachable.
+     *   <li>Unit levels: stats never below the level before, cost and time positive, requirements
+     *       reachable.
      *   <li>Requirements (buildings and units): every required level is between 1 and the max level
      *       of the required building, and a building does not require itself.
      * </ul>
@@ -236,8 +236,8 @@ public record GameData(Map<BuildingType, BuildingDef> buildings, Map<UnitType, U
     }
 
     /**
-     * The research steps of a unit (M30): every level keeps or raises the stats of the one before
-     * it (so a level never makes a unit worse), costs and times are positive, the requirements are
+     * The research steps of a unit: every level keeps or raises the stats of the one before it (so
+     * a level never makes a unit worse), costs and times are positive, the requirements are
      * reachable. The entry names the level it speaks of, e.g. {@code units.SPEARMAN.levels[2]}.
      */
     private static void checkLevels(

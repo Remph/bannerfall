@@ -10,9 +10,9 @@ import java.time.Instant;
  * the world is created, so they change only in the pre-game ({@link WorldSettingsUpdateRequest});
  * {@code npcDifficulty} has its own endpoint.
  *
- * @param phase PREGAME, OPEN (M14g) or ENDED (v1.3, 02-game-rules §22)
- * @param setupDone the host finished or skipped the guided setup (1.6); the pre-game page offers it
- *     until then
+ * @param phase PREGAME, OPEN or ENDED (02-game-rules §22)
+ * @param setupDone the host finished or skipped the guided setup; the pre-game page offers it until
+ *     then
  * @param opensAt the time the pre-game ends, null if none is set (always null once open)
  * @param endsAt the end date the host set, null if none (§22)
  * @param endedAt when the world ended, null while it runs

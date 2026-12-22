@@ -72,8 +72,8 @@ class ReportController {
     }
 
     /**
-     * Deletes the reports the player chose in the list's select mode (1.3); ids that aren't his
-     * reports (any more) are skipped.
+     * Deletes the reports the player chose in the list's select mode; ids that aren't his reports
+     * (any more) are skipped.
      */
     @PostMapping("/delete")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -85,7 +85,7 @@ class ReportController {
 
     /**
      * Deletes all of the player's reports up to {@code upTo}, the {@code newestId} of the list the
-     * player saw (M38): a report that arrived since stays.
+     * player saw: a report that arrived since stays.
      */
     @PostMapping("/delete-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -95,7 +95,7 @@ class ReportController {
 
     /**
      * Deletes the player's own attack and scout reports on barbarian villages up to {@code upTo},
-     * except those with a new banner (1.2.3, 02-game-rules §14) or with nobles (1.4.1).
+     * except those with a new banner (02-game-rules §14) or with nobles.
      */
     @PostMapping("/delete-barbarian")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -105,8 +105,8 @@ class ReportController {
     }
 
     /**
-     * The players the caller last sent a report to by name (1.3.1, 02-game-rules §14): the send
-     * sheet offers them first.
+     * The players the caller last sent a report to by name (02-game-rules §14): the send sheet
+     * offers them first.
      */
     @GetMapping("/recent-recipients")
     RecentRecipientsDto recentRecipients(@AuthenticationPrincipal AccountPrincipal me) {
@@ -114,7 +114,7 @@ class ReportController {
                 shareService.recentRecipients(playerService.idOf(me.accountId())));
     }
 
-    /** Sends a copy of the report to other players by name (M40, 02-game-rules §14). */
+    /** Sends a copy of the report to other players by name (02-game-rules §14). */
     @PostMapping("/{reportId}/share")
     ReportShareDto share(
             @PathVariable long reportId,

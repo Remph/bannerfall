@@ -7,7 +7,7 @@ import { endHeadline, useMySide } from '../pages/ranking/victoryState';
 import styles from './VictoryStrips.module.css';
 
 /**
- * The strip under the top bar once the world has ended (v1.3, 02-game-rules §22): on gold, the end as
+ * The strip under the top bar once the world has ended (02-game-rules §22): on gold, the end as
  * its title, who won ("your guild" when it was the player's) and a link to the result above the
  * ranking. It stays while the world is frozen and is the reason the game's buttons are off.
  */

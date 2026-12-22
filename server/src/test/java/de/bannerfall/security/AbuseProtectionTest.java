@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** M14e: write rate limit, suspicion log, bans, automatic lock and the invariant check. */
+/** Write rate limit, suspicion log, bans, automatic lock and the invariant check. */
 @IntegrationTest
 class AbuseProtectionTest {
 

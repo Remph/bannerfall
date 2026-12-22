@@ -12,7 +12,7 @@ export const TUTORIAL_SPEARMEN = 5;
 
 /**
  * Where a step's "Show me" leads (the page the step is about). The Town Hall steps open the row of
- * their building (newcomer review 2026-12); the first attack's steps open the barbarian village the
+ * their building; the first attack's steps open the barbarian village the
  * server picked (`target`: the nearest one without a wall), when there is one.
  */
 export function tutorialPath(key: TutorialStepKey, villageId: number, target?: Coords | null): string {
@@ -55,7 +55,7 @@ export function tutorialPath(key: TutorialStepKey, villageId: number, target?: C
   }
 }
 
-/** A step's title and text: a solo world says some of them its own way (newcomer review 2026-12). */
+/** A step's title and text: a solo world says some of them its own way. */
 export function tutorialText(t: Dictionary, key: TutorialStepKey, solo: boolean): { title: string; text: string } {
   const own = solo
     ? (t.tutorial.stepsSolo as Partial<Record<TutorialStepKey, { title: string; text: string }>>)[key]
@@ -83,7 +83,7 @@ export function resourceText(
 }
 
 /**
- * The refunds of one answer as one toast's content (design review 1.7): the amounts added up and
+ * The refunds of one answer as one toast's content: the amounts added up and
  * the first village that got something. A refund into a full warehouse arrives as 0 and adds
  * nothing; `villageId` stays undefined while nothing arrived at all.
  */

@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * A player as the chronicle remembers him: his name and guild at that moment, copied so a rename or
- * a deleted player still reads (2.1 I1).
+ * a deleted player still reads.
  *
  * @param guildId his guild then; null without one
  * @param guildTag its tag; null without one

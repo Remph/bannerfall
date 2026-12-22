@@ -11,7 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param villages the villages its members (or it) own
  * @param points the sum of their points
  * @param keeps the banner keeps among {@code villages}
- * @param court set when the side is the court of a solo world (2.1 S2b, 12-solo-and-allies §6)
+ * @param court set when the side is the court of a solo world (12-solo-and-allies §6)
  */
 public record VictorySide(
         SideKind kind,

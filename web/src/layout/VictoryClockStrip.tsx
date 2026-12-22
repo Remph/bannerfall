@@ -8,7 +8,7 @@ import { stateText, useMySide } from '../pages/ranking/victoryState';
 import styles from './VictoryStrips.module.css';
 
 /**
- * While a side's victory clock runs (v1.3, 02-game-rules §22), every page says so under the top bar:
+ * While a side's victory clock runs (02-game-rules §22), every page says so under the top bar:
  * who holds what and how long until they win, on gold when it is the player's own side, with the way
  * to the victory card. Not on the ranking, which has the card itself. The VICTORY_CLOCK notification
  * tells every player when a clock starts or stops.

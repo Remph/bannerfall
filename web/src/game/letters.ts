@@ -7,7 +7,7 @@ export type LordLetter = components['schemas']['LordLetter'];
 
 type LetterTexts = Pick<Dictionary, 'messages' | 'units' | 'resources' | 'realtime'>;
 
-/** The parts of an order letter (2.1 S3), already written in the reader's language. */
+/** The parts of an order letter, already written in the reader's language. */
 export interface LetterParts {
   /** The village of the order, "Wulframsfeste (61|52)". */
   target: string;
@@ -32,10 +32,10 @@ export interface LetterParts {
 }
 
 /**
- * A lord's letter in the reader's language (2.1 S2b, S3 and S4, 12-solo-and-allies §5, §8, §9): the
+ * A lord's letter in the reader's language (12-solo-and-allies §5, §8, §9): the
  * server keeps only its kind, the lord's voice and the facts it names (the guild, an order's village,
  * troops, resources and times), so a German player reads it in German, an English one in English.
- * A letter without a voice (written before S4) reads in the steady one. `times: false` leaves the
+ * A letter without a voice (an older one) reads in the steady one. `times: false` leaves the
  * times out (the help sheet, beside the request's live time).
  */
 export function letterText(
@@ -46,13 +46,13 @@ export function letterText(
 ): string {
   const parts = letterParts(t, letter, language);
   // beside a live request the letter's times would be stale after the world slept: the sheet's own
-  // time speaks, and the letter leaves its time out (UI review 2.1, finding 06)
+  // time speaks, and the letter leaves its time out
   const shown = options.times === false ? { ...parts, arrive: '', depart: '' } : parts;
   return tidyLetter(t.messages.letters[letter.voice ?? 'STEADY'][letter.kind](shown), language);
 }
 
 /**
- * A letter whose fact was missing reads as a sentence all the same (UI review 2.1, finding 13): one
+ * A letter whose fact was missing reads as a sentence all the same: one
  * space between words, none before a stop or a comma, and a capital at the start of every sentence
  * ("the village is …" when the village has no name).
  */

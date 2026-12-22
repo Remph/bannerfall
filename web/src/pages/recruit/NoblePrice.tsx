@@ -13,7 +13,7 @@ interface NoblePriceProps {
 }
 
 /**
- * Behind the noble's info button in the Academy (1.6, 02-game-rules §5.7): what the next noble and
+ * Behind the noble's info button in the Academy (02-game-rules §5.7): what the next noble and
  * the one after it cost, the rank that makes the price and the rule behind it.
  */
 export function NoblePriceBody({ noble, stock }: NoblePriceProps) {

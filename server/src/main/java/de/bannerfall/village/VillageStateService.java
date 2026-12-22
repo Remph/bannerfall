@@ -67,11 +67,11 @@ public class VillageStateService {
      * never goes backwards.
      *
      * @return the village's recruit orders that are still open after the catch-up, each building's
-     *     queue in running order (like {@code RecruitOrderRepository
-     *     .findByVillageIdOrderByEndAtAscIdAsc}); pass them on instead of reading them again
+     *     queue in running order (like {@code RecruitOrderRepository.
+     *     findByVillageIdOrderByEndAtAscIdAsc}); pass them on instead of reading them again
      */
     public List<RecruitOrder> catchUp(Village village, Instant now) {
-        // A frozen world (v1.3, 02-game-rules §22) stands still at its end: reading a village then
+        // A frozen world (02-game-rules §22) stands still at its end: reading a village then
         // must not fill its warehouse or finish its units.
         Instant t = worldService.gameTime(now);
         advance(village, t, worldService.settings(), villageBanners.effectOf(village));

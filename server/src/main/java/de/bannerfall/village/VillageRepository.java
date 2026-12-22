@@ -38,7 +38,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     List<Coordinates> findAllCoordinates();
 
     /**
-     * The villages of a player's guild mates (1.6, 02-game-rules §2): the leader's first, then by
+     * The villages of a player's guild mates (02-game-rules §2): the leader's first, then by
      * membership, longest first, and each mate's main village (held the longest) first.
      */
     @Query(
@@ -65,7 +65,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     /** How many villages the player has. */
     long countByPlayerId(long playerId);
 
-    /** The banner keeps on the map (v1.3, 02-game-rules §22). */
+    /** The banner keeps on the map (02-game-rules §22). */
     long countByKeepTrue();
 
     /** Villages owned by players (humans and NPC lords), for the spawn radius. */
@@ -85,11 +85,11 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
 
     /**
      * Gives every village with a default name of {@code from} the default name of {@code to}
-     * ("Ben's village" → "Dorf von Ben", v1.3, 02-game-rules §2), unless that is too long for the
-     * column. A default name is the pattern around a player's name (the owner's, or the previous
-     * owner's after a conquest), so a name a player gave in the same shape ("Grandma's village")
-     * stays. Bumps the version, so a write that read the village before fails instead of putting
-     * the old name back.
+     * ("Ben's village" → "Dorf von Ben", 02-game-rules §2), unless that is too long for the column.
+     * A default name is the pattern around a player's name (the owner's, or the previous owner's
+     * after a conquest), so a name a player gave in the same shape ("Grandma's village") stays.
+     * Bumps the version, so a write that read the village before fails instead of putting the old
+     * name back.
      *
      * @return how many villages were renamed
      */

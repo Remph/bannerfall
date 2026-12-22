@@ -1,9 +1,9 @@
-/* The farm list (05-frontend §3). Phone first: one column of cards; desktop: targets | form (1.3). */
+/* The farm list (05-frontend §3). Phone first: one column of cards; desktop: targets | form. */
 .page {
   display: grid;
   gap: var(--space-3);
   align-content: start;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -35,7 +35,7 @@
     align-items: start;
   }
 
-  /* the form at the right also when it comes first in the page; the templates above it (1.4) */
+  /* the form at the right also when it comes first in the page; the templates above it */
   .columns {
     grid-template-rows: auto 1fr;
   }
@@ -57,7 +57,7 @@
   }
 }
 
-/* phones and tablets: the switch shows one part, targets (with the add form) or templates (1.4) */
+/* phones and tablets: the switch shows one part, targets (with the add form) or templates */
 @media (max-width: 1023.98px) {
   .columns[data-part='targets'] > .templatesColumn,
   .columns[data-part='templates'] > :is(.listColumn, .formColumn) {
@@ -179,7 +179,7 @@
 }
 
 /* ---------- the list ---------- */
-/* "Send all" (M39) above the targets, parted from them like a row */
+/* "Send all" above the targets, parted from them like a row */
 .sendAll {
   display: grid;
   gap: var(--space-2);
@@ -194,7 +194,7 @@
   list-style: none;
 }
 
-/* a target in two short lines (1.6): the tap area (letter, name, facts, chevron) and Send */
+/* a target in two short lines: the tap area (letter, name, facts, chevron) and Send */
 .target {
   display: grid;
   border-top: var(--line) var(--line-style) var(--color-divider);
@@ -326,8 +326,8 @@
   color: var(--color-danger);
 }
 
-/* the banner chance used, night bonus, morale, protection: small words instead of whole lines (plain words
-   since the 2.0 UI review) */
+/* the banner chance used, night bonus, morale, protection: small words instead of whole lines (plain
+   words) */
 .mark {
   flex: none;
   display: inline-flex;
@@ -406,7 +406,7 @@
   font-weight: 600;
 }
 
-/* the player's own note on the village (1.4): one muted line under the facts, the map has all of it */
+/* the player's own note on the village: one muted line under the facts, the map has all of it */
 .villageNote {
   display: flex;
   align-items: center;
@@ -450,7 +450,7 @@
   gap: var(--space-2);
 }
 
-/* "Send all": the one hint line with the (i) of the banner chance rules at its end (1.3) */
+/* "Send all": the one hint line with the (i) of the banner chance rules at its end */
 .hintLine {
   display: flex;
   align-items: center;
@@ -468,7 +468,7 @@
   font-size: var(--font-size-sm);
 }
 
-/* the run's summary, next to the buttons that started it: a plain green line (2.0 UI review) */
+/* the run's summary, next to the buttons that started it: a plain green line */
 .sentChip {
   display: inline-flex;
   align-items: center;
@@ -526,7 +526,7 @@
   }
 }
 
-/* a row "Send all" sent: its last-sent fact with a check, instead of a line of its own (1.3) */
+/* a row "Send all" sent: its last-sent fact with a check, instead of a line of its own */
 .lastSentDone {
   display: inline-flex;
   align-items: center;
@@ -542,7 +542,7 @@
   font-weight: 600;
 }
 
-/* "Attacking ends your own beginner protection" (D9): the same quiet box as at the rally point */
+/* "Attacking ends your own beginner protection": the same quiet box as at the rally point */
 .notice {
   margin: 0;
   padding: var(--space-2) var(--space-3);
@@ -551,14 +551,14 @@
   font-size: var(--font-size-sm);
 }
 
-/* the night bonus (1.4): the attack would arrive in it */
+/* the night bonus: the attack would arrive in it */
 .nightNotice {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* the first tap of "Send all" or "Send banner chances": what the run would do now (1.6) */
+/* the first tap of "Send all" or "Send banner chances": what the run would do now */
 .runPreview {
   margin: 0;
   display: flex;
@@ -575,7 +575,7 @@
   height: 1em;
 }
 
-/* the sheet that copies the list to another village (1.6.1) */
+/* the sheet that copies the list to another village */
 .copySheet {
   display: grid;
   gap: var(--space-2);

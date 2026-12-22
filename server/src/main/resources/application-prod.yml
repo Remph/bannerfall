@@ -30,6 +30,6 @@ bannerfall:
     # A named volume in compose.prod.yaml, so the log files survive updates (01-architecture §8).
     dir: /app/logs
   world:
-    # A fresh production world starts in the pre-game (M14g): players register and chat, the host
+    # A fresh production world starts in the pre-game: players register and chat, the host
     # sets the opening time (`bannerfall-admin world open --at ...`). Ignored once the world is open.
     start-in-pregame: true

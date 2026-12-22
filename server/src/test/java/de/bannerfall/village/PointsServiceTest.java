@@ -117,7 +117,7 @@ class PointsServiceTest {
     @Test
     void storedPointsFromOldNumbersAreFoundAndRecalculated() throws Exception {
         TestPlayer player = TestPlayer.register(mockMvc);
-        // Town Hall 10: 260 points with the growth of 1.2 until 1.2.2, 203 with 1.15
+        // Town Hall 10: 260 points with a growth of 1.2, 203 with 1.15
         jdbc.sql("update village set b_headquarters = 10, points = 289 where id = ?")
                 .param(player.villageId)
                 .update();

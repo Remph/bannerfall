@@ -7,7 +7,7 @@ import { formatDateTime } from '../../game/format';
 import { useI18n } from '../../i18n';
 import styles from './AdminPage.module.css';
 
-/** GET /api/admin/suspicious (M14e) and the invariant check: who sends requests the game never sends. */
+/** GET /api/admin/suspicious and the invariant check: who sends requests the game never sends. */
 export function SuspiciousCard() {
   const { t, language } = useI18n();
   const labels = t.admin.suspicious;

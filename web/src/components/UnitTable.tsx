@@ -13,7 +13,7 @@ interface UnitTableProps {
   countLabel: string;
   /** False: only the count column (the defenders against scouts only, who never lose units). */
   showLosses?: boolean;
-  /** The research levels above 1 of these units (M30), shown next to the unit name. */
+  /** The research levels above 1 of these units, shown next to the unit name. */
   levels?: UnitLevelMap;
 }
 

@@ -29,11 +29,11 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Trust between NPC lords and humans (2.1 S2b, 12-solo-and-allies §5, table {@code npc_trust}):
- * kept per lord and human, moved by what the human does to the lord, its guild mates and its
- * enemies, read by the lord when it answers an invitation and when it decides to stay in a human's
- * guild, and shown on the diplomacy page. Kept in every world with guilds and lord guilds on; only
- * a solo world lets a lord join a human's guild.
+ * Trust between NPC lords and humans (12-solo-and-allies §5, table {@code npc_trust}): kept per
+ * lord and human, moved by what the human does to the lord, its guild mates and its enemies, read
+ * by the lord when it answers an invitation and when it decides to stay in a human's guild, and
+ * shown on the diplomacy page. Kept in every world with guilds and lord guilds on; only a solo
+ * world lets a lord join a human's guild.
  *
  * <p>The events come from the reports (like the first contacts, {@link NpcContacts}): {@link
  * ReportsCreated} runs in the transaction of the battle, delivery or conquest, so a change commits
@@ -205,11 +205,10 @@ public class NpcTrust {
     }
 
     /**
-     * The warning letter (2.1 S4): whether the lord has written its warning to the human; {@code
-     * warned} sets it (written) or takes it back (ready to write again). A new pair starts as
-     * written (2.1 feature review, finding 02): a lord warns only a human whose trust once stood
-     * high (above {@code warn-again-above}, or the inviter's at the lord's join), never a new guild
-     * mate it has never dealt with.
+     * The warning letter: whether the lord has written its warning to the human; {@code warned}
+     * sets it (written) or takes it back (ready to write again). A new pair starts as written: a
+     * lord warns only a human whose trust once stood high (above {@code warn-again-above}, or the
+     * inviter's at the lord's join), never a new guild mate it has never dealt with.
      */
     boolean warned(long lordId, long playerId) {
         return jdbc.sql(

@@ -47,8 +47,8 @@ class FarmController {
     }
 
     /**
-     * Copies the list to another village of the player (1.6.1): the entries it lacks are appended
-     * in the same order; the answer counts what was copied and what was passed over.
+     * Copies the list to another village of the player: the entries it lacks are appended in the
+     * same order; the answer counts what was copied and what was passed over.
      */
     @PostMapping("/copy")
     FarmCopyDto copy(
@@ -78,10 +78,10 @@ class FarmController {
     }
 
     /**
-     * "Send all" (M39): the list from the top, one attack per entry, until it ends or the units run
-     * out; the answer says what was sent, skipped and where it stopped. {@code
-     * bannerChanceOnly=true} (1.2.3) sends only the entries with {@code bannerChance}; {@code
-     * notifyReturn=true} (1.6) tells the player once when every attack of the run is home.
+     * "Send all": the list from the top, one attack per entry, until it ends or the units run out;
+     * the answer says what was sent, skipped and where it stopped. {@code bannerChanceOnly=true}
+     * sends only the entries with {@code bannerChance}; {@code notifyReturn=true} tells the player
+     * once when every attack of the run is home.
      */
     @PostMapping("/send-all")
     FarmSendAllDto sendAll(

@@ -1,4 +1,4 @@
-/* The victory clock and the ended world, strips under the top bar (1.3) */
+/* The victory clock and the ended world, strips under the top bar */
 .clock,
 .ended,
 .paused {
@@ -10,7 +10,7 @@
   min-height: var(--touch-target);
   margin: var(--space-2) auto 0;
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
-  /* 2.0: it lies in the page, so it is a shade of the land: no plate, no outline, no bar at the left */
+  /* it lies in the page, so it is a shade of the land: no plate, no outline, no bar at the left */
   border-radius: var(--radius);
   background: var(--color-well);
   color: var(--color-text);
@@ -103,7 +103,7 @@
   }
 }
 
-/* a paused solo world (2.1): the land's own well, the title like the ended world's; the host's play
+/* a paused solo world: the land's own well, the title like the ended world's; the host's play
    button sits at the right */
 .paused {
   padding-block: var(--space-2);
@@ -116,7 +116,7 @@
   color: var(--color-text-muted);
 }
 
-/* a phone keeps the title and the play button (UI review 2.1, finding 07: three strips filled a 320 px
+/* a phone keeps the title and the play button (three strips filled a 320 px
    phone); the sentence stays for a screen reader */
 @media (max-width: 639.98px) {
   .paused {

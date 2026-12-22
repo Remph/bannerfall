@@ -7,12 +7,12 @@ import { api, expectData } from '../client';
 import type { components } from '../schema';
 import { villageQueryKey } from './villages';
 
-/** GET …/smithy: every unit with its stats, its level and the next research (M30). */
+/** GET …/smithy: every unit with its stats, its level and the next research. */
 export type Smithy = components['schemas']['SmithyDto'];
 export type SmithyUnit = components['schemas']['SmithyUnitDto'];
 export type NextResearch = components['schemas']['NextResearchDto'];
 export type ResearchOrder = components['schemas']['ResearchOrderDto'];
-/** GET …/banner-hall: the paladin's and the thief's levels and their next training (1.4). */
+/** GET …/banner-hall: the paladin's and the thief's levels and their next training. */
 export type HallTraining = components['schemas']['HallTrainingDto'];
 
 export function smithyQueryKey(villageId: number) {
@@ -32,13 +32,13 @@ export function useSmithy(villageId: number, enabled = true) {
     queryKey: smithyQueryKey(villageId),
     enabled,
     queryFn: () => expectData(api.GET('/api/villages/{villageId}/smithy', { params: { path: { villageId } } })),
-    // the server appends the archers (1.6): the UI shows them next to their building's units
+    // the server appends the archers: the UI shows them next to their building's units
     select: (smithy): Smithy => ({ ...smithy, units: [...smithy.units].sort((a, b) => byUnitOrder(a.unit, b.unit)) }),
   });
 }
 
 /**
- * GET /api/villages/{id}/banner-hall (Hall training, 1.4): like the smithy, for the Banner Hall's
+ * GET /api/villages/{id}/banner-hall (Hall training): like the smithy, for the Banner Hall's
  * own units. Only in a world that has the hall (banners or the paladin on).
  */
 export function useHallTraining(villageId: number, enabled = true) {

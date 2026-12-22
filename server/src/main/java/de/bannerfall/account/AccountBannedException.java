@@ -6,7 +6,7 @@ import java.time.Instant;
 import org.springframework.http.HttpStatus;
 
 /**
- * 403 {@code ACCOUNT_BANNED} (M14e): the login of a banned account, or a request of a session whose
+ * 403 {@code ACCOUNT_BANNED}: the login of a banned account, or a request of a session whose
  * account was banned meanwhile. The answer carries {@code bannedUntil} and {@code reason}, so the
  * login page can show them.
  */

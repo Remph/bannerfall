@@ -2,7 +2,7 @@ import type { AdminWorldSettings, WorldSettingsUpdate } from '../../api/queries/
 import type { VictoryMode } from '../../api/queries/world';
 import { worldFromForm, worldToForm } from './worldForm';
 
-/** The victory settings (v1.3, 02-game-rules §22) as the card holds them: numbers as the text in the field. */
+/** The victory settings (02-game-rules §22) as the card holds them: numbers as the text in the field. */
 export interface VictoryForm {
   victoryMode: VictoryMode;
   dominationPercent: string;

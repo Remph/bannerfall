@@ -1,7 +1,7 @@
 package de.bannerfall.world;
 
 /**
- * The language of the names the game gives villages (v1.3, 02-game-rules §2): a player's starting
+ * The language of the names the game gives villages (02-game-rules §2): a player's starting
  * village, a conquered barbarian village, an NPC lord's village. A world setting, so every player
  * sees the same name; players can rename their villages as before. Stored as text.
  */

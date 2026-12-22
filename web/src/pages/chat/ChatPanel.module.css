@@ -95,7 +95,7 @@
   color: var(--color-accent);
 }
 
-/* a broadcast by the host (M14d): bold, so it doesn't read as one more player */
+/* a broadcast by the host: bold, so it doesn't read as one more player */
 .broadcast .name {
   color: var(--color-title);
   font-weight: 700;
@@ -122,7 +122,7 @@
   gap: var(--space-1);
   min-height: 2.25rem;
   padding: 0 var(--space-3);
-  /* 2.0: a quiet button that floats over the lines (dark green is never a button; the composer's Send is the sun) */
+  /* a quiet button that floats over the lines (dark green is never a button; the composer's Send is the sun) */
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);

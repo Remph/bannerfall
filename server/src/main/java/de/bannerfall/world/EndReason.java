@@ -1,6 +1,6 @@
 package de.bannerfall.world;
 
-/** Why a world ended (v1.3, 02-game-rules §22). */
+/** Why a world ended (02-game-rules §22). */
 public enum EndReason {
     /** A side held the domination share for the hold time. */
     DOMINATION,

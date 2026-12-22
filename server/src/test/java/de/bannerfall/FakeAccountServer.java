@@ -32,9 +32,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A small OpenID Connect provider for the tests of the account server login (1.5): discovery, its
- * keys, and a token endpoint that checks the client's secret and the PKCE verifier and answers with
- * a signed ID token, and the address for career reports (§4.9b). The browser part (the provider's
+ * A small OpenID Connect provider for the tests of the account server login: discovery, its keys,
+ * and a token endpoint that checks the client's secret and the PKCE verifier and answers with a
+ * signed ID token, and the address for career reports (§4.9b). The browser part (the provider's
  * login page) is skipped: a test takes the redirect the world answered with and asks {@link #code}
  * for the code the provider would send back. Real time, not the test clock: Spring checks the ID
  * token's times against the system clock.

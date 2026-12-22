@@ -35,9 +35,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Banners (M32a, 02-game-rules §21): the Banner Hall and the stash, equipping, swapping and
- * unequipping with the lock, and the four economy effects. Banners are put into the stash by SQL
- * (the drops come with M32b); the clock is moved by hand.
+ * Banners (02-game-rules §21): the Banner Hall and the stash, equipping, swapping and unequipping
+ * with the lock, and the four economy effects. Banners are put into the stash by SQL (the drops are
+ * tested elsewhere); the clock is moved by hand.
  */
 @IntegrationTest
 class BannerFlowTest {
@@ -118,7 +118,7 @@ class BannerFlowTest {
         // the effects table is the file's, so the page needs no copy of it
         assertThat(JsonPath.<List<Double>>read(overview, "$.effects.PLUNDER"))
                 .containsExactly(0.10, 0.20, 0.30);
-        // the nine banners and the seven paladin standards (1.4)
+        // the nine banners and the seven paladin standards
         assertThat(JsonPath.<Integer>read(overview, "$.effects.length()")).isEqualTo(16);
     }
 
@@ -147,7 +147,7 @@ class BannerFlowTest {
 
     @Test
     void theHallIsHiddenInAWorldWithoutBannersAndPaladinsUnlessOneStandsThere() throws Exception {
-        // since 1.4 the hall trains the paladin too: only a world without both has no use for it
+        // the hall trains the paladin too: only a world without both has no use for it
         setBanners(false);
         setPaladinMaxSlots(0);
 

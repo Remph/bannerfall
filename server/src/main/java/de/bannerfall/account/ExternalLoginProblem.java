@@ -1,8 +1,8 @@
 package de.bannerfall.account;
 
 /**
- * Why a login or link through the account server didn't work (1.5): the page the player lands on
- * after it reads this with {@code GET /api/auth/external}.
+ * Why a login or link through the account server didn't work: the page the player lands on after it
+ * reads this with {@code GET /api/auth/external}.
  */
 public enum ExternalLoginProblem {
     /** The account server said no, the player cancelled, or the answer couldn't be checked. */

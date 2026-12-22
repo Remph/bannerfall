@@ -14,10 +14,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * V26_1 (M31 follow-up) on a database that already ran V26 with the statue: the column goes, and a
- * statue still in a build queue is deleted with its completion event (the building type no longer
- * exists, loading such an order would fail). The Spring context of the other tests starts on an
- * empty database, where the clean-up never sees a row.
+ * V26_1 on a database that already ran V26 with the statue: the column goes, and a statue still in
+ * a build queue is deleted with its completion event (the building type no longer exists, loading
+ * such an order would fail). The Spring context of the other tests starts on an empty database,
+ * where the clean-up never sees a row.
  */
 class StatueCleanupMigrationTest {
 

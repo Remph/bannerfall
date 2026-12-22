@@ -14,11 +14,11 @@ import org.springframework.stereotype.Component;
  * that address is refused with 429 until {@link #BLOCK_DURATION} after the last failure – the right
  * token too, so guessing doesn't pay.
  *
- * <p>Counted per remote address (M14d review): with one counter for everyone, anybody on the
- * internet could lock the host out of his own CLI for good with five bad requests a minute. Behind
- * the reverse proxy all outside requests share Caddy's address, while the CLI calls {@code
- * localhost:8080} inside the container, so it keeps working while the outside door is blocked. An
- * IPv6 address counts by its /64 network ({@link ClientNetwork}). In memory; a restart forgets it.
+ * <p>Counted per remote address: with one counter for everyone, anybody on the internet could lock
+ * the host out of his own CLI for good with five bad requests a minute. Behind the reverse proxy
+ * all outside requests share Caddy's address, while the CLI calls {@code localhost:8080} inside the
+ * container, so it keeps working while the outside door is blocked. An IPv6 address counts by its
+ * /64 network ({@link ClientNetwork}). In memory; a restart forgets it.
  */
 @Component
 public class AdminTokenLimiter {

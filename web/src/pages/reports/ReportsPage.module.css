@@ -3,11 +3,11 @@
   display: grid;
   gap: var(--space-3);
   max-width: 60rem;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
-/* desktop: the page fills the frame; its head and chips run across the list and the open report (1.4.1) */
+/* desktop: the page fills the frame; its head and chips run across the list and the open report */
 @media (min-width: 1024px) {
   .page {
     max-width: none;
@@ -44,7 +44,7 @@
   color: var(--color-text-muted);
 }
 
-/* 1.6 UI review: the morale line under the attacker's table, like the send sheet's hint */
+/* the morale line under the attacker's table, like the send sheet's hint */
 .notice {
   margin: 0;
   padding: var(--space-2) var(--space-3);
@@ -53,7 +53,7 @@
   font-size: var(--font-size-sm);
 }
 
-/* 1.4: the night bonus line in the defenders' card */
+/* the night bonus line in the defenders' card */
 .night {
   display: flex;
   align-items: center;
@@ -70,7 +70,7 @@
   gap: var(--space-2) var(--space-3);
 }
 
-/* "Mark all as read", "Select" (1.3), "Delete barbarian reports" (1.2.3) and "Delete all" (M38):
+/* "Mark all as read", "Select", "Delete barbarian reports" and "Delete all":
    side by side, wrapping under the title on a phone */
 .headActions {
   display: flex;
@@ -84,7 +84,7 @@
   gap: var(--space-2);
 }
 
-/* 2.0: the list lies on the land, no panel (the page's h1 names the list) */
+/* the list lies on the land, no panel (the page's h1 names the list) */
 .panel {
   min-width: 0;
   margin: 0;
@@ -150,7 +150,7 @@
   overflow-wrap: anywhere;
 }
 
-/* unread: bold, with a dot in the accent colour in front (1.7 design review: red stays for war and
+/* unread: bold, with a dot in the accent colour in front (red stays for war and
    the counts on the bars; a red dot before every won raid read as something gone wrong) */
 .unread .lineTitle {
   font-weight: 700;
@@ -177,7 +177,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- select mode (1.3) ---------- */
+/* ---------- select mode ---------- */
 .check {
   width: 1.25rem;
   height: 1.25rem;
@@ -261,14 +261,14 @@
   color: var(--color-danger);
 }
 
-/* an attack with nobles, from either side (1.4.1): a gold ring around the well, which keeps its
+/* an attack with nobles, from either side: a gold ring around the well, which keeps its
    green or red for the result */
 .kindIcon.noble {
   outline: 2px solid var(--badge-gold);
   outline-offset: 2px;
 }
 
-/* the result: a plain bold word in its colour, no pill (2.0 UI review) */
+/* the result: a plain bold word in its colour, no pill */
 .resultPill {
   font-size: var(--font-size-xs);
   font-weight: 800;
@@ -284,7 +284,7 @@
 }
 
 /* a banner the reader gained there: its small picture (or two) and "New banner" */
-/* 2.0 UI review (13): a plain word, no pill */
+/* a plain word, no pill */
 .bannerPill {
   display: inline-flex;
   align-items: center;
@@ -302,7 +302,7 @@
   justify-content: center;
   gap: var(--space-2);
   padding: 0 1rem;
-  /* 2.0: a quiet button, outlined on the land like the ones in the list's head */
+  /* a quiet button, outlined on the land like the ones in the list's head */
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
   background: transparent;
@@ -371,13 +371,12 @@
 }
 
 /* The stamp starts at 1.6 times its width: the box cuts it at the page's edge, so the page never gets wider
-   than a phone for the half second the stamp lands (2.0 F2). `clip` only: the height stays free. */
+   than a phone for the half second the stamp lands. `clip` only: the height stays free. */
 .stampClip {
   overflow-x: clip;
 }
 
-/* When a report opens, its verdict lands like a stamp; a lost village shakes once (UI review 1.3,
-   motion). */
+/* When a report opens, its verdict lands like a stamp; a lost village shakes once. */
 .stamp {
   animation: stamp 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.12s both;
   transform-origin: 20% 50%;
@@ -565,7 +564,7 @@
   flex: none;
 }
 
-/* 1.4: a standard as the value of a fact: the picture inline before its text, both on the right */
+/* a standard as the value of a fact: the picture inline before its text, both on the right */
 .facts dd.scoutedBanner {
   display: block;
 }
@@ -576,7 +575,7 @@
   vertical-align: middle;
 }
 
-/* M32b: a banner found or stolen by the reader, a banner the reader lost */
+/* A banner found or stolen by the reader, a banner the reader lost */
 .bannerWon {
   color: var(--color-success);
   font-weight: 600;
@@ -633,7 +632,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0 1.25rem;
-  /* 2.0: the report's one main action, in the action colour like Button's primary (dark green is never a button) */
+  /* the report's one main action, in the action colour like Button's primary (dark green is never a button) */
   border-radius: var(--radius);
   background: var(--color-action);
   color: var(--color-on-action);
@@ -657,7 +656,7 @@
 }
 
 /* a battle report's link to the attack simulator */
-/* links of a battle report: "Add to farm list" above it (M38), "Simulate this report" below (M23) */
+/* links of a battle report: "Add to farm list" above it, "Simulate this report" below */
 .reportAction {
   justify-self: start;
   min-height: var(--touch-target);
@@ -673,13 +672,13 @@
   text-decoration: underline;
 }
 
-/* the "›" at the end: these links open another page (2.0 UI review) */
+/* the "›" at the end: these links open another page */
 .reportArrow {
   flex: none;
   margin-left: calc(0.15rem - var(--space-2));
 }
 
-/* ---------- sending a report (M40) ---------- */
+/* ---------- sending a report ---------- */
 .detailActions {
   display: flex;
   flex-wrap: wrap;
@@ -767,7 +766,7 @@
 }
 
 /* "from Anna" on a copy's line in the list */
-/* 2.0 UI review (13): a plain word, no pill */
+/* a plain word, no pill */
 .sharedPill {
   display: inline-flex;
   align-items: center;
@@ -777,8 +776,8 @@
   font-weight: 700;
 }
 
-/* ---------- filters and days (1.3) ---------- */
-/* 2.0: a switch like every other (ui-design-principles-2-0, Controls; the picked reports mock): the
+/* ---------- filters and days ---------- */
+/* a switch like every other: the
    words stand on the land over one thin line, the open filter is bold with the 4 px line in the
    action colour, counts follow in small grey figures. On phones the row scrolls sideways, to the
    screen's edge. */
@@ -793,7 +792,7 @@
   border-bottom: var(--line) var(--line-style) var(--color-divider);
 }
 
-/* desktop: the filters wrap instead of running out of the list's column (1.3) */
+/* desktop: the filters wrap instead of running out of the list's column */
 @media (min-width: 1024px) {
   .chips {
     flex-wrap: wrap;
@@ -884,14 +883,14 @@
   font-size: var(--font-size-xs);
 }
 
-/* 2.0 UI review (13): a plain word, no pill */
+/* a plain word, no pill */
 .fullHaul {
   color: var(--color-success);
   font-weight: 700;
 }
 
-/* desktop (1.3): the report open next to the list */
-/* 2.0: a rounded shade of the land that reaches a little past the row's text */
+/* desktop: the report open next to the list */
+/* a rounded shade of the land that reaches a little past the row's text */
 .open .lineLink {
   margin-left: calc(-1 * var(--space-2));
   padding-left: var(--space-2);

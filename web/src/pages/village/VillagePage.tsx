@@ -48,7 +48,7 @@ function VillageOverview({ villageId }: { villageId: number }) {
   const { t, language } = useI18n();
   const village = useVillage(villageId);
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  // from 1600 px the Now column beside the page shows the build queue, the training and the attacks (2.0)
+  // from 1600 px the Now column beside the page shows the build queue, the training and the attacks
   const nowColumn = useMediaQuery(CHAT_COLUMN_QUERY);
 
   if (village.isPending) {
@@ -70,7 +70,7 @@ function VillageOverview({ villageId }: { villageId: number }) {
         {!nowColumn && <IncomingAttacksNotice village={data} />}
       </header>
       <TutorialCard villageId={data.id} />
-      {/* desktop: buildings over troops | training, queue and facts at the side (1.3); phones and
+      {/* desktop: buildings over troops | training, queue and facts at the side; phones and
           tablets: one column in the order buildings, queue, facts, troops, training. Two trees
           rather than CSS order, so the reading and tab order is the order on the screen. */}
       {desktop ? (
@@ -108,7 +108,7 @@ function VillageOverview({ villageId }: { villageId: number }) {
 const WIDE_PICTURE_QUERY = '(min-width: 840px)';
 
 /**
- * All buildings, as the village picture (the default since 1.3) or as the list; a switch in the
+ * All buildings, as the village picture (the default) or as the list; a switch in the
  * header picks one and is remembered on the device. Each building links to its own screen or its
  * place in the Town Hall (`buildingTarget`), in both views.
  */
@@ -292,7 +292,7 @@ function UnitRows({ units }: { units: [UnitType, number][] }) {
 
 /**
  * The village's own troops at home and, below them as a separate total, the support of other
- * villages standing here (1.6.2): the rally point has them by village; this is only how many.
+ * villages standing here: the rally point has them by village; this is only how many.
  */
 export function TroopsAtHome({ village }: { village: Village }) {
   const t = useT();
@@ -367,7 +367,7 @@ function TrainingSummary({ villageId }: { villageId: number }) {
 
 /**
  * From 1600 px the training card is in the Now column, but the troops at home and the population on
- * this page still change with every finished unit: the card's refresh stays (2.0 N1 review).
+ * this page still change with every finished unit: the card's refresh stays.
  */
 function UnitsDoneRefresh({ villageId }: { villageId: number }) {
   const recruitment = useRecruitment(villageId);
@@ -381,7 +381,7 @@ function UnitsDoneRefresh({ villageId }: { villageId: number }) {
  */
 function IncomingAttacksNotice({ village }: { village: Village }) {
   const t = useT();
-  // no attack lands in an ended world (v1.3)
+  // no attack lands in an ended world
   const ended = useWorldEnded();
   if (village.incomingAttacks === 0 || ended) {
     return null;

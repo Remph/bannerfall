@@ -44,7 +44,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The farm helper (02-game-rules §18): a list of targets per village, each with the units the
- * player usually sends, a one-tap "send" for a single target and "send all" for the list (M39). The
+ * player usually sends, a one-tap "send" for a single target and "send all" for the list. The
  * helper never sends by itself: every attack follows a tap and is checked and sent by {@link
  * CommandService} like any other.
  */
@@ -136,7 +136,7 @@ public class FarmService {
     }
 
     /**
-     * Adds a target with what it is sent: one of the player's templates or its own units (1.4).
+     * Adds a target with what it is sent: one of the player's templates or its own units.
      *
      * @throws ApiException 400 {@code VALIDATION} for both or neither of units and template, own
      *     units that are empty, have nobles or a count outside 0 … 30 000
@@ -192,9 +192,9 @@ public class FarmService {
     }
 
     /**
-     * Copies the village's list to another village of the player (1.6.1): the entries that the
-     * other list lacks are appended in the same order with the same template or own units, until
-     * the other list is full. Nothing of the other list changes, and the source stays as it is.
+     * Copies the village's list to another village of the player: the entries that the other list
+     * lacks are appended in the same order with the same template or own units, until the other
+     * list is full. Nothing of the other list changes, and the source stays as it is.
      *
      * @throws GameRuleException {@code SAME_VILLAGE} when both are the same village
      * @throws NotFoundException {@code VILLAGE_NOT_FOUND} if one isn't the player's
@@ -286,7 +286,7 @@ public class FarmService {
         targets.delete(find(villageId, targetId));
     }
 
-    /** The player's templates (1.4), A to E as far as he has made them. */
+    /** The player's templates, A to E as far as he has made them. */
     @Transactional(readOnly = true)
     public List<FarmTemplateDto> templates(long playerId) {
         return templates.findByPlayerIdOrderByLetterAsc(playerId).stream()
@@ -295,7 +295,7 @@ public class FarmService {
     }
 
     /**
-     * Makes or changes one of the player's templates (1.4). Every entry that uses it, in any of his
+     * Makes or changes one of the player's templates. Every entry that uses it, in any of his
      * villages, sends the new units from now on: the change holds the locks of all his villages, so
      * no list is read or sent halfway.
      *
@@ -319,8 +319,7 @@ public class FarmService {
     }
 
     /**
-     * Deletes one of the player's templates (1.4). Its entries keep the units they have as their
-     * own.
+     * Deletes one of the player's templates. Its entries keep the units they have as their own.
      *
      * @throws NotFoundException {@code FARM_TEMPLATE_NOT_FOUND}
      */
@@ -354,7 +353,7 @@ public class FarmService {
     /** What an entry sends: a copy of the units, and the template they come from (or null). */
     private record Troops(UnitCounts units, Long templateId) {}
 
-    /** Exactly one of own units and a template (1.4); own units must be a valid template. */
+    /** Exactly one of own units and a template; own units must be a valid template. */
     private static void checkChoice(Map<UnitType, Integer> units, FarmTemplateLetter letter) {
         if ((units == null) == (letter == null)) {
             throw invalid("Either units or a template");
@@ -404,22 +403,22 @@ public class FarmService {
     }
 
     /**
-     * "Send all" (M39): works through the list from the top, sending each entry's template as
-     * {@link #send} would. An entry whose target can't be hit now (beginner protection at arrival,
-     * the player's own village by now) is skipped, and so is a player's village while the sender's
-     * own beginner protection lasts: one tap for the whole list must not end it. An entry the units
-     * at home don't cover is skipped too (1.3; before, the run stopped there), so a later entry
-     * with other units still goes out; the run always ends at the end of the list. Each attack that
-     * went out stays sent; the whole run holds the village's lock, so nothing else takes units from
-     * it in between.
+     * "Send all": works through the list from the top, sending each entry's template as {@link
+     * #send} would. An entry whose target can't be hit now (beginner protection at arrival, the
+     * player's own village by now) is skipped, and so is a player's village while the sender's own
+     * beginner protection lasts: one tap for the whole list must not end it. An entry the units at
+     * home don't cover is skipped too (before, the run stopped there), so a later entry with other
+     * units still goes out; the run always ends at the end of the list. Each attack that went out
+     * stays sent; the whole run holds the village's lock, so nothing else takes units from it in
+     * between.
      *
-     * <p>With {@code bannerChanceOnly} (1.2.3) the run sends only the entries with a banner chance
-     * ({@link FarmTargetDto#bannerChance()}): the others are neither sent nor skipped. Those are
-     * entries whose roll is used, whose pair already has an attack on the way (sent earlier or by
-     * this run), or whose template can't win one.
+     * <p>With {@code bannerChanceOnly} the run sends only the entries with a banner chance ({@link
+     * FarmTargetDto#bannerChance()}): the others are neither sent nor skipped. Those are entries
+     * whose roll is used, whose pair already has an attack on the way (sent earlier or by this
+     * run), or whose template can't win one.
      *
-     * <p>With {@code notifyReturn} (1.6) the player is told once when every attack of the run is
-     * home ({@link ReturnWatchService}).
+     * <p>With {@code notifyReturn} the player is told once when every attack of the run is home
+     * ({@link ReturnWatchService}).
      *
      * @throws GameRuleException {@code BANNERS_DISABLED} for {@code bannerChanceOnly} in a world
      *     without banners or drops
@@ -516,7 +515,7 @@ public class FarmService {
      * The template as counts: 0 … 30 000 per type, at least one unit, no nobles, no paladin and no
      * banner thieves (a noble is never part of "the usual troops": it needs a train and a decision
      * each time; the paladin is one hero who should not be sent out by a one-tap button; thieves
-     * are an expensive bet on one village's banner, M32b).
+     * are an expensive bet on one village's banner).
      */
     private static UnitCounts checkedTemplate(Map<UnitType, Integer> units) {
         UnitCounts counts = new UnitCounts();
@@ -609,7 +608,7 @@ public class FarmService {
      *     the attack will take, and Plunder for what the units can carry
      * @param chances the banner chances of this answer; the entry claims its pair if it has one
      * @param letters the player's templates by id
-     * @param notes the player's village notes by village id (1.4)
+     * @param notes the player's village notes by village id
      */
     private FarmTargetDto toDto(
             Village source,

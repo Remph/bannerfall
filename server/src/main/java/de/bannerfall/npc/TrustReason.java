@@ -16,10 +16,10 @@ public enum TrustReason {
     MATE_ATTACKED,
     /** The human conquered one of the lord's villages: straight to {@link NpcTrustRules#MIN}. */
     CONQUERED,
-    /** The human answered the lord's help request in time (2.1 S4). */
+    /** The human answered the lord's help request in time. */
     HELP_ANSWERED,
-    /** The human said "Not this time" to the lord's help request (S4). */
+    /** The human said "Not this time" to the lord's help request. */
     HELP_DECLINED,
-    /** The human left the lord's help request unanswered until its deadline (S4). */
+    /** The human left the lord's help request unanswered until its deadline. */
     HELP_IGNORED
 }

@@ -27,9 +27,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Unit levels (M30, 02-game-rules §5.4): the smithy page, starting, finishing and cancelling a
- * research. The clock is moved by hand; levels and resources are set with SQL. Battles with levels
- * are in {@code BattleFlowTest}.
+ * Unit levels (02-game-rules §5.4): the smithy page, starting, finishing and cancelling a research.
+ * The clock is moved by hand; levels and resources are set with SQL. Battles with levels are in
+ * {@code BattleFlowTest}.
  */
 @IntegrationTest
 class ResearchFlowTest {
@@ -113,7 +113,7 @@ class ResearchFlowTest {
             assertThat(JsonPath.<Integer>read(smithy, "$.units[" + i + "].maxLevel")).isEqualTo(1);
             assertThat((Object) JsonPath.read(smithy, "$.units[" + i + "].next")).isNull();
         }
-        // the paladin and the thief have levels, trained in the Banner Hall (1.4): none offered
+        // the paladin and the thief have levels, trained in the Banner Hall: none offered
         // here
         for (int i : new int[] {9, 10}) {
             String unit = "$.units[" + i + "]";
@@ -131,7 +131,7 @@ class ResearchFlowTest {
             String smithy = body(player.smithy().andExpect(status().isOk()));
 
             assertThat(JsonPath.<List<String>>read(smithy, "$.units[*].unit"))
-                    .hasSize(10) // the nine others and the banner thief (M32b)
+                    .hasSize(10) // the nine others and the banner thief
                     .doesNotContain("PALADIN");
         } finally {
             setPaladinMaxSlots(maxSlots);
@@ -162,7 +162,7 @@ class ResearchFlowTest {
         String smithy = body(player.smithy().andExpect(status().isOk()));
 
         assertThat(JsonPath.<Boolean>read(smithy, "$.levelsEnabled")).isFalse();
-        // the nine Smithy units; the hall's paladin and thief keep their levels (1.4)
+        // the nine Smithy units; the hall's paladin and thief keep their levels
         for (int i = 0; i < 9; i++) {
             String unit = "$.units[" + i + "]";
             assertThat(JsonPath.<Integer>read(smithy, unit + ".level")).isEqualTo(1);

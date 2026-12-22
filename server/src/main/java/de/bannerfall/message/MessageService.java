@@ -122,11 +122,11 @@ public class MessageService {
     }
 
     /**
-     * A letter of the NPC lord {@code lordId} to the human {@code playerId} (2.1 S2b,
-     * 12-solo-and-allies §5): stored as a private message from the lord with an empty text, the
-     * client writes it from {@code letter}. No rate limit and no inbox limit (a lord writes a
-     * handful a day at most); a human who blocked the lord gets it as read, without a notice, like
-     * any message. Nothing happens if either is no such player.
+     * A letter of the NPC lord {@code lordId} to the human {@code playerId} (12-solo-and-allies
+     * §5): stored as a private message from the lord with an empty text, the client writes it from
+     * {@code letter}. No rate limit and no inbox limit (a lord writes a handful a day at most); a
+     * human who blocked the lord gets it as read, without a notice, like any message. Nothing
+     * happens if either is no such player.
      */
     @Transactional
     public void sendLetter(long lordId, long playerId, LordLetter letter) {
@@ -136,7 +136,7 @@ public class MessageService {
     /**
      * {@link #sendLetter(long, long, LordLetter)}; with {@code notify} false no {@code
      * MESSAGE_RECEIVED} goes out (a help request and the court's taunt come with a notice of their
-     * own, which also pushes). The letter is written in the lord's voice (S4, 12 §9): its
+     * own, which also pushes). The letter is written in the lord's voice (12 §9): its
      * personality's, looked up here so the personality itself stays off the letter (09 §2).
      *
      * @return the new message's id; null if nothing was sent
@@ -178,10 +178,9 @@ public class MessageService {
     }
 
     /**
-     * The voice of a lord's letters: its personality's (S4); null for a lord without a brain. A
-     * human it has had no first contact with (09 §16.7) reads the neutral, steady voice, so a
-     * letter (the court's taunt) gives the personality away no sooner than the profile does (2.1
-     * feature review, finding 03).
+     * The voice of a lord's letters: its personality's; null for a lord without a brain. A human it
+     * has had no first contact with (09 §16.7) reads the neutral, steady voice, so a letter (the
+     * court's taunt) gives the personality away no sooner than the profile does.
      */
     private LordLetter.Voice voiceOf(long lordId, long playerId) {
         return jdbc.sql(
@@ -253,7 +252,7 @@ public class MessageService {
 
     /**
      * The inbox: one line per player the caller talked to, newest conversation first. Deleted
-     * players are left out (§17; deletion keeps the rows, code review 1.2, D6).
+     * players are left out (§17; deletion keeps the rows).
      */
     @Transactional(readOnly = true)
     public List<ConversationDto> conversations(long me) {
@@ -389,8 +388,8 @@ public class MessageService {
     }
 
     /**
-     * A player {@code senderId} may send messages or reports to, found by name (ignoring case; M40
-     * sends reports under the rules of messages).
+     * A player {@code senderId} may send messages or reports to, found by name (ignoring case;
+     * reports are sent under the rules of messages).
      *
      * @throws GameRuleException {@code OWN_PLAYER}, {@code PLAYER_BLOCKED} (the sender blocked him)
      * @throws NotFoundException {@code PLAYER_NOT_FOUND} for an unknown name, an NPC lord or a
@@ -500,7 +499,7 @@ public class MessageService {
 
     /**
      * Takes the sender's message slot; it counts only for a message that is really sent. Sending a
-     * report to players takes the same slot (M40).
+     * report to players takes the same slot.
      *
      * @throws ApiException 429 {@code MESSAGE_RATE_LIMIT} if his last message is less than a second
      *     old

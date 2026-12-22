@@ -90,8 +90,8 @@ public class AccountService implements UserDetailsService {
      * Creates a PLAYER account together with its player and starting village, all in one
      * transaction (a full world leaves no account behind), and spawns {@code
      * barbariansPerNewPlayer} barbarian villages around it (02-game-rules §2). Field formats are
-     * already checked by {@link RegisterRequest}. In the pre-game (M14g) there is no map yet: the
-     * account and player are created, the village comes when the world opens.
+     * already checked by {@link RegisterRequest}. In the pre-game there is no map yet: the account
+     * and player are created, the village comes when the world opens.
      */
     @Transactional
     public Account register(RegisterRequest request) {
@@ -112,8 +112,8 @@ public class AccountService implements UserDetailsService {
     }
 
     /**
-     * Like {@link #register}, for a player of the account server (1.5): the name is his name there,
-     * the account has no password here. The name is already checked against the rules of {@link
+     * Like {@link #register}, for a player of the account server: the name is his name there, the
+     * account has no password here. The name is already checked against the rules of {@link
      * RegisterRequest}.
      */
     @Transactional
@@ -174,12 +174,12 @@ public class AccountService implements UserDetailsService {
     /**
      * The player of the account starts again with a new village ({@link SpawnService#respawn}).
      *
-     * @param nearGuild next to a guild mate's village if there is one (1.6)
+     * @param nearGuild next to a guild mate's village if there is one
      * @return the new village
      */
     @Transactional
     public VillageSummaryDto respawn(long accountId, boolean nearGuild) {
-        // A session of a player the admin deleted may still be open (sessions are in memory, M14e).
+        // A session of a player the admin deleted may still be open (sessions are in memory).
         if (accounts.findById(accountId).orElseThrow().isDisabled()) {
             throw new GameRuleException(ErrorCode.RESPAWN_NOT_ALLOWED, "This player was deleted");
         }
@@ -194,12 +194,12 @@ public class AccountService implements UserDetailsService {
     }
 
     /**
-     * Sets a new password chosen by the host (M14d, 08-host-console §2); there is no e-mail, so
-     * this is the way back in for a player who forgot his. Also lifts a login block of the account
-     * and ends its open sessions (M14e). The password is already checked ({@link #PASSWORD_MIN} to
-     * {@link #PASSWORD_MAX} characters). An account of the account server (1.5) becomes a local
-     * account again: the host's way back if the world turns the account server off. Not while the
-     * world takes only the account server: the player could log in neither way then.
+     * Sets a new password chosen by the host (08-host-console §2); there is no e-mail, so this is
+     * the way back in for a player who forgot his. Also lifts a login block of the account and ends
+     * its open sessions. The password is already checked ({@link #PASSWORD_MIN} to {@link
+     * #PASSWORD_MAX} characters). An account of the account server becomes a local account again:
+     * the host's way back if the world turns the account server off. Not while the world takes only
+     * the account server: the player could log in neither way then.
      *
      * @return the account
      * @throws GameRuleException {@code ACCOUNT_LINKED} for an account of the account server in mode
@@ -223,16 +223,16 @@ public class AccountService implements UserDetailsService {
     }
 
     /**
-     * The player changes his own password (M14d). A wrong current password counts as a failed login
-     * of the account from {@code address}, so the page can't be used to guess it faster than the
-     * login. The account's other sessions end (M14e); the caller renews the session of this request
-     * ({@code LoginService#renewSession}).
+     * The player changes his own password. A wrong current password counts as a failed login of the
+     * account from {@code address}, so the page can't be used to guess it faster than the login.
+     * The account's other sessions end; the caller renews the session of this request ({@code
+     * LoginService#renewSession}).
      *
      * @return the account with its new session version
      * @throws ApiException 429 {@code TOO_MANY_LOGIN_ATTEMPTS} while the account's logins from this
      *     address are blocked
      * @throws GameRuleException {@code WRONG_PASSWORD} if the current password is wrong, {@code
-     *     ACCOUNT_LINKED} if the account logs in through the account server (1.5)
+     *     ACCOUNT_LINKED} if the account logs in through the account server
      * @throws ApiException 403 {@code LOCAL_LOGIN_OFF} if the world logs in only through the
      *     account server
      */
@@ -256,9 +256,9 @@ public class AccountService implements UserDetailsService {
     }
 
     /**
-     * A new password the player chooses may not be one of the most used ones (security review of
-     * 1.7, {@link CommonPasswords}). The host's reset ({@link #resetPassword}) is not checked: it
-     * is the host's own choice.
+     * A new password the player chooses may not be one of the most used ones ({@link
+     * CommonPasswords}). The host's reset ({@link #resetPassword}) is not checked: it is the host's
+     * own choice.
      *
      * @throws GameRuleException {@code PASSWORD_TOO_COMMON}
      */
@@ -291,9 +291,9 @@ public class AccountService implements UserDetailsService {
     }
 
     /**
-     * Bans the account until {@code until} ({@link Account#PERMANENT_BAN} for good, M14e): no
-     * login, its open sessions end at their next request, its WebSocket connections are closed. Its
-     * villages are not touched here ({@code AdminPlayerService} converts them for a permanent ban).
+     * Bans the account until {@code until} ({@link Account#PERMANENT_BAN} for good): no login, its
+     * open sessions end at their next request, its WebSocket connections are closed. Its villages
+     * are not touched here ({@code AdminPlayerService} converts them for a permanent ban).
      */
     @Transactional
     public Account ban(long accountId, Instant until, String reason) {
@@ -305,7 +305,7 @@ public class AccountService implements UserDetailsService {
         return account;
     }
 
-    /** Lifts a ban (M14e). The player logs in again as usual. */
+    /** Lifts a ban. The player logs in again as usual. */
     @Transactional
     public Account unban(long accountId) {
         Account account =
@@ -317,10 +317,9 @@ public class AccountService implements UserDetailsService {
     }
 
     /**
-     * The account's open sessions must end (ban, deletion, password; M14e): its cached state is
-     * forgotten after the commit and {@link SessionsEnded} closes its WebSocket connections.
-     * Callers have already changed the account ({@link Account#endSessions} or {@link
-     * Account#disable}).
+     * The account's open sessions must end (ban, deletion, password): its cached state is forgotten
+     * after the commit and {@link SessionsEnded} closes its WebSocket connections. Callers have
+     * already changed the account ({@link Account#endSessions} or {@link Account#disable}).
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void sessionsEnded(Account account) {

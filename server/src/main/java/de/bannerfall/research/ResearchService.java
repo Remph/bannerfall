@@ -31,12 +31,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Researching unit levels at the smithy (M30, 02-game-rules §5.4) and training the paladin's and
- * the banner thief's levels in the Banner Hall (Hall training, 1.4): starting and cancelling a
- * research, the smithy overview and the hall's. The levels belong to the player; a research runs in
- * a village (that village's smithy, and its Banner Hall, each do one at a time) and a unit is
- * researched in one village at a time. There are no events: a research is done when its {@code
- * endAt} has passed ({@link UnitLevelService} reads the levels at the time it needs them).
+ * Researching unit levels at the smithy (02-game-rules §5.4) and training the paladin's and the
+ * banner thief's levels in the Banner Hall (Hall training): starting and cancelling a research, the
+ * smithy overview and the hall's. The levels belong to the player; a research runs in a village
+ * (that village's smithy, and its Banner Hall, each do one at a time) and a unit is researched in
+ * one village at a time. There are no events: a research is done when its {@code endAt} has passed
+ * ({@link UnitLevelService} reads the levels at the time it needs them).
  *
  * <p>Every method locks the village first and catches it up to now, like every request that reads
  * or changes a village.
@@ -189,9 +189,9 @@ public class ResearchService {
     }
 
     /**
-     * The Banner Hall's training (Hall training 1.4, 04-api): the paladin (in a world that has him)
-     * and the banner thief (with banners on) with their levels and the next training, in every
-     * world that has the hall.
+     * The Banner Hall's training (Hall training, 04-api): the paladin (in a world that has him) and
+     * the banner thief (with banners on) with their levels and the next training, in every world
+     * that has the hall.
      *
      * @throws GameRuleException {@code BANNERS_DISABLED} in a world with neither banners nor the
      *     paladin (it has no Banner Hall)
@@ -223,7 +223,7 @@ public class ResearchService {
      */
     private Overview overview(long villageId, long playerId, BuildingType page) {
         Village village = locker.lockOwned(villageId, playerId);
-        // a frozen world (v1.3, §22) shows its researches as they were at the end
+        // a frozen world (§22) shows its researches as they were at the end
         Instant now = worldService.gameTime(clock.instant());
         stateService.catchUp(village, now);
         WorldSettings world = worldService.settings();
@@ -242,11 +242,11 @@ public class ResearchService {
             if (type == UnitType.PALADIN && world.paladinMaxSlots() < 1) {
                 continue;
             }
-            // the banner thief belongs to the banners (M32b): not listed in a world without them
+            // the banner thief belongs to the banners: not listed in a world without them
             if (type == UnitType.BANNER_THIEF && !world.bannersEnabled()) {
                 continue;
             }
-            // nor the archers a world without them (1.6, 02-game-rules §5.6)
+            // nor the archers a world without them (02-game-rules §5.6)
             if (type.isArcher() && !world.archersEnabled()) {
                 continue;
             }
@@ -308,7 +308,7 @@ public class ResearchService {
 
     /**
      * A Smithy unit needs unit levels switched on; the Banner Hall's units only need to exist in
-     * the world (Hall training is part of the paladin and the banners, 1.4).
+     * the world (Hall training is part of the paladin and the banners).
      */
     private static void requireAvailable(
             UnitType type, BuildingType building, WorldSettings world) {

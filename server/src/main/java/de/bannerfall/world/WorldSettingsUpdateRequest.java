@@ -14,8 +14,8 @@ import jakarta.validation.constraints.Size;
  * {@code buildQueueSize}, {@code marketExchangeRatio} is 0 (off) or at least 1, and the night bonus
  * must not start and end at the same hour (all checked in {@link WorldService#updateSettings}).
  *
- * <p>{@code mapSpread} (1.6) is pre-game only, like {@code mapSize}. It is stored as sent: the
- * clients fill in the map size and noble range that go with a new spread ({@link
+ * <p>{@code mapSpread} is pre-game only, like {@code mapSize}. It is stored as sent: the clients
+ * fill in the map size and noble range that go with a new spread ({@link
  * MapSpread#defaultMapSize()}), so a value the host types afterwards is never overwritten.
  */
 public record WorldSettingsUpdateRequest(

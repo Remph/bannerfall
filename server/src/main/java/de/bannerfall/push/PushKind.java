@@ -1,19 +1,16 @@
 package de.bannerfall.push;
 
 /**
- * What a player can get pushed (1.5), each with its own switch; decided with the design: war, lost
- * villages and messages start on, finished builds start off. 1.6 added returning attacks (on: the
- * player picks them one by one anyway) and full warehouses (off).
+ * What a player can get pushed, each with its own switch: war, lost villages and messages start on,
+ * finished builds start off. 1.6 added returning attacks (on: the player picks them one by one
+ * anyway) and full warehouses (off).
  */
 public enum PushKind {
     /** An attack on one of the player's villages was sent. */
     ATTACK(true),
     /** One of the player's villages was conquered. */
     VILLAGE_LOST(true),
-    /**
-     * Attacks the player asked to hear about are home (1.6): one attack, a train or a farm list
-     * run.
-     */
+    /** Attacks the player asked to hear about are home: one attack, a train or a farm list run. */
     ATTACK_RETURNED(true),
     /** A private message from another player. */
     MESSAGE(true),
@@ -23,9 +20,9 @@ public enum PushKind {
     WORLD_END(true),
     /** A village's build queue ran empty. */
     BUILDS_DONE(false),
-    /** A resource reached the warehouse limit in one of the player's villages (1.6). */
+    /** A resource reached the warehouse limit in one of the player's villages. */
     STORAGE_FULL(false),
-    /** An allied NPC lord asks for help (2.1 S4, 12-solo-and-allies §9). */
+    /** An allied NPC lord asks for help (12-solo-and-allies §9). */
     HELP_REQUEST(true);
 
     private final boolean defaultEnabled;

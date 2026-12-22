@@ -10,7 +10,7 @@ export function rallyPath(villageId: number, target?: Coords): string {
 
 /**
  * `/v/1/rally?x=48&y=52&units=SPEARMAN.120,SWORDSMAN.80`: the rally point with the target and the
- * units filled in (2.1 S4: "Send support" on an ally's help request).
+ * units filled in ("Send support" on an ally's help request).
  */
 export function rallySupportPath(villageId: number, target: Coords, units: UnitMap): string {
   const list = unitTypes
@@ -36,7 +36,7 @@ export function unitsFromSearch(params: URLSearchParams): UnitMap {
 
 /**
  * `/v/1/map?x=48&y=52&focus=1`: the map zoomed in on a field with that field outlined (the village
- * links of the rally point, the farm list, profiles; `focus` since 1.6.2). The map drops `focus` from
+ * links of the rally point, the farm list, profiles; `focus`). The map drops `focus` from
  * the address once it has opened, so a reload keeps the player's own view.
  */
 export function mapPath(villageId: number, field: Coords): string {
@@ -59,7 +59,7 @@ export function targetFromSearch(params: URLSearchParams): string {
 }
 
 /**
- * `/v/1/rally/simulator`, `/v/1/rally/simulator?report=12`: the attack simulator (M23), optionally
+ * `/v/1/rally/simulator`, `/v/1/rally/simulator?report=12`: the attack simulator, optionally
  * prefilled from a battle report.
  */
 export function simulatorPath(villageId: number, reportId?: number): string {
@@ -68,7 +68,7 @@ export function simulatorPath(villageId: number, reportId?: number): string {
     : `/v/${villageId}/rally/simulator?report=${reportId}`;
 }
 
-/** The rally point's parts behind the switch on phones and tablets (1.3). */
+/** The rally point's parts behind the switch on phones and tablets. */
 export type RallyPart = 'send' | 'moves' | 'troops';
 
 /** The addresses that open the movements: `#incoming` (the attack notice), `#outgoing` (the map's line panel). */

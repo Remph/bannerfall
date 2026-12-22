@@ -12,7 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** What the admin does with FAILED events (M14a): list them, put one back to PENDING. */
+/** What the admin does with FAILED events: list them, put one back to PENDING. */
 @Service
 public class EventAdminService {
 

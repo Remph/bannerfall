@@ -2,7 +2,7 @@ package de.bannerfall.player;
 
 import de.bannerfall.statistics.Stat;
 
-/** What a ranking sorts by (04-api, {@code GET /api/ranking?by=}; the tabs since 1.5). */
+/** What a ranking sorts by (04-api, {@code GET /api/ranking?by=}; the tabs). */
 public enum RankingKind {
     POINTS(null),
     /** Defenders killed in his attacks (02-game-rules §24). */

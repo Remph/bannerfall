@@ -26,7 +26,7 @@ export function VillageError({ error, onRetry }: { error: Error; onRetry: () => 
           </Link>
         )
       ) : (
-        // reading again changes nothing, so it stays on in an ended world (v1.3)
+        // reading again changes nothing, so it stays on in an ended world
         <ActionsStayOn>
           <Button type="button" onClick={onRetry}>
             {t.common.retry}

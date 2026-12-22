@@ -13,10 +13,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * At most {@code bannerfall.abuse.sessions-per-account} (default 20) logged-in sessions per account
- * (code review 1.2, D2): sessions live in memory for 30 days, so a script logging in again and
- * again would otherwise fill the server's memory. A login beyond the cap ends the account's oldest
- * session (its WebSocket connections close with it, {@code PlayerConnections}).
+ * At most {@code bannerfall.abuse.sessions-per-account} (default 20) logged-in sessions per
+ * account: sessions live in memory for 30 days, so a script logging in again and again would
+ * otherwise fill the server's memory. A login beyond the cap ends the account's oldest session (its
+ * WebSocket connections close with it, {@code PlayerConnections}).
  *
  * <p>Spring Boot registers this bean as an {@link HttpSessionListener}, so sessions that end by
  * logout, expiry or the account guard leave the list by themselves.

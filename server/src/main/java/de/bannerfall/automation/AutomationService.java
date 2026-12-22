@@ -58,8 +58,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The village automation (02-game-rules §25, 1.6): a village works through its build plan by itself
- * and, from the recruit line on, keeps a recruit template filled. Everything goes through {@link
+ * The village automation (02-game-rules §25): a village works through its build plan by itself and,
+ * from the recruit line on, keeps a recruit template filled. Everything goes through {@link
  * BuildService} and {@link RecruitService} like a tap, so the automation pays the normal prices and
  * passes the normal checks; it only uses the normal places of the build queue, keeps at most {@link
  * AutomationPlanning#OWN_BUILD_ORDERS} orders of its own there and never recruits nobles or banner
@@ -463,8 +463,8 @@ public class AutomationService {
     }
 
     /**
-     * Whether the queue holds a demolition of {@code type} (1.6, 02-game-rules §4.5): an upgrade
-     * can't be queued next to it, so the automation waits until it is done.
+     * Whether the queue holds a demolition of {@code type} (02-game-rules §4.5): an upgrade can't
+     * be queued next to it, so the automation waits until it is done.
      */
     private static boolean demolishing(List<BuildOrder> queue, BuildingType type) {
         return queue.stream().anyMatch(order -> order.isDemolish() && order.getBuilding() == type);

@@ -1,6 +1,6 @@
 /**
  * Day, night and black (05-frontend §8): "system" follows the device; "light" and "dark" set
- * data-theme on <html>, which tokens.css reads. "black" (2.0) is the night on a pure black ground for
+ * data-theme on <html>, which tokens.css reads. "black" is the night on a pure black ground for
  * OLED screens: data-theme="dark" plus data-black, so everything made for the night applies and
  * palettes.css only turns the ground black. The choice is stored in localStorage. index.html applies
  * it before the first paint (public/theme-init.js, same storage key!), so the page doesn't flash
@@ -44,7 +44,7 @@ export function applyThemeMode(mode: ThemeMode): void {
 }
 
 /**
- * Colour themes (1.6; the five of 2.0): the land, its sky and the colour of the main button, each for
+ * Colour themes (five of them): the land, its sky and the colour of the main button, each for
  * the day and the night (styles/palettes.css). 'wiese' is the game's own look and the default, 'gestickt' also sets the look switches (styles/looks.css); the
  * others set data-palette on <html>. Stored per device like the day/night choice, applied before the
  * first paint by public/theme-init.js (same key, same list!).

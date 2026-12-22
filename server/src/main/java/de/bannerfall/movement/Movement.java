@@ -58,13 +58,13 @@ public class Movement {
     @Enumerated(EnumType.STRING)
     private BuildingType catapultTarget;
 
-    /** The source village's War, Plunder and Haste when the command left (M32b, §21.2). */
+    /** The source village's War, Plunder and Haste when the command left (§21.2). */
     private double bannerAttack;
 
     private double bannerCarry;
     private double bannerHaste;
 
-    /** The paladin standard an attack took along (1.4, §21.18); all null without one. */
+    /** The paladin standard an attack took along (§21.18); all null without one. */
     private Long standardBannerId;
 
     @Enumerated(EnumType.STRING)
@@ -84,8 +84,8 @@ public class Movement {
     private Instant createdAt;
 
     /**
-     * The {@link ReturnWatch} that pushes when the units are home (1.6); null if the owner doesn't
-     * want to hear about it. An attack hands it on to its RETURN.
+     * The {@link ReturnWatch} that pushes when the units are home; null if the owner doesn't want
+     * to hear about it. An attack hands it on to its RETURN.
      */
     private Long returnWatchId;
 
@@ -354,7 +354,10 @@ public class Movement {
         return catapultTarget;
     }
 
-    /** The source's War, Plunder and Haste when the command left; NONE before M32b. */
+    /**
+     * The source's War, Plunder and Haste when the command left; NONE for commands from before
+     * banners.
+     */
     public CommandBanner getBanner() {
         return new CommandBanner(
                 bannerAttack,

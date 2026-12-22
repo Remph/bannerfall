@@ -8,9 +8,9 @@ import java.time.Instant;
  *
  * @param summary null if the stored payload can't be read any more (see {@link
  *     ReportPayloadConverter})
- * @param sharedBy who sent this copy (M40); null for a report the game created
- * @param listedAt where the list sorts it (1.3, the day headings): when it happened, for a copy
- *     when it arrived
+ * @param sharedBy who sent this copy; null for a report the game created
+ * @param listedAt where the list sorts it (the day headings): when it happened, for a copy when it
+ *     arrived
  */
 public record ReportItemDto(
         long id,

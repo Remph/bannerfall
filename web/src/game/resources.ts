@@ -41,7 +41,7 @@ export function isFull(amount: number, capacity: number): boolean {
   return Math.floor(amount) >= capacity;
 }
 
-/** The farm counts as almost full while less than this share of it is free (balancing round 2). */
+/** The farm counts as almost full while less than this share of it is free. */
 export const FARM_ALMOST_FULL_FREE_SHARE = 0.1;
 
 /**
@@ -85,7 +85,7 @@ export function whenAffordable(snapshot: ResourceSnapshot, cost: ResourceAmounts
   return waitMs === 0 ? { kind: 'now' } : { kind: 'later', atMs: nowMs + Math.ceil(waitMs) };
 }
 
-/** When one resource hits the warehouse capacity (the warehouse page, M22). */
+/** When one resource hits the warehouse capacity (the warehouse page). */
 export type FullAt =
   | { kind: 'full' }
   /** at `atMs`, if nothing is spent and the production stays as it is */

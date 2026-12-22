@@ -22,7 +22,7 @@ export interface CountBounds {
 /**
  * `max` is what makes sense right now (what the village can pay for, the units at home), `limit` the
  * hard stop. + normally stops at `max` too; `stepMax` lets it count further while the chip keeps
- * showing `max` – a farm template may hold more units than are home (more will be trained, D12).
+ * showing `max` – a farm template may hold more units than are home (more will be trained).
  */
 export function countBounds(max: number, limit: number, stepMax: number = max): CountBounds {
   return { chip: Math.min(max, limit), plus: Math.min(stepMax, limit) };

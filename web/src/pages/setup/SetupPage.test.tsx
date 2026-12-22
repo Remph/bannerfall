@@ -6,6 +6,7 @@ import { meQueryKey, type Me } from '../../api/queries/auth';
 import { pregameWorldSettings } from '../../testing/fixtures';
 import { renderPage } from '../../testing/renderPage';
 import { SetupPage } from './SetupPage';
+import { nextStepIndex, setupPresets, setupSteps } from './setupPresets';
 
 const host: Me = {
   accountId: 1,
@@ -104,5 +105,29 @@ describe('SetupPage: the summary (1.6)', () => {
     expect(fact('Morale')).toBe('on, at least 30%');
     expect(fact('Noble price')).toBe('+25% per village and noble');
     expect(fact('Archers')).toBe('off');
+  });
+});
+
+describe('SetupPage: the Solo starting point goes straight to the summary', () => {
+  afterEach(cleanup);
+
+  it('Next from Solo skips to the summary, every other starting point goes step by step', () => {
+    expect(nextStepIndex('start', 'solo')).toBe(setupSteps.indexOf('opening'));
+    for (const preset of setupPresets.filter((value) => value !== 'solo')) {
+      expect(nextStepIndex('start', preset)).toBe(1);
+    }
+    expect(nextStepIndex('start', null)).toBe(1);
+    // a Solo host who went back into a step walks on from there
+    expect(nextStepIndex('rules', 'solo')).toBe(setupSteps.indexOf('victory'));
+  });
+
+  it('the summary after Solo says that every step is filled in', () => {
+    openStart(false, 'opening&preset=solo');
+    expect(screen.getByText(/The Solo starting point has filled in every step/)).toBeTruthy();
+  });
+
+  it('the summary after another starting point keeps its usual intro', () => {
+    openStart(false, 'opening&preset=friends');
+    expect(screen.queryByText(/The Solo starting point has filled in every step/)).toBeNull();
   });
 });

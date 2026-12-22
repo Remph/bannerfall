@@ -33,9 +33,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The world chronicle (2.1 I1, 02-game-rules §32): written while the world runs, read once it has
- * ended. The database is shared, so the world is ended by the host's "end now" and put back
- * afterwards like in {@code VictoryFlowTest}.
+ * The world chronicle (02-game-rules §32): written while the world runs, read once it has ended.
+ * The database is shared, so the world is ended by the host's "end now" and put back afterwards
+ * like in {@code VictoryFlowTest}.
  */
 @IntegrationTest
 class ChronicleFlowTest {

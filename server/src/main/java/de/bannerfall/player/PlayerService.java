@@ -33,8 +33,8 @@ public class PlayerService {
     }
 
     /**
-     * The player of a logged-in account. Every account has one from M3 on (registration creates
-     * both), so a missing player is a bug, not a client error.
+     * The player of a logged-in account. Every account has one (registration creates both), so a
+     * missing player is a bug, not a client error.
      */
     @Transactional(readOnly = true)
     public Player getByAccountId(long accountId) {
@@ -45,7 +45,7 @@ public class PlayerService {
 
     /**
      * Sending an attack on a player's village ends the sender's beginner protection; an attack on a
-     * barbarian village doesn't (02-game-rules §6, M25). A bulk update (see {@link
+     * barbarian village doesn't (02-game-rules §6). A bulk update (see {@link
      * PlayerRepository#endProtection}): a {@code Player} already loaded in this transaction keeps
      * the old value.
      */

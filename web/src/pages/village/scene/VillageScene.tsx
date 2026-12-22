@@ -22,7 +22,7 @@ const GATE_PLATE_DROP = 6;
 
 /**
  * One sun, standing in the header behind the village: everything that stands up throws its own
- * outline on the ground, flattened and leaning towards the viewer (2.0, Horizont).
+ * outline on the ground, flattened and leaning towards the viewer (Horizont).
  */
 const CAST = 'matrix(1 0 -0.36 -0.5 0 0)';
 /** Dug into the ground or part of the wall: nothing to throw a shadow. */
@@ -52,7 +52,7 @@ export function VillageScene({
 }: {
   village: Village;
   layout: SceneLayout;
-  /** The world's banners: without them the Banner Hall opens its recruiting tab (1.4). */
+  /** The world's banners: without them the Banner Hall opens its recruiting tab. */
   bannersOn: boolean;
   /** Whether the world lets a Banner Hall be built (`bannerHallAvailable`). */
   hallOn: boolean;

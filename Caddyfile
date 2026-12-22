@@ -29,7 +29,7 @@
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy same-origin
-		# Only the site's own scripts, styles, fonts and images (code review 1.2): an injected script
+		# Only the site's own scripts, styles, fonts and images: an injected script
 		# could neither run inline nor load from elsewhere. The WebSocket (/ws) is this domain's too;
 		# styles allow 'unsafe-inline' for React's style attributes. index.html has no inline script
 		# (web/public/theme-init.js).

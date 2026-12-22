@@ -73,9 +73,9 @@ import org.springframework.web.cors.CorsConfigurationSource;
  *   <li>Errors are JSON (ProblemDetail with {@code code}), like the rest of the API.
  *   <li>{@code /api/admin/**}: the host token ({@code AdminTokenFilter}, 08-host-console §4) or an
  *       account that is ADMIN at the moment of the request ({@code AdminAccess}).
- *   <li>Every request of a logged-in account passes {@code AccountGuardFilter} first (M14e): ended
+ *   <li>Every request of a logged-in account passes {@code AccountGuardFilter} first: ended
  *       sessions (ban, deletion, password), the write rate limit, the body size.
- *   <li>With an account server (1.5, 01-architecture §4.9a): Spring's OAuth2 login at {@code
+ *   <li>With an account server (01-architecture §4.9a): Spring's OAuth2 login at {@code
  *       /oauth2/authorization/accounts} and {@code /login/oauth2/code/accounts}, with PKCE; {@code
  *       ExternalLoginService} turns a checked login into this world's session.
  * </ul>
@@ -126,7 +126,7 @@ class SecurityConfig {
                                                 adminAccess.isAdmin(authentication.get())))
                                 .requestMatchers("/api/**", "/ws/**")
                                 .authenticated()
-                                // everything else is the static web app (M14b)
+                                // everything else is the static web app
                                 .anyRequest()
                                 .permitAll())
                 // spa(): cookie token repository + a request handler that accepts the raw cookie
@@ -147,15 +147,14 @@ class SecurityConfig {
                         new AccountGuardFilter(
                                 accountStates, writeRateLimiter, authAddressLimiter, abuse, clock),
                         SecurityContextHolderFilter.class)
-                // The pre-game has no map: game requests are refused (M14g). After the
+                // The pre-game has no map: game requests are refused. After the
                 // authorization,
                 // so a visitor without login still gets 401.
                 .addFilterAfter(new PregameGateFilter(worldService), AuthorizationFilter.class)
-                // After a restart, game requests wait until the worker has caught up (code
-                // review 1.2, D3).
+                // After a restart, game requests wait until the worker has caught up.
                 .addFilterAfter(new StartupGateFilter(startupGate), PregameGateFilter.class)
-                // A human's game request wakes a sleeping solo world before it reads the game
-                // (2.1); a paused one refuses writes.
+                // A human's game request wakes a sleeping solo world before it reads the game;
+                // a paused one refuses writes.
                 .addFilterAfter(
                         new WorldSleepFilter(worldSleep, worldService), StartupGateFilter.class)
                 .exceptionHandling(ex ->
@@ -189,7 +188,7 @@ class SecurityConfig {
     }
 
     /**
-     * The login through the account server (1.5). Spring checks the answer (state, PKCE, nonce, the
+     * The login through the account server. Spring checks the answer (state, PKCE, nonce, the
      * signed ID token); the session it would store is replaced by ours, and nothing of the
      * provider's tokens is kept: the world only needs to know who logged in.
      */

@@ -13,7 +13,7 @@ interface TutorialSheetProps {
   currentKey: string | null;
 }
 
-/** "All steps": every step and lesson of the world with where it stands (1.7). */
+/** "All steps": every step and lesson of the world with where it stands. */
 export function TutorialSheet({ open, onClose, lines, currentKey }: TutorialSheetProps) {
   const t = useT();
   const { steps, lessons } = splitLines(lines);

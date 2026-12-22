@@ -61,8 +61,8 @@ public class AdminAuditService {
     }
 
     /**
-     * Like {@link #record}, for an action the server takes by itself (the automatic lock of M14e,
-     * actor {@value AdminActor#AUTO_LOCK}).
+     * Like {@link #record}, for an action the server takes by itself (the automatic lock, actor
+     * {@value AdminActor#AUTO_LOCK}).
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void recordAs(

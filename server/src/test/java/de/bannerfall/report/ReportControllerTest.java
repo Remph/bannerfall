@@ -121,7 +121,7 @@ class ReportControllerTest {
                                     "SUPPORT", 1,
                                     "TRADE", 0));
         }
-        // the list's summary carries the loot and the reader's losses (1.3)
+        // the list's summary carries the loot and the reader's losses
         assertThat(JsonPath.<Integer>read(attacks, "$.items[1].summary.loot.clay")).isEqualTo(425);
         assertThat(JsonPath.<Integer>read(attacks, "$.items[1].summary.losses.AXEMAN"))
                 .isEqualTo(3);
@@ -357,7 +357,7 @@ class ReportControllerTest {
         create(ReportKind.ATTACK, now, battle(), player);
         create(ReportKind.DEFENSE, now, battle(), player);
         create(ReportKind.SUPPORT_ARRIVED, now, support(), player);
-        // an attack with nobles stays too (1.4.1)
+        // an attack with nobles stays too
         create(ReportKind.ATTACK, now, noblesOn(BARBARIANS), player);
         // a copy another player sent stays too
         long othersReport = newestId(other);

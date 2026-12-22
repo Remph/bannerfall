@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The host's view of the suspicion log and the invariant check (M14e, 08-host-console §2). */
+/** The host's view of the suspicion log and the invariant check (08-host-console §2). */
 @RestController
 @RequestMapping("/api/admin")
 class AdminAbuseController {

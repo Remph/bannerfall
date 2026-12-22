@@ -10,7 +10,7 @@ import smithyStyles from '../smithy/Smithy.module.css';
 import styles from './RecruitPage.module.css';
 
 /**
- * Hall training (1.4, 02-game-rules §5.4) on the Banner Hall's recruiting tab: the paladin's and the
+ * Hall training (02-game-rules §5.4) on the Banner Hall's recruiting tab: the paladin's and the
  * banner thief's levels, trained here like a research in the smithy, in every world that has them.
  */
 export function HallTrainingCard({ village }: { village: Village }) {

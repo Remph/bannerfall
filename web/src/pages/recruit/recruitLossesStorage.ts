@@ -1,7 +1,7 @@
 import type { UnitMap } from '../../game/troops';
 
 /**
- * The goals of "Re-recruit losses" (1.6.3) that were recruited, per report and village, stored per
+ * The goals of "Re-recruit losses" that were recruited, per report and village, stored per
  * device. The goal is what the village owns plus the loss, so a plan opened again after recruiting
  * would count the queued units as owned and ask for the loss a second time; the stored goal makes
  * the second opening show what is still missing. Only the newest few are kept.

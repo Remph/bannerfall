@@ -5,9 +5,8 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * The numbers of help requests from allied NPC lords (2.1 S4, 12-solo-and-allies §9), bound from
- * {@code npc.help} in {@code gamedata/npc/balance.yml}. Invalid values stop the application at
- * startup.
+ * The numbers of help requests from allied NPC lords (12-solo-and-allies §9), bound from {@code
+ * npc.help} in {@code gamedata/npc/balance.yml}. Invalid values stop the application at startup.
  *
  * @param perDay requests all allies together send one human in a day (a game day ÷ speed)
  * @param shortageHours a shortage that held a noble or the wall this long (÷ speed) becomes a

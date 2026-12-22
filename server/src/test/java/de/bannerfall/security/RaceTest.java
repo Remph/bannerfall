@@ -36,9 +36,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * M14e: the same thing twice at the same moment, against the real PostgreSQL. Whatever wins, the
- * database ends in a legal state: nothing negative, no units made or lost, every open order and
- * movement with its event. Each race runs a few rounds, the requests released together by a latch.
+ * The same thing twice at the same moment, against the real PostgreSQL. Whatever wins, the database
+ * ends in a legal state: nothing negative, no units made or lost, every open order and movement
+ * with its event. Each race runs a few rounds, the requests released together by a latch.
  */
 @IntegrationTest
 class RaceTest {
@@ -481,14 +481,14 @@ class RaceTest {
 
     // ---- helpers ----
 
-    // ---- 1.2 write paths across two villages of one player (the 1.2.0 audit, item 4) ----
+    // ---- write paths across two villages of one player ----
 
     @Test
     void twoVillagesRecruitingTheLastPaladinGetOne() throws Exception {
         setPaladinSlots(4, 5); // two villages: one slot
         Browser second = secondSession();
         long other = addVillage();
-        // he trains in the Banner Hall (1.4)
+        // he trains in the Banner Hall
         setLevel(alice.villageId, BuildingType.BANNER_HALL, 1);
         setLevel(other, BuildingType.BANNER_HALL, 1);
         String paladin = "{\"unit\":\"PALADIN\",\"count\":1}";

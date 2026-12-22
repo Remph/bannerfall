@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** The rules of help requests from allied lords (2.1 S4, 12-solo-and-allies §9). */
+/** The rules of help requests from allied lords (12-solo-and-allies §9). */
 class NpcHelpRulesTest {
 
     private static final GameData DATA = TestGameData.load();
@@ -104,7 +104,7 @@ class NpcHelpRulesTest {
                         wanted - NpcHelpRules.STEP - (wanted - NpcHelpRules.STEP) / 2);
         assertThat(NpcHelpRules.cannotHold(DATA, axes, less, 0, 1.6)).isTrue();
 
-        // a careful lord (margin 2) asks for more than a bold one (1.3)
+        // a careful lord (margin 2) asks for more than a bold one
         assertThat(NpcHelpRules.defendersNeeded(DATA, axes, few, 0, 2.0, SETTINGS))
                 .isGreaterThan(NpcHelpRules.defendersNeeded(DATA, axes, few, 0, 1.3, SETTINGS));
         // a wall helps

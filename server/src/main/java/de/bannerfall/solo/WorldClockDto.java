@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * The host's speed control (2.1, 12-solo-and-allies §3).
+ * The host's speed control (12-solo-and-allies §3).
  *
  * @param soloMode whether this is a solo world; only a solo world sleeps, pauses and speeds up
  * @param asleepSince when the world fell asleep or was paused, null while it runs

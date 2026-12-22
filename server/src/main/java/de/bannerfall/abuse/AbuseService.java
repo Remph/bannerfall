@@ -31,9 +31,9 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The suspicion log (M14e, 01-architecture §4.12): records requests the web client never sends in
- * normal play ({@link AbuseKind}), lists them for the host, and locks an account for a while when
- * it collects too many of them in a short time (the automatic lock, {@code
+ * The suspicion log (01-architecture §4.12): records requests the web client never sends in normal
+ * play ({@link AbuseKind}), lists them for the host, and locks an account for a while when it
+ * collects too many of them in a short time (the automatic lock, {@code
  * bannerfall.abuse.auto-lock.*}).
  *
  * <p>Recording never fails the request it is about: it runs in its own transaction (the request's
@@ -128,8 +128,8 @@ public class AbuseService {
      * Whether the request came from the game's own pages, as far as the browser says ({@code
      * Sec-Fetch-*}; a browser that sends none counts as yes). The session cookie is SameSite=Lax,
      * so it also comes along when another site opens {@code /api/villages/abc} in a window: twenty
-     * of those would have locked a victim out for an hour (code review 1.2). Such requests answer
-     * as usual, they just aren't held against the player.
+     * of those would have locked a victim out for an hour. Such requests answer as usual, they just
+     * aren't held against the player.
      */
     static boolean fromTheGame(HttpServletRequest request) {
         String site = request.getHeader("Sec-Fetch-Site");

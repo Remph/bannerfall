@@ -15,7 +15,7 @@ import styles from './VillagePage.module.css';
 
 /**
  * The village name as page title; the pencil turns it into a small rename form. Next to it the
- * player's own tag (1.7) and a button that opens its editor.
+ * player's own tag and a button that opens its editor.
  */
 export function VillageName({ village }: { village: Village }) {
   const t = useT();

@@ -13,7 +13,7 @@ describe('parseRecruitBuilding', () => {
   it('reads the recruiting buildings', () => {
     expect(parseRecruitBuilding('stable')).toBe('STABLE');
     expect(parseRecruitBuilding('workshop')).toBe('WORKSHOP');
-    // M32b: banner thieves are trained in the Banner Hall
+    // Banner thieves are trained in the Banner Hall
     expect(parseRecruitBuilding('banner_hall')).toBe('BANNER_HALL');
   });
 

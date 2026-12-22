@@ -29,7 +29,7 @@ class NpcGuilds {
     private static final String LORDS =
             """
             select p.id, p.points, m.guild_id, b.guild_by_admin, b.personality,
-                   -- a human's guild with allied lords in it (2.1 S2b) is never one to join
+                   -- a human's guild with allied lords in it is never one to join
                    case when exists (select 1 from guild_member h join player hp on hp.id = h.player_id
                                      where h.guild_id = m.guild_id and not hp.npc)
                         then 2147483647

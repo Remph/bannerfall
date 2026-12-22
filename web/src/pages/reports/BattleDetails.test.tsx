@@ -52,7 +52,7 @@ function open(kind: 'ATTACK' | 'DEFENSE', report: BattleReport) {
   });
 }
 
-/** Paladin standards in reports (1.4, 02-game-rules §21.18). */
+/** Paladin standards in reports (02-game-rules §21.18). */
 describe('BattleDetails with paladin standards', () => {
   afterEach(cleanup);
 
@@ -130,7 +130,7 @@ describe('BattleDetails with paladin standards', () => {
   });
 });
 
-/** The defence of the guild banner (1.7, 02-game-rules §16.4). */
+/** The defence of the guild banner (02-game-rules §16.4). */
 describe('BattleDetails with a guild banner', () => {
   afterEach(cleanup);
 
@@ -141,7 +141,7 @@ describe('BattleDetails with a guild banner', () => {
   });
 });
 
-/** The night bonus (1.4, 02-game-rules §8.1). */
+/** The night bonus (02-game-rules §8.1). */
 describe('BattleDetails with the night bonus', () => {
   afterEach(cleanup);
 
@@ -159,7 +159,7 @@ describe('BattleDetails with the night bonus', () => {
   });
 });
 
-/** Morale (1.6, 02-game-rules §8.2). */
+/** Morale (02-game-rules §8.2). */
 describe('BattleDetails with morale', () => {
   afterEach(cleanup);
 

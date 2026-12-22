@@ -108,7 +108,7 @@ class LoginService {
         }
         rateLimiter.recordSuccess(key, address);
         AccountPrincipal principal = (AccountPrincipal) authentication.getPrincipal();
-        // Only who knows the password learns of the ban (M14e); no session is started.
+        // Only who knows the password learns of the ban; no session is started.
         Account account = accounts.findById(principal.accountId()).orElseThrow();
         if (account.isBannedAt(clock.instant())) {
             log.info("Login refused: '{}' is banned", account.getUsername());
@@ -121,7 +121,7 @@ class LoginService {
 
     /**
      * Logs in an account without a password check: right after registration, or after its login at
-     * the account server (1.5).
+     * the account server.
      */
     void loginWithoutPassword(
             Account account, HttpServletRequest request, HttpServletResponse response) {
@@ -137,7 +137,7 @@ class LoginService {
 
     /**
      * Keeps the request's session after the account's sessions were ended by its own password
-     * change (M14e): a new session id and a principal with the new session version.
+     * change: a new session id and a principal with the new session version.
      */
     void renewSession(Account account, HttpServletRequest request, HttpServletResponse response) {
         AccountPrincipal principal = new AccountPrincipal(account);

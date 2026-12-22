@@ -3,8 +3,7 @@ package de.bannerfall.account;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * GET /api/auth/options (1.5): how players log in here, for the login, registration and password
- * pages.
+ * GET /api/auth/options: how players log in here, for the login, registration and password pages.
  *
  * @param accountServerName what the account server's button says it logs in with (e.g. {@code
  *     example.com}); null when the mode is {@code OFF}

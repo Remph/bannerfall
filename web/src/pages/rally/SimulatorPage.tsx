@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { useBanners, type Banners } from '../../api/queries/banners';
@@ -7,7 +7,8 @@ import { useBuildings } from '../../api/queries/buildings';
 import { fetchReport, useRecentReports, useReport } from '../../api/queries/reports';
 import { useSimulate } from '../../api/queries/simulator';
 import { useSmithy } from '../../api/queries/smithy';
-import { useTroops } from '../../api/queries/troops';
+import { useRecruitment, type RecruitBuilding } from '../../api/queries/recruitment';
+import { useTroops, type Troops } from '../../api/queries/troops';
 import { useVillage } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
 import { BackLink } from '../../components/BackLink';
@@ -39,6 +40,10 @@ import {
   buildingMaxLevels,
   canSimulate,
   emptyForm,
+  attackerBannerValues,
+  attackerExtrasSet,
+  defenderBannerValues,
+  defenderExtrasSet,
   filledTypes,
   hasUnit,
   reportToForm,
@@ -66,7 +71,7 @@ import { SimulatorResult } from './SimulatorResult';
 import { villageLabel } from './villageLabel';
 
 /**
- * /v/:villageId/rally/simulator[?report=] – the attack simulator (M23, 02-game-rules §20): an
+ * /v/:villageId/rally/simulator[?report=] – the attack simulator (02-game-rules §20): an
  * attack on paper with numbers typed in, taken from this village or from a battle report. The
  * server runs the real battle code on them; nothing is sent or changed.
  */
@@ -88,7 +93,7 @@ export function SimulatorPage() {
 function WithReport({ villageId, reportId }: { villageId: number; reportId: number }) {
   const t = useI18n().t;
   const report = useReport(reportId);
-  // the report's banner percents become tiers with the effect table (M32c)
+  // the report's banner percents become tiers with the effect table
   const world = useWorld();
   const banners = useBanners(world.data?.bannersEnabled === true);
   if (report.isPending || world.isPending || banners.isLoading) {
@@ -127,26 +132,26 @@ interface SimulatorProps {
 function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
   const { t, language } = useI18n();
   const s = t.simulator;
-  // the tutorial's "try the simulator" step (1.7) is done by opening it
+  // the tutorial's "try the simulator" step is done by opening it
   useTutorialAck('SIMULATOR');
   const village = useVillage(villageId);
   const troops = useTroops(villageId);
-  // M30: with unit levels the units get a level field; the smithy tells the player's own levels
-  // and how many levels each unit has. The paladin's and the thief's levels (Hall training, 1.4)
+  // With unit levels the units get a level field; the smithy tells the player's own levels
+  // and how many levels each unit has. The paladin's and the thief's levels (Hall training)
   // come with it in every world: the smithy lists their top level also with unit levels off.
   const world = useWorld().data;
   const levelsOn = world?.unitLevelsEnabled === true;
-  // M32c: with banners on, the War and Bulwark banners and the Banner Hall are inputs
+  // With banners on, the War and Bulwark banners and the Banner Hall are inputs
   const bannersOn = world?.bannersEnabled === true;
-  // 1.7: the guild banner's level only where the world has guild banners (they need guilds)
+  // the guild banner's level only where the world has guild banners (they need guilds)
   const guildBannersOn = world?.guildsEnabled === true && world.guildBannersEnabled;
   const banners = useBanners(bannersOn);
   const own = ownBanner(banners.data, villageId);
-  // 1.4: the paladin standards, in worlds with banners and paladins
+  // the paladin standards, in worlds with banners and paladins
   const standardsOn = bannersOn && (world?.paladinMaxSlots ?? 0) > 0;
-  // 1.4: the switch only where the world has the night bonus (null = off)
+  // the switch only where the world has the night bonus (null = off)
   const night = world?.nightBonus;
-  // 1.6: the morale field only where the world has morale (null = off)
+  // the morale field only where the world has morale (null = off)
   const moraleFloor = world?.moraleFloor;
   const ownStd = ownStandard(banners.data, villageId);
   const smithy = useSmithy(villageId);
@@ -157,17 +162,48 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
   const buildingMax = buildingMaxLevels(useBuildings(villageId).data);
   const queryClient = useQueryClient();
   const [form, setForm] = useState<SimulatorForm>(() => ({ ...emptyForm, ...initial }));
-  // 1.6 UI review: once a side is filled in (own troops, this village, a report), a phone lists only
+  // Banners matter once the player has a Banner Hall somewhere; before that their fields wait
+  // behind "More options" with the other rare inputs, so day 1 shows units and the wall.
+  const hasHall =
+    (banners.data?.villages.some((row) => row.hallLevel > 0) ?? false) ||
+    (village.data?.buildings.BANNER_HALL ?? 0) > 0;
+  const bannerFieldsOut = bannersOn && hasHall;
+  const bannersFolded = bannersOn && !bannerFieldsOut;
+  // A side whose folded fields hold a value (a report, this village) is open without the toggle,
+  // since a hidden number would change the result unseen.
+  const attackerForced = attackerExtrasSet(form) || (bannersFolded && attackerBannerValues(form));
+  const defenderForced = defenderExtrasSet(form) || (bannersFolded && defenderBannerValues(form));
+  const [moreOpen, setMoreOpen] = useState<{ attacker: boolean; defender: boolean }>({
+    attacker: false,
+    defender: false,
+  });
+  // A forced side stays open after its value is cleared again: otherwise emptying the morale or
+  // unticking the night bonus folded the field away under the player's hand.
+  if ((attackerForced && !moreOpen.attacker) || (defenderForced && !moreOpen.defender)) {
+    setMoreOpen((previous) => ({
+      attacker: previous.attacker || attackerForced,
+      defender: previous.defender || defenderForced,
+    }));
+  }
+  // once a side is filled in (own troops, this village, a report), a phone lists only
   // the units it got, the rest behind "show all units"; null shows every unit
   const [shown, setShown] = useState<FoldedSides>(() =>
     initialNote === null
-      ? { attacker: null, defender: null }
+      ? { attacker: 'dayOne', defender: 'dayOne' }
       : { attacker: filledTypes(initial.attacker), defender: filledTypes(initial.defender) },
   );
   const [note, setNote] = useState<ReportNote | null>(initialNote);
   const [missingUnits, setMissingUnits] = useState(false);
   const [reportError, setReportError] = useState<Error | null>(null);
   const simulate = useSimulate();
+  // Until a side is filled in or opened, it lists the units this village can recruit and the ones
+  // it has, on every width: on day 1 that is the spearmen, not eleven units nobody has yet.
+  const recruitment = useRecruitment(villageId);
+  const dayOneTypes = dayOneUnits(recruitment.data, troops.data);
+  const unitsFor = (side: 'attacker' | 'defender') => {
+    const value = shown[side];
+    return value === 'dayOne' ? { shown: dayOneTypes, everywhere: true } : { shown: value, everywhere: false };
+  };
   const results = useRef<HTMLDivElement>(null);
 
   function patch(change: Partial<SimulatorForm>) {
@@ -248,6 +284,128 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
   const levelTarget = catapults && form.catapultTarget !== 'WALL';
   const targetTier = Math.max(form.bulwarkTier, form.oathTier);
 
+  const attackerBanners = (
+    <>
+      {bannersOn && (
+        <>
+          <BannerTierSelect
+            label={s.warBanner}
+            type="WAR"
+            effects={banners.data?.effects}
+            value={form.warTier}
+            onChange={(tier) => setBanner('warTier', tier)}
+          />
+          <BannerTierSelect
+            label={s.plunderBanner}
+            type="PLUNDER"
+            effects={banners.data?.effects}
+            value={form.plunderTier}
+            onChange={(tier) => setBanner('plunderTier', tier)}
+          />
+        </>
+      )}
+      {standardsOn && (
+        <StandardSelect
+          label={s.attackerStandard}
+          effects={banners.data?.effects}
+          type={form.attackerStandard}
+          tier={form.attackerStandardTier}
+          onChange={(attackerStandard, attackerStandardTier) => patch({ attackerStandard, attackerStandardTier })}
+        />
+      )}
+    </>
+  );
+  const attackerMore =
+    moraleFloor == null && (bannerFieldsOut || !bannersOn) ? null : (
+      <>
+        {moraleFloor != null && (
+          <LevelField
+            label={s.morale}
+            hint={s.moraleHint(formatShare(moraleFloor, language))}
+            max={100}
+            placeholder="100"
+            value={form.morale}
+            onChange={(morale) => patch({ morale })}
+          />
+        )}
+        {!bannerFieldsOut && attackerBanners}
+      </>
+    );
+  const defenderBanners = bannersOn ? (
+    <>
+      <div className={styles.fields}>
+        <LevelField
+          label={s.bannerHall}
+          hint={s.bannerHallHint}
+          max={simulatedMaxLevel(buildingMax, 'BANNER_HALL')}
+          value={form.bannerHall}
+          onChange={(bannerHall) => patch({ bannerHall })}
+        />
+      </div>
+      <BannerTierSelect
+        label={s.bulwarkBanner}
+        type="BULWARK"
+        effects={banners.data?.effects}
+        value={form.bulwarkTier}
+        onChange={(tier) => setBanner('bulwarkTier', tier)}
+      />
+      <BannerTierSelect
+        label={s.oathBanner}
+        type="OATH"
+        effects={banners.data?.effects}
+        value={form.oathTier}
+        onChange={(tier) => setBanner('oathTier', tier)}
+      />
+      {/* the village's one banner: Bulwark or Oath, whichever is set */}
+      {targetTier > effectiveTier(targetTier, form.bannerHall) && (
+        <p className={styles.muted}>{s.bulwarkCapped(effectiveTier(targetTier, form.bannerHall))}</p>
+      )}
+      {standardsOn && (
+        <>
+          <StandardSelect
+            label={s.defenderStandard}
+            effects={banners.data?.effects}
+            type={form.defenderStandard}
+            tier={form.defenderStandardTier}
+            onChange={(defenderStandard, defenderStandardTier) => patch({ defenderStandard, defenderStandardTier })}
+          />
+          <p className={styles.muted}>{s.standardHint}</p>
+        </>
+      )}
+    </>
+  ) : null;
+  const defenderMore =
+    !guildBannersOn && night == null && (bannerFieldsOut || !bannersOn) ? null : (
+      <>
+        {guildBannersOn && (
+          <div className={styles.fields}>
+            <LevelField
+              label={s.guildBannerLevel}
+              hint={s.guildBannerLevelHint}
+              max={MAX_BANNER_LEVEL}
+              value={form.guildBannerLevel}
+              onChange={(guildBannerLevel) => patch({ guildBannerLevel })}
+            />
+          </div>
+        )}
+        {night != null && (
+          <div>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={form.night}
+                onChange={(event) => patch({ night: event.target.checked })}
+              />
+              <Icon name="moon" />
+              {s.night(formatFactor(night.factor, language))}
+            </label>
+            <p className={styles.muted}>{s.nightHint(formatNightHours(night))}</p>
+          </div>
+        )}
+        {!bannerFieldsOut && defenderBanners}
+      </>
+    );
+
   return (
     <div className={styles.page}>
       <header className={styles.head}>
@@ -256,7 +414,10 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
         <p className={styles.intro}>{s.intro}</p>
         <TutorialHint steps={['SIMULATOR']} />
         {levelsOn && <p className={styles.intro}>{s.levelsHint}</p>}
-        {!levelsOn && Object.keys(maxLevels).length > 0 && <p className={styles.intro}>{s.hallLevelsHint}</p>}
+        {/* Hall training only matters once there is a hall */}
+        {!levelsOn && hasHall && Object.keys(maxLevels).length > 0 && (
+          <p className={styles.intro}>{s.hallLevelsHint}</p>
+        )}
       </header>
       <Card title={s.reportTitle}>
         <div className={styles.body}>
@@ -331,7 +492,7 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
               levels={form.attackerLevels}
               maxLevels={maxLevels}
               onLevel={(type, level) => setLevel('attacker', type, level)}
-              shown={shown.attacker}
+              {...unitsFor('attacker')}
               onShowAll={() => setShown((previous) => ({ ...previous, attacker: null }))}
             />
             {catapults && (
@@ -341,43 +502,14 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
                 onChange={(catapultTarget) => setForm((previous) => withCatapultTarget(previous, catapultTarget))}
               />
             )}
-            {bannersOn && (
-              <>
-                <BannerTierSelect
-                  label={s.warBanner}
-                  type="WAR"
-                  effects={banners.data?.effects}
-                  value={form.warTier}
-                  onChange={(tier) => setBanner('warTier', tier)}
-                />
-                <BannerTierSelect
-                  label={s.plunderBanner}
-                  type="PLUNDER"
-                  effects={banners.data?.effects}
-                  value={form.plunderTier}
-                  onChange={(tier) => setBanner('plunderTier', tier)}
-                />
-              </>
-            )}
-            {standardsOn && (
-              <StandardSelect
-                label={s.attackerStandard}
-                effects={banners.data?.effects}
-                type={form.attackerStandard}
-                tier={form.attackerStandardTier}
-                onChange={(attackerStandard, attackerStandardTier) => patch({ attackerStandard, attackerStandardTier })}
-              />
-            )}
-            {moraleFloor != null && (
-              <LevelField
-                label={s.morale}
-                hint={s.moraleHint(formatShare(moraleFloor, language))}
-                max={100}
-                placeholder="100"
-                value={form.morale}
-                onChange={(morale) => patch({ morale })}
-              />
-            )}
+            {bannerFieldsOut && attackerBanners}
+            <MoreOptions
+              open={moreOpen.attacker || attackerForced}
+              forced={attackerForced}
+              onToggle={() => setMoreOpen((previous) => ({ ...previous, attacker: !previous.attacker }))}
+            >
+              {attackerMore}
+            </MoreOptions>
           </div>
         </Card>
         <Card title={s.defenderTitle}>
@@ -420,7 +552,7 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
               levels={form.defenderLevels}
               maxLevels={maxLevels}
               onLevel={(type, level) => setLevel('defender', type, level)}
-              shown={shown.defender}
+              {...unitsFor('defender')}
               onShowAll={() => setShown((previous) => ({ ...previous, defender: null }))}
             />
             <div className={styles.fields}>
@@ -447,75 +579,15 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
                   onChange={(loyalty) => patch({ loyalty })}
                 />
               )}
-              {bannersOn && (
-                <LevelField
-                  label={s.bannerHall}
-                  hint={s.bannerHallHint}
-                  max={simulatedMaxLevel(buildingMax, 'BANNER_HALL')}
-                  value={form.bannerHall}
-                  onChange={(bannerHall) => patch({ bannerHall })}
-                />
-              )}
-              {guildBannersOn && (
-                <LevelField
-                  label={s.guildBannerLevel}
-                  hint={s.guildBannerLevelHint}
-                  max={MAX_BANNER_LEVEL}
-                  value={form.guildBannerLevel}
-                  onChange={(guildBannerLevel) => patch({ guildBannerLevel })}
-                />
-              )}
             </div>
-            {bannersOn && (
-              <>
-                <BannerTierSelect
-                  label={s.bulwarkBanner}
-                  type="BULWARK"
-                  effects={banners.data?.effects}
-                  value={form.bulwarkTier}
-                  onChange={(tier) => setBanner('bulwarkTier', tier)}
-                />
-                <BannerTierSelect
-                  label={s.oathBanner}
-                  type="OATH"
-                  effects={banners.data?.effects}
-                  value={form.oathTier}
-                  onChange={(tier) => setBanner('oathTier', tier)}
-                />
-                {/* the village's one banner: Bulwark or Oath, whichever is set */}
-                {targetTier > effectiveTier(targetTier, form.bannerHall) && (
-                  <p className={styles.muted}>{s.bulwarkCapped(effectiveTier(targetTier, form.bannerHall))}</p>
-                )}
-              </>
-            )}
-            {standardsOn && (
-              <>
-                <StandardSelect
-                  label={s.defenderStandard}
-                  effects={banners.data?.effects}
-                  type={form.defenderStandard}
-                  tier={form.defenderStandardTier}
-                  onChange={(defenderStandard, defenderStandardTier) =>
-                    patch({ defenderStandard, defenderStandardTier })
-                  }
-                />
-                <p className={styles.muted}>{s.standardHint}</p>
-              </>
-            )}
-            {night != null && (
-              <div>
-                <label className={styles.check}>
-                  <input
-                    type="checkbox"
-                    checked={form.night}
-                    onChange={(event) => patch({ night: event.target.checked })}
-                  />
-                  <Icon name="moon" />
-                  {s.night(formatFactor(night.factor, language))}
-                </label>
-                <p className={styles.muted}>{s.nightHint(formatNightHours(night))}</p>
-              </div>
-            )}
+            {bannerFieldsOut && defenderBanners}
+            <MoreOptions
+              open={moreOpen.defender || defenderForced}
+              forced={defenderForced}
+              onToggle={() => setMoreOpen((previous) => ({ ...previous, defender: !previous.defender }))}
+            >
+              {defenderMore}
+            </MoreOptions>
           </div>
         </Card>
       </div>
@@ -533,15 +605,92 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
   );
 }
 
-/** Per side the units a fill-in gave (shown on phones, the rest folded); null for all of them. */
+/**
+ * The rare inputs of one side (morale, night, the guild banner, banners before a Banner Hall),
+ * folded so a first attack on paper shows units and the wall. A side whose folded fields hold
+ * something other than their default stays open: a hidden number would change the result unseen.
+ */
+function MoreOptions({
+  open,
+  forced,
+  onToggle,
+  children,
+}: {
+  open: boolean;
+  forced: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const t = useI18n().t;
+  const id = useId();
+  if (children === null) {
+    return null;
+  }
+  return (
+    <>
+      {!forced && (
+        <button type="button" className={styles.more} aria-expanded={open} aria-controls={id} onClick={onToggle}>
+          <Icon name={open ? 'chevronUp' : 'chevronDown'} />
+          {open ? t.simulator.fewerOptions : t.simulator.moreOptions}
+        </button>
+      )}
+      <div id={id} className={styles.moreBody} hidden={!open}>
+        {children}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Per side the units a fill-in gave (shown on phones, the rest folded); null for all of them;
+ * 'dayOne' before the side was filled in or opened (`dayOneUnits`, folded on every width).
+ */
 interface FoldedSides {
-  attacker: readonly UnitType[] | null;
-  defender: readonly UnitType[] | null;
+  attacker: readonly UnitType[] | null | 'dayOne';
+  defender: readonly UnitType[] | null | 'dayOne';
+}
+
+/**
+ * The units a fresh form lists: those the village's buildings can recruit now and those it has at
+ * home or away. null (every unit) while either is loading.
+ */
+function dayOneUnits(
+  recruitment: readonly RecruitBuilding[] | undefined,
+  troops: Troops | undefined,
+): UnitType[] | null {
+  if (recruitment === undefined || troops === undefined) {
+    return null;
+  }
+  const types = new Set<UnitType>();
+  for (const building of recruitment) {
+    for (const unit of building.units) {
+      if (unit.available) {
+        types.add(unit.unit);
+      }
+    }
+  }
+  const owned = [toUnitMap(troops.home), ...troops.ownUnitsElsewhere.map((stack) => toUnitMap(stack.units))];
+  for (const units of owned) {
+    for (const type of filledTypes(units) ?? []) {
+      types.add(type);
+    }
+  }
+  if (types.size === 0) {
+    // Before the first barracks nothing can be recruited and nothing is owned, which left an empty
+    // list behind "Show all units": then list the barracks' units that only wait for the barracks.
+    const barracks = recruitment.find((building) => building.building === 'BARRACKS');
+    for (const unit of barracks?.units ?? []) {
+      if (unit.missing.every((requirement) => requirement.building === 'BARRACKS')) {
+        types.add(unit.unit);
+      }
+    }
+  }
+  return [...types];
 }
 
 /**
  * One row per unit type: icon, name and a count field. With `shown`, a phone lists only those units
- * and a button for the rest (1.6 UI review: 13 units a side with archers made the page very long);
+ * and a button for the rest (13 units a side with archers made the page very long);
  * wider screens show every row anyway.
  */
 function UnitFields({
@@ -552,6 +701,7 @@ function UnitFields({
   maxLevels,
   onLevel,
   shown,
+  everywhere,
   onShowAll,
 }: {
   counts: UnitMap;
@@ -562,10 +712,12 @@ function UnitFields({
   maxLevels: UnitLevelMap;
   onLevel: (type: UnitType, level: number) => void;
   shown: readonly UnitType[] | null;
+  /** Folded on every width (a fresh form), not only on phones (after a fill-in). */
+  everywhere: boolean;
   onShowAll: () => void;
 }) {
   const t = useI18n().t;
-  // the archers only in a world with them (1.6), or when the numbers (say from a report) hold some
+  // the archers only in a world with them, or when the numbers (say from a report) hold some
   const types = unitTypesFor(useWorld().data, counts);
   const folded = shown === null ? 0 : types.filter((type) => !shown.includes(type)).length;
   return (
@@ -575,7 +727,9 @@ function UnitFields({
           <li
             key={type}
             className={
-              shown !== null && !shown.includes(type) ? `${styles.unitRow} ${styles.unitRowFolded}` : styles.unitRow
+              shown !== null && !shown.includes(type)
+                ? `${styles.unitRow} ${everywhere ? styles.unitRowHidden : styles.unitRowFolded}`
+                : styles.unitRow
             }
           >
             <span className={styles.unitName}>
@@ -615,7 +769,11 @@ function UnitFields({
         ))}
       </ul>
       {folded > 0 && (
-        <button type="button" className={styles.showAll} onClick={onShowAll}>
+        <button
+          type="button"
+          className={everywhere ? `${styles.showAll} ${styles.showAllEverywhere}` : styles.showAll}
+          onClick={onShowAll}
+        >
           {t.simulator.showAllUnits(folded)}
         </button>
       )}
@@ -724,7 +882,7 @@ function BannerTierSelect({
 }
 
 /**
- * A paladin standard (1.4, 02-game-rules §21.18): its kind and its own tier. The server caps the tier
+ * A paladin standard (02-game-rules §21.18): its kind and its own tier. The server caps the tier
  * by that side's paladin level and, for the defenders, puts it to sleep without a Banner Hall.
  */
 function StandardSelect({

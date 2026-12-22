@@ -9,8 +9,8 @@ import org.springframework.web.servlet.HandlerMapping;
 
 /**
  * Tells a 404 for a foreign id from one for an id that doesn't exist (any more), after the answer
- * is decided (M14e): the API answers both alike, the suspicion log only records the first. The ids
- * come from the request's path (and {@code fromVillageId}); one small query per 404.
+ * is decided: the API answers both alike, the suspicion log only records the first. The ids come
+ * from the request's path (and {@code fromVillageId}); one small query per 404.
  *
  * <p>Not foreign: an order that just finished or a movement that just arrived (they are gone), an
  * order of another of the player's own villages, and a village the player lost in a conquest (he

@@ -14,7 +14,7 @@ interface GearMenuProps {
 }
 
 /**
- * The PC's gear menu (2.0): the settings in a small menu under the gear instead of a sheet in the
+ * The PC's gear menu: the settings in a small menu under the gear instead of a sheet in the
  * middle of the window. Not modal: the page behind stays in sight, which is the point of choosing a
  * colour theme. A tap elsewhere, Escape, a resize or the focus moving on closes it; after Escape the
  * focus is back on the gear. A page of the menu (profile, password …) closes it too.

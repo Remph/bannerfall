@@ -1,7 +1,7 @@
 package de.bannerfall.rules;
 
 /**
- * Morale (1.6, 02-game-rules §8.2): an attack on a much smaller player hits with less strength. The
+ * Morale (02-game-rules §8.2): an attack on a much smaller player hits with less strength. The
  * attacker's {@code A} is multiplied by {@code 0.3 + 3 × defender points / attacker points} (player
  * points), never above 1 and never below the world's floor, rounded to a whole percent. The defence
  * never changes, so a smaller player gains nothing by attacking a bigger one. Pure value, built

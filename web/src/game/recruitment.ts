@@ -70,7 +70,7 @@ export function maxAffordable(stock: ResourceAmounts, cost: ResourceAmounts, fre
 
 /**
  * How many units the stock (rounded down) and the free population pay for when the price of each one
- * depends on how many are ordered together (the noble, 1.6): `priceFor(count)` is what each of
+ * depends on how many are ordered together (the noble): `priceFor(count)` is what each of
  * `count` units costs. Never negative, at most MAX_RECRUIT_COUNT.
  */
 export function maxAffordableRising(
@@ -93,7 +93,7 @@ export function maxAffordableRising(
 
 /**
  * A unit as the recruit screen prices it: what one costs and needs, and for a unit whose price
- * rises with every one the player holds (the noble, 1.6, 02-game-rules §5.7) what each of `count`
+ * rises with every one the player holds (the noble, 02-game-rules §5.7) what each of `count`
  * costs in one order. Without `priceFor` every unit costs `cost`.
  */
 export interface PricedUnit {
@@ -131,7 +131,7 @@ export interface TypedRow {
   count: number;
 }
 
-/** Cost and population of all typed rows together ("recruit all", M27). */
+/** Cost and population of all typed rows together ("recruit all"). */
 export function totalOf(rows: readonly TypedRow[]): { cost: ResourceAmounts; pop: number } {
   const cost = { wood: 0, clay: 0, iron: 0 };
   let pop = 0;
@@ -145,7 +145,7 @@ export function totalOf(rows: readonly TypedRow[]): { cost: ResourceAmounts; pop
 }
 
 /**
- * The most units of one row while the `others` keep their typed counts (M27): what is left of the
+ * The most units of one row while the `others` keep their typed counts: what is left of the
  * stock and of the free population after the other rows is shared, so typing 4 spearmen lowers the
  * maximum of the swordsmen. Whole numbers are subtracted from the stock, so rounding the stock down
  * (like the server does) gives the same result as before. 0 when the others already take too much.

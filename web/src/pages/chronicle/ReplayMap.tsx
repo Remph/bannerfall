@@ -28,7 +28,7 @@ interface ReplayMapProps {
 }
 
 /**
- * The replay of who owned what (2.1 I1): the whole map on one day, a slider over the days, a step
+ * The replay of who owned what: the whole map on one day, a slider over the days, a step
  * back and forward, and a play button that walks through the days. Touch first, nothing hover-only;
  * with reduced motion there is no play button (the days are stepped by hand).
  */

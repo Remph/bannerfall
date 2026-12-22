@@ -8,7 +8,7 @@ interface SwitchRowProps {
   onChange: (checked: boolean) => void;
 }
 
-/** A quiet row with a sliding on/off switch at the right (1.6); tapping the text toggles it too. */
+/** A quiet row with a sliding on/off switch at the right; tapping the text toggles it too. */
 export function SwitchRow({ label, checked, disabled = false, onChange }: SwitchRowProps) {
   return (
     <label className={styles.row}>

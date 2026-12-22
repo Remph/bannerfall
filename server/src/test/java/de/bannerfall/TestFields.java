@@ -11,7 +11,7 @@ public final class TestFields {
      * {@code (x, y)} if no village stands there, else the nearest free field around it. Flow tests
      * move their humans back with it in cleanUp: a human registered later in the same test can have
      * been given the field another one moved away from, and moving both back clashed on
-     * village_xy_uq (flaky NPC flow tests in full runs, 2.1.1).
+     * village_xy_uq (flaky NPC flow tests in full runs).
      */
     public static int[] freeFieldNear(JdbcClient jdbc, int x, int y) {
         for (int ring = 0; ring < 50; ring++) {

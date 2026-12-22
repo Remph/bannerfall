@@ -56,8 +56,8 @@ public class VillageService {
     }
 
     /**
-     * The village with its state brought up to now. Locks it, because catching up writes (and from
-     * M5 on moves finished units).
+     * The village with its state brought up to now. Locks it, because catching up writes (and moves
+     * finished units).
      */
     @Transactional
     public VillageDto get(long villageId, long playerId) {

@@ -35,7 +35,7 @@ import { TemplatesCard } from './TemplatesCard';
 
 /**
  * /v/:villageId/farm – the farm list: targets with the usual troops, one tap sends one attack, "Send all"
- * the list from the top (02-game-rules §18, M39).
+ * the list from the top (02-game-rules §18).
  */
 export function FarmPage() {
   const villageId = parseVillageId(useParams().villageId);
@@ -52,7 +52,7 @@ function Farm({ villageId }: { villageId: number }) {
   const village = useVillage(villageId);
   const targets = useFarmTargets(villageId);
   const sendAll = useSendAllFarm(villageId);
-  // 1.6: "Notify me when this run is back", as the player left it last time on this device
+  // "Notify me when this run is back", as the player left it last time on this device
   const offersReturnPush = useOffersReturnPush();
   const [notifyRun, setNotifyRun] = useRememberedChoice('farmRun');
   const world = useWorld().data;
@@ -80,7 +80,7 @@ function Farm({ villageId }: { villageId: number }) {
   const notes = useMemo(() => (sendAll.data === undefined ? undefined : sendAllNotes(sendAll.data)), [sendAll.data]);
   const [params] = useSearchParams();
   const initialTarget = targetFromSearch(params);
-  // from an attack report's "Add to farm list": the units it sent (M38)
+  // from an attack report's "Add to farm list": the units it sent
   const initialUnits = unitsFromState(useLocation().state);
   const [copying, setCopying] = useState(false);
   const [part, setPart] = useState<'targets' | 'templates'>(
@@ -111,7 +111,7 @@ function Farm({ villageId }: { villageId: number }) {
         <p className={styles.hint}>{t.farm.explainer}</p>
         <TutorialHint steps={['FARM_LIST']} />
       </header>
-      {/* desktop: the targets left, the form at the right (1.3); phones: one column, the form first
+      {/* desktop: the targets left, the form at the right; phones: one column, the form first
           when coming from "Add to farm list" on the map or a report (first in the page too, so the
           reading and tab order is the order on the screen) */}
       <div className={styles.switchRow}>

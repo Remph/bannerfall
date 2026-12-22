@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * How this world sends Web Push (1.5): its VAPID keys, the contact it gives the push services, and
- * the push services it talks to at all. Without keys push is off: the web hides its menu row.
+ * How this world sends Web Push: its VAPID keys, the contact it gives the push services, and the
+ * push services it talks to at all. Without keys push is off: the web hides its menu row.
  *
  * <p>The services are a list of origins ({@code https://fcm.googleapis.com}, a leading {@code *.}
  * for any subdomain): a subscription's endpoint is chosen by the browser, so without this list a

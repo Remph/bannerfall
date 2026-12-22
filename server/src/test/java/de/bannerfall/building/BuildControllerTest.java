@@ -32,7 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** The build endpoints: queueing, the rule checks and their error codes, the overview (M4b). */
+/** The build endpoints: queueing, the rule checks and their error codes, the overview. */
 @IntegrationTest
 class BuildControllerTest {
 

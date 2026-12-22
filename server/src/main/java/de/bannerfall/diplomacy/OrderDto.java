@@ -8,8 +8,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * The human's current order to one ally (2.1 S3, 12-solo-and-allies §8), on the diplomacy page and
- * the order sheet.
+ * The human's current order to one ally (12-solo-and-allies §8), on the diplomacy page and the
+ * order sheet.
  *
  * @param target the village it is about; null if the village is gone
  * @param answer the kind of the lord's last letter about it; null before it answered

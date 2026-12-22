@@ -12,7 +12,7 @@ interface NotBuiltProps {
 }
 
 /**
- * The one "not built yet" block of every building page (newcomer review 2026-12, finding 06): the
+ * The one "not built yet" block of every building page: the
  * building, what it still needs (queued levels count, as in the Town Hall) or that it can be built
  * now, and the link to its row in the Town Hall.
  */

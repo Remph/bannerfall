@@ -10,7 +10,7 @@ import styles from '../auth.module.css';
 import { externalProblemText } from '../login/externalLogin';
 
 /**
- * /join (1.5): somebody logged in at the account server who has no player on this world yet. The
+ * /join: somebody logged in at the account server who has no player on this world yet. The
  * server keeps that login in the session; this page asks for the world's invite code, then the
  * player starts under the account server's name.
  */
@@ -37,8 +37,8 @@ export function JoinPage() {
     }
   }
 
-  // a world without the account server has nothing to join with: its login page instead (2.0 UI review:
-  // "Log in with  first." had a hole where the server's name belongs)
+  // a world without the account server has nothing to join with: its login page instead
+  // ("Log in with  first." had a hole where the server's name belongs)
   if (options.data !== undefined && (options.data.mode === 'OFF' || !options.data.accountServerName)) {
     return <Navigate to="/login" replace />;
   }

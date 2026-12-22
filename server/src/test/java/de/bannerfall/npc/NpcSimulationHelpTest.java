@@ -26,8 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Help requests from allies in a solo world (2.1 S4, 12-solo-and-allies §9): the Solo preset with
- * the scripted humans of {@link SimulatedHumans}. The first farmer, the commander, wins his four
+ * Help requests from allies in a solo world (12-solo-and-allies §9): the Solo preset with the
+ * scripted humans of {@link SimulatedHumans}. The first farmer, the commander, wins his four
  * nearest lords as allies at the start (trust 80) and then lives with their requests: in turn he
  * answers one (sends the defenders the request fills in from his home, or the resources it still
  * needs), says "Not this time" to the next and leaves the third unanswered.

@@ -2,13 +2,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
 .hero {
   padding: var(--space-4) var(--space-3);
-  /* 2.0: on the land, no frame */
+  /* on the land, no frame */
   text-align: center;
 }
 
@@ -78,7 +78,7 @@
   margin-top: var(--space-3);
   padding: var(--space-3);
   text-align: center;
-  /* 2.0: a shade of the land, no outline */
+  /* a shade of the land, no outline */
   border-radius: var(--radius);
   background: var(--color-well);
 }
@@ -109,7 +109,7 @@
   /* the name lines up with the page's text; the icon buttons keep their own air at the right */
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   padding-top: calc(var(--space-1) + env(safe-area-inset-top, 0px));
-  /* 2.0: a slim sky, as the game's header on a scrolled phone page */
+  /* a slim sky, as the game's header on a scrolled phone page */
   background: var(--texture), linear-gradient(var(--color-sky-1) 0 50%, var(--color-sky-2) 50%);
   color: var(--color-text);
 }
@@ -170,9 +170,9 @@
   background: var(--color-well);
 }
 
-/* the host's way into the guided world setup (1.6) */
+/* the host's way into the guided world setup */
 .setupCard {
-  /* 2.0: a shade of the land, no frame */
+  /* a shade of the land, no frame */
   padding: var(--space-3);
   border-radius: var(--radius);
   background: var(--color-well);
@@ -201,7 +201,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0 1.25rem;
-  /* 2.0: the place's main action, like Button's primary */
+  /* the place's main action, like Button's primary */
   border-radius: var(--radius);
   background: var(--color-action);
   color: var(--color-on-action);
@@ -222,7 +222,7 @@
   cursor: pointer;
 }
 
-/* the solo host's "Open the world now" under the line that says what it does (newcomer review 2026-12) */
+/* the solo host's "Open the world now" under the line that says what it does */
 .soloOpen {
   margin-top: var(--space-3);
 }

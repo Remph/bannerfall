@@ -5,7 +5,7 @@ import { api, expectData } from '../client';
 import type { components } from '../schema';
 import { villageQueryKey } from './villages';
 
-/** GET …/automation: what the village's automation does now (02-game-rules §25, 1.6). */
+/** GET …/automation: what the village's automation does now (02-game-rules §25). */
 export type VillageAutomation = components['schemas']['VillageAutomationDto'];
 export type AutomationState = VillageAutomation['state'];
 

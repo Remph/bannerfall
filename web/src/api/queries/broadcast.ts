@@ -3,7 +3,7 @@ import { withBroadcast } from '../../game/broadcast';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 
-/** A popup message of the host as `GET /api/broadcasts` and `/topic/broadcast` send it (1.7). */
+/** A popup message of the host as `GET /api/broadcasts` and `/topic/broadcast` send it. */
 export type Broadcast = components['schemas']['BroadcastDto'];
 
 /** The broadcasts of the last ten minutes, oldest first; live ones are added by the realtime layer. */

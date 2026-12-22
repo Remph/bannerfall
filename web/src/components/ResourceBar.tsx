@@ -16,10 +16,10 @@ import { useCountedValue } from './useCountedValue';
  * shows its maximum ("812/1,000": warehouse or farm). Phone: four compact columns, or with `compact`
  * only the amounts in one slim row (red when full, the farm amber when almost full). Desktop: always a row
  * with maximum, production and a fill bar per resource (`compact` is ignored there). Wood, clay and iron open
- * the warehouse page (M35); population stays plain text, as the warehouse page doesn't cover the farm. A jump
- * (loot, a trade, a payment) counts to the new amount, a gain glowing gold for a moment (UI review 1.3).
- * Without `linked` they are plain text: the phone's slim row is one target that opens the details (2.0 UI
- * review: three 25 px links side by side were too small to hit).
+ * the warehouse page; population stays plain text, as the warehouse page doesn't cover the farm. A jump
+ * (loot, a trade, a payment) counts to the new amount, a gain glowing gold for a moment.
+ * Without `linked` they are plain text: the phone's slim row is one target that opens the details
+ * (three 25 px links side by side were too small to hit).
  */
 export function ResourceBar({
   village,
@@ -54,7 +54,7 @@ export function ResourceBar({
                 <span className="sr-only">{t.resources[type]}: </span>
                 <CountedAmount target={amount} perHour={village.production[type]} max={capacityShown} />
                 <span className={styles.detail}>
-                  {/* an ended world is frozen (v1.3): nothing grows */}
+                  {/* an ended world is frozen: nothing grows */}
                   <span aria-hidden="true">{ended ? t.worldEnd.paused : t.resources.perHour(rate)}</span>
                   <span className="sr-only">, {ended ? t.worldEnd.paused : t.resources.perHourLong(rate)}</span>
                   {full && <span className="sr-only">, {t.resources.full}</span>}

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The frames of the replay map (2.1 I1): who owned which village after each day, read from {@code
+ * The frames of the replay map: who owned which village after each day, read from {@code
  * chronicle_frame} and, for the end, from the villages as they are.
  */
 @Component

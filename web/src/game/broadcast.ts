@@ -1,5 +1,5 @@
 /**
- * The host's popup messages in the client (1.7) – pure, so it can be tested without a server.
+ * The host's popup messages in the client – pure, so it can be tested without a server.
  * `GET /api/broadcasts` answers the last ten minutes oldest first, new ones come over STOMP
  * (`/topic/broadcast`). The ids are send times in milliseconds and only grow, so the newest id
  * the player dismissed says which ones he has seen.

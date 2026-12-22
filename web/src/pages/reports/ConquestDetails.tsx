@@ -66,7 +66,7 @@ export function ConquestDetails({ kind, report, villageId }: ConquestDetailsProp
 }
 
 /**
- * The banner that flew in the village (M32b, 02-game-rules §21.6.1), or its paladin standard (1.4):
+ * The banner that flew in the village (02-game-rules §21.6.1), or its paladin standard:
  * into the conqueror's stash, or left in the village (banners switched off, or an NPC lord took it).
  */
 function ConquestBanner({ title, banner, won }: { title: string; banner: ConqueredBanner; won: boolean }) {

@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Who may call {@code /api/admin/**} ({@code SecurityConfig}): the host token, or a logged-in
  * account that is ADMIN <i>now</i>. The role in the session is the one from the login; reading it
  * from the database for every admin request (they are rare) makes a role change by the host count
- * at once, both ways, and shuts out an admin whose player was deleted (M14d).
+ * at once, both ways, and shuts out an admin whose player was deleted.
  */
 @Component
 public class AdminAccess {

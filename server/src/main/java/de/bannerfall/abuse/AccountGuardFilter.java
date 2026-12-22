@@ -28,8 +28,8 @@ import org.springframework.security.core.context.SecurityContextHolderStrategy;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Checks every request of a logged-in account before anything else of it runs (M14e,
- * 01-architecture §4.9), right after Spring Security has loaded the session's login:
+ * Checks every request of a logged-in account before anything else of it runs (01-architecture
+ * §4.9), right after Spring Security has loaded the session's login:
  *
  * <ol>
  *   <li>A request body larger than {@value #MAX_BODY_BYTES} bytes under {@code /api/**} is refused
@@ -52,9 +52,8 @@ public class AccountGuardFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger("bannerfall.abuse");
 
     /**
-     * The login through the account server (1.5): its start, the way back from there, and the
-     * account server's logout tokens. Limited per address before anything else
-     * (AuthAddressLimiter).
+     * The login through the account server: its start, the way back from there, and the account
+     * server's logout tokens. Limited per address before anything else (AuthAddressLimiter).
      */
     private static final Set<String> EXTERNAL_LOGIN =
             Set.of(
@@ -165,7 +164,7 @@ public class AccountGuardFilter extends OncePerRequestFilter {
         chain.doFilter(limited, response);
     }
 
-    /** Logins and registrations per address (D2); every other request passes. */
+    /** Logins and registrations per address; every other request passes. */
     private boolean authAttemptAllowed(HttpServletRequest request, String path) {
         if (!"POST".equals(request.getMethod())) {
             return true;

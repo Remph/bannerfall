@@ -46,7 +46,7 @@ class BuildRulesTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // ---- paid queue slots (M13c) ----
+    // ---- paid queue slots ----
 
     @ParameterizedTest(name = "position {0} of 5 → +{1} %")
     @CsvSource({"1, 0", "5, 0", "6, 25", "7, 50", "8, 100", "9, 200", "10, 400"})
@@ -101,7 +101,7 @@ class BuildRulesTest {
         assertThat(buildSeconds(BuildingType.RALLY_POINT, 1, 30, 1_000_000.0)).isEqualTo(1);
     }
 
-    // ---- demolition time and lowest level (1.6) ----
+    // ---- demolition time and lowest level ----
 
     @ParameterizedTest(name = "{0} level {1}, Town Hall {2}, speed {3} → {4} s")
     @CsvSource({

@@ -38,12 +38,12 @@ interface MenuSheetProps {
   onClose: () => void;
   /** Phone: the chat entry of "More" (desktop has its own chat panel). */
   onOpenChat?: () => void;
-  /** Phone: the "Now" tile of "More" opens the pull-down sheet (2.0). */
+  /** Phone: the "Now" tile of "More" opens the pull-down sheet. */
   onOpenNow?: () => void;
-  /** The "World settings" entry (M14g); missing in the pre-game, where the page lists them. */
+  /** The "World settings" entry; missing in the pre-game, where the page lists them. */
   onOpenWorldInfo?: () => void;
   /**
-   * The "My profile" row (1.5.1) at the top of the desktop gear menu; on phones the More sheet has
+   * The "My profile" row at the top of the desktop gear menu; on phones the More sheet has
    * it as a tile. Off in the pre-game, which has no profile pages.
    */
   profile?: boolean;
@@ -125,7 +125,7 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
         </span>
         <PalettePicker labelId={paletteLabel} value={palette} onChange={changePalette} />
       </div>
-      {/* medieval silhouettes or the classic line icons (1.6) */}
+      {/* medieval silhouettes or the classic line icons */}
       <div className={styles.setting}>
         <span className={styles.label}>{t.settings.icons}</span>
         <SegmentedControl
@@ -136,7 +136,7 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
           onChange={setIconStyle}
         />
       </div>
-      {/* the tutorial (1.7): off for good in a world without it */}
+      {/* the tutorial: off for good in a world without it */}
       {tutorial?.enabled === true && (
         <div className={styles.tutorial}>
           <SwitchRow
@@ -182,7 +182,7 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
           </NavLink>
         </li>
         <li>
-          {/* the beginner guide on bannerfall.de, in the player's language (newcomer review 2026-12, finding 11) */}
+          {/* the beginner guide on bannerfall.de, in the player's language */}
           <a className={styles.row} href={guideUrl(language)} target="_blank" rel="noopener" title={t.guide.linkTitle}>
             <Icon name="reports" className={styles.rowIcon} />
             <span>{t.guide.link}</span>
@@ -204,7 +204,7 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
           </NavLink>
         </li>
         <li>
-          {/* the public source code (1.6), in a new tab; on desktop also in the footer */}
+          {/* the public source code, in a new tab; on desktop also in the footer */}
           <a className={styles.row} href={SOURCE_URL} target="_blank" rel="noopener" title={t.settings.sourceTitle}>
             <Icon name="code" className={styles.rowIcon} />
             <span>{t.settings.source}</span>
@@ -244,7 +244,7 @@ interface PalettePickerProps {
 }
 
 /**
- * The colour themes (1.6) as small tiles, each a preview of that theme in the current light or dark
+ * The colour themes as small tiles, each a preview of that theme in the current light or dark
  * mode: its sky with the sun or moon and a main button on its land (data-palette on the tile,
  * styles/palettes.css). Native radio buttons, so arrow keys move between them; the chosen theme's
  * name stands under the tiles, so nothing depends on hovering.

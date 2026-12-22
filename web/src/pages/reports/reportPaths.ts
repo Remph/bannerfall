@@ -5,7 +5,7 @@ const MAX_PAGE = 10_000;
 
 /**
  * `/reports`, `/reports?page=2`, `/reports?filter=attacks&page=2`: the list; pages are 1-based in
- * the URL, 0-based for the server; the filter (1.3) is the server's in lower case.
+ * the URL, 0-based for the server; the filter is the server's in lower case.
  */
 export function reportsPath(page: number, filter: ReportFilter | null = null): string {
   return `/reports${listSearch(page, filter)}`;
@@ -31,8 +31,8 @@ export function filterFromSearch(params: URLSearchParams): ReportFilter | null {
 }
 
 /**
- * `/reports/12`, `/reports/12?filter=attacks&page=2`: one report, with the list it was opened from
- * (1.3). The detail's "back" link returns to that list; on desktop it is shown next to the report.
+ * `/reports/12`, `/reports/12?filter=attacks&page=2`: one report, with the list it was opened from.
+ * The detail's "back" link returns to that list; on desktop it is shown next to the report.
  */
 export function reportPath(reportId: number, page = 0, filter: ReportFilter | null = null): string {
   return `/reports/${reportId}${listSearch(page, filter)}`;

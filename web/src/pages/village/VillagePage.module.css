@@ -1,7 +1,7 @@
 .page {
   display: grid;
   gap: var(--space-4);
-  /* 2.0: the sections stand on the land and line up with the page title (no card indent) */
+  /* the sections stand on the land and line up with the page title (no card indent) */
   --card-inset: 0;
 }
 
@@ -69,8 +69,11 @@
 .attacks {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-2);
+  /* the whole notice is a tap target: on one line it was only 38 px high */
+  min-height: var(--touch-target);
+  box-sizing: border-box;
   margin: var(--space-1) 0 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
@@ -82,7 +85,6 @@
 
 .attacksIcon {
   flex: none;
-  margin-top: 0.2rem;
 }
 
 .attacksLink {
@@ -91,7 +93,7 @@
   white-space: nowrap;
 }
 
-/* the whole notice is the link's target (2.0 UI review: the line alone was 17 px high) */
+/* the whole notice is the link's target (the line alone was 17 px high) */
 .attacksLink::after {
   content: '';
   position: absolute;
@@ -111,7 +113,7 @@
   gap: var(--space-2);
 }
 
-/* ---------- columns: buildings over troops | training, and queue + facts at the side (1.3) ---------- */
+/* ---------- columns: buildings over troops | training, and queue + facts at the side ---------- */
 .columns {
   display: grid;
   gap: var(--space-3);
@@ -141,14 +143,14 @@
   }
 }
 
-/* ---------- the village picture (1.3): as wide as the card, up to about a large laptop's width; on
+/* ---------- the village picture: as wide as the card, up to about a large laptop's width; on
    wider screens it stays centred instead of growing taller than the window ---------- */
 .picture {
   max-width: 68rem;
   margin: 0 auto;
 }
 
-/* phones: the picture runs from edge to edge of the screen, it is the land itself (2.0) */
+/* phones: the picture runs from edge to edge of the screen, it is the land itself */
 @media (max-width: 639.98px) {
   .picture {
     margin-inline: calc(-1 * var(--space-3));
@@ -244,7 +246,7 @@
   white-space: nowrap;
 }
 
-/* 2.0: the level is a small dark sign, as on the village picture */
+/* the level is a small dark sign, as on the village picture */
 .badge {
   background: var(--color-badge);
   color: var(--color-on-badge);
@@ -255,7 +257,7 @@
   border: 1px dashed var(--color-text-muted);
 }
 
-/* the banner that flies here (M32a): the small banner and its name, one link */
+/* the banner that flies here: the small banner and its name, one link */
 .link.bannerFact {
   display: inline-flex;
   align-items: center;
@@ -286,7 +288,7 @@
   color: var(--color-text-muted);
 }
 
-/* the count is the biggest thing in its row (2.0) */
+/* the count is the biggest thing in its row */
 .facts dd {
   margin: 0;
   font-size: var(--font-size-lg);
@@ -381,7 +383,7 @@
   border-top: var(--line) var(--line-style) var(--color-divider);
 }
 
-/* a card's way to its page: ends in "›" like every link to another page (2.0 UI review) */
+/* a card's way to its page: ends in "›" like every link to another page */
 .cardFooter .link {
   width: fit-content;
   display: flex;

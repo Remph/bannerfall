@@ -20,9 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Looks for states the rules never allow (M14e, 01-architecture §4.12): what an exploit that got
- * through anyway would leave behind. Read only; it repairs nothing (that is the host's call, with
- * the cheats or SQL). Every night and on demand ({@code POST /api/admin/invariants}, CLI {@code
+ * Looks for states the rules never allow (01-architecture §4.12): what an exploit that got through
+ * anyway would leave behind. Read only; it repairs nothing (that is the host's call, with the
+ * cheats or SQL). Every night and on demand ({@code POST /api/admin/invariants}, CLI {@code
  * check}); each problem is a WARN line, the last result shows in the status.
  *
  * <p>Resources "far above the capacity" are more than {@value #CAPACITY_FACTOR} times the warehouse
@@ -152,8 +152,8 @@ public class InvariantCheck {
     /**
      * Farm list entries the API can't make (02-game-rules §18): a template with a count outside 0 …
      * 30 000, no unit at all, a noble, the paladin or a banner thief, an entry that targets its own
-     * village, and lists with more than 50 entries; templates (1.4) under the same rules, and
-     * entries whose units aren't their template's or whose template is another player's.
+     * village, and lists with more than 50 entries; templates under the same rules, and entries
+     * whose units aren't their template's or whose template is another player's.
      */
     private static String badFarmTargets() {
         List<String> columns =
@@ -173,7 +173,7 @@ public class InvariantCheck {
                 + " union all select 'farm list of village ' || village_id from farm_target"
                 + " group by village_id having count(*) > "
                 + FarmService.MAX_TARGETS
-                // 1.4: the same rules for templates, and an entry sends its template's units
+                // the same rules for templates, and an entry sends its template's units
                 + " union all select 'farm template ' || id from farm_template where "
                 + outOfRange
                 + " or "

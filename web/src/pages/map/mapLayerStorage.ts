@@ -1,6 +1,6 @@
 import { parseMapLayer, type MapLayer } from '../../game/politicalMap';
 
-/** Which layer the overview map shows, stored per device (M15c). The owner colours are the default. */
+/** Which layer the overview map shows, stored per device. The owner colours are the default. */
 const STORAGE_KEY = 'bannerfall.mapLayer';
 
 export function loadMapLayer(): MapLayer {

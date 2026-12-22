@@ -33,8 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The human's help requests (2.1 S4, 04-api <i>Diplomacy</i>, 12-solo-and-allies §9): the open ones
- * for the strip and the sheet, with what the sheet fills in, and "Not this time".
+ * The human's help requests (04-api <i>Diplomacy</i>, 12-solo-and-allies §9): the open ones for the
+ * strip and the sheet, with what the sheet fills in, and "Not this time".
  */
 @Service
 class HelpService {
@@ -103,8 +103,8 @@ class HelpService {
     private HelpRequestDto dto(Request request, List<Village> own, Instant now) {
         WorldSettings world = worldService.settings();
         Village village = villages.findById(request.villageId()).orElseThrow();
-        // own villages nearest first; the sheet sends from the nearest one that can help (UI
-        // review 2.1: the nearest one alone may have no defenders at home or no market)
+        // own villages nearest first; the sheet sends from the nearest one that can help
+        // (the nearest one alone may have no defenders at home or no market)
         List<Village> nearest =
                 own.stream()
                         .sorted(
@@ -170,7 +170,7 @@ class HelpService {
             }
         }
         NpcHelpSettings worth = requests.settings();
-        // out of his reach (nothing he sends lands in time): a no costs him nothing (review)
+        // out of his reach (nothing he sends lands in time): a no costs him nothing
         boolean far = requests.outOfReach(request);
         return new HelpRequestDto(
                 request.id(),

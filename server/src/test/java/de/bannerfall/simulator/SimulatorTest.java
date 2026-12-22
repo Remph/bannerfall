@@ -24,8 +24,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * POST /api/simulator (M23, 02-game-rules §20). The battle numbers are those of {@code Combat} (02
- * §8 vectors); that the answer equals a real battle is tested in {@code BattleFlowTest}.
+ * POST /api/simulator (02-game-rules §20). The battle numbers are those of {@code Combat} (02 §8
+ * vectors); that the answer equals a real battle is tested in {@code BattleFlowTest}.
  */
 @IntegrationTest
 class SimulatorTest {
@@ -96,7 +96,7 @@ class SimulatorTest {
     @Test
     void thePaladinsLevelCountsAlsoWithUnitLevelsOff() throws Exception {
         setLuckRange(0);
-        // Hall training (1.4; 2.1.1 values): level 3 is attack 165 and infantry defence 275, the
+        // Hall training (2.1.1 values): level 3 is attack 165 and infantry defence 275, the
         // spearmen's level is ignored with unit levels off; 20 is the village's base defence
         String levels =
                 ",\"attackerLevels\":{\"PALADIN\":3},"
@@ -108,7 +108,7 @@ class SimulatorTest {
                 .isEqualTo(2 * 275 + 10 * 15 + 20.0);
     }
 
-    /** 2.1.1: the paladin defends 250 against infantry and 400 against cavalry. */
+    /** The paladin defends 250 against infantry and 400 against cavalry. */
     @Test
     void thePaladinDefendsWithTheValueForTheAttackersType() throws Exception {
         setLuckRange(0);
@@ -297,7 +297,7 @@ class SimulatorTest {
         }
     }
 
-    // ---- banners (M32c, 02-game-rules §21.2, §21.6.2) ----
+    // ---- banners (02-game-rules §21.2, §21.6.2) ----
 
     @Test
     void theWarAndTheBulwarkBannerCountLikeInARealBattle() throws Exception {
@@ -329,7 +329,7 @@ class SimulatorTest {
         assertThat(units(asleep, "$.scenarios[0].attackerLosses")).isEqualTo(Map.of("AXEMAN", 41));
     }
 
-    /** Code review 1.2, D4: Plunder and Oath count like in a real battle. */
+    /** Plunder and Oath count like in a real battle. */
     @Test
     void thePlunderAndTheOathBannerCountLikeInARealBattle() throws Exception {
         setLuckRange(0);
@@ -495,7 +495,7 @@ class SimulatorTest {
     void theThiefLevelRaisesTheChancePerThief() throws Exception {
         setLuckRange(0);
 
-        // thief level 3 (Hall training, 1.4): 5 % per thief instead of 3 %, unit levels off
+        // thief level 3 (Hall training): 5 % per thief instead of 3 %, unit levels off
         String body =
                 post(
                         request(
@@ -539,7 +539,7 @@ class SimulatorTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION"));
     }
 
-    // ---- paladin standards (1.4, 02-game-rules §21.18) ----
+    // ---- paladin standards (02-game-rules §21.18) ----
 
     @Test
     void theAttackersStandardNeedsAPaladinAndWorksUpToHisLevel() throws Exception {
@@ -664,7 +664,7 @@ class SimulatorTest {
 
     @Test
     void archersAttackAsTheirOwnClassLikeInARealBattle() throws Exception {
-        // 1.6 (02 §5.6, §8): 50 mounted archers (A = 5500) meet the spearmen's defence against
+        // 02 §5.6, §8: 50 mounted archers (A = 5500) meet the spearmen's defence against
         // archers, 100 × 20 + 20 = 2020; light cavalry would meet 40 each. Archers that exist
         // fight in every world, so the simulator takes them whatever the setting.
         setLuckRange(0);

@@ -18,7 +18,7 @@ import styles from './Guild.module.css';
 const NOTHING: ResourceAmounts = { wood: 0, clay: 0, iron: 0 };
 
 /**
- * The sheet of "Donate" (1.7): pick one of the player's villages, enter wood, clay and iron (one to
+ * The sheet of "Donate": pick one of the player's villages, enter wood, clay and iron (one to
  * one towards the fund, together at most what the next level still lacks). Its content lives in
  * its own component so the amounts start empty every time the sheet opens.
  */

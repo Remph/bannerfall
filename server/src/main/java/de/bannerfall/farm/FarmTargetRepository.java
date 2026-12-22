@@ -22,8 +22,8 @@ public interface FarmTargetRepository extends JpaRepository<FarmTarget, Long> {
     List<FarmTarget> findByTemplateId(long templateId);
 
     /**
-     * An attack from the village at the target, however it was sent (1.4): the entry's "last sent"
-     * shows the latest one. The number of rows changed (0 or 1).
+     * An attack from the village at the target, however it was sent: the entry's "last sent" shows
+     * the latest one. The number of rows changed (0 or 1).
      */
     @Modifying
     @Query(
@@ -32,8 +32,8 @@ public interface FarmTargetRepository extends JpaRepository<FarmTarget, Long> {
     int markSent(long villageId, long targetVillageId, Instant now);
 
     /**
-     * An attack from the village at the target landed (1.6): the entry keeps its result, unless a
-     * later one is there already. The number of rows changed (0 or 1).
+     * An attack from the village at the target landed: the entry keeps its result, unless a later
+     * one is there already. The number of rows changed (0 or 1).
      *
      * @param loot all resources together
      * @param capacity what the survivors could carry, Plunder banner included

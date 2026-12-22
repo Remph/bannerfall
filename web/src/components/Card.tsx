@@ -11,14 +11,14 @@ interface CardProps {
   /** A control at the right of the title (the village page's picture | list switch). */
   action?: ReactNode;
   /**
-   * Makes the title a button that folds the card's body away (1.6.1). `summary` stays next to the
+   * Makes the title a button that folds the card's body away. `summary` stays next to the
    * title while it is folded (a count), so nothing is hidden without a trace.
    */
   collapse?: { collapsed: boolean; onToggle: () => void; summary?: ReactNode };
   children: ReactNode;
 }
 
-/** A section of a page with a title (05-frontend §8; a parchment panel until 2.0, now it lies on the land). The title also names the section for screen readers. */
+/** A section of a page with a title (05-frontend §8; it lies on the land). The title also names the section for screen readers. */
 export function Card({ title, id, className, action, collapse, children }: CardProps) {
   const titleId = useId();
   const bodyId = useId();

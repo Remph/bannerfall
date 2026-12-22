@@ -5,9 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The rules of trust between an NPC lord and a human (2.1 S2b, 12-solo-and-allies §5) as pure
- * functions: the drift towards 0, the bounds, the daily caps, the bar a lord joins at and its
- * answer to an invitation. The numbers come from {@link NpcTrustSettings}.
+ * The rules of trust between an NPC lord and a human (12-solo-and-allies §5) as pure functions: the
+ * drift towards 0, the bounds, the daily caps, the bar a lord joins at and its answer to an
+ * invitation. The numbers come from {@link NpcTrustSettings}.
  */
 public final class NpcTrustRules {
 

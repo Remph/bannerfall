@@ -44,7 +44,7 @@ export const de: Dictionary = {
       passwordLength: 'Das Passwort braucht 8 bis 128 Zeichen.',
     },
   },
-  /** Anmelden über den Kontoserver (1.5): seinen Namen nennt der Server, z. B. "bannerfall.de". */
+  /** Anmelden über den Kontoserver: seinen Namen nennt der Server, z. B. "bannerfall.de". */
   accountServer: {
     loginButton: (server: string) => `Mit ${server} anmelden`,
     or: 'oder mit deinem Passwort hier',
@@ -109,10 +109,10 @@ export const de: Dictionary = {
     more: 'Mehr',
     settings: 'Einstellungen',
     chat: 'Chat',
-    /** The two groups of the phone's More sheet (1.4). */
+    /** The two groups of the phone's More sheet. */
     moreVillage: 'Dorf',
     morePlayer: 'Spieler',
-    /** The player's own profile (1.5.1): More sheet on phones, the gear menu on desktop. */
+    /** The player's own profile: More sheet on phones, the gear menu on desktop. */
     profile: 'Mein Profil',
   },
   settings: {
@@ -138,20 +138,20 @@ export const de: Dictionary = {
     sourceTitle: 'Quellcode auf GitHub (öffnet einen neuen Tab)',
   },
   push: dePushTexts.push,
-  /** The banner after a new version was deployed (M28): links to the changelog on bannerfall.de. */
+  /** The banner after a new version was deployed: links to the changelog on bannerfall.de. */
   changelogBanner: {
     label: 'Neuigkeiten',
     text: (version: string) => `Bannerfall ${version} ist da.`,
     link: 'Das ist neu',
   },
-  // Ein Update, während der Tab offen war (1.6.3)
+  // Ein Update, während der Tab offen war
   newVersion: {
     label: 'Neue Version',
     text: (version: string) =>
       `Eine neue Version von Bannerfall (${version}) ist da. Lade die Seite neu, um sie zu nutzen.`,
     reload: 'Neu laden',
   },
-  // Das Ende einer Welt (v1.3): der angehaltene Zustand und der Endbildschirm
+  // Das Ende einer Welt: der angehaltene Zustand und der Endbildschirm
   worldEnd: {
     paused: 'angehalten',
     frozen: 'Die Welt ist beendet',
@@ -167,7 +167,7 @@ export const de: Dictionary = {
     lookAround: 'Weiter umsehen',
     stays: 'Berichte, Nachrichten und der Chat bleiben offen.',
   },
-  /** 2.1 I1: die Chronik, die Geschichte einer beendeten Welt (02-game-rules §32). */
+  /** Die Chronik, die Geschichte einer beendeten Welt (02-game-rules §32). */
   chronicle: {
     title: 'Chronik',
     intro: (days: number, when: string) =>
@@ -229,7 +229,7 @@ export const de: Dictionary = {
     label: 'Welt beendet',
     link: 'Zum Ergebnis',
   },
-  /** 2.1: Der Host hat eine Solo-Welt angehalten (12-solo-and-allies §3). */
+  /** Der Host hat eine Solo-Welt angehalten (12-solo-and-allies §3). */
   pausedBanner: {
     label: 'Welt angehalten',
     title: 'Die Welt ist angehalten',
@@ -240,7 +240,7 @@ export const de: Dictionary = {
     /** Dasselbe für den Host, der sie weiterlaufen lässt. */
     frozenHost: 'Die Welt ist angehalten: Drück auf „Weiter“, damit es weitergeht',
   },
-  /** Die Vorrunde (M14g): Die Welt steht, ist aber noch nicht eröffnet; Chat und Welteinstellungen sind schon da. */
+  /** Die Vorrunde: Die Welt steht, ist aber noch nicht eröffnet; Chat und Welteinstellungen sind schon da. */
   pregame: {
     title: (world: string) => `${world} ist noch nicht eröffnet`,
     opensAt: (when: string) => `Die Welt öffnet ${when}.`,
@@ -352,7 +352,7 @@ export const de: Dictionary = {
     lords: 'NPC-Fürsten',
     npcLordCount: 'Fürsten zum Start',
     difficulty: 'Schwierigkeit',
-    /** I3 (2.1): ein Name und ein Satz je Schwierigkeit (09-npc-lords §8). */
+    /** Ein Name und ein Satz je Schwierigkeit (09-npc-lords §8). */
     difficultyNames: {
       EASY: 'Sanfte Nachbarn',
       NORMAL: 'Ebenbürtige Rivalen',
@@ -425,6 +425,8 @@ export const de: Dictionary = {
       'Jeder registrierte Spieler bekommt in diesem Moment ein Dorf. Leer lassen, um sie später festzulegen.',
     opensAtHintSolo: 'Leer lassen, um die Welt gleich beim Abschließen der Einrichtung zu eröffnen.',
     summary: 'Zusammenfassung',
+    soloSummaryIntro:
+      'Der Ausgangspunkt Solo hat jeden Schritt ausgefüllt. Ändere unten, was du möchtest, und wähle dann, wann die Welt öffnet.',
     change: 'Ändern',
     on: 'an',
     off: 'aus',
@@ -452,7 +454,7 @@ export const de: Dictionary = {
     unitSpeed: 'Einheitengeschwindigkeit',
     mapSize: 'Karte',
     mapSizeValue: (size: number) => `${size} × ${size} Felder`,
-    /** Wie weit die Seiten auseinander beginnen (1.6). */
+    /** Wie weit die Seiten auseinander beginnen. */
     mapSpread: 'Kartenweite',
     mapSpreadValue: (spread: string, distance: string) => `${spread}: ${distance}`,
     mapSpreads: { CLOSE: 'Eng', NORMAL: 'Normal', WIDE: 'Weit', VAST: 'Riesig' },
@@ -627,12 +629,10 @@ export const de: Dictionary = {
       'Eine Unterstützung mit Paladin läuft in seinem Tempo: Alle Einheiten darin brauchen seine Minuten pro Feld (Angriffe richten sich weiter nach der langsamsten Einheit).',
     statsLabel: (unit: string) => `Werte: ${unit}`,
     attack: 'Angriff',
-    defenseInfantry: 'Verteidigung gegen Infanterie',
-    defenseInfantryShort: 'Vert. Inf.',
-    defenseCavalry: 'Verteidigung gegen Kavallerie',
-    defenseCavalryShort: 'Vert. Kav.',
-    defenseArcher: 'Verteidigung gegen Bogenschützen',
-    defenseArcherShort: 'Vert. Bog.',
+    defenseAgainst: 'Verteidigung gegen',
+    againstInfantry: 'Infanterie',
+    againstCavalry: 'Kavallerie',
+    againstArchers: 'Bogenschützen',
     archerHint: 'Greift als Bogenschütze an: Die Verteidiger zählen ihre Verteidigung gegen Bogenschützen.',
     minutesPerField: 'Minuten pro Feld',
     carry: 'Tragekraft',
@@ -658,7 +658,7 @@ export const de: Dictionary = {
     confirmCancel: 'Erforschung abbrechen',
   },
 
-  /** Hallentraining (1.4): Die Bannerhalle trainiert die Stufen von Paladin und Bannerdieb. */
+  /** Hallentraining: Die Bannerhalle trainiert die Stufen von Paladin und Bannerdieb. */
   hallTraining: {
     title: 'Hallentraining',
     intro: (paladin: boolean, thieves: boolean) =>
@@ -809,7 +809,7 @@ export const de: Dictionary = {
         : `Nur noch ${free} freie Plätze in der Schleife: fülle weniger Felder aus.`,
     enterCount: 'Gib bei einer Einheit eine Anzahl ein.',
   },
-  // „Verluste nachrekrutieren“ im Kampfbericht (1.6.3): der Planbogen, gefüllt mit dem, was der Kampf gekostet hat
+  // „Verluste nachrekrutieren“ im Kampfbericht: der Planbogen, gefüllt mit dem, was der Kampf gekostet hat
   recruitLosses: {
     button: 'Verluste nachrekrutieren',
     buttonFor: (village: string) => `Verluste von ${village} nachrekrutieren`,
@@ -818,7 +818,7 @@ export const de: Dictionary = {
     goalLabel: (unit: string) => `Ziel für ${unit}`,
     failed: 'Dieses Dorf konnte nicht geladen werden.',
   },
-  /** Rekrutier-Vorlagen (1.4, 02-game-rules §5.2b): die Zeile über den Gebäude-Tabs und ihre Sheets. */
+  /** Rekrutier-Vorlagen (02-game-rules §5.2b): die Zeile über den Gebäude-Tabs und ihre Sheets. */
   recruitTemplates: {
     title: 'Vorlagen',
     count: (count: number) => (count === 1 ? '1 Vorlage' : `${count} Vorlagen`),
@@ -857,7 +857,7 @@ export const de: Dictionary = {
     countLabel: (unit: string) => `Ziel für ${unit}`,
     save: 'Speichern',
   },
-  /** Der Paladin und seine Plätze (M31, 02-game-rules §5.5): der Zähler unter seinem Namen in der Bannerhalle (1.4). */
+  /** Der Paladin und seine Plätze (02-game-rules §5.5): der Zähler unter seinem Namen in der Bannerhalle. */
   automation: {
     title: 'Automatik',
     back: 'Rathaus',
@@ -917,7 +917,7 @@ export const de: Dictionary = {
     reorderDone: 'Fertig',
     empty: 'Noch keine Zeilen. Füge ein Gebäude hinzu oder übernimm die Stufen dieses Dorfs.',
     fromVillage: 'Stufen dieses Dorfs übernehmen',
-    /** Einen Plan als Code teilen (1.6.1). */
+    /** Einen Plan als Code teilen. */
     code: {
       share: 'Als Code teilen',
       import: 'Code einfügen',
@@ -979,7 +979,7 @@ export const de: Dictionary = {
     freeSlots: (free: number) =>
       free <= 0 ? 'Alle Plätze sind belegt.' : free === 1 ? 'Nur 1 Platz ist frei.' : `Nur ${free} Plätze sind frei.`,
   },
-  /** Der steigende Adelspreis (1.6, 02-game-rules §5.7): der Info-Knopf des Adligen in der Akademie. */
+  /** Der steigende Adelspreis (02-game-rules §5.7): der Info-Knopf des Adligen in der Akademie. */
   noble: {
     button: 'Preis des nächsten Adligen',
     title: 'Preis der Adligen',
@@ -1011,7 +1011,7 @@ export const de: Dictionary = {
     flat: 'In dieser Welt kostet jeder Adlige gleich viel.',
     order: 'Mehrere Adlige in einem Auftrag zahlen jeder den Durchschnitt ihrer Preise.',
   },
-  /** Banner und die Bannerhalle (M32a, 02-game-rules §21). */
+  /** Banner und die Bannerhalle (02-game-rules §21). */
   banners: {
     title: 'Bannerhalle',
     types: {
@@ -1086,9 +1086,9 @@ export const de: Dictionary = {
       'Bannerdiebe ziehen mit Angriffen mit. Gewinnt der Angriff, ohne das Dorf zu erobern, versuchen die überlebenden Diebe, das Banner zu stehlen, das dort weht: Je mehr überleben, desto besser die Chance, und eine große Bannerhalle in dem Dorf macht es schwerer. Heim kommen sie in jedem Fall.',
     toRecruit: 'Bannerdiebe ausbilden',
     thievesNeedHall: 'Bannerdiebe werden in der Bannerhalle ausgebildet.',
-    /** 1.4: der Paladin ist aus der Kaserne hierher gezogen. */
+    /** Der Paladin ist aus der Kaserne hierher gezogen. */
     paladinHere: 'Auch der Paladin wird hier ausgebildet.',
-    /** Der Link zum Rekrutieren der Halle in einer Welt mit Paladin (1.4). */
+    /** Der Link zum Rekrutieren der Halle in einer Welt mit Paladin. */
     toRecruitWithPaladin: 'Paladin und Bannerdiebe ausbilden',
     equip: 'Hier hissen',
     swap: 'Austauschen',
@@ -1249,7 +1249,7 @@ export const de: Dictionary = {
     keepValue: 'zählt für den Sieg',
     points: 'Punkte',
     loyalty: 'Zustimmung',
-    /** Zustimmung eines fremden Dorfes, das du nicht angegriffen hast (M21). */
+    /** Zustimmung eines fremden Dorfes, das du nicht angegriffen hast. */
     loyaltyUnknown: 'unbekannt',
     loyaltyUnknownHint:
       'Du siehst die Zustimmung von Dörfern, die du angegriffen hast. Greife dieses an, um sie zu erfahren.',
@@ -1444,7 +1444,7 @@ export const de: Dictionary = {
     withdrawText: (village: string) => `Diese Truppen verlassen ${village} und ziehen heim.`,
     returnCountLabel: (unit: string) => `Anzahl Einheiten: ${unit}`,
   },
-  /** Der Angriffssimulator am Sammelplatz (M23, 02-game-rules §20). */
+  /** Der Angriffssimulator am Sammelplatz (02-game-rules §20). */
   simulator: {
     title: 'Angriffssimulator',
     intro:
@@ -1458,6 +1458,8 @@ export const de: Dictionary = {
     thisVillage: 'Dieses Dorf',
     clear: 'Leeren',
     showAllUnits: (more: number) => `Alle Einheiten zeigen (${more} weitere)`,
+    moreOptions: 'Weitere Optionen',
+    fewerOptions: 'Weniger Optionen',
     reportTitle: 'Bericht',
     levelLabel: (unit: string) => `Stufe: ${unit}`,
     hallLevelsHint:
@@ -1846,7 +1848,7 @@ export const de: Dictionary = {
     lostBannerStays: 'Es bleibt beim neuen Besitzer im Dorf.',
   },
   realtime: dePushTexts.realtime,
-  /** Der Farmhelfer (M18): Ziele mit den üblichen Truppen, ein Tipp schickt einen Angriff. */
+  /** Der Farmhelfer: Ziele mit den üblichen Truppen, ein Tipp schickt einen Angriff. */
   farm: {
     title: 'Farmliste',
     explainer:
@@ -1894,7 +1896,7 @@ export const de: Dictionary = {
     editTitle: (target: string) => `Truppen für ${target}`,
     save: 'Speichern',
     remove: 'Entfernen',
-    /** 1.6, Überarbeitung der Farmliste: die kurzen Angaben der kompakten Zeile (Screenreader hören die Bezeichnungen). */
+    /** Die kurzen Angaben der kompakten Zeile (Screenreader hören die Bezeichnungen). */
     travelTime: 'Laufzeit',
     lastSentLabel: 'Zuletzt geschickt',
     lootLabel: 'Beute',
@@ -1917,7 +1919,7 @@ export const de: Dictionary = {
       attacks === 0
         ? 'Jetzt ginge kein Angriff los.'
         : `${attacks === 1 ? '1 Angriff' : `${attacks} Angriffe`}, Beute bis zu ${haul}`,
-    /** „Alle schicken“ (M39): die ganze Liste von oben; reichen die Truppen für ein Ziel nicht, wird es übersprungen (1.3). */
+    /** „Alle schicken“: die ganze Liste von oben; reichen die Truppen für ein Ziel nicht, wird es übersprungen. */
     sendAll: 'Alle schicken',
     sendAllArmed: 'Wirklich alle schicken?',
     sendAllHint: 'Von oben nach unten; fehlen Truppen für ein Ziel, geht es mit dem nächsten weiter.',
@@ -1940,7 +1942,7 @@ export const de: Dictionary = {
       OWN_VILLAGE: 'Übersprungen: das ist jetzt dein Dorf.',
       ENDS_OWN_PROTECTION: 'Übersprungen: der Angriff würde deinen Anfängerschutz beenden.',
     },
-    /** Vorlagen (1.4): A bis E pro Spieler, für alle Dörfer; ein Ziel nutzt eine oder eigene Truppen. */
+    /** Vorlagen: A bis E pro Spieler, für alle Dörfer; ein Ziel nutzt eine oder eigene Truppen. */
     parts: 'Teile der Farmliste',
     partTargets: 'Ziele',
     partTemplates: 'Vorlagen',
@@ -1967,7 +1969,7 @@ export const de: Dictionary = {
     listOf: (village: string) => `Farmliste von ${village}`,
     fromTemplate: 'Vorlage',
   },
-  /** Private Nachrichten und die Sperrliste (M17). */
+  /** Private Nachrichten und die Sperrliste. */
   messages: {
     title: 'Nachrichten',
     conversationsTitle: 'Gespräche',
@@ -2033,12 +2035,12 @@ export const de: Dictionary = {
     host: 'Spielleitung',
     broadcastToast: (text: string) => `Spielleitung: ${text}`,
   },
-  /** Das Hinweisfenster mit einer Nachricht der Spielleitung (1.7). */
+  /** Das Hinweisfenster mit einer Nachricht der Spielleitung. */
   broadcast: {
     title: 'Nachricht der Spielleitung',
     ok: 'OK',
   },
-  /** Gilden (M15a): Gründen, Einladungen, Mitglieder, die Werkzeuge der Anführer. */
+  /** Gilden: Gründen, Einladungen, Mitglieder, die Werkzeuge der Anführer. */
   guild: {
     title: 'Gilde',
     explainer:
@@ -2112,7 +2114,7 @@ export const de: Dictionary = {
     leaveLastText: (name: string) => `Du bist das letzte Mitglied: ${name} endet, wenn du gehst.`,
     leaderMustHandOver:
       'Du führst diese Gilde. Gib die Führung an ein Mitglied ab, bevor du gehst, oder löse die Gilde auf.',
-    /** 1.7: die Feindmarkierungen der Gilde (02-game-rules §16.3) */
+    /** Die Feindmarkierungen der Gilde (02-game-rules §16.3) */
     enemies: {
       title: 'Feinde',
       pill: 'Feind',
@@ -2129,7 +2131,7 @@ export const de: Dictionary = {
       remove: (name: string) => `Feindmarkierung von ${name} entfernen`,
       ownedBy: (name: string) => `von ${name}`,
     },
-    /** The guild banner (1.7, 02-game-rules §16.4): three levels, paid with donated resources. */
+    /** The guild banner (02-game-rules §16.4): three levels, paid with donated resources. */
     banner: {
       title: 'Gildenbanner',
       hint: 'Die Mitglieder bezahlen das Gildenbanner mit Holz, Lehm und Eisen. Jede Stufe wirkt in jedem Dorf jedes Mitglieds.',
@@ -2379,7 +2381,7 @@ export const de: Dictionary = {
       `${players} Spieler · ${villages} Dörfer · ${barbarians} Barbarendörfer`,
   },
   victory: {
-    // v1.3: Die Karte beginnt mit dem Stand; die eigene Seite heißt „Deine Gilde“ oder „Du“
+    // Die Karte beginnt mit dem Stand; die eigene Seite heißt „Deine Gilde“ oder „Du“
     titleRunning: 'Siegbedingung',
     titleEnded: 'Ergebnis',
     yourGuild: 'Deine Gilde',
@@ -2513,7 +2515,7 @@ export const de: Dictionary = {
       confirm: 'Spieler löschen',
     },
   },
-  /** Erfolge (M16, 02-game-rules §19): Ehrungen ohne Wirkung auf das Spiel. */
+  /** Erfolge (02-game-rules §19): Ehrungen ohne Wirkung auf das Spiel. */
   achievements: {
     title: 'Erfolge',
     intro:
@@ -2784,7 +2786,7 @@ export const de: Dictionary = {
       keepPercent: 'Anteil der Festen (%)',
       keepsNeeded: (needed: number, count: number) => `Eine Seite muss ${needed} von ${count} Festen halten.`,
     },
-    /** 2.1: Die Zeitsteuerung des Hosts in einer Solo-Welt (12-solo-and-allies §3). */
+    /** Die Zeitsteuerung des Hosts in einer Solo-Welt (12-solo-and-allies §3). */
     worldClock: {
       running: 'Die Welt läuft.',
       asleep: 'Die Welt schläft: Niemand hat das Spiel offen.',
@@ -2944,7 +2946,7 @@ export const de: Dictionary = {
       villageNameLanguageHint:
         "Neue Dörfer heißen „Dorf von Ben“ oder „Ben's village“. Speichern mit der anderen Sprache benennt jedes Dorf um, das noch seinen Standardnamen trägt; Namen von Spielern bleiben.",
       mapSize: 'Kartengröße (Felder pro Seite)',
-      /** 1.6: wie weit die Seiten auseinander beginnen. */
+      /** Wie weit die Seiten auseinander beginnen. */
       mapSpread: 'Kartenweite',
       mapSpreadHint:
         'So weit verteilen sich Spieler, NPC-Fürsten und Barbaren, und so weit suchen die Fürsten nach Zielen. Die Wahl setzt auch Kartengröße und Adelsreichweite, beide kannst du danach noch ändern.',
@@ -3203,7 +3205,7 @@ export const de: Dictionary = {
     finishMovements: 'Alle Truppenbewegungen und Händler jetzt ankommen lassen',
     spawnBarbarian: (coords: string) => `Barbarendorf auf ${coords}`,
   },
-  /** Das Tutorial (1.7, 02-game-rules §27): eine schmale Karte auf der Dorfseite, ein Schritt nach dem anderen. */
+  /** Das Tutorial (02-game-rules §27): eine schmale Karte auf der Dorfseite, ein Schritt nach dem anderen. */
   tutorial: {
     label: 'Tutorial',
     stepOf: (index: number, total: number) => `Schritt ${index} von ${total}`,

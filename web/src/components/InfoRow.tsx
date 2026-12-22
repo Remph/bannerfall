@@ -32,14 +32,14 @@ interface InfoRowProps {
   body: ReactNode;
   /**
    * The row's content; gets the info button to put into the row head, and a function that opens the
-   * sheet for a second opener in the row (the noble's price factor chip, 1.6 UI review).
+   * sheet for a second opener in the row (the noble's price factor chip).
    */
   children: (infoButton: ReactNode, openSheet: () => void) => ReactNode;
 }
 
 /**
- * A list row with an info button (the Town Hall's upgrade preview, M24; the noble's price in the
- * Academy, 1.6). On a computer the info opens when the mouse is over the row or the keyboard focus is
+ * A list row with an info button (the Town Hall's upgrade preview; the noble's price in the
+ * Academy). On a computer the info opens when the mouse is over the row or the keyboard focus is
  * on its info button (a popover that never takes the mouse: `pointer-events: none`, so it can't get
  * in the way of the buttons). The info button opens the same content as a sheet – the only way on a
  * phone, where nothing hovers.

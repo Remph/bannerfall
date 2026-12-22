@@ -46,7 +46,7 @@ describe('LineChart', () => {
     expect(readout()).toBe('10-19ada220 ptsSir Godwin130 pts');
     expect(container.querySelectorAll('polyline')).toHaveLength(2);
     // two lines: the readout names them next to their colours, so colour is never the only key and
-    // no second legend repeats it (1.7 design review)
+    // no second legend repeats it
     expect(screen.queryByRole('list')).toBeNull();
   });
 

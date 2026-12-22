@@ -6,9 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.Instant;
 
-/**
- * One message in the global chat (02-game-rules §13). Never edited; the admin can hide it (M14).
- */
+/** One message in the global chat (02-game-rules §13). Never edited; the admin can hide it. */
 @Entity
 public class ChatMessage {
 
@@ -18,19 +16,19 @@ public class ChatMessage {
 
     /**
      * The author; a plain id, the name is joined in for the history. Null for a broadcast by the
-     * host (M14d).
+     * host.
      */
     private Long playerId;
 
     /** Trimmed, 1–500 characters. */
     private String text;
 
-    /** Soft delete by the admin (M14a): hidden from history. */
+    /** Soft delete by the admin: hidden from history. */
     private boolean deleted;
 
     private Instant createdAt;
 
-    /** The guild whose members see the message (M15b); null = the global chat. */
+    /** The guild whose members see the message; null = the global chat. */
     private Long guildId;
 
     protected ChatMessage() {}
@@ -52,7 +50,7 @@ public class ChatMessage {
         this.guildId = guildId;
     }
 
-    /** Hides the message from the history (admin, M14a). */
+    /** Hides the message from the history (admin). */
     public void hide() {
         this.deleted = true;
     }

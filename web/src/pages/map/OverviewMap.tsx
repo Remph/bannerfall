@@ -73,7 +73,7 @@ interface Drag {
 }
 
 /**
- * The overview map (M11b, 05-frontend §6): a broad area around the current village with the part
+ * The overview map (05-frontend §6): a broad area around the current village with the part
  * the detailed map shows as a rectangle. A click or tap moves the detailed map there, dragging the
  * rectangle moves it continuously, dragging elsewhere or the arrow buttons move the overview. The
  * data are the detailed map's 20 × 20 chunks (same query keys, so both share the cache).
@@ -89,7 +89,7 @@ export function OverviewMap(props: OverviewMapProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drag = useRef<Drag | null>(null);
-  // the political layer (M15c) exists only while the host has guilds on; the choice is kept per device
+  // the political layer exists only while the host has guilds on; the choice is kept per device
   const guildsEnabled = useWorld().data?.guildsEnabled === true;
   const [chosenLayer, setChosenLayer] = useState<MapLayer>(loadMapLayer);
   const layer: MapLayer = guildsEnabled ? chosenLayer : 'owner';

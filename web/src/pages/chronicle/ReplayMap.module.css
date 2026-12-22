@@ -1,4 +1,4 @@
-/* The chronicle's replay map (2.1 I1): the picture lies on the page (no frame), its controls below. */
+/* The chronicle's replay map: the picture lies on the page (no frame), its controls below. */
 .replay {
   container: replay / inline-size;
   display: grid;

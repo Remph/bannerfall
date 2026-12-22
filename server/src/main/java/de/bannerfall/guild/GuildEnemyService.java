@@ -23,11 +23,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The enemies of a guild (1.7, 02-game-rules §16.3): the leader marks guilds, players (also NPC
- * lords) and single villages, every member reads the list. A mark changes no rule; it only shows.
- * Plain SQL ({@code guild_enemy}); a mark counts while its target exists and is not a guild mate,
- * so the list is read through joins and nothing has to clean up after a delete, a conquest or a
- * player joining the guild.
+ * The enemies of a guild (02-game-rules §16.3): the leader marks guilds, players (also NPC lords)
+ * and single villages, every member reads the list. A mark changes no rule; it only shows. Plain
+ * SQL ({@code guild_enemy}); a mark counts while its target exists and is not a guild mate, so the
+ * list is read through joins and nothing has to clean up after a delete, a conquest or a player
+ * joining the guild.
  */
 @Service
 public class GuildEnemyService {
@@ -105,7 +105,7 @@ public class GuildEnemyService {
                         .param("now", java.sql.Timestamp.from(clock.instant()))
                         .update();
         if (added > 0 && kind == EnemyKind.GUILD) {
-            // a guild marking another guild is the chronicle's war (2.1 I1)
+            // a guild marking another guild is the chronicle's war
             chronicle.recordNow(
                     ChronicleKind.WAR,
                     ChronicleFacts.empty()

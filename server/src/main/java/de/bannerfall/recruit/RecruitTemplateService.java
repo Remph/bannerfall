@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Recruit templates (02-game-rules §5.2b, 1.4): up to five per player, each a name and the army a
+ * Recruit templates (02-game-rules §5.2b): up to five per player, each a name and the army a
  * village should have. They only feed the recruit page's plan; recruiting goes through the normal
  * orders, so a template can't get around any rule.
  */

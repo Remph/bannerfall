@@ -1,4 +1,4 @@
-/** The search parameter that opens a help request's sheet on any page (2.1 S4). */
+/** The search parameter that opens a help request's sheet on any page. */
 export const HELP_PARAM = 'help';
 
 /**

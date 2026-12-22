@@ -2,7 +2,7 @@
  * Which village the game screens show. The village is part of the URL (/v/:villageId/…), so links
  * and reloads keep it (05-frontend §3). Screens without a village in the URL (/, /reports)
  * use the last village the player looked at in this browser session, or else their first one, the
- * main village. The village is remembered in sessionStorage (1.4.1; localStorage before), so the
+ * main village. The village is remembered in sessionStorage (localStorage before), so the
  * game opens on the main village again after it was closed instead of on the village looked at last.
  */
 

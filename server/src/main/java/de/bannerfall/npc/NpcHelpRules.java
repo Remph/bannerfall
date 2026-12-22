@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The rules of help requests from allied NPC lords (2.1 S4, 12-solo-and-allies §9, 02-game-rules
- * §31), without the database: when a lord may ask, what it asks for, and what an answer is worth.
- * The numbers are in {@link NpcHelpSettings}.
+ * The rules of help requests from allied NPC lords (12-solo-and-allies §9, 02-game-rules §31),
+ * without the database: when a lord may ask, what it asks for, and what an answer is worth. The
+ * numbers are in {@link NpcHelpSettings}.
  */
 final class NpcHelpRules {
 
@@ -216,10 +216,10 @@ final class NpcHelpRules {
     }
 
     /**
-     * The defenders the request sheet fills in from a village of the human (12 §9, UI review 2.1):
-     * the fastest defender types at home ({@code types}) first, up to {@code wanted} in all, so no
-     * slow unit holds the march back while a faster one could go instead. While at least one type
-     * lands within {@code secondsLeft}, types that would land later stay at home.
+     * The defenders the request sheet fills in from a village of the human (12 §9): the fastest
+     * defender types at home ({@code types}) first, up to {@code wanted} in all, so no slow unit
+     * holds the march back while a faster one could go instead. While at least one type lands
+     * within {@code secondsLeft}, types that would land later stay at home.
      *
      * @param seconds the travel time of one unit of a type to the lord's village
      */

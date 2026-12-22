@@ -17,8 +17,8 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 
 /**
  * {@code @Scheduled} (event worker, cleanup) runs on Boot's scheduler, not on the STOMP broker's
- * pool, although the broker brings its own {@code TaskScheduler} bean (M9a). The integration tests
- * switch the scheduler off, so this small context checks it with the scheduler on.
+ * pool, although the broker brings its own {@code TaskScheduler} bean. The integration tests switch
+ * the scheduler off, so this small context checks it with the scheduler on.
  */
 class EventSchedulingConfigTest {
 

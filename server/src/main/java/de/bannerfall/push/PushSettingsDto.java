@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * The Notifications page (1.5).
+ * The Notifications page.
  *
  * @param available whether this world sends push at all (it has keys)
  * @param publicKey the world's key for {@code pushManager.subscribe}; null when not available

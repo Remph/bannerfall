@@ -22,7 +22,7 @@ interface MembersCardProps {
 
 /**
  * The members, leader first. The leader of the viewer's own guild gets "Make leader" and "Remove"
- * behind a "…" on each other member's line (1.3); both ask first.
+ * behind a "…" on each other member's line; both ask first.
  */
 export function MembersCard({ guild, ownPlayerId, isLeader }: MembersCardProps) {
   const { t, language } = useI18n();
@@ -69,7 +69,7 @@ export function MembersCard({ guild, ownPlayerId, isLeader }: MembersCardProps) 
               <MoreMenu
                 label={labels.more(member.name)}
                 items={[
-                  // a lord never leads a guild of humans (2.1 S2b): the server refuses it
+                  // a lord never leads a guild of humans: the server refuses it
                   ...(member.npc
                     ? []
                     : [

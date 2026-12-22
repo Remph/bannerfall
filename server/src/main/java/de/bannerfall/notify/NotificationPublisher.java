@@ -37,13 +37,13 @@ class NotificationPublisher {
 
     static final String CHAT = "/topic/chat";
 
-    /** The host's popup messages (1.7). */
+    /** The host's popup messages. */
     static final String BROADCAST = "/topic/broadcast";
 
-    /** Per member, so a player who left or was kicked hears nothing more (M15b). */
+    /** Per member, so a player who left or was kicked hears nothing more. */
     static final String GUILD_CHAT = "/queue/guild-chat";
 
-    /** The player's read marker moved on another device (1.7). */
+    /** The player's read marker moved on another device. */
     static final String CHAT_SEEN = "/queue/chat-seen";
 
     private final SimpMessageSendingOperations messaging;

@@ -111,7 +111,7 @@ describe('RecruitPage', () => {
     open('barracks');
 
     expect(screen.getByText('Enter a number for a unit first.')).toBeTruthy();
-    // no grey "Recruit" per row while nothing is typed (1.7 design review), only the page's own, off
+    // no grey "Recruit" per row while nothing is typed, only the page's own, off
     const idle = screen.getAllByRole('button', { name: 'Recruit' });
     expect(idle).toHaveLength(1);
     expect((idle[0] as HTMLButtonElement).disabled).toBe(true);

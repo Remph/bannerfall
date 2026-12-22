@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-/** The rally point's movement cards the player can fold away (1.6.1). */
+/** The rally point's movement cards the player can fold away. */
 export type MovesCard = 'incoming' | 'outgoing';
 
 const storageKeys: Record<MovesCard, string> = {

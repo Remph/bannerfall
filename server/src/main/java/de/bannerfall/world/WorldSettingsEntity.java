@@ -30,7 +30,7 @@ public class WorldSettingsEntity {
     private double unitSpeed;
     private int mapSize;
 
-    /** How far apart the sides start (1.6, 02-game-rules §2); pre-game only like the map size. */
+    /** How far apart the sides start (02-game-rules §2); pre-game only like the map size. */
     @Enumerated(EnumType.STRING)
     private MapSpread mapSpread;
 
@@ -55,15 +55,15 @@ public class WorldSettingsEntity {
 
     private int npcThinkMinutes;
 
-    /** Guilds can be created, invited to and joined (M15a). */
+    /** Guilds can be created, invited to and joined. */
     private boolean guildsEnabled;
 
     private int guildMaxMembers;
 
-    /** Guild mates start next to each other at the opening and on a respawn (1.6). */
+    /** Guild mates start next to each other at the opening and on a respawn. */
     private boolean guildStartTogether;
 
-    /** Guilds can raise a guild banner (1.7). */
+    /** Guilds can raise a guild banner. */
     private boolean guildBannersEnabled;
 
     /** NPC lords form guilds (09-npc-lords §13). */
@@ -71,42 +71,42 @@ public class WorldSettingsEntity {
 
     private int npcGuildMaxMembers;
 
-    /** Barbarian walls (M29, 02-game-rules §11): see {@code Barbarians}. */
+    /** Barbarian walls (02-game-rules §11): see {@code Barbarians}. */
     private boolean barbarianWallsEnabled;
 
     private int barbarianWallStartDays;
     private int barbarianWallMaxLevel;
     private boolean barbarianWallsRebuild;
 
-    /** Unit levels (M30, 02-game-rules §5.4). */
+    /** Unit levels (02-game-rules §5.4). */
     private boolean unitLevelsEnabled;
 
-    /** The paladin (M31, 02-game-rules §5.5). */
+    /** The paladin (02-game-rules §5.5). */
     private int paladinVillagesPerSlot;
 
     private int paladinMaxSlots;
 
-    /** Banners (M32, 02-game-rules §21.9). */
+    /** Banners (02-game-rules §21.9). */
     private boolean bannersEnabled;
 
     private double bannerDropFactor;
 
-    /** The defenders' thieves can take an attack's paladin standard (1.4, §21.18). */
+    /** The defenders' thieves can take an attack's paladin standard (§21.18). */
     private boolean standardTheftEnabled;
 
-    /** NPC lords use banners and standards (1.4, 09-npc-lords §14). */
+    /** NPC lords use banners and standards (09-npc-lords §14). */
     private boolean npcBannersEnabled;
 
-    /** NPC lords learn from the attacks on them and human wins (1.6, 09-npc-lords §15). */
+    /** NPC lords learn from the attacks on them and human wins (09-npc-lords §15). */
     private boolean npcLearningEnabled;
 
-    /** NPC lords ship what would overflow to their own villages (1.6, 09-npc-lords §5.5). */
+    /** NPC lords ship what would overflow to their own villages (09-npc-lords §5.5). */
     private boolean npcShipmentsEnabled;
 
-    /** Trading with the market (v1.3, 02-game-rules §12.1); 0 = off. */
+    /** Trading with the market (02-game-rules §12.1); 0 = off. */
     private double marketExchangeRatio;
 
-    /** How the world is won (v1.3, 02-game-rules §22). */
+    /** How the world is won (02-game-rules §22). */
     @Enumerated(EnumType.STRING)
     private VictoryMode victoryMode;
 
@@ -115,35 +115,35 @@ public class WorldSettingsEntity {
     private int keepCount;
     private int keepPercent;
 
-    /** The language of the names the game gives villages (v1.3, 02-game-rules §2). */
+    /** The language of the names the game gives villages (02-game-rules §2). */
     @Enumerated(EnumType.STRING)
     private VillageNameLanguage villageNameLanguage;
 
-    /** The night bonus (1.4, 02-game-rules §8.1). */
+    /** The night bonus (02-game-rules §8.1). */
     private boolean nightBonusEnabled;
 
     private int nightBonusStartHour;
     private int nightBonusEndHour;
     private double nightBonusFactor;
 
-    /** Archers (1.6, 02-game-rules §5.6). */
+    /** Archers (02-game-rules §5.6). */
     private boolean archersEnabled;
 
-    /** Morale (1.6, 02-game-rules §8.2); the floor in percent. */
+    /** Morale (02-game-rules §8.2); the floor in percent. */
     private boolean moraleEnabled;
 
     private int moraleFloor;
 
-    /** 1.6, 02-game-rules §5.7: 0 = the flat noble price. */
+    /** 02-game-rules §5.7: 0 = the flat noble price. */
     private double noblePriceStep;
 
-    /** Village automation from this many villages on, 0 = off (1.6, 02-game-rules §25). */
+    /** Village automation from this many villages on, 0 = off (02-game-rules §25). */
     private int automationVillages;
 
-    /** The tutorial card, its menu row and its refunds (1.7, 02-game-rules §27). */
+    /** The tutorial card, its menu row and its refunds (02-game-rules §27). */
     private boolean tutorialEnabled;
 
-    /** A world for one human and the lords that sleeps while nobody plays (2.1, 12 §1). */
+    /** A world for one human and the lords that sleeps while nobody plays (12 §1). */
     private boolean soloMode;
 
     /** The CUSTOM difficulty's values; null until the admin first picks CUSTOM. */
@@ -156,16 +156,16 @@ public class WorldSettingsEntity {
     /** When the world's content was created ({@code WorldInitializer}); null before. */
     private Instant initializedAt;
 
-    /** True from the first start of a fresh production world until it opens (M14g). */
+    /** True from the first start of a fresh production world until it opens. */
     private boolean pregame;
 
-    /** The host finished or skipped the guided setup (1.6): the pre-game page stops offering it. */
+    /** The host finished or skipped the guided setup: the pre-game page stops offering it. */
     private boolean setupDone;
 
-    /** When the pre-game ends; null = the host has not set a time (M14g). */
+    /** When the pre-game ends; null = the host has not set a time. */
     private Instant opensAt;
 
-    /** The end date the host set (v1.3, 02-game-rules §22); null = none. */
+    /** The end date the host set (02-game-rules §22); null = none. */
     private Instant endsAt;
 
     /** When the world ended; null while it runs. Set = the world is frozen (§22). */
@@ -180,15 +180,15 @@ public class WorldSettingsEntity {
     private Instant victoryLeaderSince;
 
     /**
-     * When the world fell asleep or was paused (2.1, 12-solo-and-allies §3), null while it runs:
-     * its game time stands still here until the wake.
+     * When the world fell asleep or was paused (12-solo-and-allies §3), null while it runs: its
+     * game time stands still here until the wake.
      */
     private Instant asleepSince;
 
-    /** The host's pause (2.1): stays asleep until the host presses play. */
+    /** The host's pause: stays asleep until the host presses play. */
     private boolean paused;
 
-    /** The host's fast forward (2.1): 1, 2 or 4. */
+    /** The host's fast forward: 1, 2 or 4. */
     private short clockSpeed = 1;
 
     protected WorldSettingsEntity() {}
@@ -360,7 +360,7 @@ public class WorldSettingsEntity {
         victoryLeaderSince = victoryLeaderSince == null ? null : victoryLeaderSince.plus(by);
     }
 
-    /** Pre-game only: what is fixed once the content is created (M14g; the spread since 1.6). */
+    /** Pre-game only: what is fixed once the content is created (the spread too). */
     void applySetup(
             Integer newMapSize,
             MapSpread newMapSpread,
@@ -380,9 +380,7 @@ public class WorldSettingsEntity {
         }
     }
 
-    /**
-     * Applies the admin's changes (M14a); what {@link WorldSettingsUpdateRequest} leaves out stays.
-     */
+    /** Applies the admin's changes; what {@link WorldSettingsUpdateRequest} leaves out stays. */
     void apply(WorldSettingsUpdateRequest u) {
         name = u.name();
         speed = u.speed();
@@ -401,7 +399,7 @@ public class WorldSettingsEntity {
         tradeMaxRatio = u.tradeMaxRatio();
         inviteCode = u.inviteCode().strip();
         npcThinkMinutes = u.npcThinkMinutes();
-        // Left out (null) = unchanged, so an older client or script keeps working (M15a).
+        // Left out (null) = unchanged, so an older client or script keeps working.
         if (u.guildsEnabled() != null) {
             guildsEnabled = u.guildsEnabled();
         }

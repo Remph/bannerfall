@@ -6,7 +6,7 @@ spring:
     import: classpath:gamedata/buildings.yml,classpath:gamedata/units.yml,classpath:gamedata/achievements.yml,classpath:gamedata/banners.yml,classpath:gamedata/guild-banner.yml,classpath:gamedata/npc/offensive.yml,classpath:gamedata/npc/balanced.yml,classpath:gamedata/npc/defensive.yml,classpath:gamedata/npc/variants.yml,classpath:gamedata/npc/balance.yml
   jackson:
     deserialization:
-      # 1.5 as a unit count is refused instead of cut to 1 (M14e, 01 §4.12).
+      # 1.5 as a unit count is refused instead of cut to 1 (01 §4.12).
       accept-float-as-int: false
   datasource:
     # Local default = the database from compose.yaml (DB_PORT as there). Production overrides this (application-prod.yml).
@@ -77,7 +77,7 @@ bannerfall:
     career: ${BANNERFALL_ACCOUNT_SERVER_CAREER:false}
     career-interval: ${BANNERFALL_ACCOUNT_SERVER_CAREER_INTERVAL:PT5M}
   push:
-    # Web Push (1.5, docs/hosting.md "Push notifications"): the world's VAPID key pair, env
+    # Web Push (docs/hosting.md "Push notifications"): the world's VAPID key pair, env
     # BANNERFALL_PUSH_PUBLIC_KEY and BANNERFALL_PUSH_PRIVATE_KEY (`bannerfall-admin push keys`
     # prints a new pair). Both empty = no push; only one, or a broken one, stops the start.
     public-key: ${BANNERFALL_PUSH_PUBLIC_KEY:}
@@ -109,7 +109,7 @@ bannerfall:
     # behind Caddy, which routes only that domain) or empty: no check. Env BANNERFALL_DOMAIN.
     domain: ${BANNERFALL_DOMAIN:}
   status:
-    # Sites that may read GET /api/world/status from another origin (M19): the landing page shows the player counts
+    # Sites that may read GET /api/world/status from another origin: the landing page shows the player counts
     # of every world. Comma-separated; env BANNERFALL_STATUS_ORIGINS. Empty = same origin only.
     allowed-origins: ${BANNERFALL_STATUS_ORIGINS:https://bannerfall.de,https://www.bannerfall.de}
   cheats:

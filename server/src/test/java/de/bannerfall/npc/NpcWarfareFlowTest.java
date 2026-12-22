@@ -53,9 +53,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * NPC lords at war (M12c, 09-npc-lords §4, §6, §7) end to end: real rounds through the event
- * worker, real commands. Every test builds its scene far off the map (x ≥ 2000, where no other test
- * puts a village and the lords see nothing else in their radius) and removes it afterwards.
+ * NPC lords at war (09-npc-lords §4, §6, §7) end to end: real rounds through the event worker, real
+ * commands. Every test builds its scene far off the map (x ≥ 2000, where no other test puts a
+ * village and the lords see nothing else in their radius) and removes it afterwards.
  */
 @IntegrationTest
 class NpcWarfareFlowTest {
@@ -357,7 +357,7 @@ class NpcWarfareFlowTest {
         units(village, Map.of(UnitType.AXEMAN, 3));
         TestPlayer human = human(3, 0, true);
 
-        // the night (1.4, 02 §8.1) set to 15:00–16:00: by day at the arrival, sent
+        // the night (02 §8.1) set to 15:00–16:00: by day at the arrival, sent
         nightBonus(15, 16);
         knows(lord, human.villageId, emptyIntel(clock.instant(), human.playerId));
         round(lord);
@@ -391,7 +391,7 @@ class NpcWarfareFlowTest {
         round(lord);
         assertThat(attacksTo(lord, human.villageId)).hasSize(1);
 
-        // the same raid with the banner flying (lord banners on, 1.4): the lord keeps them home
+        // the same raid with the banner flying (lord banners on): the lord keeps them home
         jdbc.sql("update world_settings set banners_enabled = true, npc_banners_enabled = true")
                 .update();
         worldService.reload();
@@ -517,7 +517,7 @@ class NpcWarfareFlowTest {
         Instant now = clock.instant();
 
         // only scouts: 10 fields in 76 minutes (7.6 min/field, scouts under a Haste banner; with
-        // banners on, anything slower than 8.075 could be hasted cavalry, D5)
+        // banners on, anything slower than 8.075 could be hasted cavalry)
         long scouts =
                 incomingAttack(
                         human, attacked, now.minusSeconds(16 * 60), now.plusSeconds(60 * 60));
@@ -671,7 +671,7 @@ class NpcWarfareFlowTest {
 
     @Test
     void anAcademyWithoutAnArmyToEscortATrainDoesNotSaveForNobles() {
-        // S2a (2.1): a lord farmed down to a few units saved for nobles it could never escort
+        // a lord farmed down to a few units used to save for nobles it could never escort
         long lord = lord(NpcPersonality.OFFENSIVE);
         long village = villageOf(lord);
         buildings(village, Map.of(BuildingType.ACADEMY, 1, BuildingType.STABLE, 1));
@@ -746,8 +746,8 @@ class NpcWarfareFlowTest {
 
     @Test
     void anAcademyScoutsAPlayerVillageBeforeItSavesForNoblesForIt() {
-        // balancing round 3 (Realm 1, 2026-10-20): a lord picked the biggest human village it
-        // had never seen as its target and saved for nobles at the noble troop share, its army gone
+        // a lord used to pick the biggest human village it had never seen as its target and
+        // save for nobles at the noble troop share, its army gone
         long lord = lord(NpcPersonality.OFFENSIVE);
         long village = villageOf(lord);
         buildings(village, Map.of(BuildingType.ACADEMY, 1, BuildingType.STABLE, 1));
@@ -944,7 +944,7 @@ class NpcWarfareFlowTest {
         assertThat(intel.buildings()).containsEntry(BuildingType.WAREHOUSE, 5);
     }
 
-    // ---- v1.3: better NPC logic ----
+    // ---- better NPC logic ----
 
     @Test
     void aRetaliationTooStrongForTheUnitsAtHomeWaitsForTheWholeArmyOrIsLetGo() {
@@ -1110,7 +1110,7 @@ class NpcWarfareFlowTest {
         long second = barbarian(0, 3, 0);
         // the budget grows with the lord's production factor, which each round sets from the
         // rubber band against every human in the database; humans left by other test classes
-        // could boost it and lift the pace above the raid's carry (flaky in full runs, 2.1.1)
+        // could boost it and lift the pace above the raid's carry (flaky in full runs)
         double factor = productionFactorOf(lord);
         clock.set(nextBerlin(LocalTime.NOON));
         knows(lord, first, barbarianIntel(clock.instant()));
@@ -1318,7 +1318,7 @@ class NpcWarfareFlowTest {
 
     @Test
     void theGuildBrakeComparesPointsPerMember() {
-        // §13.5, per member since 1.6: two lords of 900 and 1500 are 1200 a member
+        // §13.5, per member: two lords of 900 and 1500 are 1200 a member
         List<Long> lords = lords(2, NpcPersonality.BALANCED);
         lordPoints(lords.get(0), 900);
         lordPoints(lords.get(1), 1500);
@@ -1404,7 +1404,7 @@ class NpcWarfareFlowTest {
                 .anySatisfy(m -> assertThat(m).containsEntry("u_noble", 2));
     }
 
-    // ---- shipments (§5.5, 1.6) ----
+    // ---- shipments (§5.5) ----
 
     @Test
     void aVillageThatWouldOverflowShipsToTheLordsVillageThatStillBuilds() {
@@ -1786,7 +1786,7 @@ class NpcWarfareFlowTest {
                 .single();
     }
 
-    // ---- lord variants (2.1, 09-npc-lords §16) ----
+    // ---- lord variants (09-npc-lords §16) ----
 
     @Test
     void aHotheadLeavesAHumanAloneUntilAttackedThenRetaliatesTwice() {

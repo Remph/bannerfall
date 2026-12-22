@@ -42,7 +42,7 @@
   background: var(--color-well);
 }
 
-/* "max 42": a link beside the field that fills it (2.0; a pill before), full touch height; a minimum
+/* "max 42": a link beside the field that fills it (a pill before), full touch height; a minimum
    width keeps the fields of a list in one column */
 .chip {
   min-width: 5.5rem;
@@ -68,7 +68,7 @@
 }
 
 /* off (a full queue, nothing to fill): the soft text colour, never opacity, which the contrast test can't
-   see (2.0 UI review: 2.1 to 3.3 : 1) */
+   see (2.1 to 3.3 : 1) */
 .chip:disabled {
   color: var(--color-text-muted);
   text-decoration: none;

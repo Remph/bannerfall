@@ -78,7 +78,7 @@ const page: Diplomacy = {
       playerId: 13,
       name: 'Hedwig',
       trust: -8,
-      // not met yet: no bar (security review 2.1)
+      // not met yet: no bar
       bar: null,
       variant: null,
       changes: [{ reason: 'SCOUTED', delta: -10, village: 'Eichenau' }],
@@ -134,7 +134,7 @@ function open(data: Diplomacy = page, language: 'en' | 'de' = 'en', inGuild = tr
   });
 }
 
-/** The diplomacy page (2.1 S2b, 12-solo-and-allies §7). */
+/** The diplomacy page (12-solo-and-allies §7). */
 describe('DiplomacyPage', () => {
   afterEach(() => {
     cleanup();

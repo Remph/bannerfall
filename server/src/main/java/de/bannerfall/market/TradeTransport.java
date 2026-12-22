@@ -73,9 +73,9 @@ public class TradeTransport {
     }
 
     /**
-     * The source village changed owner at {@code at} (code review 1.2, D8): its merchants on the
-     * road were the old owner's and don't come back to it. They stop counting as busy and leave its
-     * list; the goods still arrive (02-game-rules §10).
+     * The source village changed owner at {@code at}: its merchants on the road were the old
+     * owner's and don't come back to it. They stop counting as busy and leave its list; the goods
+     * still arrive (02-game-rules §10).
      */
     public void lostWithVillage(Instant at) {
         Instant end = departAt.isAfter(at) ? departAt : at;

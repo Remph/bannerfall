@@ -98,10 +98,10 @@ class WorldController {
     }
 
     /**
-     * Public (the login page and, since M19, the landing page on another origin, see {@code
-     * StatusCors}): no login needed, nothing but the name, the phase, the time, two counts and the
-     * version. No transaction on purpose: anybody may call this, so it must not take a database
-     * connection per request ({@link RegisteredPlayersCount} counts at most every few seconds).
+     * Public (the login page and the landing page on another origin, see {@code StatusCors}): no
+     * login needed, nothing but the name, the phase, the time, two counts and the version. No
+     * transaction on purpose: anybody may call this, so it must not take a database connection per
+     * request ({@link RegisteredPlayersCount} counts at most every few seconds).
      */
     @GetMapping("/world/status")
     PublicWorldDto status() {

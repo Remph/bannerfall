@@ -1,5 +1,5 @@
 /**
- * The nine NPC lord variants (2.1, 09-npc-lords §16.2). The server sends a lord's variant key only
+ * The nine NPC lord variants (09-npc-lords §16.2). The server sends a lord's variant key only
  * to a player who has met the lord (§16.7); the title and the line come from the i18n.
  */
 export const lordVariantKeys = [

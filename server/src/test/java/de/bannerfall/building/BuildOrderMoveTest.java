@@ -26,8 +26,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Moving orders in the build queue (M4c, 02-game-rules §4.3 <i>Move</i>). The default queue holds
- * three orders: the running one and two waiting ones that can swap places.
+ * Moving orders in the build queue (02-game-rules §4.3 <i>Move</i>). The default queue holds three
+ * orders: the running one and two waiting ones that can swap places.
  */
 @IntegrationTest
 class BuildOrderMoveTest {

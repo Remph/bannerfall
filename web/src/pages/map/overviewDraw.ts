@@ -15,7 +15,7 @@ import {
 import { drawKeepMark, type MapColors } from './mapDraw';
 
 /*
- * Draws the overview map (M11b, 05-frontend §6): the map area with a light grid every 10 fields and
+ * Draws the overview map (05-frontend §6): the map area with a light grid every 10 fields and
  * a few labels, one square per village in the owner's colour, the current village marked and the
  * rectangle of what the detailed map shows. Plain canvas calls like mapDraw.ts; the caller has
  * already scaled the context for the device pixel ratio.
@@ -36,13 +36,13 @@ export interface OverviewScene {
   mapSize: number;
   villages: readonly MapVillage[];
   ownPlayerId: number;
-  /** The player's guild: its members' villages get the mate colour (1.6.3). */
+  /** The player's guild: its members' villages get the mate colour. */
   ownGuildId: number | null;
   currentVillage: Coords;
   /** The part the detailed map shows; null while it hasn't been measured yet. */
   view: Rect | null;
   colors: MapColors;
-  /** 'guild' (M15c): the villages in their guild's colour, with a soft area around them. */
+  /** 'guild': the villages in their guild's colour, with a soft area around them. */
   layer: MapLayer;
   theme: 'light' | 'dark';
 }
@@ -51,7 +51,7 @@ export function drawOverview(ctx: CanvasRenderingContext2D, scene: OverviewScene
   const { overview, size, mapSize, colors } = scene;
   const scale = overview.tile;
   // around the small map is the page, not more land: the page's ground (the axis colour), not the shade
-  // beyond the map's edge, which stood as two grey bands above and below the square on a phone (2.0)
+  // beyond the map's edge, which stood as two grey bands above and below the square on a phone
   ctx.fillStyle = colors.axis;
   ctx.fillRect(0, 0, size.width, size.height);
   const range = visibleFields(overview, size, mapSize);
@@ -113,7 +113,7 @@ export function drawOverview(ctx: CanvasRenderingContext2D, scene: OverviewScene
       ctx.strokeRect(middle.x - side / 2, middle.y - side / 2, side, side);
     }
   }
-  // the banner keeps (1.3), a gold star each on top of the squares
+  // the banner keeps, a gold star each on top of the squares
   visible
     .filter((village) => village.keep)
     .forEach((village) =>

@@ -52,15 +52,15 @@ class OpenApiConfig {
      * checks everywhere. A field that can be null still needs {@code @Schema(nullable = true)}.
      * Spring's ProblemDetail is left alone: its fields really are optional.
      *
-     * <p>Two more fixes for the generated types (M8b):
+     * <p>Two more fixes for the generated types:
      *
      * <ul>
      *   <li>The subtypes of a polymorphic DTO ({@code ReportPayload}) are {@code allOf: [parent,
      *       {properties}]}: the properties of that inline part are required too.
      *   <li>springdoc writes a nullable property whose type is another DTO as {@code {$ref, type:
-     *       null}}, and openapi-typescript drops the {@code null} next to a {@code $ref} (the
-     *       "known gap" of M4c). Written as {@code oneOf: [{$ref}, {type: null}]} it arrives as
-     *       {@code Dto | null}.
+     *       null}}, and openapi-typescript drops the {@code null} next to a {@code $ref} (a known
+     *       gap). Written as {@code oneOf: [{$ref}, {type: null}]} it arrives as {@code Dto |
+     *       null}.
      * </ul>
      */
     @Bean

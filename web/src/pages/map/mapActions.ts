@@ -15,9 +15,9 @@ export interface MapAction {
 
 /**
  * The buttons of the village panel (05-frontend §6), depending on whose village it is. Each
- * milestone that builds a target screen fills in its link here: the rally point since M7b (attack
- * and support open it from the current village with the target filled in), the market since M13b
- * ("Send resources" opens the market with the target filled in), the owner's profile since M14a.
+ * target screen has its link here: the rally point (attack and support open it from the current
+ * village with the target filled in), the market ("Send resources" opens the market with the
+ * target filled in), the owner's profile.
  */
 export function mapActions(
   village: { id: number; playerId: number | null } & Coords,
@@ -57,7 +57,7 @@ export function mapActions(
 }
 
 /**
- * The panel's buttons by weight (1.3): one lead (open an own village, attack any other), support
+ * The panel's buttons by weight: one lead (open an own village, attack any other), support
  * next to it (the farm list for barbarians), the rest as quiet links.
  */
 export function rankActions<T extends MapAction>(actions: T[]): { lead?: T; second?: T; quiet: T[] } {

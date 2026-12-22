@@ -5,7 +5,7 @@ import type { Dictionary } from '../../i18n/en';
 import type { Language } from '../../i18n/language';
 
 /**
- * What went wrong with the last login through the account server (1.5), as the login, join and
+ * What went wrong with the last login through the account server, as the login, join and
  * password pages show it; null if nothing did.
  */
 export function externalProblemText(

@@ -77,7 +77,7 @@ class AuthController {
 
     /**
      * A player who lost all his villages starts again (only while {@code needsRespawn}), next to
-     * his guild if the optional body asks for it (1.6).
+     * his guild if the optional body asks for it.
      */
     @PostMapping("/me/respawn")
     @ResponseStatus(HttpStatus.CREATED)
@@ -87,7 +87,7 @@ class AuthController {
         return accountService.respawn(principal.accountId(), body != null && body.nearGuild());
     }
 
-    /** The player changes his own password (M14d): {@code 204}, {@code 409 WRONG_PASSWORD}. */
+    /** The player changes his own password: {@code 204}, {@code 409 WRONG_PASSWORD}. */
     @PostMapping("/me/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void changePassword(
@@ -101,7 +101,7 @@ class AuthController {
                         body.currentPassword(),
                         body.newPassword(),
                         request.getRemoteAddr());
-        // The change ended every session of the account (M14e); this one goes on.
+        // The change ended every session of the account; this one goes on.
         loginService.renewSession(account, request, response);
     }
 }

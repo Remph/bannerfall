@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code GET /api/villages/{id}/automation} (04-api <i>Village automation</i>, 1.6).
+ * {@code GET /api/villages/{id}/automation} (04-api <i>Village automation</i>).
  *
  * @param villagesNeeded the world's {@code automationVillages} (0 = no automation in this world)
  * @param villages how many villages the player owns

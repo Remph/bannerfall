@@ -179,7 +179,7 @@ public class RecruitService {
             throw new GameRuleException(
                     ErrorCode.ARCHERS_DISABLED, "There are no archers in this world");
         }
-        // a noble's price rises with the player's rank (1.6, 02-game-rules §5.7); every other unit
+        // a noble's price rises with the player's rank (02-game-rules §5.7); every other unit
         // costs what the game data says
         ResourceAmounts unitCost =
                 type == UnitType.NOBLE ? noblePrice(village, def, count, world) : def.cost();

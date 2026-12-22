@@ -18,7 +18,7 @@ import { rallySupportPath } from '../rally/rallyPaths';
 import styles from './HelpRequestSheet.module.css';
 
 /**
- * An ally's help request (2.1 S4, 12-solo-and-allies §9): the deadline first, the biggest thing on
+ * An ally's help request (12-solo-and-allies §9): the deadline first, the biggest thing on
  * the sheet, then the lord's letter, where the player's help would come from and what an answer is
  * worth, then "Not this time" (quiet) and "Send support" / "Send resources" (the main action, which
  * opens the rally point or the market with everything filled in).
@@ -80,7 +80,6 @@ export function HelpRequestActions({ request, onDone }: { request: HelpRequest; 
   const decline = useDeclineRequest();
   const now = useGameNow();
   // Messages stay open after the end and while paused, but the world stands still: no answer then
-  // (UI review 2.1, finding 04)
   const frozen = useFrozenReason();
   const ended = useWorldEnded();
   const from = request.from;

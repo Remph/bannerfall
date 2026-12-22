@@ -10,7 +10,7 @@ import { chatLength, CHAT_MAX_LENGTH } from '../../game/chat';
 import { useT } from '../../i18n';
 import styles from './AdminPage.module.css';
 
-/** POST /api/admin/broadcast: a popup for everybody who is playing (1.7), nothing in the chat. */
+/** POST /api/admin/broadcast: a popup for everybody who is playing, nothing in the chat. */
 export function BroadcastCard() {
   const t = useT();
   return <MessageCard labels={t.admin.broadcast} broadcast={useBroadcast()} />;

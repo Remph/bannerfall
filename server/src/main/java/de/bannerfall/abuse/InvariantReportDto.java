@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * The result of an invariant check (M14e): empty {@code problems} = nothing wrong.
+ * The result of an invariant check: empty {@code problems} = nothing wrong.
  *
  * @param checkedAt when it ran
  */

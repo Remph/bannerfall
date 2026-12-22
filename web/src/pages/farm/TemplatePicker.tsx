@@ -17,7 +17,7 @@ interface TemplatePickerProps {
 /** How many units of each type the template sends: one row per type with − / + and the count. */
 export function TemplatePicker({ counts, home, onChange }: TemplatePickerProps) {
   const t = useT();
-  // archers only in a world with them (1.6), or when the template still holds some
+  // archers only in a world with them, or when the template still holds some
   const archers = useWorld().data?.archersEnabled === true;
   const types = farmUnitTypes.filter((type) => archers || !isArcher(type) || (counts[type] ?? 0) > 0);
   return (

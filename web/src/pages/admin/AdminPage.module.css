@@ -4,7 +4,7 @@
   gap: var(--space-3);
   /* the game's 72 rem frame: the World tab puts its sections and two columns of cards side by side */
   max-width: var(--content-width);
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -14,7 +14,7 @@
   padding: 0 var(--card-inset, var(--space-3)) var(--space-3);
 }
 
-/* a labelled choice in a form (the village name language, v1.3) */
+/* a labelled choice in a form (the village name language) */
 .setting {
   display: grid;
   gap: var(--space-2);
@@ -35,7 +35,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* a learning lord's troop shifts with the (i) for the lesson weights (1.6 UI review) */
+/* a learning lord's troop shifts with the (i) for the lesson weights */
 .learnedLine {
   display: flex;
   align-items: center;
@@ -156,7 +156,7 @@
   overflow-wrap: anywhere;
 }
 
-/* the tabs (M14d; 2.0: like the switch, plain words on a thin line, the open one bold with a mark
+/* the tabs (like the switch, plain words on a thin line, the open one bold with a mark
    in the action colour); the row scrolls sideways on a narrow phone */
 .tabs {
   /* the offset parent of the tabs: AdminPage scrolls the open one into view */
@@ -230,7 +230,7 @@
 
 .tag {
   display: inline-block;
-  /* 2.0: a quiet note, no pill */
+  /* a quiet note, no pill */
   margin-left: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -277,7 +277,7 @@
 .select select {
   min-height: var(--touch-target);
   padding: 0 var(--space-2);
-  /* 2.0: outlined like the text fields (the list itself keeps a plate) */
+  /* outlined like the text fields (the list itself keeps a plate) */
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
   background: transparent;

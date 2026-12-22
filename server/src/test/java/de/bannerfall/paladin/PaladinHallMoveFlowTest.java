@@ -23,7 +23,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The paladin moves into the Banner Hall (1.4, 02-game-rules §5.5): once, every paladin whose home
+ * The paladin moves into the Banner Hall (02-game-rules §5.5): once, every paladin whose home
  * village has no Banner Hall leaves, wherever he is, and the home village gets his cost back in
  * full. The tests share the database, so they look at their own villages only, not at the count the
  * move returns.
@@ -129,7 +129,7 @@ class PaladinHallMoveFlowTest {
 
     @Test
     void aBarracksOrderFromBeforeTheMoveIsPaidBackAndTheBarracksQueueMovesUp() throws Exception {
-        // what Realm 1's lords have: a paladin ordered in the Barracks under 1.3.2, half done,
+        // what a world's lords had: a paladin ordered in the Barracks under 1.3.2, half done,
         // spearmen waiting behind him
         setLevel(player.villageId, BuildingType.BANNER_HALL, 0);
         Instant now = clock.instant();

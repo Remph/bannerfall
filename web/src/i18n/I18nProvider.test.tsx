@@ -53,7 +53,7 @@ describe('I18nProvider', () => {
 
     expect(await screen.findByText(`de: ${de.auth.loginTitle}`)).toBeDefined();
     // the texts arrive in a promise outside act(): the new text can be in the page a moment
-    // before React runs the effect that sets lang, so wait for it (flaky under load, 2.1.1)
+    // before React runs the effect that sets lang, so wait for it (flaky under load)
     await waitFor(() => expect(document.documentElement.lang).toBe('de'));
   });
 

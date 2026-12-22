@@ -26,12 +26,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The guild banner (1.7, 02-game-rules §16.4): members donate resources into a fund, any member
- * raises the level when the fund covers the price (per-member price × the members now), and no
- * level can be raised for 24 hours after a member left or was removed. Plain SQL ({@code
- * guild_banner}, {@code guild_banner_donation}). Every change takes the guild's row lock first,
- * then a village, like no other code does it the other way round. The effects themselves are read
- * by {@link GuildBannerLevels}.
+ * The guild banner (02-game-rules §16.4): members donate resources into a fund, any member raises
+ * the level when the fund covers the price (per-member price × the members now), and no level can
+ * be raised for 24 hours after a member left or was removed. Plain SQL ({@code guild_banner},
+ * {@code guild_banner_donation}). Every change takes the guild's row lock first, then a village,
+ * like no other code does it the other way round. The effects themselves are read by {@link
+ * GuildBannerLevels}.
  */
 @Service
 public class GuildBannerService {

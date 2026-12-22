@@ -16,10 +16,10 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Writes the world chronicle as it happens (2.1 I1, 02-game-rules §32): the moments it may tell
- * ({@code chronicle_event}) and who owned which village after each day ({@code chronicle_frame}).
- * Every write joins the caller's transaction, so a moment is kept exactly when what it tells is.
- * Depends on nothing of the game but the world settings, so every feature can call it.
+ * Writes the world chronicle as it happens (02-game-rules §32): the moments it may tell ({@code
+ * chronicle_event}) and who owned which village after each day ({@code chronicle_frame}). Every
+ * write joins the caller's transaction, so a moment is kept exactly when what it tells is. Depends
+ * on nothing of the game but the world settings, so every feature can call it.
  */
 @Component
 public class Chronicle {
@@ -40,10 +40,10 @@ public class Chronicle {
      * Keeps a moment that happened at {@code gameAt} (game time: it decides the day; the row keeps
      * the real time as history).
      *
-     * <p>Not {@code @Transactional} on purpose (2.1.1, the rest of 2.1 feature review finding 11):
-     * a transactional method that fails marks the caller's whole transaction rollback-only on its
-     * way out, so a listener's savepoint couldn't keep the battle around it. It checks that a
-     * transaction is open instead, as {@code MANDATORY} did.
+     * <p>Not {@code @Transactional} on purpose: a transactional method that fails marks the
+     * caller's whole transaction rollback-only on its way out, so a listener's savepoint couldn't
+     * keep the battle around it. It checks that a transaction is open instead, as {@code MANDATORY}
+     * did.
      */
     public void record(ChronicleKind kind, Instant gameAt, ChronicleFacts facts) {
         requireTransaction();

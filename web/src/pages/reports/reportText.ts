@@ -44,7 +44,7 @@ export function reportTitle(t: Dictionary, kind: ReportKind, summary: TitleParts
   }
 }
 
-/** The error of sending a report (M40): with the player the send stopped at when the server names one. */
+/** The error of sending a report: with the player the send stopped at when the server names one. */
 export function sendError(t: Dictionary, error: Error): string {
   if (error instanceof ApiError && error.playerName !== null) {
     switch (error.code) {

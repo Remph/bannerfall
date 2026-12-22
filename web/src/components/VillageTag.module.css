@@ -1,5 +1,5 @@
-/* A village tag (1.7): a small word like the "Main village" tag, kept on one line next to a name (a plain
-   word since the 2.0 UI review). */
+/* A village tag: a small word like the "Main village" tag, kept on one line next to a name (a plain
+   word). */
 .tag {
   flex: none;
   color: var(--color-title);

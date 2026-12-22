@@ -11,11 +11,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The passwords a new password may not be (security review of 1.7): usernames are public (the
- * ranking), so a guessed common password is the way into an account. The list is short on purpose
- * (the most used passwords of 8 or more characters, {@code common-passwords.txt}); the length rule
- * and the login limits do the rest. A password is also refused if it is the account's own name, or
- * one character repeated.
+ * The passwords a new password may not be: usernames are public (the ranking), so a guessed common
+ * password is the way into an account. The list is short on purpose (the most used passwords of 8
+ * or more characters, {@code common-passwords.txt}); the length rule and the login limits do the
+ * rest. A password is also refused if it is the account's own name, or one character repeated.
  */
 final class CommonPasswords {
 

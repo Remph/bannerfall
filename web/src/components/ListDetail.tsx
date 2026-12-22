@@ -16,10 +16,10 @@ interface ListDetailProps {
 }
 
 /**
- * Desktop (≥ 1024 px, 1.3): a list and the item opened from it side by side, so opening one
+ * Desktop (≥ 1024 px): a list and the item opened from it side by side, so opening one
  * doesn't leave the list (reports, messages). The detail column stays in view below the bars
  * while the list scrolls. Phones show the list and the item as pages of their own instead. An
- * opened item fades in (1.3, motion); it starts afresh (`openKey`) for each item.
+ * opened item fades in (motion); it starts afresh (`openKey`) for each item.
  */
 export function ListDetail({ list, detail, empty, label, openKey, fill = false }: ListDetailProps) {
   const detailRef = useRef<HTMLElement>(null);
@@ -65,7 +65,7 @@ export function ListDetail({ list, detail, empty, label, openKey, fill = false }
 
 /**
  * Where the detail column starts in the window, as `--detail-top` on it, so it ends just above the
- * window's bottom (1.5.1): while the page head above the split is in view it starts lower than where
+ * window's bottom: while the page head above the split is in view it starts lower than where
  * it sticks, and its own scroll would otherwise end below the window. Never above where it sticks
  * (at the end of a long list the page pushes it up; then it keeps the stuck height).
  */

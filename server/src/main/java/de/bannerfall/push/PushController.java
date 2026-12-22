@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Push notifications (1.5, 04-api <i>Push</i>): the player's devices and switches. */
+/** Push notifications (04-api <i>Push</i>): the player's devices and switches. */
 @RestController
 class PushController {
 

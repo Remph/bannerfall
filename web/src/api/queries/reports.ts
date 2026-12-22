@@ -19,7 +19,7 @@ export type DefenderStack = components['schemas']['DefenderStack'];
 export type ScoutingReport = components['schemas']['ScoutingReport'];
 export type BannerReport = components['schemas']['BannerReport'];
 export type ConqueredBanner = components['schemas']['ConqueredBanner'];
-/** Who sent a copy and whose report it was first (M40); null on a report of the game. */
+/** Who sent a copy and whose report it was first; null on a report of the game. */
 export type ReportSharedBy = components['schemas']['ReportSharedBy'];
 
 /**
@@ -55,7 +55,7 @@ export function refreshReports(queryClient: QueryClient): Promise<unknown> {
 
 /**
  * GET /api/reports?page=&filter=: a page of the player's reports, newest first (page is 0-based),
- * only the filter's kinds unless it is null (1.3). The counts per filter come with every page. The
+ * only the filter's kinds unless it is null. The counts per filter come with every page. The
  * old page stays on screen while another page or filter loads (1.4.1: the head above the list and
  * the open report next to it don't jump).
  */
@@ -115,7 +115,7 @@ export function useReport(reportId: number) {
 
 /**
  * GET /api/reports/unread: the number on the navigation's Reports entry. The REPORT_CREATED
- * notification invalidates `['reports']` (M9b), so it changes when a report arrives; after a
+ * notification invalidates `['reports']`, so it changes when a report arrives; after a
  * reconnect everything is fetched again.
  */
 export function useUnreadReports() {
@@ -144,7 +144,7 @@ export function useDeleteReport() {
 }
 
 /**
- * POST /api/reports/delete: deletes the reports chosen in the list's select mode (1.3); the server
+ * POST /api/reports/delete: deletes the reports chosen in the list's select mode; the server
  * skips those that are gone already.
  */
 export function useDeleteReports() {
@@ -164,7 +164,7 @@ export function useDeleteReports() {
 
 /**
  * POST /api/reports/delete-all?upTo=: deletes every report up to `upTo`, the list's `newestId` the
- * player confirmed (a report that arrived since stays, M38).
+ * player confirmed (a report that arrived since stays).
  */
 export function useDeleteAllReports() {
   const queryClient = useQueryClient();
@@ -181,7 +181,7 @@ export function useDeleteAllReports() {
 }
 
 /**
- * POST /api/reports/{id}/share: sends a copy of the report to the named players (M40). All or
+ * POST /api/reports/{id}/share: sends a copy of the report to the named players. All or
  * nothing: an error names the player the send stopped at (`ApiError.playerName`).
  */
 export function useShareReport(reportId: number) {
@@ -197,7 +197,7 @@ export const recentRecipientsQueryKey = ['reportRecipients'] as const;
 
 /**
  * GET /api/reports/recent-recipients: the players the player last sent a report to by name, newest
- * first, at most 3 (1.3.1). "Send report" offers them first.
+ * first, at most 3. "Send report" offers them first.
  */
 export function useRecentReportRecipients() {
   return useQuery({
@@ -230,7 +230,7 @@ export function useReadAllReports() {
 
 /**
  * POST /api/reports/delete-barbarian?upTo=: deletes the player's own attack and scout reports on
- * barbarian villages up to `upTo`, except those with a new banner (1.2.3); the list's `barbarian`
+ * barbarian villages up to `upTo`, except those with a new banner; the list's `barbarian`
  * says how many.
  */
 export function useDeleteBarbarianReports() {

@@ -4,7 +4,7 @@ import type { BuildOrder } from '../api/queries/buildings';
 import type { RecruitOrder } from '../api/queries/recruitment';
 
 /**
- * The Now list (2.0 N1): what runs in the player's villages, grouped the way the column, the drawer
+ * The Now list: what runs in the player's villages, grouped the way the column, the drawer
  * and the phone sheet show it. Pure functions; the components add the texts and the clock.
  */
 
@@ -27,7 +27,7 @@ export type NowRow =
   | { kind: 'incoming'; key: string; village: VillageRef; at: number; movement: IncomingMovement }
   | { kind: 'outgoing'; key: string; village: VillageRef; at: number; movement: Movement }
   | { kind: 'merchants'; key: string; village: VillageRef; at: number; transport: Transport }
-  /** Another player's merchants on their way to the village (2.1). */
+  /** Another player's merchants on their way to the village. */
   | { kind: 'merchantsIn'; key: string; village: VillageRef; at: number; transport: Transport };
 
 export interface NowSections {

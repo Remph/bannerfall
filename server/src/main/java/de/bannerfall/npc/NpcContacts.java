@@ -29,8 +29,8 @@ public class NpcContacts {
     private final NpcTemplates templates;
 
     /**
-     * A savepoint inside the report's transaction (2.1 feature review, finding 11): a bug here
-     * rolls back only the contact, never the battle.
+     * A savepoint inside the report's transaction: a bug here rolls back only the contact, never
+     * the battle.
      */
     private final Savepoint savepoint;
 

@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** A village's automation (04-api <i>Village automation</i>, 1.6). */
+/** A village's automation (04-api <i>Village automation</i>). */
 @RestController
 @RequestMapping("/api/villages/{villageId}/automation")
 class AutomationController {

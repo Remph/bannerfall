@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Which moments the chronicle tells (2.1 I1, 02-game-rules §32): the turning points a player
- * remembers, not every report. Pure, so the rule is tested without a world.
+ * Which moments the chronicle tells (02-game-rules §32): the turning points a player remembers, not
+ * every report. Pure, so the rule is tested without a world.
  *
  * <ul>
  *   <li>Always: guilds of humans founded and gone, enemy guilds marked, allies joining and leaving,

@@ -9,11 +9,11 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * The one cross-origin door of the API (M19): the landing page bannerfall.de reads {@code GET
+ * The one cross-origin door of the API: the landing page bannerfall.de reads {@code GET
  * /api/world/status} of the worlds (such as play.example.com) to show the player counts. Only that
  * path, only GET, no cookies, and only from the origins in {@code
  * bannerfall.status.allowed-origins} (empty = no origin: the app answers the same-origin login page
- * only, as before M19). Everything else keeps the browser's same-origin rule.
+ * only). Everything else keeps the browser's same-origin rule.
  */
 @Configuration
 class StatusCors {

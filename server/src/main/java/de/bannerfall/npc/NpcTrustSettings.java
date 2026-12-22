@@ -8,9 +8,9 @@ import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * The numbers of trust between NPC lords and humans (2.1 S2b, 12-solo-and-allies §5), bound from
- * {@code npc.trust} in {@code gamedata/npc/balance.yml}. Days and hours are game time ÷ speed.
- * Invalid values stop the application at startup.
+ * The numbers of trust between NPC lords and humans (12-solo-and-allies §5), bound from {@code
+ * npc.trust} in {@code gamedata/npc/balance.yml}. Days and hours are game time ÷ speed. Invalid
+ * values stop the application at startup.
  *
  * @param driftPerDay trust moves towards 0 by this much a day
  * @param support a support of the human's stands in the lord's village when a foreign attack

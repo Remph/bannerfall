@@ -1,4 +1,4 @@
-/* The order sheet (2.1 S3, 12-solo-and-allies §8, direction A): rows on the sheet's surface, split by
+/* The order sheet (12-solo-and-allies §8): rows on the sheet's surface, split by
    one thin line; the travel time is the biggest thing in a row. */
 .body {
   display: grid;

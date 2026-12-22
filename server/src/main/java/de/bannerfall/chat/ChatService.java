@@ -28,8 +28,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The chats (02-game-rules §13, §16): the global channel and, since M15b, one per guild. Messages
- * of 1–500 characters after trimming, at most one per second and player, the last 100 on load.
+ * The chats (02-game-rules §13, §16): the global channel and one per guild. Messages of 1–500
+ * characters after trimming, at most one per second and player, the last 100 on load.
  */
 @Service
 public class ChatService {
@@ -79,7 +79,7 @@ public class ChatService {
      * @throws GameRuleException {@code CHAT_RATE_LIMIT} if the player's last message is less than a
      *     second old
      * @throws NotFoundException {@code PLAYER_NOT_FOUND} if the admin deleted the player: his open
-     *     WebSocket outlives the deletion (M14a; M14e closes the connections of banned players)
+     *     WebSocket outlives the deletion (a ban closes the connections of banned players)
      */
     @Transactional
     public ChatMessageDto send(long playerId, String text) {
@@ -88,8 +88,8 @@ public class ChatService {
 
     /**
      * Saves a message for the player's guild and sends it to the members' {@code
-     * /user/queue/guild-chat} after commit (M15b). Same text rules and the same one-per-second
-     * limit as {@link #send}, shared with it.
+     * /user/queue/guild-chat} after commit. Same text rules and the same one-per-second limit as
+     * {@link #send}, shared with it.
      *
      * @throws GameRuleException {@code GUILDS_DISABLED}, {@code NOT_IN_GUILD}, and those of {@link
      *     #send}
@@ -118,7 +118,7 @@ public class ChatService {
             if (account.isDisabled()) {
                 throw new NotFoundException(ErrorCode.PLAYER_NOT_FOUND);
             }
-            // His connection is closed at the ban (M14e); this covers a frame already on its way.
+            // His connection is closed at the ban; this covers a frame already on its way.
             if (account.isBannedAt(now)) {
                 throw new AccountBannedException(account.getBannedUntil(), account.getBanReason());
             }
@@ -139,9 +139,9 @@ public class ChatService {
     }
 
     /**
-     * A message from the host in everybody's chat (M14d, 08-host-console §2): stored and sent like
-     * a chat message, without an author. No rate limit. Since 1.7 not what {@code broadcast} does
-     * (a popup, {@link BroadcastService}).
+     * A message from the host in everybody's chat (08-host-console §2): stored and sent like a chat
+     * message, without an author. No rate limit. Not what {@code broadcast} does (a popup, {@link
+     * BroadcastService}).
      *
      * @throws ApiException 400 {@code VALIDATION} as for {@link #send}
      */
@@ -156,8 +156,8 @@ public class ChatService {
     }
 
     /**
-     * Hides a message from the history (admin, M14a) and tells the open chats on {@code
-     * /topic/chat} after commit ({@link ChatHiddenDto}). Idempotent: hiding it again sends nothing.
+     * Hides a message from the history (admin) and tells the open chats on {@code /topic/chat}
+     * after commit ({@link ChatHiddenDto}). Idempotent: hiding it again sends nothing.
      */
     @Transactional
     public void hide(long messageId) {
@@ -171,7 +171,7 @@ public class ChatService {
     }
 
     /**
-     * The leader of a guild hides a message of his guild's chat (M15b); open guild chats remove it.
+     * The leader of a guild hides a message of his guild's chat; open guild chats remove it.
      *
      * @throws GameRuleException {@code NOT_IN_GUILD}
      * @throws ApiException 403 {@code NOT_GUILD_LEADER}
@@ -223,7 +223,7 @@ public class ChatService {
 
     /**
      * The newest 100 visible messages of the player's guild, oldest first; {@code before} pages
-     * further back (M15b). Readable while the host has guilds switched off, like the guilds.
+     * further back. Readable while the host has guilds switched off, like the guilds.
      *
      * @throws GameRuleException {@code NOT_IN_GUILD}
      */

@@ -37,7 +37,7 @@ function fitTo(room: number): CSSProperties {
 }
 
 /**
- * A "…" button with the rarer actions of a list row (1.3), so the row keeps one visible button.
+ * A "…" button with the rarer actions of a list row, so the row keeps one visible button.
  * The list sits at a fixed place on the screen under the button (above it when there is no room
  * below), so a card's clipped edge can't cut it off, and follows the button in the tab order. A
  * choice, a tap elsewhere, Escape, a scroll or the focus moving on closes it; after a choice or
@@ -85,8 +85,8 @@ export function MoreMenu({ label, items, align }: MoreMenuProps) {
   }, [open]);
 
   // A list that opens to the right of a "…" near the right edge (a long German label on a 320 px phone) ends
-  // past the window: slide it back, so its rounded corners show (2.0 UI review follow-up)
-  // and one that opens to the left of a "…" near the left edge (a "…" in a wrapped button row, 2.1) starts
+  // past the window: slide it back, so its rounded corners show,
+  // and one that opens to the left of a "…" near the left edge (a "…" in a wrapped button row) starts
   // before it: slide that one back by its `right`
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -122,7 +122,7 @@ export function MoreMenu({ label, items, align }: MoreMenuProps) {
     const below = viewport.clientHeight - rect.bottom;
     const above = rect.top;
     if (below >= room || above < room) {
-      // a list taller than the room on either side (a dozen items on a phone, 2.1) gets the larger side
+      // a list taller than the room on either side (a dozen items on a phone) gets the larger side
       // and scrolls there
       if (below >= room || below >= above) {
         setPlace({ top: rect.bottom + GAP_PX, ...side, ...(below >= room ? {} : fitTo(below)) });

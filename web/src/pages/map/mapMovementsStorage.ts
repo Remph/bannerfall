@@ -1,5 +1,5 @@
 /**
- * Whether the map shows the movement markers (M26), stored per device. On by default: only the
+ * Whether the map shows the movement markers, stored per device. On by default: only the
  * choice to hide them is stored.
  */
 const STORAGE_KEY = 'bannerfall.mapMovements';
@@ -25,7 +25,7 @@ export function saveShowMovements(show: boolean): void {
 }
 
 /**
- * Whether the map draws the movement lines (v1.3), stored per device. Off by default: only the
+ * Whether the map draws the movement lines, stored per device. Off by default: only the
  * choice to show them is stored.
  */
 const LINES_STORAGE_KEY = 'bannerfall.mapLines';
@@ -51,7 +51,7 @@ export function saveShowLines(show: boolean): void {
 }
 
 /**
- * Whether the markers and lines show only the movements of the village the player is in (1.6.3),
+ * Whether the markers and lines show only the movements of the village the player is in,
  * stored per device. On by default: only the choice to see all of them is stored.
  */
 const VILLAGE_ONLY_STORAGE_KEY = 'bannerfall.mapMovementsAllVillages';

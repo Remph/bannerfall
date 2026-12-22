@@ -25,9 +25,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * The banners of an NPC lord (lord banners, 1.4, 09-npc-lords §14): which banner and standard fly
- * in a village, fusing the stash, and the rules for its thieves, its paladin on retaliations and
- * his Hall training. Everything goes through {@link BannerService}, checked first so that nothing
+ * The banners of an NPC lord (lord banners, 09-npc-lords §14): which banner and standard fly in a
+ * village, fusing the stash, and the rules for its thieves, its paladin on retaliations and his
+ * Hall training. Everything goes through {@link BannerService}, checked first so that nothing
  * throws. While {@link WorldSettings#lordBanners()} is off it does nothing.
  */
 @Component

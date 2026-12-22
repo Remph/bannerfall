@@ -3,7 +3,7 @@ import { loadChatDockOpen, saveChatDockOpen } from './chatDockStorage';
 
 /**
  * Whether the desktop's chat panel is open, and the way to change it. The choice is remembered.
- * `onMap`: on the map it starts closed, so it doesn't cover the side column (M11b review); opening
+ * `onMap`: on the map it starts closed, so it doesn't cover the side column; opening
  * or closing it there isn't remembered, the other pages keep the stored choice.
  */
 export function useChatDock(onMap: boolean): [boolean, (open: boolean) => void] {

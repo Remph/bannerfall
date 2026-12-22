@@ -79,7 +79,7 @@ class LoginRateLimiterTest {
         assertThat(limiter.isBlocked("anna", HOME)).isFalse();
     }
 
-    /** Code review 1.2, D1: a stranger's wrong guesses don't lock the owner out. */
+    /** A stranger's wrong guesses don't lock the owner out. */
     @Test
     void aBlockHoldsOnlyForTheAddressThatFailed() {
         fail("ben", "203.0.113.9", 5);
@@ -130,7 +130,7 @@ class LoginRateLimiterTest {
         assertThat(limiter.isBlocked("ben", HOME)).isFalse();
     }
 
-    /** 2.0, F4: guesses from many networks used up one budget per name. */
+    /** Guesses from many networks use up one budget per name. */
     @Test
     void aNameIsLockedAfterTooManyFailuresFromAnyAddresses() {
         // five networks with four failures each: no address is blocked ...

@@ -60,7 +60,7 @@ const middleware: Middleware = {
       return new Promise<never>(() => {});
     }
     if (verdict.kind === 'patch') {
-      // a patch keeps the API: the page works on, and a strip offers the reload (1.6.3)
+      // a patch keeps the API: the page works on, and a strip offers the reload
       announceNewVersion(verdict.version);
     }
     if (!response.ok) {

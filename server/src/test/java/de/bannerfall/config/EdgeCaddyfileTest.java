@@ -9,7 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The shared proxy for several worlds on one server ({@code edge/Caddyfile}, 1.5) repeats the
+ * The shared proxy for several worlds on one server ({@code edge/Caddyfile}) repeats the
  * single-world {@code Caddyfile}'s log filter and headers. Both are hand-written, so this test
  * keeps them from drifting apart: a header added to one must be added to the other.
  */

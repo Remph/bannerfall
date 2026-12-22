@@ -86,7 +86,7 @@ public class GameEvent {
         }
     }
 
-    /** Puts a FAILED event back to PENDING with a fresh set of attempts (admin retry, M14a). */
+    /** Puts a FAILED event back to PENDING with a fresh set of attempts (admin retry). */
     public void retry() {
         if (status != GameEventStatus.FAILED) {
             throw new IllegalStateException("Event " + id + " is " + status + ", not FAILED");

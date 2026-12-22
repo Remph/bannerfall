@@ -6,8 +6,8 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * POST /api/banners/fuse (M32c, 02-game-rules §21.4.2), e.g. {@code {"bannerIds": [4, 7, 9],
- * "type": "WAR"}}.
+ * POST /api/banners/fuse (02-game-rules §21.4.2), e.g. {@code {"bannerIds": [4, 7, 9], "type":
+ * "WAR"}}.
  *
  * @param bannerIds three different banners of the player's stash with the same tier
  * @param type the type the new banner takes: one of the three's

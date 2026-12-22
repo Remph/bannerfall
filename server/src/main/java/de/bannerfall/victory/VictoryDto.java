@@ -7,8 +7,8 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * {@code GET /api/world/victory} (v1.3, 02-game-rules §22): how this world is won and how close
- * each side is.
+ * {@code GET /api/world/victory} (02-game-rules §22): how this world is won and how close each side
+ * is.
  *
  * @param keepCount the banner keeps on the map (KEEPS; the setting is how many there should be)
  * @param keepsNeeded how many of them a side must hold: {@code keepPercent} rounded up

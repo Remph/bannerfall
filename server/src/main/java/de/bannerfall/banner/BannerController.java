@@ -36,8 +36,8 @@ class BannerController {
     }
 
     /**
-     * Equips (or swaps in) a banner of the stash; a paladin standard goes into the standard slot
-     * (1.4). Answers with the new overview.
+     * Equips (or swaps in) a banner of the stash; a paladin standard goes into the standard slot.
+     * Answers with the new overview.
      */
     @PutMapping("/villages/{villageId}/banner/{bannerId}")
     BannersDto equip(
@@ -47,7 +47,7 @@ class BannerController {
         return bannerService.equip(villageId, playerService.idOf(me.accountId()), bannerId);
     }
 
-    /** Fuses three stash banners of one tier into one of the next (M32c); the new overview. */
+    /** Fuses three stash banners of one tier into one of the next; the new overview. */
     @PostMapping("/banners/fuse")
     BannersDto fuse(
             @Valid @RequestBody FuseBannersRequest body,
@@ -61,7 +61,7 @@ class BannerController {
         return bannerService.unequip(villageId, playerService.idOf(me.accountId()));
     }
 
-    /** Takes the village's paladin standard into the stash (1.4); the new overview. */
+    /** Takes the village's paladin standard into the stash; the new overview. */
     @DeleteMapping("/villages/{villageId}/standard")
     BannersDto unequipStandard(
             @PathVariable long villageId, @AuthenticationPrincipal AccountPrincipal me) {

@@ -1,5 +1,5 @@
 /**
- * Whether the recruit screen's template row is folded to its one-line toggle (1.4). Open by default;
+ * Whether the recruit screen's template row is folded to its one-line toggle. Open by default;
  * stored per device, like the resource strip's details.
  */
 const STORAGE_KEY = 'bannerfall.recruitTemplatesFolded';

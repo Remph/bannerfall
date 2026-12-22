@@ -82,7 +82,7 @@ describe('BannersPage', () => {
         'An attack is on its way here: neither the banner nor the standard can be changed until it has arrived.',
       ),
     ).toBeTruthy();
-    // the cards add nothing to it (2.0 UI review: a "Locked" chip on each said it twice more)
+    // the cards add nothing to it (a "Locked" chip on each said it twice more)
     expect(screen.queryAllByText('Locked')).toHaveLength(0);
     expect(
       screen.queryByText('An attack is on its way: banners cannot be changed here until it has arrived.'),
@@ -103,7 +103,7 @@ describe('BannersPage', () => {
     expect(screen.getByText('You need three banners of the same tier (I or II) in your stash.')).toBeTruthy();
   });
 
-  // ---- paladin standards (1.4, 02-game-rules §21.18) ----
+  // ---- paladin standards (02-game-rules §21.18) ----
 
   /** The fixture with an Axe standard III in the village and three Spear standards I in the stash. */
   function withStandards(changes: Partial<(typeof banners)['villages'][number]> = {}) {

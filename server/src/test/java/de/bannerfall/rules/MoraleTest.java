@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
-/** Morale (1.6, 02-game-rules §8.2), with the test vectors of the rulebook. */
+/** Morale (02-game-rules §8.2), with the test vectors of the rulebook. */
 class MoraleTest {
 
     private static final Morale CLASSIC = new Morale(true, Morale.MIN_FLOOR);

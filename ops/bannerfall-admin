@@ -3,7 +3,7 @@
 #
 # Runs de.bannerfall.cli.AdminCli from the app jar, without starting the server: it talks to the
 # running server over HTTP (BANNERFALL_URL, default http://localhost:8080) with the host token from
-# BANNERFALL_ADMIN_TOKEN, which the app container already has. The Dockerfile (M14b) copies this
+# BANNERFALL_ADMIN_TOKEN, which the app container already has. The Dockerfile copies this
 # script to /usr/local/bin. On the host:
 #
 #   docker compose exec app bannerfall-admin            # interactive menu

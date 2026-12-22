@@ -1,5 +1,5 @@
 /**
- * The setup link (`/setup?code=…`, 1.6) may open before the host is logged in: the code waits in
+ * The setup link (`/setup?code=…`) may open before the host is logged in: the code waits in
  * sessionStorage through the login or registration (also through the account server's redirect),
  * and the pre-game page sends the host back to /setup. Storage can be off: then only the link itself works.
  */

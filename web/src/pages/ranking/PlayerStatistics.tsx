@@ -8,7 +8,7 @@ import { useI18n } from '../../i18n';
 import styles from './PlayerStatistics.module.css';
 
 /**
- * A player's statistics on his profile (1.5, 02-game-rules §24): what he did since the world
+ * A player's statistics on his profile (02-game-rules §24): what he did since the world
  * started counting. Everybody sees everybody's, NPC lords' too.
  */
 export function StatisticsCard({ stats }: { stats: PlayerStats }) {
@@ -44,7 +44,7 @@ export function StatisticsCard({ stats }: { stats: PlayerStats }) {
 
 type HistoryView = 'POINTS' | 'VILLAGES';
 
-/** Points or villages per day (1.5): one line, today's value last. Nothing while it loads or fails. */
+/** Points or villages per day: one line, today's value last. Nothing while it loads or fails. */
 export function HistoryCard({ playerId, name }: { playerId: number; name: string }) {
   const { t, language } = useI18n();
   const history = usePlayerHistory(playerId);

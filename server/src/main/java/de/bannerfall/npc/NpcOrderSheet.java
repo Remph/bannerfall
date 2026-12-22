@@ -18,9 +18,9 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * What the order sheet shows of an ally (2.1 S3, 12-solo-and-allies §8): how far its nearest
- * village is from the target and how long its troops and merchants would walk. Only a guide: the
- * lord sends from the village it chooses in its round.
+ * What the order sheet shows of an ally (12-solo-and-allies §8): how far its nearest village is
+ * from the target and how long its troops and merchants would walk. Only a guide: the lord sends
+ * from the village it chooses in its round.
  */
 @Component
 public class NpcOrderSheet {

@@ -1,4 +1,4 @@
-/* Farm templates (1.4): the letter badge and the template buttons (farm list, map panel, rally point). */
+/* Farm templates: the letter badge and the template buttons (farm list, map panel, rally point). */
 .letter {
   width: 1.5rem;
   height: 1.5rem;
@@ -34,7 +34,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: 0.25rem 0.75rem 0.25rem 0.4rem;
-  /* a quiet button (2.0): an outline on the land, no plate */
+  /* a quiet button: an outline on the land, no plate */
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
   background: transparent;

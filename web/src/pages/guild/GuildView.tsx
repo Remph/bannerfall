@@ -40,7 +40,7 @@ export function GuildView({ guild, ownPlayerId, maxMembers, back = false, childr
   const own = guild.members.find((member) => member.playerId === ownPlayerId);
   const enemies = enemySets(useEnemies().data);
   const world = useWorld().data;
-  // 1.7: the guild banner, for the members, where the world has it (and has villages to pay from)
+  // the guild banner, for the members, where the world has it (and has villages to pay from)
   const bannerOn = world?.guildBannersEnabled === true && world.phase !== 'PREGAME';
   const isLeader = own?.role === 'LEADER';
   // another guild's profile has nothing for the right column: it stays one column
@@ -57,12 +57,12 @@ export function GuildView({ guild, ownPlayerId, maxMembers, back = false, childr
         </h1>
         <p className={styles.facts}>
           {t.guild.membersOf(guild.members.length, maxMembers)} · {t.guild.points(formatNumber(guild.points, language))}
-          {/* 1.7: the level of somebody else's guild banner, nothing more */}
+          {/* the level of somebody else's guild banner, nothing more */}
           {own === undefined && world?.guildBannersEnabled === true && guild.bannerLevel > 0 && (
             <> · {t.guild.banner.publicLevel(guild.bannerLevel, 3)}</>
           )}
         </p>
-        {/* the leader of another guild marks it (1.7); the own guild has none */}
+        {/* the leader of another guild marks it; the own guild has none */}
         {own === undefined && (
           <EnemyMenu
             targets={[{ kind: 'GUILD', targetId: guild.id, name: guild.name }]}
@@ -70,8 +70,8 @@ export function GuildView({ guild, ownPlayerId, maxMembers, back = false, childr
           />
         )}
       </header>
-      {/* desktop: description, members and the banner left, the rest at the right (1.3); the banner
-          is the long card, so it sits in the wide column (1.7) */}
+      {/* desktop: description, members and the banner left, the rest at the right; the banner
+          is the long card, so it sits in the wide column */}
       <div className={split ? `${styles.columns} ${styles.split}` : styles.columns}>
         <div className={styles.column}>
           <DescriptionCard guild={guild} isLeader={isLeader} />

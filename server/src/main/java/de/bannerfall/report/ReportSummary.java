@@ -18,14 +18,14 @@ import java.util.Map;
  * @param bannersGained the banners the recipient gained in it (02-game-rules §21.6): found in the
  *     battle, stolen by his thieves, or taken into his stash with a conquered village; empty
  *     otherwise. Worked out from the stored payload, so reports from before this field show it too
- * @param loot battles with a main battle (1.3): what the attackers took, from the attacker's or
- *     from the defenders' side; null for other reports and scouting
- * @param losses battles (1.3): the reader's side's dead units, the attacker's in ATTACK and SCOUT,
- *     all defenders' in DEFENSE (empty if the attacker saw nothing); empty for other reports
- * @param fullHaul ATTACK only (1.3): the survivors carried all they could, so there was more to
- *     take; false in reports from before 1.3
- * @param nobles battles (1.4.1): the attack had nobles in it, in every copy (the list marks the
- *     line in gold); false for other reports
+ * @param loot battles with a main battle: what the attackers took, from the attacker's or from the
+ *     defenders' side; null for other reports and scouting
+ * @param losses battles: the reader's side's dead units, the attacker's in ATTACK and SCOUT, all
+ *     defenders' in DEFENSE (empty if the attacker saw nothing); empty for other reports
+ * @param fullHaul ATTACK only: the survivors carried all they could, so there was more to take;
+ *     false in reports from before 1.3
+ * @param nobles battles: the attack had nobles in it, in every copy (the list marks the line in
+ *     gold); false for other reports
  */
 public record ReportSummary(
         VillageRefDto from,

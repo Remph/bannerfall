@@ -19,7 +19,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-/** The tutorial (1.7, 02-game-rules §27): {@code /api/tutorial/**}. */
+/** The tutorial (02-game-rules §27): {@code /api/tutorial/**}. */
 @IntegrationTest
 class TutorialFlowTest {
 

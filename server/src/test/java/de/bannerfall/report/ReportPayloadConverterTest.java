@@ -148,7 +148,7 @@ class ReportPayloadConverterTest {
                                 """);
         assertThat(battle.attackerUnits()).isEmpty();
         assertThat(battle.loot()).isEqualTo(ResourceAmounts.ZERO);
-        assertThat(battle.loyalty()).isNull(); // reports from before M11
+        assertThat(battle.loyalty()).isNull(); // reports from before loyalty
         // a missing number reads as 0
         BattleReport withSide =
                 (BattleReport)

@@ -7,7 +7,7 @@ import { stateText, useMySide } from '../ranking/victoryState';
 import styles from './MapPage.module.css';
 
 /**
- * A keep's row in the village panel (1.3): how the race stands for the side that holds it ("[IW] Iron
+ * A keep's row in the village panel: how the race stands for the side that holds it ("[IW] Iron
  * Wolves holds 3 of 5 keeps", "Your guild holds …"), with the way to the victory condition.
  */
 export function KeepRow({ village }: { village: MapVillage }) {

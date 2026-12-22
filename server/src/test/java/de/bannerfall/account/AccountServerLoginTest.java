@@ -24,9 +24,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * Logging in through the account server (1.5, 01-architecture §4.9a), against {@link
- * FakeAccountServer}: the whole round trip through Spring's OAuth2 login (PKCE, ID token), joining
- * with the invite code, linking a local account, bans, the back-channel logout and the modes.
+ * Logging in through the account server (01-architecture §4.9a), against {@link FakeAccountServer}:
+ * the whole round trip through Spring's OAuth2 login (PKCE, ID token), joining with the invite
+ * code, linking a local account, bans, the back-channel logout and the modes.
  */
 @IntegrationTest
 class AccountServerLoginTest {

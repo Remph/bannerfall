@@ -28,7 +28,7 @@ export type UnitsElsewhere = components['schemas']['UnitsElsewhereDto'];
 export type VillageRef = components['schemas']['VillageRefDto'];
 export type CommandRequest = components['schemas']['CommandRequest'];
 export type CommandPreview = components['schemas']['CommandPreviewDto'];
-/** An attack train (M37): several attacks at one target, sent together. */
+/** An attack train: several attacks at one target, sent together. */
 export type TrainRequest = components['schemas']['TrainRequest'];
 export type TrainPreview = components['schemas']['TrainPreviewDto'];
 
@@ -55,7 +55,7 @@ function refreshTroops(queryClient: QueryClient, villageId: number): Promise<unk
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: troopsQueryKey(villageId) }),
     queryClient.invalidateQueries({ queryKey: villageQueryKey(villageId) }),
-    // the markers on the map (M26)
+    // the markers on the map
     queryClient.invalidateQueries({ queryKey: mapMovementsQueryKey }),
   ]);
 }
@@ -116,7 +116,7 @@ export function useSendCommand(villageId: number) {
 }
 
 /**
- * POST …/commands/train/preview (M37): the train as it would be if it were sent now, with the rules
+ * POST …/commands/train/preview: the train as it would be if it were sent now, with the rules
  * each attack breaks. A query like `useCommandPreview`.
  */
 export function useTrainPreview(villageId: number, request: TrainRequest | undefined) {
@@ -163,7 +163,7 @@ export function useCancelMovement(villageId: number) {
 }
 
 /**
- * PUT /api/movements/{id}/return-push (1.6): the bell on an outgoing attack, "notify me when they're
+ * PUT /api/movements/{id}/return-push: the bell on an outgoing attack, "notify me when they're
  * back" on or off.
  */
 export function useSetReturnPush(villageId: number) {

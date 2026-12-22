@@ -183,7 +183,7 @@ class GameDataTest {
     void thePaladinTrainsSmallStepsInTheBannerHall() {
         var def = data.unit(UnitType.PALADIN);
 
-        // Hall training (1.4, 02-game-rules §5.4): +5 % and +10 %, 5 and 15 times his cost
+        // Hall training (02-game-rules §5.4): +5 % and +10 %, 5 and 15 times his cost
         assertThat(def.stats(2)).isEqualTo(new UnitStats(158, 263, 420, 158));
         assertThat(def.stats(3)).isEqualTo(new UnitStats(165, 275, 440, 165));
         assertThat(def.levelDef(2).cost()).isEqualTo(def.cost().times(5));

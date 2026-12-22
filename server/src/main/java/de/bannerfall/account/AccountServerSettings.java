@@ -5,11 +5,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * The account server this world's players may log in through (1.5, 01-architecture §4.9a): an
- * OpenID Connect provider, with this world registered there as a client. Environment variables
- * {@code BANNERFALL_ACCOUNT_SERVER_ISSUER}, {@code _CLIENT_ID}, {@code _CLIENT_SECRET}, {@code
- * _NAME} (the button's label, default the issuer's host), {@code _MODE} ({@link AccountLoginMode})
- * and {@code _CAREER} (whether the world reports its linked players' careers to the account server,
+ * The account server this world's players may log in through (01-architecture §4.9a): an OpenID
+ * Connect provider, with this world registered there as a client. Environment variables {@code
+ * BANNERFALL_ACCOUNT_SERVER_ISSUER}, {@code _CLIENT_ID}, {@code _CLIENT_SECRET}, {@code _NAME} (the
+ * button's label, default the issuer's host), {@code _MODE} ({@link AccountLoginMode}) and {@code
+ * _CAREER} (whether the world reports its linked players' careers to the account server,
  * 01-architecture §4.9b; only Bannerfall's own account server takes them). Without an issuer the
  * world has only its own accounts.
  */

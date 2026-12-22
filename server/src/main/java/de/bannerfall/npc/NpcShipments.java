@@ -24,8 +24,8 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Lord shipments (09-npc-lords §5.5, 1.6): after building and recruiting, a village whose stock
- * would overflow sends it by merchant to the lord's own villages that still build, through {@link
+ * Lord shipments (09-npc-lords §5.5): after building and recruiting, a village whose stock would
+ * overflow sends it by merchant to the lord's own villages that still build, through {@link
  * MarketService#send} like a human on the market page. Only a resource at {@link #OVERFLOW} of the
  * warehouse or more is shipped, down to {@link #KEEP} and never below the village's own next build
  * step; receivers are filled up to {@link #FILL}, counting what is on the way and what they produce
@@ -144,7 +144,7 @@ class NpcShipments {
 
     /**
      * A receiver (§5.5): its template isn't done and it has no academy. A village with an academy
-     * may save for nobles, and shipments pay for buildings only (decided for 1.6).
+     * may save for nobles, and shipments pay for buildings only.
      */
     private boolean stillBuilds(Village village, NpcTurn turn) {
         Map<BuildingType, Integer> current = village.getBuildings().toMap();

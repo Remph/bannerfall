@@ -42,7 +42,7 @@
   overflow-wrap: anywhere;
 }
 
-/* an order the village automation placed (1.6): a small cogwheel after the level */
+/* an order the village automation placed: a small cogwheel after the level */
 .automated {
   width: 0.9em;
   height: 0.9em;
@@ -57,7 +57,7 @@
   white-space: nowrap;
 }
 
-/* a demolition (1.6): the same red word as in the Town Hall's queue (a plain word since the 2.0 UI review) */
+/* a demolition: the same red word as in the Town Hall's queue (a plain word) */
 .demolish {
   margin-left: var(--space-2);
   color: var(--color-danger);
@@ -72,7 +72,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* the time left is the biggest thing in the line (2.0) */
+/* the time left is the biggest thing in the line */
 .countdown {
   color: var(--color-text);
   font-size: var(--font-size-lg);
@@ -94,7 +94,7 @@
   height: 100%;
   background: var(--color-action);
   transform-origin: left;
-  /* the bar glides between the seconds instead of jumping (1.3) */
+  /* the bar glides between the seconds instead of jumping */
   transition: transform 1s linear;
 }
 
@@ -105,7 +105,7 @@
   gap: var(--space-1);
 }
 
-/* An order that has just finished (useFinishedOrders, 1.3): it turns green with a check, then its
+/* An order that has just finished (useFinishedOrders): it turns green with a check, then its
    line folds away; the next order slides up into its place. */
 .finished {
   overflow: hidden;

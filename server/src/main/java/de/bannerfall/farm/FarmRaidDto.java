@@ -4,7 +4,7 @@ import java.time.Instant;
 
 /**
  * The result of the latest attack from a farm list's village at the entry's target that landed
- * (1.6, 02-game-rules §18): the last haul next to what the units can carry.
+ * (02-game-rules §18): the last haul next to what the units can carry.
  *
  * @param at when it landed
  * @param won the attackers won the battle

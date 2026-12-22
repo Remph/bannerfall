@@ -16,7 +16,7 @@ import { TutorialSheet } from './TutorialSheet';
 import styles from './TutorialCard.module.css';
 
 /**
- * The tutorial's "next step" card at the top of the village page (1.7, 02-game-rules §27): one
+ * The tutorial's "next step" card at the top of the village page (02-game-rules §27): one
  * step or lesson with its text, one lead button, and Skip behind a "…". Nothing for a player who
  * has the tutorial off or nothing left to learn.
  */
@@ -37,7 +37,7 @@ export function TutorialCard({ villageId }: { villageId: number }) {
   }
   const text = tutorialText(t, current.key, solo);
   const lesson = current.kind === 'LESSON';
-  // the closing card (newcomer review 2026-12) leads to the beginner guide instead of a page
+  // the closing card leads to the beginner guide instead of a page
   const closing = current.key === 'LESSON_WHAT_NOW';
   const target = current.target ?? null;
   const show = () => navigate(tutorialPath(current.key, villageId, target));

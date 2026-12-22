@@ -14,7 +14,7 @@ interface NowDrawerProps {
 }
 
 /**
- * 1024 to 1599 px, and on the map at any desktop width (2.0): a tab on the right edge, and a click
+ * 1024 to 1599 px, and on the map at any desktop width: a tab on the right edge, and a click
  * slides the Now list in over the page. Esc, a click outside or the close button put it away again,
  * and the keyboard focus goes back to the tab.
  */

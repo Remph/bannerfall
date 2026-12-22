@@ -26,7 +26,7 @@ const PERCENT = 100;
 const FINAL_SIDES = 10;
 
 /**
- * How the world is won, above the ranking (v1.3, 02-game-rules §22). The card leads with the state –
+ * How the world is won, above the ranking (02-game-rules §22). The card leads with the state –
  * who holds what and how long until they win – with the race as keep pips or a share bar, the rule in
  * one sentence and the whole of it behind "Rules". Titled "Victory condition" while the world runs
  * and "Result" after its end; the player's own side is marked, NPC lords only show in the top three.

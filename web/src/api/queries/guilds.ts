@@ -143,7 +143,7 @@ export function useDisbandGuild() {
 }
 
 /**
- * GET /api/guilds/mine/enemies (1.7): what the leader has marked, for every member. Asked for only
+ * GET /api/guilds/mine/enemies: what the leader has marked, for every member. Asked for only
  * while the player is in a guild; a guild change reloads it with the rest of `guildsQueryKey`.
  */
 export function useEnemies() {
@@ -180,7 +180,7 @@ export function useUnmarkEnemy() {
 }
 
 /**
- * GET /api/guilds/mine/banner (1.7): the guild banner of the player's guild. Asked for only while
+ * GET /api/guilds/mine/banner: the guild banner of the player's guild. Asked for only while
  * the player is in a guild; a guild change reloads it with the rest of `guildsQueryKey`.
  */
 export function useGuildBanner(enabled: boolean) {

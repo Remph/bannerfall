@@ -78,13 +78,13 @@ const RING_MIN_HALF = 7;
 const FONT = '"Bricolage Grotesque", system-ui, sans-serif';
 const PLATE_NAME_FONT = `700 13px ${FONT}`;
 const PLATE_OWNER_FONT = `500 11.5px ${FONT}`;
-/** Movement badges (M26): their radius is this share of a field, within these bounds (CSS px). */
+/** Movement badges: their radius is this share of a field, within these bounds (CSS px). */
 const BADGE_SHARE = 0.2;
 const BADGE_MIN_RADIUS = 5;
 const BADGE_MAX_RADIUS = 12;
 /** Smaller badges have no number: it would be unreadable. */
 const BADGE_COUNT_MIN_RADIUS = 7;
-/** Movement lines (v1.3): their width is this share of a field, within these bounds (CSS px). */
+/** Movement lines: their width is this share of a field, within these bounds (CSS px). */
 const LINE_SHARE = 0.06;
 const LINE_MIN_WIDTH = 1.5;
 const LINE_MAX_WIDTH = 3.5;
@@ -102,7 +102,7 @@ const HOSTILE_EDGE_ALPHA = 0.9;
 const DOT_SPACING = 2.8;
 /**
  * Dashes and solid pieces shorter than this (CSS px) are left out: phone GPUs draw such slivers with
- * round caps as streaks across the map (1.4.1). The troops' badge covers a trail this short anyway.
+ * round caps as streaks across the map. The troops' badge covers a trail this short anyway.
  */
 const MIN_PIECE = 1;
 /**
@@ -134,17 +134,17 @@ export interface MapColors {
   labelHalo: string;
   axis: string;
   axisText: string;
-  /** Movement badges (M26, M36) by kind, and the colour of the swords and arrow on them. */
+  /** Movement badges by kind, and the colour of the swords and arrow on them. */
   badges: Record<MarkerKind, string>;
   badgeInk: string;
   badgeInkNoble: string;
-  /** The faded banner of a village whose banner chance the player used (v1.3). */
+  /** The faded banner of a village whose banner chance the player used. */
   bannerUsed: string;
-  /** The sheet of paper on a village with the player's own note (1.4). */
+  /** The sheet of paper on a village with the player's own note. */
   note: string;
-  /** The ring on a village of an enemy of the player's guild (1.7). */
+  /** The ring on a village of an enemy of the player's guild. */
   enemy: string;
-  /** The landscape (v1.3): broadleaf crowns, their shade and light, and firs. */
+  /** The landscape: broadleaf crowns, their shade and light, and firs. */
   tree: string;
   treeShade: string;
   treeLight: string;
@@ -208,16 +208,16 @@ export interface MapScene {
   size: Size;
   mapSize: number;
   villages: readonly MapVillage[];
-  /** The player's own movements by target village (M26, returns M36); empty while the markers are switched off. */
+  /** The player's own movements by target village (returns too); empty while the markers are switched off. */
   movements: readonly MapMovement[];
-  /** The same movements one by one (v1.3); empty while the lines are switched off. */
+  /** The same movements one by one; empty while the lines are switched off. */
   lines: readonly MapMovementLine[];
   /** The tapped line (its bubble is open) or the one under the mouse. */
   selectedLineId: number | null;
   ownPlayerId: number;
-  /** The player's guild (1.6.3): its other members' villages get the mate colour; null without one. */
+  /** The player's guild: its other members' villages get the mate colour; null without one. */
   ownGuildId: number | null;
-  /** The villages that belong to an enemy of the player's guild (1.7): a red ring each. */
+  /** The villages that belong to an enemy of the player's guild: a red ring each. */
   enemyIds: ReadonlySet<number>;
   selectedId: number | null;
   hoveredId: number | null;
@@ -378,7 +378,7 @@ function tintImage(land: Land, colors: MapColors): HTMLCanvasElement | undefined
 }
 
 /**
- * The landscape under the villages (v1.3, game/terrain.ts): hills, two rivers and woods. Far out
+ * The landscape under the villages (game/terrain.ts): hills, two rivers and woods. Far out
  * tinted fields and thin rivers; closer in mounds and trees, none on a village's field or in a river.
  * The land is worked out once per piece, its mounds are kept as one path, and each tree is drawn from
  * a ready picture.
@@ -734,7 +734,7 @@ function drawVillages(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fie
       const edge = kind === 'npc' ? colors.marker : colors.outline;
       drawVillageSquare(ctx, middle, tile, villageSize(village.points), colors.kinds[kind], edge);
     } else if (village.keep) {
-      // near: the keep's fort in the owner's colour instead of houses (1.3)
+      // near: the keep's fort in the owner's colour instead of houses
       drawKeep(ctx, middle, tile, colors.kinds[kind], colors);
     } else {
       drawVillage(ctx, middle, tile, villageSize(village.points), colors.kinds[kind], colors.outline);
@@ -754,7 +754,7 @@ function drawVillages(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fie
   }
 }
 
-/** The red ring around an enemy village (1.7): radius in tiles (at least the minimum in px), fill and edge. */
+/** The red ring around an enemy village: radius in tiles (at least the minimum in px), fill and edge. */
 const ENEMY_RING = {
   share: 0.5,
   minRadius: 7,
@@ -781,7 +781,7 @@ function drawEnemyRing(ctx: CanvasRenderingContext2D, middle: Point, tile: numbe
   ctx.restore();
 }
 
-/** The gold ring on a keep's field (1.3): its radius in tiles (at least the minimum in px), fill and edge. */
+/** The gold ring on a keep's field: its radius in tiles (at least the minimum in px), fill and edge. */
 const KEEP_RING = {
   share: 0.47,
   minRadius: 6,
@@ -792,7 +792,7 @@ const KEEP_RING = {
 } as const;
 
 /**
- * The keep's fort (1.3), in tiles from the field's middle: its width, the base below the middle, the
+ * The keep's fort, in tiles from the field's middle: its width, the base below the middle, the
  * towers' width and height, the wall's height, the crenels' depth, the gate's width, the flag pole.
  */
 const KEEP_FORT = {
@@ -809,7 +809,7 @@ const KEEP_FORT = {
 /** Crenels along the wall between the towers: up, down, up, down, up. */
 const KEEP_CRENELS = 5;
 
-/** A soft gold ring on a keep's field, at every zoom (1.3). */
+/** A soft gold ring on a keep's field, at every zoom. */
 function drawKeepRing(ctx: CanvasRenderingContext2D, middle: Point, tile: number, colors: MapColors): void {
   ctx.save();
   ctx.beginPath();
@@ -825,7 +825,7 @@ function drawKeepRing(ctx: CanvasRenderingContext2D, middle: Point, tile: number
 }
 
 /**
- * A banner keep near the map (1.3): two towers and a crenellated wall in the owner's colour, a gate
+ * A banner keep near the map: two towers and a crenellated wall in the owner's colour, a gate
  * and a gold banner, instead of the village's houses.
  */
 function drawKeep(ctx: CanvasRenderingContext2D, middle: Point, tile: number, color: string, colors: MapColors): void {
@@ -907,7 +907,7 @@ function drawKeep(ctx: CanvasRenderingContext2D, middle: Point, tile: number, co
   ctx.stroke();
 }
 
-/** A keep on the overview map (1.3): a gold star over its square, a little larger than the square. */
+/** A keep on the overview map: a gold star over its square, a little larger than the square. */
 export function drawKeepMark(ctx: CanvasRenderingContext2D, middle: Point, side: number, colors: MapColors): void {
   drawStar(ctx, middle, Math.max(4, side * 1.2), colors, 1);
 }
@@ -1038,9 +1038,9 @@ function markerPath(kind: MarkerKind): Path2D {
 }
 
 /**
- * The movement badges (M26) in the top left corner of the target's field, beside each other:
+ * The movement badges in the top left corner of the target's field, beside each other:
  * crossed swords for attacks (red, yellow with own nobles), a sword for supports (green), each with
- * its number if more than one is on the way. The player's own troops walking home (M36) get a blue
+ * its number if more than one is on the way. The player's own troops walking home get a blue
  * badge with the rally point's arrow in the top right corner, so it never crowds an attack badge on
  * a village that is attacked while its troops come back. Far out only coloured dots. Drawn from the
  * movement's own coordinates, so a marker shows even before the village's chunk has loaded.
@@ -1122,7 +1122,7 @@ function countBubbleHalf(ctx: CanvasRenderingContext2D, text: string, radius: nu
   return Math.max(countBubbleRadius(radius), (ctx.measureText(text).width + 6) / 2);
 }
 
-/** A movement badge (M26): a circle in the kind's colour with its swords, sword or arrow; far out a dot. */
+/** A movement badge: a circle in the kind's colour with its swords, sword or arrow; far out a dot. */
 function drawTroopBadge(
   ctx: CanvasRenderingContext2D,
   centre: Point,
@@ -1202,7 +1202,7 @@ function lineAlpha(line: MapMovementLine, scene: MapScene): number {
 }
 
 /**
- * The movement lines (v1.3), under the villages: dotted from start to target (the way ahead),
+ * The movement lines, under the villages: dotted from start to target (the way ahead),
  * solid with a dark edge from the start to where the troops are now (the way behind), on a pale
  * edge like the names have, with arrows towards the target. Another player's attack on the player
  * has no position (its start time is hidden): it is the one line that stands out, wider and in long
@@ -1442,7 +1442,7 @@ function drawLineBadges(ctx: CanvasRenderingContext2D, scene: MapScene): void {
   ctx.save();
   for (const badge of folded) {
     const corner = toScreen(camera, size, { x: badge.start.x, y: badge.start.y });
-    // bottom left: the top row holds the markers (M26) and the right edge their return badge, which
+    // bottom left: the top row holds the markers and the right edge their return badge, which
     // steps down a row while attacks or supports come in too
     const centre = { x: corner.x + radius + 1, y: corner.y + camera.tile - radius - 1 };
     ctx.globalAlpha = Math.max(...badge.lines.map((line) => lineAlpha(line, scene)));
@@ -1621,7 +1621,7 @@ function drawPennant(ctx: CanvasRenderingContext2D, middle: Point, tile: number,
 }
 
 /**
- * A village whose banner chance the player used (v1.3, the farm list's "Banner from …" pill): a
+ * A village whose banner chance the player used (the farm list's "Banner from …" pill): a
  * small faded banner with a swallowtail on a pole at the top left of the field, across from the NPC
  * pennant. Only on the detailed map; the village panel says when the chance is back.
  */
@@ -1657,7 +1657,7 @@ function drawUsedBanner(ctx: CanvasRenderingContext2D, middle: Point, tile: numb
 const NOTE_MARK = { edge: 0.46, width: 0.24, minWidth: 8, dot: 0.16, dotAt: 0.32 } as const;
 
 /**
- * A village with the player's own note (1.4, 02-game-rules §23): a small sheet of paper with a
+ * A village with the player's own note (02-game-rules §23): a small sheet of paper with a
  * folded corner at the bottom right of the field, the one corner nothing else uses (used banner
  * and movement badges top left, NPC pennant and return badge top right, folded line badges bottom
  * left). Far out, where villages are squares, a paper-coloured dot.
@@ -1709,7 +1709,7 @@ function drawNoteMark(ctx: CanvasRenderingContext2D, middle: Point, tile: number
 }
 
 /**
- * A banner keep far out, where it is a square (v1.3, 02-game-rules §22): a gold star at the top of
+ * A banner keep far out, where it is a square (02-game-rules §22): a gold star at the top of
  * the field, whoever owns it, so the ring of keeps around the centre shows on the whole map. Nearer,
  * the fort itself shows (drawKeep).
  */
@@ -1787,7 +1787,7 @@ function drawAxes(ctx: CanvasRenderingContext2D, scene: MapScene, range: FieldRa
   ctx.fillStyle = colors.axis;
   ctx.fillRect(0, 0, size.width, AXIS_TOP);
   ctx.fillRect(0, AXIS_TOP, AXIS_LEFT, size.height - AXIS_TOP);
-  // a thin line where the bands end (2.0): they have the land's colour, so without it a name or a tree
+  // a thin line where the bands end: they have the land's colour, so without it a name or a tree
   // that slides under the numbers would be cut off in mid-air
   ctx.strokeStyle = colors.gridStrong;
   ctx.lineWidth = 1.5;

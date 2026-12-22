@@ -32,7 +32,7 @@ class CombatTest {
 
     private final GameData data = TestGameData.load();
 
-    /** War and Bulwark (M32b, 02-game-rules §21.2): multipliers on A and D. */
+    /** War and Bulwark (02-game-rules §21.2): multipliers on A and D. */
     @Nested
     class BannersInBattle {
 
@@ -134,7 +134,7 @@ class CombatTest {
         }
     }
 
-    /** The night bonus (1.4, 02-game-rules §8.1): a multiplier on D after the Bulwark. */
+    /** The night bonus (02-game-rules §8.1): a multiplier on D after the Bulwark. */
     @Nested
     class NightBonusInBattle {
 
@@ -189,7 +189,7 @@ class CombatTest {
         }
     }
 
-    /** Morale (1.6, 02-game-rules §8.2): a multiplier on A after the War banner, D untouched. */
+    /** Morale (02-game-rules §8.2): a multiplier on A after the War banner, D untouched. */
     @Nested
     class MoraleInBattle {
 
@@ -231,7 +231,7 @@ class CombatTest {
 
         @Test
         void itScalesTheArchersWithTheRestAndLeavesTheShares() {
-            // 1.6: 100 axemen + 50 mounted archers (A = 9500) against 100 spearmen, wall 0: the
+            // 100 axemen + 50 mounted archers (A = 9500) against 100 spearmen, wall 0: the
             // defence is weighted by the class shares, which morale doesn't change (D = 1809.47)
             var mixed = Map.of(AXEMAN, 100, UnitType.MOUNTED_ARCHER, 50);
             var stacks = List.of(Map.of(SPEARMAN, 100));
@@ -265,7 +265,7 @@ class CombatTest {
         }
     }
 
-    /** Paladin standards (1.4, 02-game-rules §21.18): only the units of their army or stack. */
+    /** Paladin standards (02-game-rules §21.18): only the units of their army or stack. */
     @Nested
     class StandardsInBattle {
 
@@ -384,7 +384,7 @@ class CombatTest {
         }
     }
 
-    /** Unit levels (M30, 02-game-rules §5.4): each side fights with the stats of its levels. */
+    /** Unit levels (02-game-rules §5.4): each side fights with the stats of its levels. */
     @Nested
     class UnitLevelsInBattle {
 
@@ -524,8 +524,8 @@ class CombatTest {
     }
 
     /**
-     * Archers (1.6, 02-game-rules §5.6, §8): a third attack class, met by the defenders' defence
-     * against archers. The test vectors of §8 (luck 0).
+     * Archers (02-game-rules §5.6, §8): a third attack class, met by the defenders' defence against
+     * archers. The test vectors of §8 (luck 0).
      */
     @Nested
     class Archers {
@@ -596,7 +596,7 @@ class CombatTest {
 
         @Test
         void withoutArchersInTheAttackTheBattleIsAsBefore() {
-            // the rulebook's mixed army (§8) fights exactly as before 1.6 against archers' values
+            // the rulebook's mixed army (§8) fights exactly as without archers' values
             BattleResult result =
                     fight(
                             Map.of(AXEMAN, 100, LIGHT_CAVALRY, 50),
@@ -1041,7 +1041,7 @@ class CombatTest {
 
         @Test
         void whatTheBuilderLeavesOutIsTheNeutralBattle() {
-            // the battle setup (1.6): nobody defending, wall 0, luck 0, no levels, banners,
+            // the battle setup: nobody defending, wall 0, luck 0, no levels, banners,
             // standards, night bonus or morale; levels and standards default to none for each stack
             var stacks = List.of(Map.of(SPEARMAN, 10), Map.of(SWORDSMAN, 5));
 

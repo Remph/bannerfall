@@ -16,10 +16,10 @@ import java.util.List;
  *     owner and no name for a barbarian village)
  * @param from the village the nobles came from (snapshot)
  * @param newName the village's name from now on (a barbarian village gets one)
- * @param banner the banner that flew in the village (M32b, 02-game-rules §21.6.1); null if none
- *     (and in reports from before M32b)
- * @param standard the paladin standard that was equipped there (1.4, §21.18): it goes the same way
- *     as the banner; null if none (and in reports from before 1.4)
+ * @param banner the banner that flew in the village (02-game-rules §21.6.1); null if none (and in
+ *     reports from before banners)
+ * @param standard the paladin standard that was equipped there (§21.18): it goes the same way as
+ *     the banner; null if none (and in reports from before 1.4)
  */
 public record ConquestReport(
         VillageRefDto village,

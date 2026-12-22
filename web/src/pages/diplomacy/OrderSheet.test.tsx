@@ -62,7 +62,7 @@ function open(data: OrderSheetData = sheet, language: 'en' | 'de' = 'en') {
   });
 }
 
-/** The order sheet (2.1 S3, 12-solo-and-allies §8). */
+/** The order sheet (12-solo-and-allies §8). */
 describe('OrderSheet', () => {
   beforeAll(() => {
     // jsdom has no modal dialogs

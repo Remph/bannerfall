@@ -29,7 +29,7 @@ export function progress(order: QueuedOrder, nowMs: number): number {
 
 /**
  * Whether the order at `index` (0-based) sits in a paid slot: behind the world's `buildQueueSize`
- * (02-game-rules §4.3, M13c). Orders there cost a surcharge and can't be moved.
+ * (02-game-rules §4.3). Orders there cost a surcharge and can't be moved.
  */
 export function isPaidSlot(index: number, queueSize: number): boolean {
   return index >= queueSize;
@@ -38,8 +38,8 @@ export function isPaidSlot(index: number, queueSize: number): boolean {
 /**
  * Whether the up/down buttons can move the order at `index` (02-game-rules §4.3, *Move*). Only
  * orders that haven't started move, never in front of a started one, and never past an upgrade of
- * the same building (its levels keep their order). Orders in the paid slots (from `queueSize` on,
- * M13c) don't move and nothing moves there. Requirements between different buildings are left to
+ * the same building (its levels keep their order). Orders in the paid slots (from `queueSize` on)
+ * don't move and nothing moves there. Requirements between different buildings are left to
  * the server, which answers REQUIREMENTS_NOT_MET.
  */
 export function moveOptions(
@@ -80,7 +80,7 @@ export function refetchDelayMs(endAtMs: number, nowMs: number): number {
   return nowMs - endAtMs < OVERDUE_FAST_FOR_MS ? OVERDUE_RETRY_MS : SLOW_RETRY_MS;
 }
 
-/** An order that left its queue because it was done, with its place there (UI review 1.3, motion). */
+/** An order that left its queue because it was done, with its place there (motion). */
 export interface FinishedOrder<T> {
   order: T;
   index: number;

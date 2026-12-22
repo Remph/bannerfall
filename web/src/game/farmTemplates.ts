@@ -1,6 +1,6 @@
 import type { UnitMap } from './troops';
 
-/** A player's farm templates (1.4): up to five, named by letter, shared by all his villages. */
+/** A player's farm templates: up to five, named by letter, shared by all his villages. */
 export const templateLetters = ['A', 'B', 'C', 'D', 'E'] as const;
 export type TemplateLetter = (typeof templateLetters)[number];
 

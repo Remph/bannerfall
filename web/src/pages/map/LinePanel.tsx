@@ -35,7 +35,7 @@ interface LinePanelProps {
 }
 
 /**
- * A picked movement line (v1.3), in the same place as a picked village: across the bottom of the map
+ * A picked movement line, in the same place as a picked village: across the bottom of the map
  * on phones, a card on tablets, in the side column on the desktop. When the troops arrive, the way
  * left, the troops where the player may see them, "Cancel" while the window is open (after the same
  * question as at the rally point), the rally point that lists the movement and the other end of the

@@ -54,11 +54,11 @@ import { NowSheet } from './now/NowSheet';
 import { useTutorialSync } from './useTutorialSync';
 
 /**
- * Frame of all game screens (05-frontend §3, §8; the sky since 2.0). Phone: the sky on top (village
+ * Frame of all game screens (05-frontend §3, §8; the sky). Phone: the sky on top (village
  * switcher, attack alarm) with the four stocks under its hills, and a tab bar at the bottom; the sky
  * gets slim once the page is scrolled. Desktop (≥ 1024 px): the sky with brand, switcher, stocks and
  * settings, a rail with every page at the left, the server time under the page. The CSS does the switch.
- * Around it the live connection (toasts, notifications, chat; M9b): it opens with the game screens
+ * Around it the live connection (toasts, notifications, chat): it opens with the game screens
  * after login and closes when they go away on logout.
  */
 export function AppLayout() {
@@ -72,12 +72,12 @@ export function AppLayout() {
   );
 }
 
-/** Before the world opens (M14g) there is no village to frame: the slim pre-game frame, else the game's. */
+/** Before the world opens there is no village to frame: the slim pre-game frame, else the game's. */
 function PhaseFrame() {
   const t = useT();
   const world = useWorld();
-  // A world that has ended is frozen (v1.3): resources and countdowns stand still at its end. So does a
-  // solo world the host paused (2.1), at the moment he paused it.
+  // A world that has ended is frozen: resources and countdowns stand still at its end. So does a
+  // solo world the host paused, at the moment he paused it.
   const endedAt = world.data?.phase === 'ENDED' ? world.data.endedAt : null;
   const pausedAt = world.data?.pausedAt ?? null;
   const frozenAt = endedAt ?? pausedAt;
@@ -108,9 +108,9 @@ function GameFrame() {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   // The map fills the whole space between the bars, and the page itself doesn't scroll. Phones and
   // tablets: the map alone (the tab bar in the column); desktop: the whole window width, detailed map
-  // and side column (M11b, for a bigger map).
+  // and side column (for a bigger map).
   const onMap = useMatch('/v/:villageId/map') !== null;
-  // The Now list (2.0): a column from 1600 px (not on the map), a tab with a drawer on the other desktops and
+  // The Now list: a column from 1600 px (not on the map), a tab with a drawer on the other desktops and
   // on the map, the pull-down sheet on phones. An ended world has nothing running any more: no Now list.
   const wideScreen = useMediaQuery(CHAT_COLUMN_QUERY);
   const ended = useWorldEnded();
@@ -118,7 +118,7 @@ function GameFrame() {
   const [nowOpen, setNowOpen] = useState(false);
   const fullScreen = onMap && !desktop;
   const wide = onMap && desktop;
-  // Without a village (all conquered, M11) only "/" (the respawn screen) and the pages that aren't about one village are open.
+  // Without a village (all conquered) only "/" (the respawn screen) and the pages that aren't about one village are open.
   const { pathname } = useLocation();
   const allowedWithoutVillage = isOpenWithoutVillage(pathname);
   // another page puts the overlay away (set while rendering, like the rally point's visits)
@@ -127,7 +127,7 @@ function GameFrame() {
     setNowPath(pathname);
     setNowOpen(false);
   }
-  // the own profile and the settings pages are in the gear menu, so the gear is lit there (1.5.1)
+  // the own profile and the settings pages are in the gear menu, so the gear is lit there
   const navEntry = useNavEntry();
   const onSettingsPage = navEntry === 'profile' || navEntry === 'settings';
   const villageId = useCurrentVillageId();
@@ -138,7 +138,7 @@ function GameFrame() {
   // New levels and production show up by themselves when a build order ends, on every screen.
   useRefreshWhenBuildsEnd(village.data, village.dataUpdatedAt, village.errorUpdatedAt);
   usePushRefresh(me.accountId);
-  // the tutorial card follows the village (1.7)
+  // the tutorial card follows the village
   useTutorialSync(village.dataUpdatedAt);
 
   // Remember the village once it loaded (it is the player's), so "/" opens it again in this session.
@@ -148,7 +148,7 @@ function GameFrame() {
     }
   }, [loadedId]);
   const [menu, setMenu] = useState<MenuKind | null>(null);
-  // the PC's gear opens a small menu under the gear, phones and the pre-game a sheet (2.0)
+  // the PC's gear opens a small menu under the gear, phones and the pre-game a sheet
   const gearRef = useRef<HTMLButtonElement>(null);
   const [gearPlace, setGearPlace] = useState<CSSProperties | null>(null);
   const gearOpen = desktop && menu === 'settings' && gearPlace !== null;
@@ -158,7 +158,7 @@ function GameFrame() {
   const [dockOpen, setDockOpen] = useChatDock(onMap);
   // the rail's Chat entry: "Minimise" on the panel moves the keyboard focus here
   const chatEntryRef = useRef<HTMLButtonElement>(null);
-  // phones: one slim band on the map and on a page that is scrolled down (2.0)
+  // phones: one slim band on the map and on a page that is scrolled down
   const slim = useSlimSky(onMap);
   const [worldInfoOpen, setWorldInfoOpen] = useState(false);
   // Phones: the resource strip is one slim row unless the player opens the details (remembered).
@@ -277,8 +277,7 @@ function GameFrame() {
           <WorldEndScreen />
           <NewVersionBanner />
           <ChangelogBanner />
-          {/* not over the map, which fills the phone's screen: the hint waits for the next page (2.0 UI review
-              follow-up: three lines at 320 px in German left the map 336 of 568 px) */}
+          {/* not over the map, which fills the phone's screen: the hint waits for the next page (three lines at 320 px in German left the map 336 of 568 px) */}
           {nowMode === 'sheet' && !fullScreen && <NowHintStrip sheetOpen={nowOpen} />}
           <main
             className={[styles.main, fullScreen && styles.mainFull, wide && styles.mainWide].filter(Boolean).join(' ')}
@@ -342,7 +341,7 @@ function GameFrame() {
       {nowMode === 'sheet' && (
         <NowSheet headerRef={headerRef} open={nowOpen} onOpenChange={setNowOpen} currentVillageId={villageId} />
       )}
-      {/* the chat stays open in an ended world (v1.3) */}
+      {/* the chat stays open in an ended world */}
       <ActionsStayOn>
         {desktop ? (
           <ChatDock
@@ -365,7 +364,7 @@ function GameFrame() {
 
 /**
  * The sticky header's and the footer's heights as `--app-header-height` and `--app-footer-height`
- * on the frame (1.3), for what sticks or is fixed below the header or fills the window between the
+ * on the frame, for what sticks or is fixed below the header or fills the window between the
  * two: the open report or conversation next to the list, the chat column. They change with the
  * window width and the resource details.
  */

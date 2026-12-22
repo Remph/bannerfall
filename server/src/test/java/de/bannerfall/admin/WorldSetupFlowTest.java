@@ -21,9 +21,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The guided world setup (1.6, 08-host-console §5): the one-time setup code that makes the first
- * admin, and the end of the wizard. The shared test world is put into the pre-game only by flag
- * (nothing here opens it) and back afterwards.
+ * The guided world setup (08-host-console §5): the one-time setup code that makes the first admin,
+ * and the end of the wizard. The shared test world is put into the pre-game only by flag (nothing
+ * here opens it) and back afterwards.
  */
 @IntegrationTest
 class WorldSetupFlowTest {
@@ -115,7 +115,7 @@ class WorldSetupFlowTest {
         player.get("/api/me").andExpect(jsonPath("$.role").value("PLAYER"));
     }
 
-    /** Security review of 1.7: the code can't be guessed; a few wrong claims end it. */
+    /** The code can't be guessed; a few wrong claims end it. */
     @Test
     void aCodeEndsAfterFewWrongClaimsAndANewOneWorks() throws Exception {
         Browser player = Browser.open(mockMvc);

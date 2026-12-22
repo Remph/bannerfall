@@ -38,8 +38,7 @@ public final class NpcTargeting {
 
     /**
      * A barbarian village with at most this many points can be probed without scouting: the most a
-     * spawned one reaches by growth (mines 12, warehouse 5, farm 1, Town Hall 1, wall 2; 788 with
-     * the points growth of 1.2 in 1.2.2 and earlier).
+     * spawned one reaches by growth (mines 12, warehouse 5, farm 1, Town Hall 1, wall 2).
      */
     static final int PROBE_MAX_POINTS = 591;
 
@@ -106,10 +105,10 @@ public final class NpcTargeting {
      *     on (09-npc-lords §14.7): the lord knows its own villages
      * @param attackerStandard the standard the army takes along, {@link StandardEffect#NONE}
      *     without a paladin in it
-     * @param nightFactor the night bonus at the arrival (1.4, 02-game-rules §8.1); 1 by day and at
+     * @param nightFactor the night bonus at the arrival (02-game-rules §8.1); 1 by day and at
      *     barbarians
-     * @param morale the lord's morale against the target's owner (1.6, 02-game-rules §8.2); 1 at
-     *     full strength and at barbarians
+     * @param morale the lord's morale against the target's owner (02-game-rules §8.2); 1 at full
+     *     strength and at barbarians
      */
     public record Expected(
             int wall,
@@ -263,10 +262,10 @@ public final class NpcTargeting {
     }
 
     /**
-     * The paladin standard the lord expects the defenders to carry (1.4, 02-game-rules §21.18): the
-     * one his last successful scouting saw equipped there, if a paladin was among the defenders he
-     * saw and the scouted Banner Hall lets it work. The lord can't know the owner's paladin level,
-     * so he takes the standard's own tier, the safe side. None seen: none.
+     * The paladin standard the lord expects the defenders to carry (02-game-rules §21.18): the one
+     * his last successful scouting saw equipped there, if a paladin was among the defenders he saw
+     * and the scouted Banner Hall lets it work. The lord can't know the owner's paladin level, so
+     * he takes the standard's own tier, the safe side. None seen: none.
      */
     public static StandardEffect standard(Intel intel, BannerCatalog catalog) {
         if (intel == null
@@ -362,8 +361,8 @@ public final class NpcTargeting {
 
     /**
      * The wall a barbarian village may have by {@code now}, {@code seen} at {@code at}: with walls
-     * on (M29, 02-game-rules §11) one more level per growth round since, up to the cap. An upper
-     * bound (a razed wall may not be rebuilt): the lord rather sends too much than loses the army.
+     * on (02-game-rules §11) one more level per growth round since, up to the cap. An upper bound
+     * (a razed wall may not be rebuilt): the lord rather sends too much than loses the army.
      * Barbarian intel stays usable for days (§4), long enough for several rounds.
      */
     public static int expectedBarbarianWall(
@@ -531,9 +530,9 @@ public final class NpcTargeting {
     }
 
     /**
-     * Nobles a train needs against a village with an Oath banner (v1.3, 02-game-rules §21.2): each
-     * noble is counted as {@code 25 × (1 − oath)}, so {@code ceil(loyalty / (25 × (1 − oath)))}, at
-     * least 1. {@code oath} 0 is the plain rule.
+     * Nobles a train needs against a village with an Oath banner (02-game-rules §21.2): each noble
+     * is counted as {@code 25 × (1 − oath)}, so {@code ceil(loyalty / (25 × (1 − oath)))}, at least
+     * 1. {@code oath} 0 is the plain rule.
      */
     public static int noblesNeeded(double loyalty, double oath) {
         double perNoble = PLANNED_HIT * (1 - oath);
@@ -542,9 +541,9 @@ public final class NpcTargeting {
     }
 
     /**
-     * The loyalty the nobles find when they arrive (v1.3): it grows back on the way, {@code
-     * min(100, loyalty + perHour × hours until arrival)}. Counting today's loyalty sent too few
-     * nobles on long walks (20 fields at speed 3 take about 12 hours, 35 points of loyalty).
+     * The loyalty the nobles find when they arrive: it grows back on the way, {@code min(100,
+     * loyalty + perHour × hours until arrival)}. Counting today's loyalty sent too few nobles on
+     * long walks (20 fields at speed 3 take about 12 hours, 35 points of loyalty).
      */
     public static double loyaltyAtArrival(
             double loyalty, double perHour, Instant now, Instant arrival) {
@@ -552,7 +551,7 @@ public final class NpcTargeting {
     }
 
     /**
-     * The Oath the lord expects in the target (v1.3, like {@link #bulwark}): the banner its last
+     * The Oath the lord expects in the target (like {@link #bulwark}): the banner its last
      * successful scouting saw, at the tier the scouted Banner Hall lets it work; 0 without.
      */
     public static double oath(Intel intel, BannerCatalog catalog) {
@@ -611,8 +610,8 @@ public final class NpcTargeting {
      * Whether an incoming attack can only be scouts: its army walks faster than {@code 9.5 × (1 −
      * maxHaste)} minutes per field ({@code (arriveAt − departAt) / distance}, scaled back by the
      * speeds). A Haste banner lets light cavalry (10 min/field) walk under 9.5, so the threshold
-     * drops by the strongest Haste there is (code review 1.2, D5; 8.075 with 15 %): hasted cavalry
-     * counts as a threat, and unhasted scouts (9 min/field) count as one too, the safe side.
+     * drops by the strongest Haste there is (8.075 with 15 %): hasted cavalry counts as a threat,
+     * and unhasted scouts (9 min/field) count as one too, the safe side.
      *
      * @param maxHaste the strongest Haste banner, as a fraction; 0 while banners are off
      */

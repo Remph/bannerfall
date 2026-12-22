@@ -28,9 +28,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Hall training (1.4, 02-game-rules §5.4): the Banner Hall trains the paladin's and the banner
- * thief's levels like the Smithy researches the others, also with unit levels switched off. The
- * clock is moved by hand; levels and resources are set with SQL.
+ * Hall training (02-game-rules §5.4): the Banner Hall trains the paladin's and the banner thief's
+ * levels like the Smithy researches the others, also with unit levels switched off. The clock is
+ * moved by hand; levels and resources are set with SQL.
  */
 @IntegrationTest
 class HallTrainingFlowTest {

@@ -16,8 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * M19: {@code GET /api/world/status} for the landing page bannerfall.de: the player counts and the
- * one cross-origin door ({@code StatusCors}). The online count with real connections is in {@code
+ * {@code GET /api/world/status} for the landing page bannerfall.de: the player counts and the one
+ * cross-origin door ({@code StatusCors}). The online count with real connections is in {@code
  * ConnectionsTest}.
  */
 @IntegrationTest
@@ -38,7 +38,7 @@ class PublicStatusTest {
         mockMvc.perform(get("/api/world/status"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onlinePlayers").isNumber())
-                // the release of the build (M28), also for the login page: no secret in a version
+                // the release of the build, also for the login page: no secret in a version
                 .andExpect(jsonPath("$.version").isString())
                 // counts only: no names, no ids
                 .andExpect(jsonPath("$.players").doesNotExist())

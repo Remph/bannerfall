@@ -3,7 +3,7 @@ import { MAX_PLAN_LINES, MAX_PLAN_NAME, minesTopLevel, type PlanBuilding, type P
 import { buildingTypes } from './gameData';
 
 /**
- * A build plan as text (1.6.1): the player sends it in a message and another player (or the same
+ * A build plan as text: the player sends it in a message and another player (or the same
  * one on another world) pastes it into the plan editor. `BFP1|Name|HEADQUARTERS:3,MINES:5,RECRUIT:B`:
  * a version tag, the name URL-encoded (so no `|`, `,` or `:` in it), then the lines. Pasted text
  * comes from other players, so {@link decodePlan} checks everything a typed plan is checked for
@@ -18,7 +18,7 @@ export const PLAN_CODE_TAG = 'BFP1';
 export const MAX_PLAN_CODE_LENGTH = 4000;
 
 const RECRUIT_KEY = 'RECRUIT';
-/** The mines line (1.6.2): all three mines to one level. */
+/** The mines line: all three mines to one level. */
 const MINES_KEY = 'MINES';
 const LEVEL = /^[0-9]{1,3}$/;
 const CONTROL_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;

@@ -17,7 +17,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * V33's back-fill of {@code village.owner_since} (v1.3) on a database that already has villages and
+ * V33's back-fill of {@code village.owner_since} on a database that already has villages and
  * conquest reports: migrated to V32 first, then V33 runs. The Spring context of the other tests
  * starts on an empty database, where the back-fill never sees a row.
  */

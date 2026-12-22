@@ -46,7 +46,7 @@ const lordTarget: FarmTarget = {
   lastRaid: null,
 };
 
-/** Renders the row and opens it (1.6): the full texts are in the opened part. */
+/** Renders the row and opens it: the full texts are in the opened part. */
 function open(target: FarmTarget, nightBonus: object | null) {
   render(target, nightBonus);
   fireEvent.click(screen.getByRole('button', { expanded: false }));

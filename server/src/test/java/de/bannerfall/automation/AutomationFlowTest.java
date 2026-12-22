@@ -30,8 +30,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Village automation (02-game-rules §25, 1.6): build plans, the switch per village, and what a
- * village does by itself when it looks.
+ * Village automation (02-game-rules §25): build plans, the switch per village, and what a village
+ * does by itself when it looks.
  */
 @IntegrationTest
 class AutomationFlowTest {

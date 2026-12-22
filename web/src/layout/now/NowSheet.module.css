@@ -43,7 +43,7 @@
   touch-action: none;
 }
 
-/* the grip is small to look at; its target reaches past it to 44 px and more (2.0 UI review) */
+/* the grip is small to look at; its target reaches past it to 44 px and more */
 .lip::before {
   content: '';
   position: absolute;

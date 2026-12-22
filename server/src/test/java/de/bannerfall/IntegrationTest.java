@@ -1,5 +1,6 @@
 package de.bannerfall;
 
+import de.bannerfall.slow.SlowModeConfiguration;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -17,13 +18,16 @@ import org.springframework.context.annotation.Import;
  * EventProcessor.processDue(clock.instant())} after moving the clock. A {@link TestEventHandler}
  * handles events of kind TEST.
  *
+ * <p>In a {@code slowTest} run the database answers late ({@link SlowModeConfiguration}); the
+ * property is off everywhere else.
+ *
  * <p>The dice are real unless a test fixes them ({@link TestRandomSource}).
  *
  * <p>The world starts empty: {@code WorldInitializer} is off and no barbarians spawn around new
  * players ({@link TestWorldConfiguration}).
  *
  * <p>The write rate limit, the automatic lock, the login and registration limits per address and
- * the session cap per account are as good as off (M14e, code review 1.2).
+ * the session cap per account are as good as off.
  *
  * <p>Password hashes take one PBKDF2 round instead of the server's 310,000 ({@link
  * TestPasswordEncoderConfiguration}).
@@ -79,6 +83,7 @@ import org.springframework.context.annotation.Import;
     TestPasswordEncoderConfiguration.class,
     TestAccountServerConfiguration.class,
     TestPushConfiguration.class,
+    SlowModeConfiguration.class,
     SentMessages.class
 })
 public @interface IntegrationTest {

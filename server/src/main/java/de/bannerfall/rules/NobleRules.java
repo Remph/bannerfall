@@ -3,14 +3,14 @@ package de.bannerfall.rules;
 import de.bannerfall.gamedata.ResourceAmounts;
 
 /**
- * The rising noble price (1.6, 02-game-rules §5.7). Pure functions.
+ * The rising noble price (02-game-rules §5.7). Pure functions.
  *
  * <p>A player's <b>rank</b> is the villages he owns plus the nobles he owns, minus {@link
  * #FREE_RANKS}, never below 0. The next noble costs the base price × {@code min(MAX_FACTOR, 1 +
  * step × rank)}, each resource rounded. So the first four nobles of a one-village player cost the
  * base price, and every village beyond the first and every noble beyond four makes the next one
  * dearer. The cap keeps the price inside a warehouse at level 30 (350,000 clay of 395,000). A step
- * of 0 is the flat price of before 1.6.
+ * of 0 is a flat price.
  */
 public final class NobleRules {
 

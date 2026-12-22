@@ -24,7 +24,7 @@ const PREGAME_REFRESH_MS = 30_000;
 
 /**
  * GET /api/world. The settings hardly ever change, so the answer is reused for 10 minutes; in the
- * pre-game (M14g) it is asked for again every 30 seconds, because the opening ends it.
+ * pre-game it is asked for again every 30 seconds, because the opening ends it.
  */
 export function useWorld() {
   return useQuery({
@@ -35,14 +35,14 @@ export function useWorld() {
   });
 }
 
-/** Whether this is a solo world (2.1): some texts say things their own way there (newcomer review 2026-12). */
+/** Whether this is a solo world: some texts say things their own way there. */
 export function useSoloWorld(): boolean {
   return useWorld().data?.soloMode === true;
 }
 
 export const fetchPublicWorld = () => expectData(api.GET('/api/world/status'));
 
-/** GET /api/world/status: the phase and the opening time for the login page (no login needed, M14g). */
+/** GET /api/world/status: the phase and the opening time for the login page (no login needed). */
 export function usePublicWorld() {
   return useQuery({
     queryKey: publicWorldQueryKey,
@@ -52,7 +52,7 @@ export function usePublicWorld() {
 }
 
 /**
- * GET /api/world/victory (v1.3, 02-game-rules §22): how the world is won, the leading sides and the
+ * GET /api/world/victory (02-game-rules §22): how the world is won, the leading sides and the
  * clock, or how it ended. Asked for again every minute while the world runs.
  */
 export function useVictory(enabled = true) {
@@ -76,7 +76,7 @@ export function useWorldOperator() {
   });
 }
 
-/** How often an open tab asks the server which version it runs (the new-version strip, 1.6.3). */
+/** How often an open tab asks the server which version it runs (the new-version strip). */
 const VERSION_REFRESH_MS = 10 * 60_000;
 
 /**

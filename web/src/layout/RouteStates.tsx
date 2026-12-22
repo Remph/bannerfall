@@ -4,7 +4,7 @@ import { FullScreenMessage } from '../components/FullScreenMessage';
 import { useT } from '../i18n';
 import { ActionsStayOn } from './ActionsStayOn';
 
-/** While the first page's code loads (a deep link to a lazy page, 1.3). */
+/** While the first page's code loads (a deep link to a lazy page). */
 export function PageLoading() {
   const t = useT();
   return <FullScreenMessage>{t.common.loading}</FullScreenMessage>;
@@ -19,7 +19,7 @@ export function RouteError() {
   return (
     <FullScreenMessage>
       <ErrorMessage>{t.errors.UNKNOWN}</ErrorMessage>
-      {/* reloading changes nothing in the world, so it stays on in an ended one (v1.3) */}
+      {/* reloading changes nothing in the world, so it stays on in an ended one */}
       <ActionsStayOn>
         <Button type="button" onClick={() => window.location.reload()}>
           {t.common.retry}

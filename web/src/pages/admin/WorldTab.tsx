@@ -45,7 +45,7 @@ import {
 import { Switch } from '../../components/Switch';
 
 /**
- * The admin's World tab (1.6): the world settings in the setup wizard's five sections – a switch at
+ * The admin's World tab: the world settings in the setup wizard's five sections – a switch at
  * the top on phones, a list at the left on desktop – with one save bar for all of them. The opening
  * time stays above them and saves on its own, like "End now".
  */
@@ -504,7 +504,7 @@ function BasicsSection({ editor }: { editor: Editor }) {
       </Plain>
       <Toggle editor={editor} row="tutorial" name="tutorialEnabled" hint={t.admin.world.tutorialHint} />
       <Toggle editor={editor} row="solo" name="soloMode" hint={t.admin.world.soloHint}>
-        {/* the speed control works at once, for the stored solo world (2.1) */}
+        {/* the speed control works at once, for the stored solo world */}
         {editor.settings.soloMode && editor.settings.phase === 'OPEN' && <WorldClock />}
       </Toggle>
     </Group>

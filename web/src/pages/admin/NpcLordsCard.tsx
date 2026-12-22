@@ -45,7 +45,7 @@ export function NpcLordsCard() {
   const spawn = useSpawnNpcLord();
   const place = useSetNpcLordGuild();
   const settings = useAdminWorldSettings().data;
-  // there is no map before the world opens (M14g): the lords are created with it
+  // there is no map before the world opens: the lords are created with it
   const pregame = settings?.phase === 'PREGAME';
   const guildsOn = settings !== undefined && settings.guildsEnabled && settings.npcGuildsEnabled;
   const maxMembers = settings === undefined ? 0 : Math.min(settings.npcGuildMaxMembers, settings.guildMaxMembers);
@@ -78,7 +78,7 @@ export function NpcLordsCard() {
     );
   }
 
-  /** The lord's variant (2.1, 09-npc-lords §16.8); null for a classic lord. */
+  /** The lord's variant (09-npc-lords §16.8); null for a classic lord. */
   function variantName(lord: NpcLord): string | null {
     const key = lordVariantKey(lord.template);
     return key == null ? null : labels.variants[key];
@@ -115,7 +115,7 @@ export function NpcLordsCard() {
               {labels.personalities[personality]}
             </Button>
           ))}
-          {/* 2.1: a chosen variant, or the classic lord, behind "…" (09-npc-lords §16.8) */}
+          {/* a chosen variant, or the classic lord, behind "…" (09-npc-lords §16.8) */}
           <MoreMenu
             label={labels.spawnVariant}
             items={npcPersonalities.flatMap((personality: NpcPersonality) => [
@@ -223,7 +223,7 @@ export function NpcLordsCard() {
                 )}
                 {lord.learning != null && (
                   <>
-                    {/* 1.6 UI review: the troop shifts first, the two lesson weights behind the (i) */}
+                    {/* the troop shifts first, the two lesson weights behind the (i) */}
                     <p className={`${styles.meta} ${styles.learnedLine}`}>
                       <span>
                         {lord.learning.changes.length > 0

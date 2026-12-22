@@ -27,9 +27,9 @@ interface BuildQueueCardProps {
 
 /**
  * The build queue with its controls. The running order keeps its countdown and bar; each waiting
- * one is a slim line with its time and × (1.3). "Change order" shows the full lines with the up and
+ * one is a slim line with its time and ×. "Change order" shows the full lines with the up and
  * down buttons (no dragging – 05-frontend §8) until "Done". Every order can be cancelled after a
- * confirmation. Orders in the paid slots behind `queueSize` (M13c) are marked and never move.
+ * confirmation. Orders in the paid slots behind `queueSize` are marked and never move.
  */
 export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardProps) {
   const { t, language } = useI18n();

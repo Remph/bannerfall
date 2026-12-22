@@ -137,7 +137,7 @@ class NpcTemplateValidation {
             }
         }
         for (BuildingType type : BuildingType.values()) {
-            // since 1.4 lords build the Banner Hall too: it trains their paladin (02-game-rules
+            // lords build the Banner Hall too: it trains their paladin (02-game-rules
             // §5.5)
             if (levels.get(type) != data.building(type).maxLevel()) {
                 problems.add(
@@ -179,7 +179,7 @@ class NpcTemplateValidation {
                 problems.add(name + ".mix." + stage.name() + ": missing");
                 continue;
             }
-            // the archers count only in a world with archers (1.6): the rest must make a mix
+            // the archers count only in a world with archers: the rest must make a mix
             if (mix.keySet().stream().allMatch(UnitType::isArcher)) {
                 problems.add(name + ".mix." + stage.name() + ": needs a unit besides the archers");
             }

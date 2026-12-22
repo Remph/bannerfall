@@ -82,7 +82,7 @@ export function useDevFinishMovements(villageId: number) {
       queryClient.setQueryData(villageQueryKey(villageId), village);
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: troopsQueryKey(villageId) }),
-        // the merchants it sent arrive too (M13b)
+        // the merchants it sent arrive too
         queryClient.invalidateQueries({ queryKey: marketQueryKey(villageId) }),
         queryClient.invalidateQueries({ queryKey: offersQueryKey }),
         queryClient.invalidateQueries({ queryKey: mapMovementsQueryKey }),

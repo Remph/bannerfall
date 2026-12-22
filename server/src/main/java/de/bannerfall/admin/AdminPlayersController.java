@@ -38,7 +38,7 @@ class AdminPlayersController {
         return adminPlayers.resetPassword(id, body == null ? null : body.password());
     }
 
-    /** M14e: {@code until} null = permanent. */
+    /** {@code until} null = permanent. */
     @PostMapping("/{id}/ban")
     AdminPlayerDto ban(@PathVariable long id, @Valid @RequestBody BanRequest body) {
         return adminPlayers.ban(id, body.until(), body.reason());
@@ -49,7 +49,7 @@ class AdminPlayersController {
         return adminPlayers.unban(id);
     }
 
-    /** M16: takes an achievement away for good; the body may be missing. */
+    /** Takes an achievement away for good; the body may be missing. */
     @PostMapping("/{id}/achievements/{key}/revoke")
     AchievementRevokedDto revokeAchievement(
             @PathVariable long id,

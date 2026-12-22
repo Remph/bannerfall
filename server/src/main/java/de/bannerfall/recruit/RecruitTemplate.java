@@ -10,8 +10,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 /**
- * A recruit template of a player (02-game-rules §5.2b, 1.4): a name and the army a village should
- * have, shared by all his villages.
+ * A recruit template of a player (02-game-rules §5.2b): a name and the army a village should have,
+ * shared by all his villages.
  */
 @Entity
 public class RecruitTemplate {

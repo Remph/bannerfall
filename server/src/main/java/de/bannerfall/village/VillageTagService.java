@@ -12,9 +12,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 /**
- * A player's own tags on his villages (1.7, 02-game-rules §26): at most one per village, read by
- * nobody else. Plain SQL ({@code village_tag}); a row only counts while its player owns the
- * village, and a conquest deletes it ({@link OwnerChange}).
+ * A player's own tags on his villages (02-game-rules §26): at most one per village, read by nobody
+ * else. Plain SQL ({@code village_tag}); a row only counts while its player owns the village, and a
+ * conquest deletes it ({@link OwnerChange}).
  */
 @Service
 public class VillageTagService {

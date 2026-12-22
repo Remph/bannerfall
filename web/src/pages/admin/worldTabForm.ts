@@ -5,7 +5,7 @@ import { victoryRequest, victoryToForm, type VictoryForm } from './victoryForm';
 import { worldFromForm, worldToForm, type WorldForm } from './worldForm';
 
 /**
- * The admin's World tab (1.6): every world setting in the setup wizard's five sections, one draft
+ * The admin's World tab: every world setting in the setup wizard's five sections, one draft
  * and one save bar for all of them. The settings still go out in one PUT /api/admin/world-settings;
  * only the end date has its own endpoint (PUT /api/admin/world-end).
  */

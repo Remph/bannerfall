@@ -16,7 +16,7 @@ export interface PreviewContext {
   freePop: number;
   queueFull: boolean;
   now: number;
-  /** Without banners and paladins no Banner Hall can be built (D11, 1.4: `bannerHallAvailable`). */
+  /** Without banners and paladins no Banner Hall can be built (1.4: `bannerHallAvailable`). */
   hallAvailable: boolean;
 }
 
@@ -26,7 +26,7 @@ interface BodyProps {
 }
 
 /**
- * The upgrade preview (M24): the next level of one building – what it changes, what it unlocks, what
+ * The upgrade preview: the next level of one building – what it changes, what it unlocks, what
  * it costs – and, if it can't be queued right now, why. The same content in the hover popover of a
  * computer and in the sheet of a phone. Buildings that can't be upgraded yet show the same, with
  * what is missing instead of a green light.

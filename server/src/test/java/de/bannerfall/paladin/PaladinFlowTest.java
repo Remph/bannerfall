@@ -32,10 +32,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The paladin (M31, 02-game-rules §5.5): the Banner Hall that recruits him (1.4; the barracks
- * before), the slots a player has, what takes a slot, and the pace of a support that carries a
- * paladin. Villages of a player beyond the first are barbarian villages handed over by SQL; the
- * clock is moved by hand.
+ * The paladin (02-game-rules §5.5): the Banner Hall that recruits him (1.4; the barracks before),
+ * the slots a player has, what takes a slot, and the pace of a support that carries a paladin.
+ * Villages of a player beyond the first are barbarian villages handed over by SQL; the clock is
+ * moved by hand.
  */
 @IntegrationTest
 class PaladinFlowTest {

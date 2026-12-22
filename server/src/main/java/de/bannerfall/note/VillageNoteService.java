@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 /**
- * A player's own notes on villages (1.4, 02-game-rules §23): one per player and village, read by
- * nobody else. Plain SQL ({@code village_note}); the map and the farm list read them with a join.
+ * A player's own notes on villages (02-game-rules §23): one per player and village, read by nobody
+ * else. Plain SQL ({@code village_note}); the map and the farm list read them with a join.
  */
 @Service
 public class VillageNoteService {

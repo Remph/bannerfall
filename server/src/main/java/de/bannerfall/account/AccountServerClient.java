@@ -29,10 +29,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
 
 /**
- * This world as a client of the account server (1.5, 01-architecture §4.9a). The provider's
- * addresses come from its discovery document ({@code <issuer>/.well-known/openid-configuration}),
- * read at the first login rather than at startup: a world must start and keep its local accounts
- * working while the account server is down. After a failed attempt the next one waits a minute.
+ * This world as a client of the account server (01-architecture §4.9a). The provider's addresses
+ * come from its discovery document ({@code <issuer>/.well-known/openid-configuration}), read at the
+ * first login rather than at startup: a world must start and keep its local accounts working while
+ * the account server is down. After a failed attempt the next one waits a minute.
  */
 @Component
 public class AccountServerClient implements ClientRegistrationRepository {

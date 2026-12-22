@@ -53,11 +53,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * NPC lords end to end (M12b, 09-npc-lords §2, §3, §5, §8): the spawn at world start, the decision
- * round with its transactions, the economy over simulated days, the build quiet hours, the
- * production factor and the rubber band. The test world has no NPC lords ({@code
- * TestWorldConfiguration}); these tests create theirs and delete them (and what belongs to them)
- * afterwards, because the database is shared.
+ * NPC lords end to end (09-npc-lords §2, §3, §5, §8): the spawn at world start, the decision round
+ * with its transactions, the economy over simulated days, the build quiet hours, the production
+ * factor and the rubber band. The test world has no NPC lords ({@code TestWorldConfiguration});
+ * these tests create theirs and delete them (and what belongs to them) afterwards, because the
+ * database is shared.
  */
 @IntegrationTest
 class NpcLordFlowTest {
@@ -436,10 +436,10 @@ class NpcLordFlowTest {
         assertThat(actual).isCloseTo(share, within(0.12));
         assertThat(all.get(UnitType.SPEARMAN)).isPositive();
         assertThat(all.get(UnitType.AXEMAN)).isPositive();
-        assertThat(all.get(UnitType.NOBLE)).isZero(); // nobles only with M12c's "wants nobles"
+        assertThat(all.get(UnitType.NOBLE)).isZero(); // nobles only with "wants nobles"
     }
 
-    // ---- the paladin (09 §5.3, balancing round 2) ----
+    // ---- the paladin (09 §5.3) ----
 
     @Test
     void fromTheSecondStageALordRecruitsOnePaladinForItsSlot() {
@@ -468,7 +468,7 @@ class NpcLordFlowTest {
         assertThat(recruitOrders(villageId, null)).isPositive(); // the template's units it does
     }
 
-    // ---- archers (1.6, 09 §5.3) ----
+    // ---- archers (09 §5.3) ----
 
     @Test
     void aDefensiveLordRecruitsArchersOnlyInAWorldWithThem() {
@@ -483,7 +483,7 @@ class NpcLordFlowTest {
         // the archer needs Smithy 5 next to the Barracks 5 of the round
         jdbc.sql("update village set b_smithy = 5 where id = ?").param(villageId).update();
 
-        // without archers the mix is the one before 1.6: spearmen and swordsmen
+        // without archers the mix has no archers: spearmen and swordsmen
         midStageRound(lordId, villageId, 1000);
         assertThat(recruitOrders(villageId, UnitType.ARCHER)).isZero();
         assertThat(recruitOrders(villageId, UnitType.SPEARMAN)).isPositive();
@@ -579,8 +579,8 @@ class NpcLordFlowTest {
 
     @Test
     void aVillageRebuildsWhatItLostBeforeItSavesForNobles() {
-        // S2a (2.1): catapults took the barracks of a lord's academy village; saving for nobles
-        // skipped the build list, so the barracks never came back and the lord froze
+        // catapults took the barracks of a lord's academy village; saving for nobles used to
+        // skip the build list, so the barracks never came back and the lord froze
         spawnAtWorldStart(1);
         long lordId = lords().getFirst().getId();
         long villageId = villages.findIdsByPlayerId(lordId).getFirst();
@@ -620,7 +620,7 @@ class NpcLordFlowTest {
 
     @Test
     void aLearnedWallGoalStillWaitsUntilTheNobleIsOrdered() {
-        // S2a review (2.1): the repair covers the template's steps, not the wall goal (09 §15.4)
+        // the repair covers the template's steps, not the wall goal (09 §15.4)
         spawnAtWorldStart(1);
         long lordId = lords().getFirst().getId();
         long villageId = villages.findIdsByPlayerId(lordId).getFirst();
@@ -759,7 +759,7 @@ class NpcLordFlowTest {
         assertThat(buildOrders(villageId)).isGreaterThan(queueSize);
     }
 
-    // ---- the market exchange (v1.3, 09 §5.4) ----
+    // ---- the market exchange (09 §5.4) ----
 
     @Test
     void aLordShortOfOneResourceBuysItFromTheMarketToBuild() {

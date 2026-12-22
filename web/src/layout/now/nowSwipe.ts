@@ -1,5 +1,5 @@
 /**
- * The phone's pull-down sheet (2.0): the numbers of the gesture, apart from the DOM so they can be
+ * The phone's pull-down sheet: the numbers of the gesture, apart from the DOM so they can be
  * tested. The sheet is the sky's land pulled down; a drag on the sky moves its edge `y` pixels down
  * (0 closed, `height` fully open).
  */

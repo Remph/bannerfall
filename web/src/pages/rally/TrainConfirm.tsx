@@ -28,7 +28,7 @@ interface TrainConfirmProps {
 }
 
 /**
- * The confirmation sheet of an attack train (M37, 02-game-rules §6.1): the server's preview (target,
+ * The confirmation sheet of an attack train (02-game-rules §6.1): the server's preview (target,
  * distance, the one travel time and arrival of the whole train), then the attacks in the order they
  * land, each with its units, its catapult target and the rules it breaks. Confirm sends all of them
  * and stays disabled while any attack breaks a rule.
@@ -41,7 +41,7 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
   const [catapultTargets, setCatapultTargets] = useState<BuildingType[]>(() => train.attacks.map(() => 'HEADQUARTERS'));
   const preview = useTrainPreview(villageId, train);
   const send = useSendTrain(villageId);
-  // 1.6: one notification when every attack of the train is home
+  // one notification when every attack of the train is home
   const offersReturnPush = useOffersReturnPush();
   const [notifyReturn, setNotifyReturn] = useRememberedChoice('attack');
   const world = useWorld();
@@ -68,7 +68,7 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
   const nobles = train.attacks.some((attack) => (attack.units.NOBLE ?? 0) > 0);
   // as for a single attack (02 §6): barbarian villages only end the protection with nobles
   const endsProtection = Date.parse(me.protectedUntil) > now && (targetVillage.playerName !== null || nobles);
-  // the night bonus (1.4) at the train's one arrival if it were sent now
+  // the night bonus at the train's one arrival if it were sent now
   const night =
     travelSeconds !== null
       ? nightBonusAt(world.data?.nightBonus, now + travelSeconds * 1000, targetVillage.playerId !== null)
@@ -158,7 +158,7 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
           <Icon name="moon" /> {t.rally.nightBonus(formatFactor(night, language))}
         </p>
       )}
-      {/* 1.6: morale with today's points, only below full strength (the battle reads them at the arrival) */}
+      {/* morale with today's points, only below full strength (the battle reads them at the arrival) */}
       {preview.data.morale != null && (
         <p className={styles.notice}>{t.rally.morale(formatMorale(preview.data.morale, language))}</p>
       )}

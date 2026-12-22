@@ -11,7 +11,7 @@ import { useT } from '../../i18n';
 import styles from './VillageTagSheet.module.css';
 
 /**
- * Setting, changing or removing the player's own tag on the village (1.7, 02-game-rules §26) in a
+ * Setting, changing or removing the player's own tag on the village (02-game-rules §26) in a
  * sheet. The field keeps capitals and digits only; saving an empty field removes the tag too. Mount
  * it with a fresh `key` per opening: the draft starts from the saved tag.
  */

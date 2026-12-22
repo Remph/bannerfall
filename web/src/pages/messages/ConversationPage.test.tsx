@@ -38,7 +38,7 @@ describe('ConversationPage', () => {
   it('keeps "Block" behind "…" next to Profile, with the question first', () => {
     open(false);
 
-    // not as a button of its own under the message field (2.0 UI review)
+    // not as a button of its own under the message field
     expect(screen.queryByRole('button', { name: 'Block' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'More for Brita' }));
     fireEvent.click(screen.getByRole('button', { name: 'Block this player' }));

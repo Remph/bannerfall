@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 
-/** The player's paladin slots (M31, 02-game-rules §5.5). */
+/** The player's paladin slots (02-game-rules §5.5). */
 export type Paladin = components['schemas']['PaladinDto'];
 
 export const paladinQueryKey = ['paladin'] as const;

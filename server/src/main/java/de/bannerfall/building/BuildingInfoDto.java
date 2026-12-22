@@ -19,8 +19,8 @@ import java.util.List;
  *     maximum level
  * @param requirementsMet whether the requirements of {@code next} are met, queued levels counted
  * @param missing the requirements that are not met yet, in building order
- * @param demolish the next demolition (1.6, for level {@code queuedLevel − 1}); null at the lowest
- *     level the building can be demolished to
+ * @param demolish the next demolition (for level {@code queuedLevel − 1}); null at the lowest level
+ *     the building can be demolished to
  */
 public record BuildingInfoDto(
         BuildingType building,
@@ -34,13 +34,13 @@ public record BuildingInfoDto(
 
     /**
      * @param cost the price at the next free position of the queue, a paid slot's surcharge
-     *     included (M13c)
+     *     included
      * @param surchargePercent that slot's surcharge (0 within {@code buildQueueSize}, else 25, 50,
      *     100, …)
      * @param pop the extra population the upgrade needs
      * @param durationSeconds with the Town Hall level and world speed of right now
-     * @param effects what the upgrade changes, before and after (M24, the Town Hall preview); empty
-     *     for buildings that only unlock things
+     * @param effects what the upgrade changes, before and after (the Town Hall preview); empty for
+     *     buildings that only unlock things
      * @param unlocksBuildings the buildings whose requirements this upgrade completes (queued
      *     levels counted), in building order
      * @param unlocksUnits the units that this upgrade makes recruitable, in unit order
@@ -56,8 +56,8 @@ public record BuildingInfoDto(
             List<UnitType> unlocksUnits) {}
 
     /**
-     * The next demolition of a building (1.6, 02-game-rules §4.5). It costs nothing and gives
-     * nothing back.
+     * The next demolition of a building (02-game-rules §4.5). It costs nothing and gives nothing
+     * back.
      *
      * @param level the level the building has after it
      * @param durationSeconds a fifth of the build time of the level it removes, with the Town Hall

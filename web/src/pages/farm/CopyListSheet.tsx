@@ -15,7 +15,7 @@ interface CopyListSheetProps {
 }
 
 /**
- * "Copy entries to another village" (1.6.1): pick one of the player's other villages, and the
+ * "Copy entries to another village": pick one of the player's other villages, and the
  * entries its list lacks are added (same template or own units). The answer says what was copied
  * and what was passed over; the first village's list stays as it is.
  */

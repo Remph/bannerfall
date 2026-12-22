@@ -14,7 +14,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The troops overview of a village (04-api, the rally point screen of M7b). */
+/** The troops overview of a village (04-api, the rally point screen). */
 @Service
 public class TroopsService {
 

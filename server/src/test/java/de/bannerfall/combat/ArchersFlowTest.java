@@ -29,7 +29,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Archers (1.6, 02-game-rules §5.6): the world setting decides whether they can be recruited and
+ * Archers (02-game-rules §5.6): the world setting decides whether they can be recruited and
  * researched, and in a real battle they meet the defenders' defence against archers. Luck is off.
  */
 @IntegrationTest

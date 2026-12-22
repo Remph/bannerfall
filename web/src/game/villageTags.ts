@@ -1,7 +1,7 @@
 import type { VillageSummary } from '../api/queries/villages';
 
 /**
- * The player's own village tags (1.7, 02-game-rules §26): 1 to 5 capital letters or digits, private.
+ * The player's own village tags (02-game-rules §26): 1 to 5 capital letters or digits, private.
  * The server decides; the web app shapes the input the same way before it sends it.
  */
 export const VILLAGE_TAG_MAX_LENGTH = 5;

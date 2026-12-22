@@ -13,7 +13,7 @@ interface PageOptions {
   /** The URL the test opens, e.g. `/v/59/banners`. */
   url: string;
   element: ReactElement;
-  /** Child routes, rendered in the page's outlet (the report next to the list, 1.3). */
+  /** Child routes, rendered in the page's outlet (the report next to the list). */
   children?: RouteObject[];
   /** What the queries answer: each entry is put into the cache, so nothing is fetched. */
   data: [QueryKey, unknown][];

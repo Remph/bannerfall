@@ -1,8 +1,8 @@
-/* The attack simulator (M23): phone = one column, desktop = attacker | defender, results in three columns. */
+/* The attack simulator: phone = one column, desktop = attacker | defender, results in three columns. */
 .page {
   display: grid;
   gap: var(--space-3);
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 
@@ -64,7 +64,7 @@
   border-top: 0;
 }
 
-/* After a fill-in, a phone lists only the units it got (1.6 UI review); the button brings the rest.
+/* After a fill-in, a phone lists only the units it got; the button brings the rest.
    Wider screens have room for every row, so the button is not needed there. */
 .showAll {
   justify-self: start;
@@ -80,6 +80,38 @@
   cursor: pointer;
 }
 
+/* The rare inputs of a side: a quiet link-style toggle like "show all units", on every width,
+   so day 1 sees units and the wall first. */
+.more {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.more svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.moreBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.moreBody[hidden] {
+  display: none;
+}
+
 @media (max-width: 639.98px) {
   .unitRowFolded {
     display: none;
@@ -87,9 +119,14 @@
 }
 
 @media (min-width: 640px) {
-  .showAll {
+  .showAll:not(.showAllEverywhere) {
     display: none;
   }
+}
+
+/* a fresh form lists only the units the village can recruit or has, on every width */
+.unitRowHidden {
+  display: none;
 }
 
 .unitName {
@@ -303,7 +340,7 @@
   color: var(--color-text-muted);
 }
 
-/* 1.4: the night bonus switch in the defenders' card */
+/* the night bonus switch in the defenders' card */
 .check {
   display: flex;
   align-items: center;

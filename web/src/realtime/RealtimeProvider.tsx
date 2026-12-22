@@ -27,17 +27,17 @@ function isChatMessage(body: unknown): body is ChatMessage {
   return typeof body === 'object' && body !== null && 'id' in body && 'text' in body && 'playerId' in body;
 }
 
-/** The admin hid a message (M14a): `{hiddenId}` on the same topic. */
+/** The admin hid a message: `{hiddenId}` on the same topic. */
 function isChatHidden(body: unknown): body is ChatHidden {
   return typeof body === 'object' && body !== null && 'hiddenId' in body && typeof body.hiddenId === 'number';
 }
 
-/** A read marker of another device (1.7): `{guildId, id}` on `/user/queue/chat-seen`. */
+/** A read marker of another device: `{guildId, id}` on `/user/queue/chat-seen`. */
 function isChatSeen(body: unknown): body is ChatSeen {
   return typeof body === 'object' && body !== null && 'id' in body && typeof body.id === 'number' && 'guildId' in body;
 }
 
-/** A popup message of the host (1.7): `{id, text, sentAt}` on `/topic/broadcast`. */
+/** A popup message of the host: `{id, text, sentAt}` on `/topic/broadcast`. */
 function isBroadcast(body: unknown): body is Broadcast {
   return (
     typeof body === 'object' &&
@@ -73,7 +73,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const onChat = useEffectEvent((body: unknown) => {
     if (isChatMessage(body)) {
       addChatMessage(queryClient, body);
-      // a message of the host in the chat (M14d, `chat-say`): also a toast, the chat may be closed
+      // a message of the host in the chat (`chat-say`): also a toast, the chat may be closed
       if (body.playerId === null) {
         showToast({ text: t.chat.broadcastToast(body.text), tone: 'info' });
       }
@@ -86,7 +86,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       addBroadcast(queryClient, body);
     }
   });
-  // the guild's own channel (M15b): filed under the guild the cache says the player is in
+  // the guild's own channel: filed under the guild the cache says the player is in
   const onGuildChat = useEffectEvent((body: unknown) => {
     const guildId = myGuildIdIn(queryClient);
     if (guildId === undefined) {

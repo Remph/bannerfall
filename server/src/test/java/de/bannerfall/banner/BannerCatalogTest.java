@@ -44,7 +44,7 @@ class BannerCatalogTest {
                         "TREASURY",
                         "PLUNDER",
                         "OATH");
-        // the paladin standards (1.4) come after them, so no stored type changes its place
+        // the paladin standards come after them, so no stored type changes its place
         assertThat(BannerType.standards())
                 .extracting(Enum::name)
                 .containsExactly(

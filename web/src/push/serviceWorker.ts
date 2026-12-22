@@ -1,5 +1,5 @@
 /**
- * The service worker (1.5, 05-frontend §7b): push notifications only. It caches nothing, so the
+ * The service worker (05-frontend §7b): push notifications only. It caches nothing, so the
  * game still has no offline mode. Built on its own into `/sw.js` (`vite.config.ts`), so it never
  * shares a chunk with the page.
  *

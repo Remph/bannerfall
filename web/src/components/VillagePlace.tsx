@@ -9,7 +9,7 @@ interface VillagePlaceProps {
 }
 
 /**
- * The line under the title of every village page (newcomer review 2026-12, finding 05): the village,
+ * The line under the title of every village page: the village,
  * its coordinates and, on a building's own page, the building's level: "Wulfsburg (53|34) · Lv 3".
  * What else a page says about itself goes on its own line below.
  */

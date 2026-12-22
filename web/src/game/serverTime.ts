@@ -115,8 +115,8 @@ export function useServerNow(): number {
 }
 
 /*
- * A world that has ended is frozen (v1.3, 02-game-rules §22): its game time stands still at the end,
- * so resources stop counting and countdowns stop. A solo world the host paused (2.1) stands still the
+ * A world that has ended is frozen (02-game-rules §22): its game time stands still at the end,
+ * so resources stop counting and countdowns stop. A solo world the host paused stands still the
  * same way at the moment he paused it. The app layout sets the moment from GET /api/world (`endedAt`
  * or `pausedAt`). The server clock itself (ServerClock) keeps running.
  */

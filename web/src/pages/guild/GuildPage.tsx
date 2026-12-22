@@ -27,7 +27,7 @@ export function GuildPage() {
     return (
       <div className={styles.page}>
         <ErrorMessage>{errorMessage(t, mine.error ?? world.error)}</ErrorMessage>
-        {/* reading again changes nothing, so it stays on in an ended world (v1.3) */}
+        {/* reading again changes nothing, so it stays on in an ended world */}
         <ActionsStayOn>
           <div>
             <Button
@@ -68,7 +68,7 @@ export function GuildPage() {
               : t.guild.explainer}
         </p>
         <TutorialHint steps={['GUILD']} />
-        {/* 1.6 UI review: where guilds are founded and joined, say what joining before the opening does */}
+        {/* where guilds are founded and joined, say what joining before the opening does */}
         {world.data.phase === 'PREGAME' && world.data.guildsEnabled && world.data.guildStartTogether && (
           <p className={styles.startTogether}>{t.guild.startTogether}</p>
         )}

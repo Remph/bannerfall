@@ -85,8 +85,8 @@ public class SpawnService {
      * no room: for callers that want to go on (the NPC lords at world start, the players at the
      * opening) and can't afford the rollback-only mark an exception leaves on the transaction.
      *
-     * @param nearGuild start next to a guild mate's village if {@link #guildMateVillage} names one
-     *     (1.6); otherwise, or when there is no room around it, at a player spot as always
+     * @param nearGuild start next to a guild mate's village if {@link #guildMateVillage} names one;
+     *     otherwise, or when there is no room around it, at a player spot as always
      */
     @Transactional
     public Optional<Village> tryCreateStartingVillage(Player player, boolean nearGuild) {
@@ -135,9 +135,9 @@ public class SpawnService {
     }
 
     /**
-     * The village a player starts next to when guild mates start together (1.6, 02-game-rules §2):
-     * the main village of a guild mate, the leader's if he has one, otherwise the longest member's
-     * who has a village. Empty while the host has guilds or {@code guildStartTogether} off, for a
+     * The village a player starts next to when guild mates start together (02-game-rules §2): the
+     * main village of a guild mate, the leader's if he has one, otherwise the longest member's who
+     * has a village. Empty while the host has guilds or {@code guildStartTogether} off, for a
      * player in no guild, and when no mate has a village.
      */
     public Optional<Coordinates> guildMateVillage(long playerId) {
@@ -153,8 +153,8 @@ public class SpawnService {
 
     /**
      * A player who lost his last village starts again (02-game-rules §10): a new starting village
-     * at a fresh player spot, like at registration, or next to his guild ({@code nearGuild}, 1.6),
-     * and new beginner protection from now on. No barbarians are spawned around it (a lost village
+     * at a fresh player spot, like at registration, or next to his guild ({@code nearGuild}), and
+     * new beginner protection from now on. No barbarians are spawned around it (a lost village
      * would otherwise bring fresh ones to farm).
      *
      * @throws GameRuleException {@code RESPAWN_NOT_ALLOWED} if the player still has a village or is

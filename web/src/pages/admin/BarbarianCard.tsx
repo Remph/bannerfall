@@ -19,7 +19,7 @@ export function BarbarianCard() {
   const field = { x: Number(x), y: Number(y) };
   const valid = x !== '' && y !== '' && Number.isInteger(field.x) && Number.isInteger(field.y);
 
-  // there is no map before the world opens (M14g)
+  // there is no map before the world opens
   if (settings.data?.phase === 'PREGAME') {
     return null;
   }

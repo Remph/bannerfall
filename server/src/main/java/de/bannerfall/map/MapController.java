@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The whole map is public to logged-in players (the loyalty of other players' villages is not,
- * M21). Invalid parameters are 400 {@code VALIDATION} (Spring's method validation checks the
- * constraint annotations on the parameters).
+ * The whole map is public to logged-in players (the loyalty of other players' villages is not).
+ * Invalid parameters are 400 {@code VALIDATION} (Spring's method validation checks the constraint
+ * annotations on the parameters).
  */
 @RestController
 @RequestMapping("/api")
@@ -43,7 +43,7 @@ class MapController {
     }
 
     /**
-     * The villages the player's own movements head to (M26): the markers of the map. Only his own
+     * The villages the player's own movements head to: the markers of the map. Only his own
      * commands and what comes to his own villages, never anything about other players' movements.
      */
     @GetMapping("/map/movements")
@@ -52,8 +52,8 @@ class MapController {
     }
 
     /**
-     * The same movements one by one with both ends (v1.3): the lines of the map. The start time of
-     * other players' attacks is left out.
+     * The same movements one by one with both ends: the lines of the map. The start time of other
+     * players' attacks is left out.
      */
     @GetMapping("/map/movement-lines")
     List<MapMovementLineDto> mapMovementLines(@AuthenticationPrincipal AccountPrincipal me) {

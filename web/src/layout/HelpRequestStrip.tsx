@@ -12,12 +12,12 @@ import { HELP_PARAM, helpFromSearch } from '../pages/diplomacy/helpPaths';
 import styles from './HelpRequestStrip.module.css';
 
 /**
- * While an ally asks for help (2.1 S4, 12-solo-and-allies §9), every page says so under the sky: the
+ * While an ally asks for help (12-solo-and-allies §9), every page says so under the sky: the
  * lord and what it needs, the time left as the biggest thing, a dot in the action colour. The time
- * is in ink: red is an attack on you, and this is a friend's request (newcomer review 2026-12,
- * finding 09). With two open, the nearer deadline and "+1". A tap opens the request sheet; so does
+ * is in ink: red is an attack on you, and this is a friend's request.
+ * With two open, the nearer deadline and "+1". A tap opens the request sheet; so does
  * `?help=` (a push or a toast) on any page. On a phone it keeps one line, "Lady Adelheid asks for
- * help" and the time; the place is in the sheet (UI review 2.1, finding 07).
+ * help" and the time; the place is in the sheet.
  */
 export function HelpRequestStrip() {
   const world = useWorld().data;
@@ -61,8 +61,8 @@ function Strip({ request, more, onOpen }: { request: HelpRequest; more: number; 
     .filter(Boolean)
     .join(', ');
   return (
-    // an <aside> like the other notices under the sky, so it makes room for the Now column (UI review
-    // 2.1, finding 02: AppLayout moves `.column > aside`)
+    // an <aside> like the other notices under the sky, so it makes room for the Now column
+    // (AppLayout moves `.column > aside`)
     <aside className={styles.wrap} aria-label={texts.stripRegion}>
       <button type="button" className={styles.strip} onClick={onOpen} aria-label={label}>
         <span className={styles.dot} aria-hidden="true" />
@@ -70,7 +70,7 @@ function Strip({ request, more, onOpen }: { request: HelpRequest; more: number; 
           <strong className={styles.lord}>{request.lordName}</strong>
           <span className={styles.need}>{need}</span>
           {/* a phone says what the strip is under the name, on a line of its own, so a long name
-              never cuts it off (newcomer review 2026-12, finding 09) */}
+              never cuts it off */}
           <span className={styles.asks}>{texts.asksForHelp}</span>
         </span>
         <Countdown until={request.deadline} className={styles.time} />

@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The host's speed control of a solo world (2.1, 12-solo-and-allies §3, 04-api *Admin*): pause,
- * play and fast forward. Admin only, like every {@code /api/admin} path.
+ * The host's speed control of a solo world (12-solo-and-allies §3, 04-api *Admin*): pause, play and
+ * fast forward. Admin only, like every {@code /api/admin} path.
  */
 @RestController
 @RequestMapping("/api/admin/world-clock")

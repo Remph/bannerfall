@@ -18,7 +18,7 @@ export function InvitePlayerCard({ guild }: { guild: Guild }) {
   const withdraw = useWithdrawInvitation();
   const [name, setName] = useState('');
   const pending = guild.invitations ?? [];
-  // a solo world (newcomer review 2026-12): the lords are invited on the Diplomacy page; this card is for
+  // a solo world: the lords are invited on the Diplomacy page; this card is for
   // a friend who joins later
   const solo = useSoloWorld();
 

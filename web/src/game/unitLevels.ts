@@ -1,7 +1,7 @@
 import { unitTypes, type UnitType } from './gameData';
 
 /**
- * Unit levels (M30, 02-game-rules §5.4) – pure helpers. A level map lists the units above level 1
+ * Unit levels (02-game-rules §5.4) – pure helpers. A level map lists the units above level 1
  * only: a missing unit is level 1 (the server's maps work the same way).
  */
 export type UnitLevelMap = Partial<Record<UnitType, number>>;

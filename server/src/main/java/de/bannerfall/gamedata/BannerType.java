@@ -5,8 +5,8 @@ import java.util.List;
 
 /**
  * The nine banners of 02-game-rules §21.2, in the order of the table there (UI lists, DB column
- * {@code banner.type}), and the seven paladin standards of §21.18 (1.4). Never reorder; new types
- * go to the end.
+ * {@code banner.type}), and the seven paladin standards of §21.18. Never reorder; new types go to
+ * the end.
  *
  * <p>A standard's name ends in {@code _STANDARD}: the database keeps one banner and one standard
  * per village by that suffix ({@code V38__paladin_standards.sql}).
@@ -21,7 +21,7 @@ public enum BannerType {
     TREASURY,
     PLUNDER,
     OATH,
-    /** Spearmen defence (both) + (1.4, §21.18). */
+    /** Spearmen defence (both) + (§21.18). */
     SPEAR_STANDARD,
     /** Swordsmen defence (both) +. */
     SWORD_STANDARD,

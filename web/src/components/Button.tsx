@@ -21,11 +21,11 @@ export function Button({ variant = 'primary', size = 'normal', className, ...res
   const classes = [styles.button, styles[variant], size === 'small' && styles.small, className]
     .filter(Boolean)
     .join(' ');
-  // An ended world is frozen (v1.3): the game's actions are off, except the parts that stay open
+  // An ended world is frozen: the game's actions are off, except the parts that stay open
   // (ActionsStayOn). Secondary buttons stay: they open, show or close something. The strip under the
   // top bar says why; the title and the description repeat it for a pointer and a screen reader.
   if (frozen && variant !== 'secondary') {
-    // a paused solo world (2.1) is frozen too, until the host presses play
+    // a paused solo world is frozen too, until the host presses play
     const why = reason ?? undefined;
     return <button className={classes} {...rest} disabled title={why} aria-description={why} />;
   }

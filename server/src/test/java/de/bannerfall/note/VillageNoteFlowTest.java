@@ -21,8 +21,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Notes per village (1.4, 02-game-rules §23): {@code PUT /api/villages/{id}/note} and the note in
- * the map chunks. The barbarian villages made here sit near a corner of the map, where no spawn
+ * Notes per village (02-game-rules §23): {@code PUT /api/villages/{id}/note} and the note in the
+ * map chunks. The barbarian villages made here sit near a corner of the map, where no spawn
  * reaches, and are removed afterwards (with their notes).
  */
 @IntegrationTest

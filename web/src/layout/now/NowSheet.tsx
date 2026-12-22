@@ -18,7 +18,7 @@ interface NowSheetProps {
 const ROLL_REM = 2.6;
 
 /**
- * Phones (2.0): the Now list as the sky's own land pulled down. A pull on the sky opens it – the
+ * Phones: the Now list as the sky's own land pulled down. A pull on the sky opens it – the
  * edge follows the finger, a small lip rides along it, the rows roll out from under the sky – and a
  * pull up on the sky or the lip, a tap on the dimmed page, Esc or the attack alarm closes it again.
  * The edge is set directly while dragging (no re-render per move); `open` follows when the finger

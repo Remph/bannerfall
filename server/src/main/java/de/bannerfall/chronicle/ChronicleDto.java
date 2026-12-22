@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * The chronicle of an ended world (2.1 I1, 02-game-rules §32, 04-api *Chronicle*).
+ * The chronicle of an ended world (02-game-rules §32, 04-api *Chronicle*).
  *
  * @param endedAt when the world ended
  * @param days the world's last day (the day it ended on)

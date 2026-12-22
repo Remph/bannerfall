@@ -62,7 +62,7 @@ public final class TestPlayer {
         return number(body, "$.id").longValue();
     }
 
-    /** POST a demolition of one level (1.6). */
+    /** POST a demolition of one level. */
     public ResultActions demolish(BuildingType building) throws Exception {
         return browser.post(
                 villagePath() + "/demolitions", "{\"building\":\"" + building.name() + "\"}");
@@ -106,23 +106,23 @@ public final class TestPlayer {
         return number(body, "$.id").longValue();
     }
 
-    /** GET the smithy overview (M30). */
+    /** GET the smithy overview. */
     public ResultActions smithy() throws Exception {
         return browser.get(villagePath() + "/smithy");
     }
 
-    /** GET the Banner Hall's training: paladin and thief levels (Hall training, 1.4). */
+    /** GET the Banner Hall's training: paladin and thief levels (Hall training). */
     public ResultActions bannerHall() throws Exception {
         return browser.get(villagePath() + "/banner-hall");
     }
 
-    /** POST a research of the unit's next level (M30), also a Banner Hall training (1.4). */
+    /** POST a research of the unit's next level, also a Banner Hall training. */
     public ResultActions research(UnitType unit) throws Exception {
         return browser.post(
                 villagePath() + "/research-orders", "{\"unit\":\"" + unit.name() + "\"}");
     }
 
-    /** DELETE a running research (M30). */
+    /** DELETE a running research. */
     public ResultActions cancelResearch(long orderId) throws Exception {
         return browser.delete(villagePath() + "/research-orders/" + orderId);
     }
@@ -186,7 +186,7 @@ public final class TestPlayer {
     }
 
     /**
-     * POST an attack train (M37), e.g. {@code train(target, "{\"AXEMAN\":100}",
+     * POST an attack train, e.g. {@code train(target, "{\"AXEMAN\":100}",
      * "{\"AXEMAN\":10,\"NOBLE\":1}")}: one units object per attack, in order.
      */
     public ResultActions train(Coordinates target, String... unitsJson) throws Exception {

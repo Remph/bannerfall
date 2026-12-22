@@ -15,8 +15,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
     /**
      * A player's reports, newest first (equal times: the later row first), without the copies sent
-     * by players he blocked (M40, like their private messages). A copy counts from when it arrived,
-     * so a sent report lands on top even when it happened earlier.
+     * by players he blocked (like their private messages). A copy counts from when it arrived, so a
+     * sent report lands on top even when it happened earlier.
      */
     @Query(
             value =
@@ -31,7 +31,7 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             nativeQuery = true)
     Page<Report> findVisible(long playerId, Pageable pageable);
 
-    /** Like {@link #findVisible} with only the given kinds (the list's filter chips, 1.3). */
+    /** Like {@link #findVisible} with only the given kinds (the list's filter chips). */
     @Query(
             value =
                     "select r.* from report r where r.player_id = :playerId"
@@ -79,10 +79,10 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
             " and not exists (select 1 from player_block b"
                     + " where b.blocker_id = r.player_id and b.blocked_id = r.shared_by_id)";
 
-    /** The copies {@code sharedById} sent {@code playerId} that are still unread (M40). */
+    /** The copies {@code sharedById} sent {@code playerId} that are still unread. */
     long countByPlayerIdAndSharedByIdAndReadFalse(long playerId, long sharedById);
 
-    /** The copies {@code sharedById} sent {@code playerId} since {@code since} (M40). */
+    /** The copies {@code sharedById} sent {@code playerId} since {@code since}. */
     long countByPlayerIdAndSharedByIdAndCreatedAtGreaterThanEqual(
             long playerId, long sharedById, Instant since);
 
@@ -146,8 +146,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
     int deleteOwnedUpTo(long playerId, long upToId);
 
     /**
-     * What "Delete barbarian reports" removes (1.2.3, 02-game-rules §14): the player's own attack
-     * and scout reports on a village that was barbarian then (the defender snapshot has no owner),
+     * What "Delete barbarian reports" removes (02-game-rules §14): the player's own attack and
+     * scout reports on a village that was barbarian then (the defender snapshot has no owner),
      * except those where he gained a banner (found, or stolen by his thieves; the "New banner"
      * pill, {@code BattleReport.bannersGained}) and, since 1.4.1, those of attacks with nobles.
      * Copies other players sent stay. Reads the stored JSON, so an unreadable payload counts too

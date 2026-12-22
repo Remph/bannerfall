@@ -26,9 +26,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The rising noble price (1.6, 02-game-rules §5.7): the rank, what the Academy offers and charges,
- * the refund of a cancel, and the world setting. Villages of a player beyond the first are inserted
- * by SQL; nobles are put into the home stack by SQL where the test doesn't recruit them.
+ * The rising noble price (02-game-rules §5.7): the rank, what the Academy offers and charges, the
+ * refund of a cancel, and the world setting. Villages of a player beyond the first are inserted by
+ * SQL; nobles are put into the home stack by SQL where the test doesn't recruit them.
  */
 @IntegrationTest
 class NobleFlowTest {

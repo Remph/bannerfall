@@ -35,9 +35,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * How a world is won and ends (v1.3, 02-game-rules §22): the victory check every few minutes, the
- * end date, the end itself (result, freeze, notification), the host's "end now" and taking an end
- * back, and what players see of it ({@link #victory()}).
+ * How a world is won and ends (02-game-rules §22): the victory check every few minutes, the end
+ * date, the end itself (result, freeze, notification), the host's "end now" and taking an end back,
+ * and what players see of it ({@link #victory()}).
  */
 @Service
 public class VictoryService {
@@ -181,7 +181,7 @@ public class VictoryService {
             chronicle.recordNow(
                     ChronicleKind.VICTORY_CLOCK,
                     ChronicleFacts.empty().withSide(ChronicleSide.of(leader)).withWinsAt(winsAt));
-            // the clock started or changed hands (2.1 S4): a court taunts the humans it races
+            // the clock started or changed hands: a court taunts the humans it races
             court.taunt(
                     leader,
                     winsAt,

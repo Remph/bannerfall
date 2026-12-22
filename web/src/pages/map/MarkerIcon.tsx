@@ -2,7 +2,7 @@ import { MARKER_PATHS, type MarkerKind } from '../../game/mapMovements';
 import styles from './MapPage.module.css';
 
 /**
- * A movement badge as the canvas draws it (M26), for the legend and the village panel: a round
+ * A movement badge as the canvas draws it, for the legend and the village panel: a round
  * badge in the kind's colour with the swords. Decoration only, the text next to it says what it is.
  */
 export function MarkerIcon({ kind }: { kind: MarkerKind }) {
@@ -14,7 +14,7 @@ export function MarkerIcon({ kind }: { kind: MarkerKind }) {
   );
 }
 
-/** The faded banner of a used banner chance as the canvas draws it (v1.3), for the legend. */
+/** The faded banner of a used banner chance as the canvas draws it, for the legend. */
 export function UsedBannerIcon() {
   return (
     <svg className={styles.usedBanner} viewBox="0 0 16 16" aria-hidden="true">
@@ -24,7 +24,7 @@ export function UsedBannerIcon() {
   );
 }
 
-/** The sheet of paper on a village with the player's own note (1.4), for the legend. */
+/** The sheet of paper on a village with the player's own note, for the legend. */
 export function NoteIcon() {
   return (
     <svg className={styles.noteIcon} viewBox="0 0 16 16" aria-hidden="true">

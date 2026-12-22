@@ -10,9 +10,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 /**
- * A farm template of a player (02-game-rules §18, 1.4): the units a farm list entry sends, shared
- * by all his villages. Changed only under the locks of all his villages, since the entries that use
- * it change with it.
+ * A farm template of a player (02-game-rules §18): the units a farm list entry sends, shared by all
+ * his villages. Changed only under the locks of all his villages, since the entries that use it
+ * change with it.
  */
 @Entity
 public class FarmTemplate {

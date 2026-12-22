@@ -12,13 +12,13 @@ import type { components } from '../schema';
 export type MapVillage = components['schemas']['MapVillageDto'];
 
 /**
- * One entry of GET /api/map/movements (M26): a village the player's own movements head to – his
+ * One entry of GET /api/map/movements: a village the player's own movements head to – his
  * attacks and supports, and what other players send to his villages – with the counts per kind.
  */
 export type MapMovement = components['schemas']['MapMovementDto'];
 
 /**
- * One entry of GET /api/map/movement-lines (v1.3): the same movements as {@link MapMovement}, one by
+ * One entry of GET /api/map/movement-lines: the same movements as {@link MapMovement}, one by
  * one with both ends. `departAt` is null for other players' attacks: where they are stays hidden.
  */
 export type MapMovementLine = components['schemas']['MapMovementLineDto'];
@@ -117,7 +117,7 @@ export const NO_MOVEMENTS: MapMovement[] = [];
 const mapMovementLinesQueryKey = [...mapMovementsQueryKey, 'lines'] as const;
 
 /**
- * GET /api/map/movement-lines: the movement lines (v1.3), while they are switched on. Asked again
+ * GET /api/map/movement-lines: the movement lines, while they are switched on. Asked again
  * like the markers: every minute, and at the next arrival.
  */
 export function useMapMovementLines(enabled: boolean) {

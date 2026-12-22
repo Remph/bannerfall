@@ -8,7 +8,7 @@ import { useWorldPaused } from './worldEnd';
 import styles from './VictoryStrips.module.css';
 
 /**
- * The strip under the top bar while the host has paused a solo world (2.1, 12-solo-and-allies §3): the
+ * The strip under the top bar while the host has paused a solo world (12-solo-and-allies §3): the
  * world stands still (resources, countdowns, marches) and the game's buttons are off until he presses
  * play. The host gets the play button right here; everybody else reads who can start it again.
  */

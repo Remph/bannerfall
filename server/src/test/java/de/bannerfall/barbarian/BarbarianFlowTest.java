@@ -45,7 +45,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Barbarian villages (M10, 02-game-rules §2, §11): the initial spawn, the spawn around new players,
+ * Barbarian villages (02-game-rules §2, §11): the initial spawn, the spawn around new players,
  * growth and the conversion of a deleted player's villages. The test world starts without
  * barbarians ({@code TestWorldConfiguration}); tests that change a setting put it back.
  */
@@ -240,7 +240,7 @@ class BarbarianFlowTest {
         }
     }
 
-    // ---- walls (M29) ----
+    // ---- walls ----
 
     @Test
     void withWallsOnANewBarbarianVillageStartsWithoutAWall() {

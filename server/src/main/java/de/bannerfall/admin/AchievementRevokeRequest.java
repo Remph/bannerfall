@@ -5,8 +5,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * POST /api/admin/players/{id}/achievements/{key}/revoke (M16): the optional reason goes into the
- * audit log.
+ * POST /api/admin/players/{id}/achievements/{key}/revoke: the optional reason goes into the audit
+ * log.
  */
 public record AchievementRevokeRequest(
         @Schema(nullable = true)

@@ -1,5 +1,5 @@
 /* The village picture (05-frontend, *Village picture*). Every colour is a --village-* token
-   (tokens.css), so the dark theme turns the scene into an evening village. Since 2.0 the picture has
+   (tokens.css), so the dark theme turns the scene into an evening village. The picture has
    no frame: its ground is the page's ground, and the labels are written on the land. */
 
 .scene {
@@ -208,7 +208,7 @@
   fill: var(--village-smoke);
 }
 
-/* ---- the land (2.0): mounds, cast shadows, light on the ground at night ---- */
+/* ---- the land: mounds, cast shadows, light on the ground at night ---- */
 
 .mounds path {
   fill: var(--color-hill);
@@ -408,7 +408,7 @@
   transform: translateY(-2px);
 }
 
-/* ---- labels (2.0): written on the land, no box ---- */
+/* ---- labels: written on the land, no box ---- */
 
 .plate {
   cursor: pointer;

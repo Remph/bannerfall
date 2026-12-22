@@ -25,7 +25,7 @@ interface OrderSheetProps {
 }
 
 /**
- * The order sheet (2.1 S3, 12-solo-and-allies §8, direction A): the target and its owner, the kinds
+ * The order sheet (12-solo-and-allies §8): the target and its owner, the kinds
  * of order it takes, the allies as ticked rows with their travel time as the biggest figure, "Land
  * together with my attack" for an attack, one line that the lords decide, and one main button.
  * A sheet from below on the phone, a centred panel on the PC.

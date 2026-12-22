@@ -439,7 +439,7 @@ class NpcIntelTest {
 
     // ---- helpers ----
 
-    // ---- losses against the ledger (09 §5.2, balancing round 2) ----
+    // ---- losses against the ledger (09 §5.2) ----
 
     @Test
     void theLordsAttackLossesComeOffItsTroopSpending() {

@@ -3,7 +3,7 @@
   gap: var(--space-3);
 }
 
-/* language and theme: the label beside its switch, so the gear menu fits a 700 px window (1.5.1);
+/* language and theme: the label beside its switch, so the gear menu fits a 700 px window;
    below it where the screen is too narrow for both */
 .setting {
   display: flex;
@@ -37,14 +37,14 @@
   border-top: var(--line) var(--line-style) var(--color-divider);
 }
 
-/* world info, password, about, admin: one list of rows, each with an icon and a chevron (1.3) */
+/* world info, password, about, admin: one list of rows, each with an icon and a chevron */
 .rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* the rows come in one after another when the menu opens (1.6.3); off with reduced motion */
+/* the rows come in one after another when the menu opens; off with reduced motion */
 .rows li {
   animation: row-in 0.26s ease-out both;
 }
@@ -82,7 +82,7 @@
   border-top: var(--line) var(--line-style) var(--color-divider);
 }
 
-/* the lines beside the shaded current row step back (2.0 UI review) */
+/* the lines beside the shaded current row step back */
 .rows li:has(> [aria-current='page']),
 .rows li:has(> [aria-current='page']) + li {
   border-top-color: transparent;
@@ -128,7 +128,7 @@
   color: var(--color-text-muted);
 }
 
-/* Colour themes (1.6; a tiny landscape since 2.0): one tile per theme with its sky, its sun or moon,
+/* Colour themes (a tiny landscape): one tile per theme with its sky, its sun or moon,
    its land and its main button (the tile carries data-palette, so its tokens are that theme's); the
    chosen one's name always under them, so a longer name never moves the rows below */
 .palettePicker {
@@ -210,7 +210,7 @@
   color: var(--color-text-muted);
 }
 
-/* the tutorial switch (1.7) with its short hint under it */
+/* the tutorial switch with its short hint under it */
 .tutorial {
   display: grid;
   gap: var(--space-1);

@@ -23,9 +23,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Career reports to the account server (1.5, 01-architecture §4.9b), against {@link
- * FakeAccountServer}. Players are linked by setting their account's issuer and subject directly;
- * {@code AccountServerLoginTest} covers how that happens.
+ * Career reports to the account server (01-architecture §4.9b), against {@link FakeAccountServer}.
+ * Players are linked by setting their account's issuer and subject directly; {@code
+ * AccountServerLoginTest} covers how that happens.
  */
 @IntegrationTest
 class CareerReporterTest {

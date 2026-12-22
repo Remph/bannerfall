@@ -43,9 +43,9 @@ import org.springframework.web.socket.server.support.HttpSessionHandshakeInterce
  *   <li>Clients may only send to {@code /app/**} and only subscribe to the chat and their own
  *       queues ({@link DestinationGuard}). Without that guard a client could SEND straight to
  *       {@code /topic/chat} and skip {@code ChatService} (no checks, any name). A dropped frame
- *       goes to the suspicion log (M14e).
+ *       goes to the suspicion log.
  *   <li>The server closes a player's connections when his sessions end (ban, deletion, password,
- *       logout; {@link PlayerConnections}, M14e).
+ *       logout; {@link PlayerConnections}).
  * </ul>
  */
 @Configuration
@@ -80,7 +80,7 @@ class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
-        // Heartbeats both ways (M14f): a phone that went to sleep or changed network leaves a dead
+        // Heartbeats both ways: a phone that went to sleep or changed network leaves a dead
         // connection that neither side notices otherwise; the web client reconnects when the
         // server falls silent. The broker needs a scheduler for them (daemon thread, one is
         // enough).
@@ -134,9 +134,9 @@ class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     /**
      * Drops SENDs and SUBSCRIBEs a client has no business with; everything else (CONNECT,
      * DISCONNECT, UNSUBSCRIBE ...) passes. The web client never sends such frames, so a dropped one
-     * is someone talking to the server by hand: logged at WARN and recorded in the suspicion log
-     * (M14e). Dropped, not refused with an ERROR frame: with the receive order preserved Spring
-     * would only log an exception and send nothing either.
+     * is someone talking to the server by hand: logged at WARN and recorded in the suspicion log.
+     * Dropped, not refused with an ERROR frame: with the receive order preserved Spring would only
+     * log an exception and send nothing either.
      */
     static class DestinationGuard implements ChannelInterceptor {
 

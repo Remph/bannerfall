@@ -32,11 +32,11 @@ import org.springframework.transaction.annotation.Transactional;
  * once), then the NPC lords ({@code npcLordCount}, 09-npc-lords §2). Every start makes sure the
  * recurring BARBARIAN_GROWTH event exists and that every NPC lord with villages has a pending
  * NPC_THINK round, so a lost or FAILED one comes back; the same for the victory check and the end
- * date (v1.3, {@link VictoryService#ensure}).
+ * date ({@link VictoryService#ensure}).
  *
  * <p>A fresh production server starts in the pre-game instead ({@code
- * bannerfall.world.start-in-pregame}, M14g): nothing is created until the world opens ({@link
- * #open}, event WORLD_OPEN); the players who registered meanwhile get their village then.
+ * bannerfall.world.start-in-pregame}): nothing is created until the world opens ({@link #open},
+ * event WORLD_OPEN); the players who registered meanwhile get their village then.
  *
  * <p>The integration tests switch it off ({@code bannerfall.world.initializer-enabled=false}): they
  * share one database and call {@link #initialize()} themselves.
@@ -130,7 +130,7 @@ public class WorldInitializer {
     private void create(Instant now) {
         WorldSettings world = worldService.settings();
         boolean fresh = worldService.claimInitialization(now);
-        // Banner keeps first in a new world, so they get the centre (v1.3, 02-game-rules §22);
+        // Banner keeps first in a new world, so they get the centre (02-game-rules §22);
         // also the victory check and the end date's event.
         victory.ensure(now);
         if (fresh) {
@@ -141,7 +141,7 @@ public class WorldInitializer {
             placeWaitingPlayers(world, now);
         }
         npcLords.ensureRounds();
-        // "storage full" pushes (1.6): its handler checks whether push is on at all
+        // "storage full" pushes: its handler checks whether push is on at all
         if (!scheduler.hasPending(GameEventKind.STORAGE_CHECK)) {
             scheduler.schedule(GameEventKind.STORAGE_CHECK, null, now.plus(STORAGE_CHECK_DELAY));
         }

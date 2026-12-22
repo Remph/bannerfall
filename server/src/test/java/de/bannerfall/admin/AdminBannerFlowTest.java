@@ -19,8 +19,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The host's banner operations (M32a, 08-host-console): grant, list and revoke, and what happens to
- * the banners of a player who is deleted or banned for good (02-game-rules §21.4.1).
+ * The host's banner operations (08-host-console): grant, list and revoke, and what happens to the
+ * banners of a player who is deleted or banned for good (02-game-rules §21.4.1).
  */
 @IntegrationTest
 class AdminBannerFlowTest {

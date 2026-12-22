@@ -1,8 +1,8 @@
 package de.bannerfall.abuse;
 
 /**
- * What the suspicion log records (M14e, 01-architecture §4.12): requests the web client never sends
- * in normal play. What a normal player runs into through timing (an order that just finished, the
+ * What the suspicion log records (01-architecture §4.12): requests the web client never sends in
+ * normal play. What a normal player runs into through timing (an order that just finished, the
  * cancel window just over, a stale screen) is never one of these.
  */
 public enum AbuseKind {

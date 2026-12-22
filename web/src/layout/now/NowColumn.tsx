@@ -4,7 +4,7 @@ import styles from './NowColumn.module.css';
 import { NowList } from './NowList';
 
 /**
- * From 1600 px, off the map (2.0): the Now list as a column at the right edge below the sky, always
+ * From 1600 px, off the map: the Now list as a column at the right edge below the sky, always
  * there. The open chat sits below it. The page makes room for it like it does for the chat (AppLayout).
  */
 export function NowColumn({ currentVillageId, withChat }: { currentVillageId: number | undefined; withChat: boolean }) {

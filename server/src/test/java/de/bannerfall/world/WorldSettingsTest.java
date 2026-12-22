@@ -39,13 +39,13 @@ class WorldSettingsTest {
         assertThat(world.npcDifficulty()).isEqualTo(NpcDifficulty.NORMAL);
         assertThat(world.npcThinkMinutes()).isEqualTo(20);
         assertThat(world.npcCustom()).isNull();
-        // M29: the defaults keep a world as it was
+        // The defaults keep a world as it was
         assertThat(world.barbarianWallsEnabled()).isFalse();
         assertThat(world.barbarianWallStartDays()).isEqualTo(3);
         assertThat(world.barbarianWallMaxLevel()).isEqualTo(5);
         assertThat(world.barbarianWallsRebuild()).isFalse();
         assertThat(world.unitLevelsEnabled()).isFalse();
-        // M31: one extra paladin slot per 4 villages, at most 5
+        // One extra paladin slot per 4 villages, at most 5
         assertThat(world.paladinVillagesPerSlot()).isEqualTo(4);
         assertThat(world.paladinMaxSlots()).isEqualTo(5);
     }
@@ -59,7 +59,7 @@ class WorldSettingsTest {
         assertThat(base.withUnitSpeed(2).speed()).isEqualTo(1.0);
     }
 
-    // ---- the builder (1.3): every setting by name, none forgotten ----
+    // ---- the builder: every setting by name, none forgotten ----
 
     @Test
     void everySettingDiffersFromItsDefaultInTheUnusualSettings() throws Exception {

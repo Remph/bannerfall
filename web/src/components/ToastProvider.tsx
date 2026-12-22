@@ -10,7 +10,7 @@ interface Toast extends ToastContent {
 }
 
 /**
- * Toasts: short messages at the top of the screen (live notifications, M9b). They go away by
+ * Toasts: short messages at the top of the screen (live notifications). They go away by
  * themselves, with their close button, or when tapped (which also opens their link). Screen readers
  * hear them through the `role="status"` list.
  */

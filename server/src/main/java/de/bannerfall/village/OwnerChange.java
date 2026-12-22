@@ -92,8 +92,7 @@ public class OwnerChange {
      * offers, the farm list, the village automation and the owner's tag are deleted; nothing is
      * refunded (an offer's resources are lost, 02-game-rules §10). Transports on the way still
      * arrive, and what comes to the village goes to its new owner; the merchants the village sent
-     * out were the old owner's and don't come back (code review 1.2, D8): they are no longer busy
-     * here or listed.
+     * out were the old owner's and don't come back: they are no longer busy here or listed.
      *
      * @param at when the village changes owner (a conquest: the battle's time, which the event
      *     worker may handle a little later)
@@ -108,7 +107,7 @@ public class OwnerChange {
         }
         recruitOrders.deleteAll(recruitOrders.findByVillageIdOrderByEndAtAscIdAsc(villageId));
         dismissOrders.deleteAll(dismissOrders.findByVillageIdOrderByEndAtAscIdAsc(villageId));
-        // A research that still runs is lost with the village (M30); the finished ones are the
+        // A research that still runs is lost with the village; the finished ones are the
         // player's unit levels and stay with him.
         researchOrders.deleteAll(researchOrders.findByVillageIdAndEndAtAfter(villageId, at));
         tradeOffers.deleteAll(tradeOffers.findByVillageIdOrderByIdAsc(villageId));
@@ -118,9 +117,9 @@ public class OwnerChange {
         }
         // the farm list is the old owner's: the new one starts with an empty one
         farmTargets.deleteAll(farmTargets.findByVillageIdOrderByIdAsc(villageId));
-        // so is the automation (1.6, 02-game-rules §25); its pending look finds nothing to do
+        // so is the automation (02-game-rules §25); its pending look finds nothing to do
         automations.deleteForVillage(villageId);
-        // and the old owner's tag (1.7, §26)
+        // and the old owner's tag (§26)
         villageTags.deleteForVillage(villageId);
     }
 
@@ -149,7 +148,7 @@ public class OwnerChange {
             notifyOwnerOf(movement.getTargetVillage(), quietPlayerId);
             movements.delete(movement);
         }
-        // nobody waits for them any more (1.6)
+        // nobody waits for them any more
         returnWatches.deleteByVillage(village.getId());
     }
 

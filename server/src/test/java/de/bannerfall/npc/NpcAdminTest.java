@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * The admin side of NPC lords (M12d, 04-api *Admin*): who may call it, the lord list, spawning, the
+ * The admin side of NPC lords (04-api *Admin*): who may call it, the lord list, spawning, the
  * difficulty and the CUSTOM values. The database is shared, so every test removes its lords.
  */
 @IntegrationTest

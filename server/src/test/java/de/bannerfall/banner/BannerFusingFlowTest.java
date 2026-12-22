@@ -32,9 +32,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The end of the banner milestones (M32c, 02-game-rules §21.4.2, §21.8): fusing three banners into
- * one of the next tier, and the six banner achievements. Luck is off; the dice are fixed per test
- * ({@code 0.0} makes every roll succeed, {@code 0.99} every roll fail).
+ * Banner fusing (02-game-rules §21.4.2, §21.8): fusing three banners into one of the next tier, and
+ * the six banner achievements. Luck is off; the dice are fixed per test ({@code 0.0} makes every
+ * roll succeed, {@code 0.99} every roll fail).
  */
 @IntegrationTest
 class BannerFusingFlowTest {
@@ -116,7 +116,7 @@ class BannerFusingFlowTest {
                                 .query(String.class)
                                 .single())
                 .isEqualTo("WAR:1");
-        // a fused banner is no drop: the daily cap counts FOUND lines only (M32b)
+        // a fused banner is no drop: the daily cap counts FOUND lines only
         assertThat(
                         count(
                                 "select count(*) from banner_event where to_player_id = ? and kind"
@@ -333,7 +333,7 @@ class BannerFusingFlowTest {
 
     @Test
     void bannersFromBeforeTheAchievementsAreCountedOnTheNextVisit() throws Exception {
-        // banners a world had before M32c: in the table, without any log line
+        // banners a world had before the banner achievements: in the table, without any log line
         for (BannerType type : BannerType.values()) {
             jdbc.sql(
                             """

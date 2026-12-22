@@ -44,7 +44,7 @@ class AchievementCatalogTest {
                 assertThat(catalog.levels()).doesNotContainKey(achievement);
             }
         }
-        // 25 of v1.1, the six banner ones of M32c (02 §21.8) and the nine battle ones of 1.4
+        // 25 basic ones, the six banner ones (02 §21.8) and the nine battle ones
         assertThat(Achievement.values()).hasSize(40);
         assertThat(java.util.Arrays.stream(Achievement.values()).filter(Achievement::leveled))
                 .hasSize(12);

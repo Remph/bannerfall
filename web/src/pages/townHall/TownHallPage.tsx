@@ -30,7 +30,7 @@ import type { PreviewContext } from './UpgradePreview';
 import styles from './TownHallPage.module.css';
 
 /**
- * /v/:villageId/hq – the Town Hall: upgrade or (1.6) demolish buildings, manage the build queue
+ * /v/:villageId/hq – the Town Hall: upgrade or demolish buildings, manage the build queue
  * (05-frontend §3).
  */
 export function TownHallPage() {
@@ -49,7 +49,7 @@ function TownHall({ villageId }: { villageId: number }) {
   const queueSize = world?.buildQueueSize;
   const queueMax = world?.buildQueueMax;
   const now = useGameNow();
-  // the switch at the top of the buildings (1.6): upgrading or demolishing
+  // the switch at the top of the buildings: upgrading or demolishing
   const [mode, setMode] = useState<'build' | 'demolish'>('build');
   useScrollToBuilding(buildings.isSuccess);
 
@@ -208,7 +208,7 @@ function NextLevelRow(props: NextLevelRowProps) {
   const blocker = upgradeBlocker(info, village, freePop, queueFull, now, hallAvailable);
   const canQueue = blocker === null;
 
-  // A Banner Hall in a world without banners (D11): no costs and no button that could only fail, just why.
+  // A Banner Hall in a world without banners: no costs and no button that could only fail, just why.
   if (blocker?.kind === 'bannersDisabled') {
     return <p className={styles.maxed}>{blockerText(t, language, now, blocker)}</p>;
   }

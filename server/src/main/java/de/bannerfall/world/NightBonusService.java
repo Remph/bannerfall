@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
- * The world's night bonus (1.4, 02-game-rules §8.1) with the zone its hours are read in: {@code
+ * The world's night bonus (02-game-rules §8.1) with the zone its hours are read in: {@code
  * bannerfall.night-bonus.zone}, Europe/Berlin unless the host sets another one.
  */
 @Service

@@ -115,7 +115,7 @@ export function useAcceptOffer(villageId: number) {
 
 /**
  * Reloads the market (and the village's stock) shortly after the next transport arrives or comes
- * home, or a new day of trading with the market starts (v1.3), so deliveries, free merchants and the
+ * home, or a new day of trading with the market starts, so deliveries, free merchants and the
  * day's amounts show up by themselves while the screen is open. Works like
  * the rally point's refresh: one timer, set anew by every answer. Arrivals add a report.
  */

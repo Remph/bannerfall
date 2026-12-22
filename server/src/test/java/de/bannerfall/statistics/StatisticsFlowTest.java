@@ -37,9 +37,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Statistics (1.5, 02-game-rules §24): what the game counts, the ranking tabs, the profile, the
- * nightly snapshot and the history. Battles as in {@code AchievementFlowTest}: luck off, units and
- * stock set with SQL, the clock moved by hand and the event worker called directly.
+ * Statistics (02-game-rules §24): what the game counts, the ranking tabs, the profile, the nightly
+ * snapshot and the history. Battles as in {@code AchievementFlowTest}: luck off, units and stock
+ * set with SQL, the clock moved by hand and the event worker called directly.
  */
 @IntegrationTest
 class StatisticsFlowTest {

@@ -47,7 +47,7 @@ const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
  * chart library. One value axis from 0, recessive grid, 2 px lines. Tap, drag or the arrow keys
  * pick a day; the line above the plot reads out every line's value on it (the last day until then),
  * so nothing needs hover. With two or more lines the readout names each next to its colour, so it
- * is the legend too (1.7 design review: a second legend under the plot said the same again), and a
+ * is the legend too (a second legend under the plot would say the same again), and a
  * hidden table carries the numbers for screen readers.
  */
 export function LineChart({ label, lines, formatValue, formatDay, dayLabel }: LineChartProps) {

@@ -1,5 +1,5 @@
 /**
- * The end screen (v1.3) shows once per end of the world and browser: it remembers the end it was
+ * The end screen shows once per end of the world and browser: it remembers the end it was
  * closed for (the result's `endedAt`). A world that is reopened and ends again shows it again.
  */
 const STORAGE_KEY = 'bannerfall.worldEndSeen';

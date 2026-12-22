@@ -34,11 +34,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * What a battle does with banners after it is decided (02-game-rules §21.6.2, §21.7): the banner
- * thieves' roll and the drop roll of the winner, and for paladin standards (1.4, §21.18) the extra
- * drop roll and the defenders' thieves' roll on a lost attack. Called by {@code BattleService} in
- * the battle's transaction, which holds the locks of the attacker's home and the target. NPC lords
- * collect and steal only while lord banners are on (1.4, 09-npc-lords §14): then a lord that wins
- * rolls like a player, without toast or achievement; otherwise it rolls nothing.
+ * thieves' roll and the drop roll of the winner, and for paladin standards (§21.18) the extra drop
+ * roll and the defenders' thieves' roll on a lost attack. Called by {@code BattleService} in the
+ * battle's transaction, which holds the locks of the attacker's home and the target. NPC lords
+ * collect and steal only while lord banners are on (09-npc-lords §14): then a lord that wins rolls
+ * like a player, without toast or achievement; otherwise it rolls nothing.
  *
  * <p>Order of the dice in a battle: luck, the nobles' loyalty hits, then the theft roll (one draw),
  * then the drop roll (one draw, and two more for tier and type when it drops), then the standard
@@ -131,9 +131,9 @@ public class BannerBattleService {
 
     /**
      * The winner of a battle his own paladin fought in rolls once more, for a paladin standard
-     * (1.4, 02-game-rules §21.18): like {@link #rollDrop}, with the same chances and tier odds, the
-     * kind random among the seven, but with a pair window and a daily cap of its own. A standard
-     * counts for no banner achievement. The caller decides whether the winner's paladin fought.
+     * (02-game-rules §21.18): like {@link #rollDrop}, with the same chances and tier odds, the kind
+     * random among the seven, but with a pair window and a daily cap of its own. A standard counts
+     * for no banner achievement. The caller decides whether the winner's paladin fought.
      *
      * @return the standard that dropped, empty if none
      */
@@ -267,7 +267,7 @@ public class BannerBattleService {
      * @param attackerId the owner of the attacking units
      * @param sent thieves in the attack, at least one
      * @param survived thieves alive after the battle
-     * @param thiefLevel the attacker's thief level at the battle (Hall training, 1.4)
+     * @param thiefLevel the attacker's thief level at the battle (Hall training)
      * @param won the attacker won the main battle
      * @param conquered the battle conquers the village (its banner goes with the conquest)
      * @param hallLevel the target's Banner Hall after the battle (catapults may have hit it)

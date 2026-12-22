@@ -12,23 +12,23 @@ interface ChatDockProps {
   onMap?: boolean;
   /**
    * From `useChatDock`, when the frame holds the state: the game's rail has a Chat entry that opens
-   * and closes the panel (2.0), so there is no button here. Without them (the pre-game frame, which
+   * and closes the panel, so there is no button here. Without them (the pre-game frame, which
    * has no rail) the dock keeps its own state and minimises to a button with the unread count.
    */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Where the keyboard focus goes when the panel is minimised (the rail's Chat entry), so it isn't lost. */
   focusAfterMinimise?: RefObject<HTMLElement | null>;
-  /** The right column has the Now list above it (2.0): the chat takes the lower part of the strip. */
+  /** The right column has the Now list above it: the chat takes the lower part of the strip. */
   belowNow?: boolean;
-  /** The Now tab sits at the right edge (2.0): the floating panel keeps clear of it. */
+  /** The Now tab sits at the right edge: the floating panel keeps clear of it. */
   besideNowTab?: boolean;
 }
 
 /**
  * Desktop (≥ 1024 px): the world chat as a floating panel at the bottom right (05-frontend §8).
  * The choice is remembered. From 1600 px the open chat is a column at the right edge below the sky
- * instead, and the page moves left (1.3); not on the map, where it floats over the side column.
+ * instead, and the page moves left; not on the map, where it floats over the side column.
  */
 export function ChatDock({
   onMap = false,

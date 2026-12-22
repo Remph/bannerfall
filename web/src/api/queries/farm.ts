@@ -28,7 +28,7 @@ export function useFarmTargets(villageId: number) {
 }
 
 /**
- * What an entry sends (1.4): one of the player's templates, or its own units. The server takes
+ * What an entry sends: one of the player's templates, or its own units. The server takes
  * exactly one of the two.
  */
 export type FarmTroops = { template: TemplateLetter } | { units: UnitMap };
@@ -91,7 +91,7 @@ function refreshAfterSend(queryClient: QueryClient, villageId: number): Promise<
     queryClient.invalidateQueries({ queryKey: troopsQueryKey(villageId) }),
     // an attack on a player ends the sender's own beginner protection (02-game-rules §6)
     queryClient.invalidateQueries({ queryKey: meQueryKey }),
-    // the new attack's marker on the map (M26)
+    // the new attack's marker on the map
     queryClient.invalidateQueries({ queryKey: mapMovementsQueryKey }),
   ]);
 }
@@ -112,9 +112,9 @@ export function useSendFarm(villageId: number) {
 }
 
 /**
- * POST …/farm-targets/send-all (M39): the whole list from the top, one attack per entry; an entry the
- * troops don't cover is skipped (1.3). The answer says what went out and what was skipped and why.
- * `bannerChanceOnly` (1.2.3) leaves out the entries whose banner roll is used; `notifyReturn` (1.6)
+ * POST …/farm-targets/send-all: the whole list from the top, one attack per entry; an entry the
+ * troops don't cover is skipped. The answer says what went out and what was skipped and why.
+ * `bannerChanceOnly` leaves out the entries whose banner roll is used; `notifyReturn`
  * asks for one notification when the run's last attack is home.
  */
 export function useSendAllFarm(villageId: number) {
@@ -131,7 +131,7 @@ export function useSendAllFarm(villageId: number) {
 }
 
 /**
- * POST …/farm-targets/copy (1.6.1): the entries of this village's list that another village of the
+ * POST …/farm-targets/copy: the entries of this village's list that another village of the
  * player lacks are added to its list; the answer counts what was copied and what was passed over.
  */
 export function useCopyFarmList(villageId: number) {

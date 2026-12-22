@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriUtils;
 
-/** The ranking and the player profile (M14a). Players the admin deleted are in neither. */
+/** The ranking and the player profile. Players the admin deleted are in neither. */
 @Service
 public class RankingService {
 

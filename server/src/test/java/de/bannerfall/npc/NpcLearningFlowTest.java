@@ -49,10 +49,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Learning lords (1.6, 09-npc-lords §15) end to end: real human attacks on a lord become its
- * lessons, which change its next recruit and build orders; the human wins of the world; the switch.
- * Like {@code NpcBannersFlowTest}, every scene lies far off the map (x ≥ 2000) and is removed
- * after.
+ * Learning lords (09-npc-lords §15) end to end: real human attacks on a lord become its lessons,
+ * which change its next recruit and build orders; the human wins of the world; the switch. Like
+ * {@code NpcBannersFlowTest}, every scene lies far off the map (x ≥ 2000) and is removed after.
  */
 @IntegrationTest
 class NpcLearningFlowTest {

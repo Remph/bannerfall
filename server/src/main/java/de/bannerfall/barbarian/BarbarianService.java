@@ -41,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Passive barbarian villages (02-game-rules §11): spawning them (at world start, around new
  * players, by the dev cheat), growing them ({@link BarbarianGrowthHandler}) and turning a deleted
- * player's villages into barbarian villages (admin, M14a).
+ * player's villages into barbarian villages (admin).
  */
 @Service
 public class BarbarianService {
@@ -140,10 +140,10 @@ public class BarbarianService {
     }
 
     /**
-     * Brings the banner keeps on the map up to {@code count} (v1.3, 02-game-rules §22): the missing
-     * ones go on the ring around the centre ({@link Keeps#ring}, the places of the ones that exist
-     * are skipped), each on the nearest free field. Keeps are never removed. Fewer if the centre
-     * has no room.
+     * Brings the banner keeps on the map up to {@code count} (02-game-rules §22): the missing ones
+     * go on the ring around the centre ({@link Keeps#ring}, the places of the ones that exist are
+     * skipped), each on the nearest free field. Keeps are never removed. Fewer if the centre has no
+     * room.
      *
      * @return the new keeps
      */
@@ -214,8 +214,8 @@ public class BarbarianService {
     }
 
     /**
-     * 02-game-rules §11: random mines and wall (no wall with "barbarians build walls", M29),
-     * half-full warehouse, no units, full loyalty.
+     * 02-game-rules §11: random mines and wall (no wall with "barbarians build walls"), half-full
+     * warehouse, no units, full loyalty.
      */
     private Village create(Coordinates spot) {
         Map<BuildingType, Integer> start =

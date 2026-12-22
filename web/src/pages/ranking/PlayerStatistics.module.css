@@ -1,4 +1,4 @@
-/* The profile's statistics (1.5): one row per fact, label left, numbers right. */
+/* The profile's statistics: one row per fact, label left, numbers right. */
 .rows {
   display: grid;
   margin: 0;

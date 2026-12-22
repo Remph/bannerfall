@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * {@code GET /api/chronicle} (2.1 I1, 04-api *Chronicle*): the story of the world once it has
- * ended, for every player of it.
+ * {@code GET /api/chronicle} (04-api *Chronicle*): the story of the world once it has ended, for
+ * every player of it.
  */
 @RestController
 class ChronicleController {

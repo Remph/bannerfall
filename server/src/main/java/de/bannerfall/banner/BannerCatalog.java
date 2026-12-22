@@ -13,8 +13,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * All banner numbers (02-game-rules §21), bound from {@code gamedata/banners.yml}. The constructor
- * validates them, so a broken file stops the application at startup. M32a uses {@link #effects};
- * the drop, theft and fusing numbers are read by the battle and fusing milestones.
+ * validates them, so a broken file stops the application at startup.
  *
  * @param effects per banner type the effect of tier I, II and III as a fraction
  * @param drops the drop rules of 02 §21.7

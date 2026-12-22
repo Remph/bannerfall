@@ -12,7 +12,7 @@ import { useI18n } from '../../i18n';
 import styles from './MarketPage.module.css';
 
 /**
- * "Own villages" under the market's target field (1.5.1): a sheet with the player's other villages,
+ * "Own villages" under the market's target field: a sheet with the player's other villages,
  * nearest first, each with its distance and the merchants' travel time; a tap fills the target.
  * Not shown while the player has only this one village.
  */

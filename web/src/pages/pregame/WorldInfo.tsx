@@ -25,7 +25,7 @@ function WorldInfoList({ world }: { world: World }) {
   const { t, language } = useI18n();
   const labels = t.worldInfo;
   const rows: [string, string][] = [
-    // how the world is won and when it ends come first (1.3)
+    // how the world is won and when it ends come first
     [labels.victory, victoryValue(world, labels)],
     [labels.endsAt, world.endsAt == null ? labels.endsAtNone : formatDateTime(Date.parse(world.endsAt), language)],
     [labels.speed, `× ${formatDecimal(world.speed, language)}`],
@@ -102,7 +102,7 @@ function WorldInfoList({ world }: { world: World }) {
   );
 }
 
-/** "60% of all villages, held for 48 hours" (v1.3, 02-game-rules §22). */
+/** "60% of all villages, held for 48 hours" (02-game-rules §22). */
 function victoryValue(world: World, labels: Dictionary['worldInfo']): string {
   switch (world.victoryMode) {
     case 'DOMINATION':

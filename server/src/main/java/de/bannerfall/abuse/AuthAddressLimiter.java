@@ -6,8 +6,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Login and registration attempts per client address (code review 1.2, D2; 01-architecture §4.9):
- * {@code bannerfall.abuse.login-limit.per-minute} logins (default 10) and {@code
+ * Login and registration attempts per client address (01-architecture §4.9): {@code
+ * bannerfall.abuse.login-limit.per-minute} logins (default 10) and {@code
  * …register-limit.per-minute} registrations (default 3), each as a token bucket with that many as
  * its burst. Every attempt counts, right or wrong: each costs a slow password hash, and a
  * registration also places barbarian villages. The per-name block of {@code LoginRateLimiter} still
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  * <p>The address is the real client's: {@code server.request.header.forwarded.strategy: web-server}
  * takes it from Caddy's {@code X-Forwarded-For}. Players behind one router share it, which these
  * numbers allow for. An IPv6 address counts by its /64 network ({@link ClientNetwork}): per full
- * address a client with an IPv6 connection would have no limit at all (security review of 1.7).
+ * address a client with an IPv6 connection would have no limit at all.
  */
 @Component
 public class AuthAddressLimiter {

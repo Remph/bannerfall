@@ -6,7 +6,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 
 /**
- * The build plan a village works through (02-game-rules §25, 1.6). Changed only under the village's
+ * The build plan a village works through (02-game-rules §25). Changed only under the village's
  * lock; dropped when the village changes owner.
  */
 @Entity

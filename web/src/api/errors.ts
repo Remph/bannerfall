@@ -13,12 +13,12 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly fieldErrors: readonly FieldError[];
-  /** ACCOUNT_BANNED (M14e): when the ban ends (ISO instant) and why; null otherwise. */
+  /** ACCOUNT_BANNED: when the ban ends (ISO instant) and why; null otherwise. */
   readonly bannedUntil: string | null;
   readonly banReason: string | null;
-  /** "Recruit all" (M27): the unit whose order failed (all orders were refused); null otherwise. */
+  /** "Recruit all": the unit whose order failed (all orders were refused); null otherwise. */
   readonly unit: string | null;
-  /** Sending a report (M40): the name the send stopped at; null otherwise. */
+  /** Sending a report: the name the send stopped at; null otherwise. */
   readonly playerName: string | null;
 
   constructor(

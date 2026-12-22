@@ -1,9 +1,9 @@
-/* Notifications (1.5). Phone first: two cards, like the password page. */
+/* Notifications. Phone first: two cards, like the password page. */
 .page {
   display: grid;
   gap: var(--space-3);
   max-width: 34rem;
-  /* 2.0: rows on the land, lined up with the page title */
+  /* rows on the land, lined up with the page title */
   --card-inset: 0;
 }
 

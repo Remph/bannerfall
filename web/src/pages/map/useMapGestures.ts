@@ -13,11 +13,11 @@ export interface MapGestureCallbacks {
   /** The mouse moved over the map without a button pressed; null = it left or a drag started. */
   onHover: (point: Point | null) => void;
   /**
-   * A finger or the mouse went down: a running glide or drift stops (1.3). True when one was
+   * A finger or the mouse went down: a running glide or drift stops. True when one was
    * running: that touch only stops the map, it is no tap on a village.
    */
   onDown?: () => boolean;
-  /** A one-finger drag was let go while still moving, at this speed in pixels per millisecond (1.3). */
+  /** A one-finger drag was let go while still moving, at this speed in pixels per millisecond. */
   onFling?: (velocity: Point) => void;
 }
 
@@ -166,7 +166,7 @@ export function useMapGestures(callbacks: MapGestureCallbacks) {
     },
     // After a finger lifts, the browser sends mousedown, mouseup and click to whatever is under it by
     // then: a tap opens the village panel on pointerup, so that click hit the panel's button under the
-    // finger and sent a farm attack (1.6). Cancelling touchend drops them; the map only needs the
+    // finger and sent a farm attack. Cancelling touchend drops them; the map only needs the
     // pointer events. The focus the mousedown gave the canvas after a tap (not after a drag: the go-to
     // field keeps it while the map pans) it gets here instead.
     onTouchEnd: (event: TouchEvent<HTMLElement>) => {

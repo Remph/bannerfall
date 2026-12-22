@@ -25,7 +25,7 @@ export function useRecruitment(villageId: number) {
   return useQuery({
     queryKey: recruitmentQueryKey(villageId),
     queryFn: () => expectData(api.GET('/api/villages/{villageId}/recruitment', { params: { path: { villageId } } })),
-    // the server appends the archers (1.6): the UI shows them next to their building's units
+    // the server appends the archers: the UI shows them next to their building's units
     select: (buildings): RecruitBuilding[] =>
       buildings.map((building) => ({
         ...building,
@@ -42,9 +42,9 @@ function refreshRecruitState(queryClient: QueryClient, villageId: number): Promi
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: villageQueryKey(villageId) }),
     queryClient.invalidateQueries({ queryKey: recruitmentQueryKey(villageId) }),
-    // the paladin's slots follow his orders (M31)
+    // the paladin's slots follow his orders
     queryClient.invalidateQueries({ queryKey: paladinQueryKey }),
-    // and the next noble's price his orders (1.6)
+    // and the next noble's price his orders
     queryClient.invalidateQueries({ queryKey: nobleQueryKey }),
   ]);
 }
@@ -66,7 +66,7 @@ export function useEnqueueRecruit(villageId: number) {
 }
 
 /**
- * POST …/recruit-orders/all ("recruit all", M27): several orders at once, all or none. When one is
+ * POST …/recruit-orders/all ("recruit all"): several orders at once, all or none. When one is
  * refused, nothing is queued and the error's `unit` says which one it was.
  */
 export function useEnqueueRecruitAll(villageId: number) {

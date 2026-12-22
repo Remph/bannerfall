@@ -27,8 +27,8 @@ public class FarmTarget {
     @Embedded private UnitCounts units;
 
     /**
-     * The player's template the entry uses (1.4), or null for its own units. {@link #units} is
-     * always the units it sends: a copy of the template's, changed with it.
+     * The player's template the entry uses, or null for its own units. {@link #units} is always the
+     * units it sends: a copy of the template's, changed with it.
      */
     private Long templateId;
 
@@ -38,8 +38,8 @@ public class FarmTarget {
     private Instant lastSentAt;
 
     /**
-     * The latest attack from the village at the target that landed (1.6), when it landed; null
-     * before the first. The three below belong to it.
+     * The latest attack from the village at the target that landed, when it landed; null before the
+     * first. The three below belong to it.
      */
     private Instant lastRaidAt;
 

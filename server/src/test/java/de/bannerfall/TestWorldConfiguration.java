@@ -21,10 +21,9 @@ public class TestWorldConfiguration {
      * sqrt(player villages)}, so a map of size s keeps new players inside up to about {@code ((s/2
      * − 8) / 2.5)²} player villages; beyond that only the corners are left, and a registration
      * fails now and then with WORLD_FULL in whatever test happens to come then. A full run has
-     * about 1,050 player villages (October 2026): 100 × 100 ran full at about 400 (M14g), 150 × 150
-     * at about 720 (1.2.2). 300 × 300 keeps the ring inside up to about 3,200. The villages the
-     * tests place by hand sit near the corners and edges ({@code MapControllerTest}, {@code
-     * HostConsoleTest}).
+     * about 1,050 player villages (October 2026): 100 × 100 ran full at about 400, 150 × 150 at
+     * about 720. 300 × 300 keeps the ring inside up to about 3,200. The villages the tests place by
+     * hand sit near the corners and edges ({@code MapControllerTest}, {@code HostConsoleTest}).
      */
     public static final int MAP_SIZE = 300;
 

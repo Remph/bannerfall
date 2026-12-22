@@ -18,8 +18,8 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 
 /**
- * The NPC lords' memory on a wake or a fast-forward step (2.1, 12-solo-and-allies §2.4): every
- * instant in it moves, whatever record it sits in, and nothing else changes.
+ * The NPC lords' memory on a wake or a fast-forward step (12-solo-and-allies §2.4): every instant
+ * in it moves, whatever record it sits in, and nothing else changes.
  */
 class FrozenTimeTest {
 

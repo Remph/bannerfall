@@ -108,7 +108,7 @@ public class BannerService {
 
     /**
      * Puts a banner of the stash into the village's slot; a banner that flies there goes back into
-     * the stash (a swap). A paladin standard (1.4, 02-game-rules §21.18) goes into the village's
+     * the stash (a swap). A paladin standard (02-game-rules §21.18) goes into the village's
      * standard slot the same way. The checks run in this order, the first one that fails is the
      * answer.
      *
@@ -235,11 +235,11 @@ public class BannerService {
     /**
      * Fuses banners of the stash (02-game-rules §21.4.2): {@code fusing.bannersNeeded} (3) banners
      * of one tier become one banner of the next tier, of a type one of them has (the player picks
-     * it). Paladin standards (1.4, §21.18) fuse the same way, but only with standards. The result
-     * is a new banner (new id, origin FUSED) in the stash; the three are gone. Each of the three
-     * leaves a FUSED line with nobody as its new owner, the new banner a FUSED line that gives it
-     * to the player. Instant and free. Only the player row is locked: stash banners fly in no
-     * village, and equipping locks the player row too.
+     * it). Paladin standards (§21.18) fuse the same way, but only with standards. The result is a
+     * new banner (new id, origin FUSED) in the stash; the three are gone. Each of the three leaves
+     * a FUSED line with nobody as its new owner, the new banner a FUSED line that gives it to the
+     * player. Instant and free. Only the player row is locked: stash banners fly in no village, and
+     * equipping locks the player row too.
      *
      * @throws GameRuleException {@code BANNERS_DISABLED}, {@code BANNER_NOT_IN_STASH} (one of them
      *     flies in a village), {@code BANNER_FAMILIES_DIFFER} (banners and standards mixed), {@code
@@ -323,7 +323,7 @@ public class BannerService {
      * ({@link VillageBanners}), until a human takes the village or the banner. Barbarian villages
      * carry none. With banners switched off nothing is taken (§21.9): the banner stays in the
      * village and goes with it to the new owner, asleep until banners are on again. The village's
-     * paladin standard (1.4, §21.18) goes the same way, without the banner achievements. The caller
+     * paladin standard (§21.18) goes the same way, without the banner achievements. The caller
      * holds the village's lock and has already given it to {@code conqueror}.
      */
     @Transactional(propagation = Propagation.MANDATORY)
@@ -471,7 +471,7 @@ public class BannerService {
         WorldSettings world = worldService.settings();
         boolean enabled = world.bannersEnabled();
         boolean paladins = world.paladinMaxSlots() > 0;
-        // the paladin level caps the standards' tier (1.4, §21.18)
+        // the paladin level caps the standards' tier (§21.18)
         int paladinLevel =
                 unitLevels
                         .levelsOf(players.findById(playerId).orElse(null), clock.instant())

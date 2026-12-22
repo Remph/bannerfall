@@ -27,7 +27,7 @@ public class BannerEvent {
     @Enumerated(EnumType.STRING)
     private BannerEventKind kind;
 
-    /** The banner's type and tier when it happened (M32c; null on lines older than V29). */
+    /** The banner's type and tier when it happened (null on lines older than V29). */
     @Enumerated(EnumType.STRING)
     private BannerType type;
 

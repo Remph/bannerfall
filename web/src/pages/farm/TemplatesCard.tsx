@@ -18,7 +18,7 @@ import { TemplateLetterBadge } from './TemplateButtons';
 import { TemplatePicker } from './TemplatePicker';
 
 /**
- * The player's templates A to E (1.4), shared by all his villages: one row each with its units and
+ * The player's templates A to E, shared by all his villages: one row each with its units and
  * how many targets of this village's list use it; change and delete behind "…", and the next free
  * letter offers to be created.
  */

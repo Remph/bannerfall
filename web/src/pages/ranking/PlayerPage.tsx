@@ -37,7 +37,7 @@ import { parsePlayerId, rankingPath } from './rankingPaths';
 import styles from './PlayerPage.module.css';
 
 /**
- * /players/:id – a player's profile: rank, points, villages, statistics and their history (1.5),
+ * /players/:id – a player's profile: rank, points, villages, statistics and their history,
  * achievements (04-api *World & player*).
  */
 export function PlayerPage() {
@@ -71,7 +71,7 @@ function ProfileError({ error }: { error: Error }) {
 }
 
 /**
- * A lord's variant (2.1, 09-npc-lords §16.7): its title and line once the player has met it, a
+ * A lord's variant (09-npc-lords §16.7): its title and line once the player has met it, a
  * muted "not met yet" before. A met lord without a variant (spawned before 2.1) shows nothing extra.
  */
 function LordVariantLine({ profile }: { profile: PlayerProfile }) {
@@ -130,7 +130,7 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
         )}
         {profile.npc && <LordVariantLine profile={profile} />}
         {profile.npc && <p className={styles.hint}>{t.profile.npcHint}</p>}
-        {/* on the account server, which asks for its own login (1.5) */}
+        {/* on the account server, which asks for its own login */}
         {profile.careerUrl != null && (
           <p className={styles.facts}>
             <a href={profile.careerUrl} target="_blank" rel="noopener noreferrer" className={styles.careerLink}>
@@ -143,7 +143,7 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
             {/* NPC lords don't read mail */}
             {!profile.npc && (
               <>
-                {/* messages stay open in an ended world (v1.3) */}
+                {/* messages stay open in an ended world */}
                 <ActionsStayOn>
                   <Button type="button" onClick={() => void navigate(conversationPath(profile.id))}>
                     {t.messages.write}
@@ -153,9 +153,9 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
                 <InviteToGuild key={profile.id} profile={profile} />
               </>
             )}
-            {/* a lord: its trust, and the invite of a solo world (2.1 S2b) */}
+            {/* a lord: its trust, and the invite of a solo world */}
             {profile.npc && <InviteLord key={profile.id} lordId={profile.id} name={profile.name} />}
-            {/* the guild leader's "…" (1.7); also for NPC lords */}
+            {/* the guild leader's "…"; also for NPC lords */}
             <span key={`enemy${profile.id}`} className={styles.enemyMenu}>
               <EnemyMenu
                 targets={[{ kind: 'PLAYER', targetId: profile.id, name: profile.name }]}
@@ -239,8 +239,8 @@ function InviteToGuild({ profile }: { profile: PlayerProfile }) {
 }
 
 /**
- * A lord's trust in the player and, in a solo world, the same invite as on the Diplomacy page
- * (2.1 S2b); a lord already allied or out of reach links to that page instead.
+ * A lord's trust in the player and, in a solo world, the same invite as on the Diplomacy page;
+ * a lord already allied or out of reach links to that page instead.
  */
 function InviteLord({ lordId, name }: { lordId: number; name: string }) {
   const { t, language } = useI18n();
@@ -250,10 +250,10 @@ function InviteLord({ lordId, name }: { lordId: number; name: string }) {
   const inGuild = useMyGuild().data?.guild != null;
   const invite = useInviteLord();
   const now = useServerNow();
-  // a paused or ended world takes no invite: the link instead (UI review 2.1, finding 04)
+  // a paused or ended world takes no invite: the link instead
   const still = useWorldStill();
   const lord = [...(page.data?.allies ?? []), ...(page.data?.lords ?? [])].find((one) => one.playerId === lordId);
-  // outside a solo world no lord can join a player: no trust to show (2.1 feature review, 03)
+  // outside a solo world no lord can join a player: no trust to show (03)
   if (page.data === undefined || lord === undefined || lord.trust === null) {
     return null;
   }

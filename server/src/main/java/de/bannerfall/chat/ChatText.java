@@ -28,7 +28,7 @@ public final class ChatText {
             throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION, "Empty message");
         }
         // Line breaks and tabs are fine (the chat shows them), other control characters never come
-        // from the web app (M14e).
+        // from the web app.
         if (CONTROL.matcher(trimmed).find()) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,

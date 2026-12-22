@@ -26,11 +26,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The court of a solo world (2.1 S2b, 12-solo-and-allies §6, I4): the lord guild with the most
- * points. It gets a name from its guild name ({@link CourtNames}) and shows on the diplomacy page,
- * in the victory strip and in the victory clock's notice; the victory check tells every human when
- * another lord guild takes its place ({@code COURT_CHANGED}). No new way to win: the court is a
- * guild like any other side.
+ * The court of a solo world (12-solo-and-allies §6): the lord guild with the most points. It gets a
+ * name from its guild name ({@link CourtNames}) and shows on the diplomacy page, in the victory
+ * strip and in the victory clock's notice; the victory check tells every human when another lord
+ * guild takes its place ({@code COURT_CHANGED}). No new way to win: the court is a guild like any
+ * other side.
  */
 @Component
 public class Court {
@@ -60,9 +60,9 @@ public class Court {
     }
 
     /**
-     * The court started the victory clock (2.1 S4, 12 §9): its strongest lord taunts every human
-     * outside it by letter ("By 12 December the land is ours"). No message notice: the clock's own
-     * notice tells them, and pushes.
+     * The court started the victory clock (12 §9): its strongest lord taunts every human outside it
+     * by letter ("By 12 December the land is ours"). No message notice: the clock's own notice
+     * tells them, and pushes.
      */
     void taunt(VictorySide leader, Instant winsAt, List<Long> humans) {
         if (!exists() || leader == null || leader.court() == null || winsAt == null) {
@@ -174,7 +174,7 @@ public class Court {
                                 .map(this::mark)
                                 .orElse(null);
         if (court.isPresent()) {
-            // the chronicle tells the court's rise too, not only a change (2.1 I1)
+            // the chronicle tells the court's rise too, not only a change
             chronicle.recordNow(
                     ChronicleKind.COURT,
                     ChronicleFacts.empty()

@@ -40,12 +40,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * One decision round of an NPC lord (09-npc-lords §3), after the event's own transaction has
  * checked the lord and scheduled the next round. Every step is a short transaction of its own
  * ({@code REQUIRES_NEW}), loading what it needs fresh: reading the reports into memory, in a solo
- * world the orders step (2.1 S3: answer and carry out a human's order, {@link NpcOrders}), then one
+ * world the orders step (answer and carry out a human's order, {@link NpcOrders}), then one
  * transaction per village (so a village that fails is rolled back and logged, and the round goes on
  * with the next) – defend, fly the best banners, build and recruit, ship, attack – in a solo world
- * the help step (2.1 S4: ask a human of its guild for help, thank, {@link NpcHelp}), then the
- * finish step, fusing banners (lord banners, 09 §14.3), the allies step (2.1, 12-solo-and-allies
- * §5: answer invitations, leave a human's guild) and the guild step.
+ * the help step (ask a human of its guild for help, thank, {@link NpcHelp}), then the finish step,
+ * fusing banners (lord banners, 09 §14.3), the allies step (2.1, 12-solo-and-allies §5: answer
+ * invitations, leave a human's guild) and the guild step.
  */
 @Component
 public class NpcRound {
@@ -147,7 +147,7 @@ public class NpcRound {
             log.warn("NPC lord {}: looking at the world failed", playerId, e);
         }
         if (view != null && view.world().soloMode()) {
-            // the orders step (2.1 S3): before the village turns, so an order answered in this
+            // the orders step: before the village turns, so an order answered in this
             // round is carried out in it; the turns then see the order as it left it
             orders.run(view, now);
             NpcTurn.View before = view;
@@ -170,7 +170,7 @@ public class NpcRound {
                         () -> villageTurn(seen, villageId, now));
             }
             if (view.world().soloMode()) {
-                // the help step (2.1 S4): after the turns, which know the threats and shortages
+                // the help step: after the turns, which know the threats and shortages
                 help.run(view, now);
             }
         }
@@ -402,9 +402,9 @@ public class NpcRound {
     }
 
     /**
-     * 2.1 S4 (12 §9): notes how long the village's stock has been short of its next noble or wall
-     * level, so the help step can ask a human of its guild for the resources once it has held for
-     * {@code shortage-hours}. Another next step, or enough in stock, ends the wait.
+     * 12 §9: notes how long the village's stock has been short of its next noble or wall level, so
+     * the help step can ask a human of its guild for the resources once it has held for {@code
+     * shortage-hours}. Another next step, or enough in stock, ends the wait.
      */
     private void shortage(NpcTurn turn, Integer wallGoal, NpcMemory.Draft memory) {
         NpcEconomy.Goal goal =

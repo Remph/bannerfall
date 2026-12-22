@@ -32,9 +32,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Orders to allied lords (2.1 S3, 12-solo-and-allies §8): the order sheet for a target, giving an
- * order to one or more allies (each new order replaces the lord's old one) and taking one back. The
- * lords answer in their next round ({@code NpcOrders}). Only in a solo world.
+ * Orders to allied lords (12-solo-and-allies §8): the order sheet for a target, giving an order to
+ * one or more allies (each new order replaces the lord's old one) and taking one back. The lords
+ * answer in their next round ({@code NpcOrders}). Only in a solo world.
  */
 @Service
 public class OrderService {

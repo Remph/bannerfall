@@ -6,10 +6,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The court a lord guild stands for in a solo world (2.1 S2b, 12-solo-and-allies §6): one court per
- * entry of the lord guild name list (09 §13.1), "Ordo Corvi" is the Raven Court ({@code RAVEN}),
- * "Ordo Corvi II" the Raven Court II. The client writes the court's name in the reader's language
- * from the key ("The Raven Court" / "Der Rabenhof").
+ * The court a lord guild stands for in a solo world (12-solo-and-allies §6): one court per entry of
+ * the lord guild name list (09 §13.1), "Ordo Corvi" is the Raven Court ({@code RAVEN}), "Ordo Corvi
+ * II" the Raven Court II. The client writes the court's name in the reader's language from the key
+ * ("The Raven Court" / "Der Rabenhof").
  */
 public final class CourtNames {
 

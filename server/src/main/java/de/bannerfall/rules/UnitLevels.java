@@ -7,9 +7,9 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * The research level of every unit type of one player (M30, 02-game-rules §5.4): a missing type is
- * level 1. Barbarian villages and NPC lords are {@link #NONE}; with unit levels turned off in the
- * world only the Banner Hall's units keep their trained levels (1.4). Immutable.
+ * The research level of every unit type of one player (02-game-rules §5.4): a missing type is level
+ * 1. Barbarian villages and NPC lords are {@link #NONE}; with unit levels turned off in the world
+ * only the Banner Hall's units keep their trained levels. Immutable.
  */
 public record UnitLevels(Map<UnitType, Integer> levels) {
 

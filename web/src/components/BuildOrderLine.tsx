@@ -70,7 +70,7 @@ export function BuildOrderLine({
   );
 }
 
-/** After the level of an order the village automation placed (1.6): a small cogwheel. */
+/** After the level of an order the village automation placed: a small cogwheel. */
 export function AutomatedMark() {
   const t = useT();
   return (
@@ -84,7 +84,7 @@ export function AutomatedMark() {
 
 /**
  * An order that has just finished: green with a check and "Done", then its line folds away
- * (UI review 1.3, motion). Hidden from screen readers, which hear the queue as it is now.
+ * (motion). Hidden from screen readers, which hear the queue as it is now.
  */
 export function FinishedOrderLine({ children }: { children: ReactNode }) {
   const t = useT();

@@ -3,7 +3,7 @@ import { versionLabel } from '../game/version';
 import { useT } from '../i18n';
 
 /**
- * The build the server runs, e.g. "v1.1.0", next to the server time (M28). Players name it in bug
+ * The build the server runs, e.g. "v1.1.0", next to the server time. Players name it in bug
  * reports and see at a glance that the realm was updated. Nothing while the world data loads or if
  * the server doesn't know its version.
  */

@@ -26,7 +26,7 @@ public class NpcBrain {
     private NpcPersonality personality;
 
     /**
-     * Key of the template in {@code gamedata/npc/}: a variant's key (2.1, 09 §16.5), or the
+     * Key of the template in {@code gamedata/npc/}: a variant's key (09 §16.5), or the
      * personality's name for a lord spawned before the variants or as {@code PLAIN}.
      */
     private String template;

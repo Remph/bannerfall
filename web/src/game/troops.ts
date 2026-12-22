@@ -40,7 +40,7 @@ export function sendableUnits(home: UnitMap, counts: UnitMap): UnitType[] {
   return unitTypes.filter((type) => (home[type] ?? 0) > 0 || (counts[type] ?? 0) > 0);
 }
 
-/** The most attacks an attack train holds (M37, 02-game-rules §6.1; the server refuses more). */
+/** The most attacks an attack train holds (02-game-rules §6.1; the server refuses more). */
 export const MAX_TRAIN_ATTACKS = 5;
 
 /** What is left at home for the next attack once the attacks lined up in the train are taken. */
@@ -81,7 +81,7 @@ export function canCancel(movement: { cancellableUntil: string | null }, nowMs: 
   return movement.cancellableUntil !== null && nowMs < Date.parse(movement.cancellableUntil);
 }
 
-/** How far a movement has come, 0 at departure to 1 at arrival (the rally point's bars, 1.3). */
+/** How far a movement has come, 0 at departure to 1 at arrival (the rally point's bars). */
 export function travelProgress(movement: { departAt: string; arriveAt: string }, nowMs: number): number {
   const depart = Date.parse(movement.departAt);
   const total = Date.parse(movement.arriveAt) - depart;
@@ -107,7 +107,7 @@ export function nextArrivalMs(movements: readonly { arriveAt: string }[]): numbe
 export type MovementKind = 'ATTACK' | 'SUPPORT' | 'RETURN';
 export type CommandKind = Exclude<MovementKind, 'RETURN'>;
 
-/** One unit type of the rally point's troop overview (M33). */
+/** One unit type of the rally point's troop overview. */
 export interface TroopOverviewRow {
   type: UnitType;
   /** The village's own units at home. */
@@ -164,13 +164,13 @@ function sumUnits(maps: readonly UnitMap[]): UnitMap {
   return sum;
 }
 
-/** The support of other villages standing here (`supportsHere`), added up per unit type (village overview, 1.6.2). */
+/** The support of other villages standing here (`supportsHere`), added up per unit type (village overview). */
 export function supportTotals(supportsHere: readonly { units: UnitMap }[]): UnitMap {
   return sumUnits(supportsHere.map((stack) => stack.units));
 }
 
 /**
- * The troop overview of the rally point (M33): per unit type, how many of the village's own units
+ * The troop overview of the rally point: per unit type, how many of the village's own units
  * are at home, away (`unitsAway`) and in all, and how much support of other villages stands here.
  * Only types with any of them, in unit order.
  */

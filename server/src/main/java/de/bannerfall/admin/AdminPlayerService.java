@@ -188,11 +188,11 @@ public class AdminPlayerService {
      * The player's villages become barbarian ({@link BarbarianService#convertVillagesOf}); a
      * human's account is disabled (no login, no respawn), so the player leaves the ranking and
      * can't come back. The rows stay: reports and chat messages point at them. His village notes
-     * (1.4) and tags (1.7) go: nobody can read them any more. An NPC lord ends up out of the game
-     * with no villages.
+     * and tags go: nobody can read them any more. An NPC lord ends up out of the game with no
+     * villages.
      *
      * @param adminAccountId the caller; an admin can't delete himself. Null for the host token.
-     * @throws GameRuleException {@code LAST_ADMIN} for the last admin who can log in (M14d review)
+     * @throws GameRuleException {@code LAST_ADMIN} for the last admin who can log in
      * @return how many villages became barbarian
      */
     @Transactional
@@ -213,7 +213,7 @@ public class AdminPlayerService {
                 requireAnotherAdmin();
             }
             account.disable();
-            accountService.sessionsEnded(account); // his open sessions end (M14e)
+            accountService.sessionsEnded(account); // his open sessions end
         }
         int converted = barbarians.convertVillagesOf(playerId).size();
         guilds.removeBecauseGone(playerId);
@@ -235,10 +235,10 @@ public class AdminPlayerService {
     }
 
     /**
-     * Bans the player's account (M14e, 08-host-console §2): no login until {@code until}, his open
+     * Bans the player's account (08-host-console §2): no login until {@code until}, his open
      * sessions end at their next request and his WebSocket connections close. A timed ban leaves
-     * his villages alone; a permanent one ({@code until} null) turns them barbarian, like a delete
-     * (decided in M14e), and unbanning doesn't give them back.
+     * his villages alone; a permanent one ({@code until} null) turns them barbarian, like a delete,
+     * and unbanning doesn't give them back.
      *
      * @param until in the future; null, or a date at or after {@link Account#PERMANENT_BAN} =
      *     permanent
@@ -285,8 +285,7 @@ public class AdminPlayerService {
     }
 
     /**
-     * Lifts the ban of the player (M14e); nothing happens (and nothing is audited) if he isn't
-     * banned.
+     * Lifts the ban of the player; nothing happens (and nothing is audited) if he isn't banned.
      *
      * @throws NotFoundException {@code PLAYER_NOT_FOUND} as for {@link #changeRole}
      */
@@ -306,9 +305,8 @@ public class AdminPlayerService {
     }
 
     /**
-     * Takes an achievement away from a human player for good (M16, 02-game-rules §19): its levels
-     * and counter go and he can't earn it again. Revoking twice changes nothing and is audited
-     * once.
+     * Takes an achievement away from a human player for good (02-game-rules §19): its levels and
+     * counter go and he can't earn it again. Revoking twice changes nothing and is audited once.
      *
      * @throws NotFoundException {@code PLAYER_NOT_FOUND} as for {@link #changeRole}; {@code
      *     ACHIEVEMENT_NOT_FOUND} for a key that is no achievement

@@ -8,9 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
 
-/**
- * PUT /api/recruit-templates/{letter} (1.4). Leading and trailing spaces of the name are removed.
- */
+/** PUT /api/recruit-templates/{letter}. Leading and trailing spaces of the name are removed. */
 public record RecruitTemplateRequest(
         @NotBlank @Size(max = RecruitTemplateService.MAX_NAME_LENGTH) @Pattern(
                         regexp = "[^" + UnsafeChars.CLASS + "]*",

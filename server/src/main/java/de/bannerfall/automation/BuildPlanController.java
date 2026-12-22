@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The player's build plans A to E (04-api <i>Village automation</i>, 1.6). */
+/** The player's build plans A to E (04-api <i>Village automation</i>). */
 @RestController
 @RequestMapping("/api/build-plans")
 class BuildPlanController {
