@@ -51,10 +51,10 @@ function Rally({ villageId }: { villageId: number }) {
   }, [ready, hash, key]);
 
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.rally.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
   if (troops.isError) {
-    return <VillageError error={troops.error} onRetry={() => void troops.refetch()} />;
+    return <VillageError title={t.rally.title} error={troops.error} onRetry={() => void troops.refetch()} />;
   }
   if (village.isPending || troops.isPending) {
     return <p>{t.common.loading}</p>;
@@ -98,7 +98,7 @@ function RallyParts({ village, troops }: { village: Village; troops: Troops }) {
         <h1>{t.rally.title}</h1>
         <VillagePlace village={village} />
         <TutorialHint steps={['ATTACK']} />
-        <Link className={styles.simulatorLink} to={simulatorPath(village.id)}>
+        <Link viewTransition className={styles.simulatorLink} to={simulatorPath(village.id)}>
           {t.simulator.title}
           <Icon name="chevronRight" />
         </Link>
@@ -108,7 +108,7 @@ function RallyParts({ village, troops }: { village: Village; troops: Troops }) {
           label={t.rally.partsLabel}
           options={[
             { value: 'send', label: t.rally.partSend },
-            { value: 'moves', label: moving === 0 ? t.rally.partMoves : `${t.rally.partMoves} ${moving}` },
+            { value: 'moves', label: t.rally.partMoves, count: moving },
             { value: 'troops', label: t.rally.partTroops },
           ]}
           value={part}

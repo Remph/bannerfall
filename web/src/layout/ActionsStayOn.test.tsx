@@ -16,6 +16,9 @@ function buttons() {
       <Button type="button" variant="secondary">
         Details
       </Button>
+      <Button type="button" variant="secondary" gameAction>
+        Raid
+      </Button>
       <IconButton icon="close" variant="danger" label="Cancel" />
       <IconButton icon="locate" label="Centre" />
     </>
@@ -42,6 +45,7 @@ describe('the frozen buttons of an ended world', () => {
 
     expect(button('Recruit').disabled).toBe(true);
     expect(button('Recruit').title).not.toBe('');
+    expect(button('Raid').disabled).toBe(true);
     expect(button('Details').disabled).toBe(false);
     expect(button('Cancel').disabled).toBe(true);
     expect(button('Centre').disabled).toBe(false);

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { BattleReport, DefenderStack } from '../../api/queries/reports';
 import { renderPage } from '../../testing/renderPage';
 import { BattleDetails } from './BattleDetails';
+import { saying } from '../../testing/saying';
 
 const attacker = { id: 7, name: 'Red keep', x: 10, y: 10, playerId: 3, playerName: 'Red' };
 const defender = { id: 59, name: 'Blue hill', x: 12, y: 11, playerId: 4, playerName: 'Blue' };
@@ -147,15 +148,15 @@ describe('BattleDetails with the night bonus', () => {
 
   it('tells both sides when the defence had the night bonus', () => {
     open('ATTACK', battle({ nightBonus: 2 }));
-    expect(screen.getByText('Night bonus: the attack arrived at night, the village defended ×2.')).toBeTruthy();
+    expect(screen.getByText(saying('Attack at night. The village defended ×2.'))).toBeTruthy();
     cleanup();
 
     open('DEFENSE', battle({ nightBonus: 1.5 }));
-    expect(screen.getByText('Night bonus: the attack arrived at night, the village defended ×1.5.')).toBeTruthy();
+    expect(screen.getByText(saying('Attack at night. The village defended ×1.5.'))).toBeTruthy();
     cleanup();
 
     open('ATTACK', battle({}));
-    expect(screen.queryByText(/Night bonus/)).toBeNull();
+    expect(screen.queryByText(/Attack at night/)).toBeNull();
   });
 });
 
@@ -165,18 +166,12 @@ describe('BattleDetails with morale', () => {
 
   it('explains the attacker’s morale in both copies, only below 100 %', () => {
     open('ATTACK', battle({ morale: 0.48 }));
-    expect(
-      screen.getByText(
-        'Morale 48%: Blue has far fewer points than you, so your attack hit with only 48% of its strength.',
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText(saying('Morale 48%. Your attack hit weaker, as Blue has far fewer points.'))).toBeTruthy();
     cleanup();
 
     open('DEFENSE', battle({ morale: 0.3 }));
     expect(
-      screen.getByText(
-        'Morale 30%: Blue has far fewer points than Red, so the attack hit with only 30% of its strength.',
-      ),
+      screen.getByText(saying('Morale 30%. The attack hit weaker, as Blue has far fewer points than Red.')),
     ).toBeTruthy();
     cleanup();
 

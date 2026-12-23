@@ -4,10 +4,12 @@ import { useVillage } from '../../api/queries/villages';
 import { VillagePlace } from '../../components/VillagePlace';
 import { BuildOrderLine, BuildOrderList } from '../../components/BuildOrderLine';
 import { Card } from '../../components/Card';
+import { WordsWithTime } from '../../components/Countdown';
 import { Icon } from '../../components/Icon';
 import { formatDuration, formatNumber, formatUpcoming } from '../../game/format';
 import { isFull, projectResources, resourceTypes, whenFull, type ResourceType } from '../../game/resources';
-import { secondsUntil, useGameNow } from '../../game/serverTime';
+import { secondsUntil } from '../../game/serverTime';
+import { useGameNow, useTurnClock } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
 import { VillageError } from '../village/VillageError';
@@ -33,7 +35,7 @@ function Warehouse({ villageId }: { villageId: number }) {
     return <p>{t.common.loading}</p>;
   }
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.warehouse.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
   const data = village.data;
   const level = data.buildings.WAREHOUSE ?? 0;
@@ -64,7 +66,7 @@ function Warehouse({ villageId }: { villageId: number }) {
             </BuildOrderList>
           )}
           <p>
-            <Link className={styles.link} to={{ pathname: `/v/${data.id}/hq`, hash: 'WAREHOUSE' }}>
+            <Link viewTransition className={styles.link} to={{ pathname: `/v/${data.id}/hq`, hash: 'WAREHOUSE' }}>
               {t.warehouse.toTownHall}
             </Link>
           </p>
@@ -78,18 +80,25 @@ function Warehouse({ villageId }: { villageId: number }) {
 function ResourceRow({ village, type }: { village: Village; type: ResourceType }) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  const inTurns = useTurnClock() !== null;
   const capacity = village.storageCapacity;
   const amount = projectResources(village, now)[type];
   const full = isFull(amount, capacity);
   const fullAt = whenFull(village, type, now);
   const percent = Math.min(100, Math.max(0, (amount / capacity) * 100));
-  const rate = formatNumber(village.production[type], language);
+  const rate = formatNumber(village.production[type] * t.resources.rateHours, language);
 
   let status;
   if (fullAt.kind === 'full') {
     status = <strong className={styles.warn}>{t.warehouse.isFull}</strong>;
   } else if (fullAt.kind === 'never') {
     status = <span className={styles.hint}>{t.warehouse.notProduced}</span>;
+  } else if (inTurns) {
+    status = (
+      <strong>
+        <WordsWithTime>{t.warehouse.fullAt(formatUpcoming(fullAt.atMs, now, language))}</WordsWithTime>
+      </strong>
+    );
   } else {
     status = (
       <>
@@ -114,7 +123,7 @@ function ResourceRow({ village, type }: { village: Village; type: ResourceType }
           <span className={styles.bar} style={{ width: `${percent}%` }} />
         </span>
         <span className={styles.status}>
-          <span className={styles.hint}>{t.resources.perHourLong(rate)}</span>
+          <span className={styles.hint}>{t.resources.rateLong(rate)}</span>
           <span className={styles.when}>{status}</span>
         </span>
       </span>

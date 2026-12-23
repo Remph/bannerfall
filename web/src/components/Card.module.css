@@ -38,7 +38,7 @@
   color: var(--color-text-muted);
 }
 
-/* a title with a control at its right; the control wraps below on very narrow screens */
+/* a title with a control at its right; a wide control wraps below on very narrow screens */
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -48,10 +48,23 @@
   padding: 0 var(--card-inset, var(--space-3)) var(--space-2) 0;
 }
 
+.header > .title {
+  min-width: 0;
+}
+
+/* one small button ("…") stays beside a title of two lines */
+.oneLine {
+  flex-wrap: nowrap;
+}
+
 .action {
   /* never wider than the section: a long switch scrolls inside itself (the section clips nothing) */
   min-width: 0;
   max-width: 100%;
   margin-left: auto;
   padding-top: var(--space-1);
+}
+
+.oneLine > .action {
+  flex: none;
 }

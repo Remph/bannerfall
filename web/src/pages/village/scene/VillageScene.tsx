@@ -1,10 +1,20 @@
-import { useId, useMemo, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Link } from 'react-router';
 import type { BuildOrder } from '../../../api/queries/buildings';
 import type { Village } from '../../../api/queries/villages';
 import { hasStarted } from '../../../game/buildQueue';
 import { buildingTypes, type BuildingType } from '../../../game/gameData';
-import { useGameNow } from '../../../game/serverTime';
+import { useGameNow } from '../../../game/useServerTime';
 import { useT } from '../../../i18n';
 import { buildingTarget } from '../buildingTarget';
 import { BuildingDrawing, Plot, Scaffold } from './drawings';
@@ -117,9 +127,12 @@ export function VillageScene({
 
   const standing = shown.filter((type) => !NO_CAST.has(type) && levelOf(type) > 0);
   const poolId = useId();
+  const picture = useRef<SVGSVGElement>(null);
+  useRestOutOfView(picture);
   const { cx, cy, rx, ry } = layout.wall;
   return (
     <svg
+      ref={picture}
       className={s.scene}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="group"
@@ -214,6 +227,21 @@ export function VillageScene({
       </g>
     </svg>
   );
+}
+
+/** Marks the picture while it is scrolled out of the screen; the stylesheet then holds its loops. */
+function useRestOutOfView(picture: RefObject<SVGSVGElement | null>) {
+  useEffect(() => {
+    const element = picture.current;
+    if (element === null || !('IntersectionObserver' in window)) {
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      element.toggleAttribute('data-resting', entries.at(-1)?.isIntersecting === false);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [picture]);
 }
 
 /**

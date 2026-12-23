@@ -8,9 +8,13 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { formatDateTime } from '../../game/format';
+import { formatNightHours } from '../../game/nightBonus';
 import { useI18n } from '../../i18n';
 import { pendingSetupCode } from '../setup/setupCode';
 import { OpeningCountdown } from './OpeningCountdown';
+import { LoadError } from '../../components/LoadError';
+import { Message } from '../../components/Message';
+import { Note } from '../../components/Note';
 import styles from './Pregame.module.css';
 import { WorldInfo } from './WorldInfo';
 
@@ -27,12 +31,13 @@ export function PregamePage() {
     return <Navigate to="/setup" replace />;
   }
   if (world.isError) {
-    return <ErrorMessage>{errorMessage(t, world.error)}</ErrorMessage>;
+    return <LoadError error={world.error} onRetry={() => void world.refetch()} />;
   }
   if (world.data === undefined) {
     return <p>{t.common.loading}</p>;
   }
-  const { name, opensAt, registeredPlayers, guildsEnabled, guildStartTogether, soloMode } = world.data;
+  const { name, opensAt, endsAt, registeredPlayers, guildsEnabled, guildStartTogether, soloMode, mode, rest, turn } =
+    world.data;
   // a solo world: the host opens it himself, and nobody else is
   // waiting for it, so the page speaks to him and offers the opening right here
   const soloHost = soloMode && me.role === 'ADMIN';
@@ -58,19 +63,34 @@ export function PregamePage() {
             </p>
           </>
         )}
+        {mode === 'BLITZ' && (
+          <p className={styles.text}>
+            {t.pregame.blitz(
+              rest == null ? null : formatNightHours(rest),
+              endsAt == null ? null : formatDateTime(Date.parse(endsAt), language),
+            )}
+          </p>
+        )}
+        {turn != null && <p className={styles.text}>{t.pregame.turns(turn.limit)}</p>}
         {!soloMode && <p className={styles.text}>{t.pregame.registered(registeredPlayers)}</p>}
         <p className={styles.text}>{soloHost ? t.pregame.explainerSolo : t.pregame.explainer}</p>
       </section>
       {me.role === 'ADMIN' && <AdminHint />}
       {guildsEnabled && (
-        <p className={styles.adminHint}>
+        <Note
+          sign="guild"
+          more={
+            <Link viewTransition to="/guild">
+              {t.pregame.toGuilds}
+            </Link>
+          }
+        >
           {soloMode
             ? t.pregame.guildsHintSolo
             : guildStartTogether
               ? t.pregame.guildsTogetherHint
-              : t.pregame.guildsHint}{' '}
-          <Link to="/guild">{t.pregame.toGuilds}</Link>
-        </p>
+              : t.pregame.guildsHint}
+        </Note>
       )}
       <Card title={t.worldInfo.title}>
         <WorldInfo />
@@ -110,13 +130,18 @@ function SetupOffer() {
     return null;
   }
   return (
-    <section className={styles.setupCard} aria-labelledby="setup-entry-title">
-      <h2 id="setup-entry-title" className={styles.setupTitle}>
-        {t.setup.entry.title}
-      </h2>
-      <p className={styles.text}>{t.setup.entry.text}</p>
+    <section aria-labelledby="setup-entry-title">
+      <Message
+        sign="hammer"
+        title={
+          <h2 id="setup-entry-title" className={styles.setupTitle}>
+            {t.setup.entry.title}
+          </h2>
+        }
+        text={t.setup.entry.text}
+      />
       <div className={styles.setupActions}>
-        <Link className={styles.setupStart} to="/setup">
+        <Link viewTransition className={styles.setupStart} to="/setup">
           {t.setup.entry.start}
         </Link>
         <button type="button" className={styles.setupSkip} disabled={done.isPending} onClick={() => done.mutate(false)}>
@@ -136,8 +161,15 @@ function AdminHint() {
     return null;
   }
   return (
-    <p className={styles.adminHint}>
-      {t.pregame.adminHint} <Link to="/admin?tab=world">{t.pregame.toAdmin}</Link>
-    </p>
+    <Note
+      sign="settings"
+      more={
+        <Link viewTransition to="/admin?tab=world">
+          {t.pregame.toAdmin}
+        </Link>
+      }
+    >
+      {t.pregame.adminHint}
+    </Note>
   );
 }

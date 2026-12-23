@@ -20,6 +20,7 @@ import de.bannerfall.report.BattleReport.BannerReport;
 import de.bannerfall.report.BattleReport.ScoutedBanner;
 import de.bannerfall.report.BattleReport.TheftReport;
 import de.bannerfall.village.VillageRefDto;
+import de.bannerfall.world.WorldService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,7 @@ class ReportControllerTest {
     @Autowired ReportService reportService;
     @Autowired PlatformTransactionManager transactionManager;
     @Autowired JdbcClient jdbc;
+    @Autowired WorldService worldService;
 
     private TestPlayer player;
     private TestPlayer other;
@@ -481,6 +483,55 @@ class ReportControllerTest {
     }
 
     // ---- helpers ----
+
+    @Test
+    void aLostAttackOnBarbariansNamesTheHighestWallTheVillageCanHave() throws Exception {
+        jdbc.sql("update world_settings set barbarian_walls_enabled = false").update();
+        worldService.reload();
+        var village = new VillageRefDto(other.villageId, null, 54, 65, null, null);
+        create(ReportKind.ATTACK, clock.instant(), lost(village), player);
+        String lost = "/api/reports/" + newestId(player);
+        try {
+            // nothing in it that barbarians don't build
+            jdbc.sql("update village set player_id = null, b_rally_point = 0 where id = ?")
+                    .param(other.villageId)
+                    .update();
+            player.browser.get(lost).andExpect(jsonPath("$.worstWall").value(2));
+            // a deleted player's: its public points allow a high wall
+            jdbc.sql("update village set b_headquarters = 15, points = 3000 where id = ?")
+                    .param(other.villageId)
+                    .update();
+            player.browser.get(lost).andExpect(jsonPath("$.worstWall").value(20));
+        } finally {
+            jdbc.sql("update village set player_id = ? where id = ?")
+                    .params(other.playerId, other.villageId)
+                    .update();
+        }
+        // somebody took it since: what he built there says nothing about the attack
+        player.browser.get(lost).andExpect(jsonPath("$.worstWall").value(2));
+
+        // it was a player's village when it was attacked
+        create(ReportKind.ATTACK, clock.instant(), lost(TOM), player);
+        player.browser
+                .get("/api/reports/" + newestId(player))
+                .andExpect(jsonPath("$.worstWall").value(nullValue()));
+    }
+
+    /** An attack nobody came back from. */
+    private static BattleReport lost(VillageRefDto defender) {
+        return new BattleReport(
+                BEN,
+                defender,
+                BattleOutcome.DEFENDER_WON,
+                0.05,
+                Map.of(UnitType.SPEARMAN, 5),
+                Map.of(UnitType.SPEARMAN, 5),
+                null,
+                null,
+                null,
+                new ResourceAmounts(0, 0, 0),
+                null);
+    }
 
     private void create(
             ReportKind kind, Instant happenedAt, ReportPayload payload, TestPlayer... players) {

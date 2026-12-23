@@ -8,6 +8,7 @@ import de.bannerfall.gamedata.ResourceType;
 import de.bannerfall.movement.MovementRepository;
 import de.bannerfall.recruit.RecruitOrder;
 import de.bannerfall.rules.BannerEffect;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.unit.UnitService;
 import de.bannerfall.world.WorldService;
 import de.bannerfall.world.WorldSettings;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class VillageService {
 
+    private final TurnStore turns;
     private final VillageRepository villages;
     private final VillageLocker locker;
     private final VillageStateService stateService;
@@ -42,7 +44,9 @@ public class VillageService {
             VillageBanners villageBanners,
             VillageTagService villageTags,
             WorldService worldService,
-            Clock clock) {
+            Clock clock,
+            TurnStore turns) {
+        this.turns = turns;
         this.villages = villages;
         this.locker = locker;
         this.stateService = stateService;
@@ -77,8 +81,8 @@ public class VillageService {
 
     @Transactional(readOnly = true)
     public List<VillageSummaryDto> summariesOf(long playerId) {
-        Map<Long, String> tags = villageTags.tagsOf(playerId);
-        return villages.findSummariesByPlayerId(playerId).stream()
+        Map<Long, VillageTag> tags = villageTags.tagsOf(playerId);
+        return villages.findSummariesByPlayerId(playerId, turns.visibleBefore()).stream()
                 .map(summary -> summary.withTag(tags.get(summary.id())))
                 .toList();
     }
@@ -119,7 +123,7 @@ public class VillageService {
                 buildings.toMap(),
                 queue.stream().map(BuildOrderDto::of).toList(),
                 units.home().toMap(),
-                Math.toIntExact(movements.countIncomingAttacks(villageId)),
+                Math.toIntExact(movements.countIncomingAttacks(villageId, turns.visibleBefore())),
                 villageBanners.flying(village));
     }
 }

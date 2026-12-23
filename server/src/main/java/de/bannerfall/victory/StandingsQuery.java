@@ -75,6 +75,11 @@ class StandingsQuery {
         return new Standings(List.copyOf(ranked), totals[0], totals[1]);
     }
 
+    /** Also asked once the world has ended: the final standings show shares of the map too. */
+    int allVillages() {
+        return jdbc.sql("select count(*) from village").query(Integer.class).single();
+    }
+
     private static VictorySide add(VictorySide a, VictorySide b) {
         return new VictorySide(
                 a.kind(),

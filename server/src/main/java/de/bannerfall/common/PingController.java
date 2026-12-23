@@ -13,7 +13,7 @@ class PingController {
 
     private final Clock clock;
 
-    PingController(Clock clock) {
+    PingController(@RealTime Clock clock) {
         this.clock = clock;
     }
 

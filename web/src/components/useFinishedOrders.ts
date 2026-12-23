@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { finishedOrders, withFinished, type FinishedOrder, type ShownOrder } from '../game/buildQueue';
 import { prefersReducedMotion } from '../game/motion';
-import { serverNow } from '../game/serverTime';
+import { gameNow } from '../game/serverTime';
 
 /** How long a finished order stays (green, then folding away; BuildOrderLine.module.css). */
 export const FINISH_MS = 1400;
@@ -34,7 +34,7 @@ export function useFinishedOrders<T extends { id: number; endAt: string }>(
     if (before.queue === queue || prefersReducedMotion()) {
       return;
     }
-    const done = finishedOrders(before.queue, queue, serverNow());
+    const done = finishedOrders(before.queue, queue, gameNow());
     if (done.length === 0) {
       return;
     }

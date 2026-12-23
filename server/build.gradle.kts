@@ -1,6 +1,6 @@
 plugins {
     java
-    id("org.springframework.boot") version "4.2.0"
+    id("org.springframework.boot") version "4.2.1"
     id("io.spring.dependency-management") version "1.1.7"
     id("com.diffplug.spotless") version "8.12.0"
 }
@@ -156,6 +156,12 @@ tasks.register<Test>("simulationTest") {
         // world speed, number of lords and an SQL file with the world settings
         "simSpeed" to "simulation.speed",
         "simLords" to "simulation.lords",
+        // a Blitz (NpcSimulationBlitzTest): -PsimUnitSpeed=0.4 -PsimHours=34
+        "simUnitSpeed" to "simulation.unitSpeed",
+        "simHours" to "simulation.hours",
+        // a round in turns (NpcSimulationTurnsTest): -PsimTurns=40 -PsimFarmsPerRound=3
+        "simTurns" to "simulation.turns",
+        "simFarmsPerRound" to "npc.balance.farms-per-round",
         // lord variants (09 §16.9): -PsimVariants=HOTHEAD,PLAIN,... in spawn order
         "simVariants" to "simulation.variants",
         "simSqlFile" to "simulation.sqlFile",

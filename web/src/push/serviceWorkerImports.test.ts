@@ -24,17 +24,19 @@ function join(dir: string, relative: string): string {
   return parts.join('/');
 }
 
-/** The modules a module imports as values (`import type` is erased by the build). */
+/**
+ * What a module imports as values (`import type` is erased by the build): modules of the app by their
+ * path, everything else, a package above all, by the name it is imported with.
+ */
 function valueImports(file: string): string[] {
   const text = sources[file] ?? '';
   const dir = file.slice(0, file.lastIndexOf('/'));
   const found: string[] = [];
-  for (const match of text.matchAll(/^(?:import|export)\s+(?!type\b)[^;]*?from\s+'(\.[^']*)'/gms)) {
-    const base = join(dir, match[1] ?? '');
+  for (const match of text.matchAll(/^(?:import|export)\s+(?!type\b)(?:[^;']*?from\s+)?'([^']+)'/gm)) {
+    const name = match[1] ?? '';
+    const base = join(dir, name);
     const target = [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((path) => path in sources);
-    if (target !== undefined) {
-      found.push(target);
-    }
+    found.push(name.startsWith('.') && target !== undefined ? target : name);
   }
   return found;
 }
@@ -61,6 +63,13 @@ describe('service worker imports', () => {
     expect(files).toContain('i18n/push-de.ts');
     expect(files).toContain('i18n/push-en.ts');
     expect(files.filter((file) => /^i18n\/(en|de|dictionaries)\.ts$/.test(file))).toEqual([]);
+  });
+
+  it('reaches no package and no component', () => {
+    // React asks for `process`, which a worker doesn't have: the script stopped at its first line and
+    // no device could switch notifications on
+    const others = [...closure('../push/serviceWorker.ts')].filter((file) => !/^\.\.\/.*\.ts$/.test(file));
+    expect(others).toEqual([]);
   });
 
   it('shares the words with the app', () => {

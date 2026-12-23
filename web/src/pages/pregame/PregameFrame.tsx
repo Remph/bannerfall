@@ -34,10 +34,10 @@ export function PregameFrame() {
     return <Navigate to="/" replace />;
   }
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} data-scroll-bar-room="">
       <header className={styles.bar}>
         {/* back to the pre-game page, e.g. from the admin page (there is no other way without typing the address) */}
-        <Link className={styles.brand} to="/">
+        <Link viewTransition className={styles.brand} to="/">
           {t.common.appName}
         </Link>
         {!desktop && (

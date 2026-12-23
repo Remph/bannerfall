@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router';
 import { errorMessage } from '../../api/errors';
+import { useFirstTry } from '../../api/useFirstTry';
+import { useBuildPlans, useVillageAutomation } from '../../api/queries/automation';
 import { useBuildings, useEnqueueBuild, type BuildingInfo, type NextLevel } from '../../api/queries/buildings';
 import { useVillage, type Village } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
@@ -12,10 +14,11 @@ import { CostList } from '../../components/CostList';
 import { DevCheats } from '../../components/DevCheats';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { SegmentedControl } from '../../components/SegmentedControl';
+import { Note } from '../../components/Note';
 import { bannerHallAvailable } from '../../game/banners';
 import { byBuildingOrder } from '../../game/gameData';
 import { projectResources, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { upgradeBlocker } from '../../game/upgradePreview';
 import { useI18n, useT } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
@@ -45,6 +48,7 @@ function TownHall({ villageId }: { villageId: number }) {
   const t = useT();
   const village = useVillage(villageId);
   const buildings = useBuildings(villageId);
+  const rowLoading = useFirstTry(useVillageAutomation(villageId), useBuildPlans());
   const world = useWorld().data;
   const queueSize = world?.buildQueueSize;
   const queueMax = world?.buildQueueMax;
@@ -54,12 +58,13 @@ function TownHall({ villageId }: { villageId: number }) {
   useScrollToBuilding(buildings.isSuccess);
 
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.townHall.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
   if (buildings.isError) {
-    return <VillageError error={buildings.error} onRetry={() => void buildings.refetch()} />;
+    return <VillageError title={t.townHall.title} error={buildings.error} onRetry={() => void buildings.refetch()} />;
   }
-  if (village.isPending || buildings.isPending) {
+  // together with the automation's row above the queue: coming later, it pushed all buildings down
+  if (village.isPending || buildings.isPending || rowLoading) {
     return <p>{t.common.loading}</p>;
   }
 
@@ -148,8 +153,16 @@ function AvailableBuildings({ preview, buildings }: AvailableProps) {
 
   return (
     <Card className={styles.rowsCard} title={t.townHall.buildingsTitle}>
-      {queueFull && <p className={styles.notice}>{t.townHall.queueFull}</p>}
-      {surcharge > 0 && <p className={styles.notice}>{t.townHall.surchargeNote(surcharge)}</p>}
+      {queueFull && (
+        <Note sign="lock" className={styles.notice}>
+          {t.townHall.queueFull}
+        </Note>
+      )}
+      {surcharge > 0 && (
+        <Note sign="coins" className={styles.notice}>
+          {t.townHall.surchargeNote(surcharge)}
+        </Note>
+      )}
       <ul className={styles.list}>
         {buildings.map((info) => (
           <PreviewRow key={info.building} info={info} context={preview} className={rowClass(info, target)}>

@@ -28,7 +28,7 @@ public class StartupGate {
     }
 
     /** The worker has handled everything that was due when it started. */
-    void open() {
+    public void open() {
         open = true;
     }
 

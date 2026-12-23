@@ -13,6 +13,7 @@ import { Card } from '../../components/Card';
 import { Icon } from '../../components/Icon';
 import { UnitSummary } from '../../components/UnitSummary';
 import { UnitTable } from '../../components/UnitTable';
+import { Note } from '../../components/Note';
 import { percentPoints } from '../../game/banners';
 import { formatFactor, formatNumber, formatPercent, formatShare } from '../../game/format';
 import { formatMorale } from '../../game/morale';
@@ -50,9 +51,13 @@ export function BattleDetails({ kind, battle, villageId }: BattleDetailsProps) {
   return (
     <>
       <div className={styles.stampClip}>
-        <p className={[styles.verdict, styles.stamp, styles[result]].filter(Boolean).join(' ')}>
+        <Note
+          sign={result === 'won' ? 'check' : result === 'lost' ? 'close' : 'info'}
+          tone={result === 'won' ? 'good' : result === 'lost' ? 'war' : 'plain'}
+          className={styles.stamp}
+        >
           {t.reports.verdicts[verdict]}
-        </p>
+        </Note>
       </div>
       <div className={styles.columns}>
         <Card title={t.reports.attacker}>
@@ -83,7 +88,7 @@ export function BattleDetails({ kind, battle, villageId }: BattleDetailsProps) {
             {/* 02-game-rules §8.2: both copies explain the attacker's morale below 100 %, in the
                 send sheet's words (a bare "30 %" next to luck was easy to miss) */}
             {battle.morale != null && (
-              <p className={styles.notice}>
+              <Note sign="troops" small>
                 {defenderView
                   ? t.reports.moraleDefence(
                       formatMorale(battle.morale, language),
@@ -91,7 +96,7 @@ export function BattleDetails({ kind, battle, villageId }: BattleDetailsProps) {
                       battle.attacker.playerName,
                     )
                   : t.reports.moraleAttack(formatMorale(battle.morale, language), battle.defender.playerName)}
-              </p>
+              </Note>
             )}
           </div>
         </Card>
@@ -100,10 +105,9 @@ export function BattleDetails({ kind, battle, villageId }: BattleDetailsProps) {
             <ReportVillage village={battle.defender} villageId={villageId} />
             {/* 02-game-rules §8.1: both copies say when the defence had the night bonus */}
             {battle.nightBonus != null && (
-              <p className={styles.night}>
-                <Icon name="moon" />
+              <Note sign="moon" small>
                 {t.reports.nightBonus(formatFactor(battle.nightBonus, language))}
-              </p>
+              </Note>
             )}
             {battle.defenderSide === null ? (
               <p className={styles.muted}>{t.reports.nobodyCameBack}</p>

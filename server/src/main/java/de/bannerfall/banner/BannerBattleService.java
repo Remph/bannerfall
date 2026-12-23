@@ -47,9 +47,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BannerBattleService {
 
-    /** The window of {@code drops.maxPerDay}: 24 real hours, not scaled by the world speed. */
-    private static final Duration DAY = Duration.ofHours(24);
-
     private final BannerRepository banners;
     private final BannerEventRepository events;
     private final BannerCatalog catalog;
@@ -114,8 +111,9 @@ public class BannerBattleService {
      * side fought with less than {@code drops.minLoserPop} population or the winner has found
      * {@code drops.maxPerDay} banners in the last 24 real hours. Otherwise the pair of winner and
      * loser rolls at most once per {@code drops.pairHours} real hours: a roll inside that window is
-     * skipped. A banner that drops goes to the winner's stash (origin FOUND, a FOUND line in the
-     * log) and the winner gets the BANNER_FOUND toast.
+     * skipped. In a Blitz both windows are {@code drops.blitzHours}. A banner that drops goes to
+     * the winner's stash (origin FOUND, a FOUND line in the log) and the winner gets the
+     * BANNER_FOUND toast.
      *
      * @param winner the attacker who won, or the owner of the village that held
      * @param loserPop the population the losing side fought with: the attacker's army, or every
@@ -162,9 +160,12 @@ public class BannerBattleService {
                 || (winner.isNpc() && !world.lordBanners())
                 || loserPop < drops.minLoserPop()
                 || events.countByKindAndToPlayerIdAndHappenedAtAfterAndTypeIn(
-                                BannerEventKind.FOUND, winner.getId(), at.minus(DAY), types)
+                                BannerEventKind.FOUND,
+                                winner.getId(),
+                                at.minus(drops.capWindow(world.blitz())),
+                                types)
                         >= drops.maxPerDay()
-                || !takePairRoll(winner.getId(), pair, at, drops.pairHours())) {
+                || !takePairRoll(winner.getId(), pair, at, drops.pairWindow(world.blitz()))) {
             return Optional.empty();
         }
         double base = loser.barbarian() ? drops.barbarianChance() : drops.playerChance();
@@ -236,7 +237,7 @@ public class BannerBattleService {
         if (!world.bannersEnabled() || world.bannerDropFactor() <= 0 || loserKeys.isEmpty()) {
             return Map.of();
         }
-        Duration window = Duration.ofHours(catalog.drops().pairHours());
+        Duration window = catalog.drops().pairWindow(world.blitz());
         return jdbc
                 .sql(
                         """
@@ -440,12 +441,12 @@ public class BannerBattleService {
     }
 
     /**
-     * Uses up the pair's roll: true if the winner hasn't rolled against this loser in the last
-     * {@code pairHours} real hours (it then has now), false if he has. One upsert, like the battle
-     * credits of the achievements.
+     * Uses up the pair's roll: true if the winner hasn't rolled against this loser in the last pair
+     * {@code window} (it then has now), false if he has. One upsert, like the battle credits of the
+     * achievements.
      */
-    private boolean takePairRoll(long winnerId, String loserKey, Instant at, int pairHours) {
-        Instant cutoff = at.minus(Duration.ofHours(pairHours));
+    private boolean takePairRoll(long winnerId, String loserKey, Instant at, Duration window) {
+        Instant cutoff = at.minus(window);
         int changed =
                 jdbc.sql(
                                 """

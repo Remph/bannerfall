@@ -20,7 +20,7 @@ const me: Me = {
   needsRespawn: false,
   linked: false,
   respawnNearGuild: false,
-  villages: [{ id: 9, name: 'Dorf 9', x: 49, y: 50, points: 200, incomingAttacks: 0, tag: null }],
+  villages: [{ id: 9, name: 'Dorf 9', x: 49, y: 50, points: 200, incomingAttacks: 0, tag: null, tagColor: null }],
 };
 
 function nowWith(attack: boolean): Now {

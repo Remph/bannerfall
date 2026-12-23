@@ -29,17 +29,32 @@ public record ChronicleDto(
             int day, Instant at, ChronicleKind kind, ChronicleFacts facts, boolean mine) {}
 
     /**
-     * The replay map.
+     * The replay map without its frames, which come in pages ({@link FramesDto}).
      *
      * @param size the map's width and height in fields
      * @param villages every village that appears in a frame
      * @param sides every side that owned a village in a frame
-     * @param frames the first day first; the first frame names every village, the others only what
-     *     changed
+     * @param frameDays the day of every frame, the first day first
+     * @param framesPerPage how many frames a page holds: frame {@code i} is on page {@code i /
+     *     framesPerPage}
      */
     @Schema(name = "ChronicleMap")
     public record MapDto(
-            int size, List<Dot> villages, List<MapSide> sides, List<FrameDto> frames) {}
+            int size,
+            List<Dot> villages,
+            List<MapSide> sides,
+            List<Integer> frameDays,
+            int framesPerPage) {}
+
+    /**
+     * One page of the replay's frames. It reads on its own: its first frame names every village
+     * there is, the others only what changed since the frame before.
+     *
+     * @param page 0-based, as requested
+     * @param frames the first day first; empty past the last page
+     */
+    @Schema(name = "ChronicleFrames")
+    public record FramesDto(int page, List<FrameDto> frames) {}
 
     /** A village on the replay map. */
     @Schema(name = "ChronicleDot")

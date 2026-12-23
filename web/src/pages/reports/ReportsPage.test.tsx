@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { meQueryKey, type Me } from '../../api/queries/auth';
+import { api } from '../../api/client';
 import { reportPageQueryKey, type ReportItem, type ReportPage } from '../../api/queries/reports';
 import { renderPage } from '../../testing/renderPage';
 import { ReportsPage } from './ReportsPage';
@@ -118,6 +119,16 @@ describe('ReportsPage', () => {
     expect(chips[1]?.getAttribute('href')).toBe('/reports?filter=attacks');
     // the head counts all reports, not the shown ones
     expect(screen.getByText('6 reports')).toBeTruthy();
+  });
+
+  it('shows its title and keeps the room of the buttons and filters while the first list loads', () => {
+    vi.spyOn(api, 'GET').mockReturnValue(new Promise(() => {}) as never);
+    open('/reports', []);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Reports' })).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Mark all as read')).toBeTruthy();
+    vi.restoreAllMocks();
   });
 
   it('puts the reports under one heading per day', () => {

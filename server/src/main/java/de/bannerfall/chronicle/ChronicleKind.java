@@ -7,8 +7,8 @@ public enum ChronicleKind {
      */
     CONQUEST,
     /**
-     * The conquests of a day that are no turning point of their own, in one line ({@code count},
-     * the day's busiest conqueror {@code to} with {@code topCount}); worked out on read.
+     * Several villages one conqueror took from one owner in a day ({@code count}, {@code from} or
+     * null for barbarians, {@code to}), none of them a turning point; worked out on read.
      */
     CONQUESTS,
     /** A guild with a human in it was founded ({@code side}, by {@code player}). */

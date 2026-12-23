@@ -7,6 +7,7 @@ import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,15 @@ class WorldSettingsDefaultsTest {
         }
         if (expected instanceof Enum<?> value) {
             return value.name().equals(actual.toString());
+        }
+        if (expected instanceof List<?> list) {
+            return actual.toString()
+                    .equals(
+                            "{"
+                                    + list.stream()
+                                            .map(String::valueOf)
+                                            .collect(Collectors.joining(","))
+                                    + "}");
         }
         return expected.equals(actual);
     }

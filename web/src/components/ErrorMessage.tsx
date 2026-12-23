@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
-import styles from './ErrorMessage.module.css';
+import { Note } from './Note';
 
-/** A visible error box; role="alert" makes screen readers announce it right away. */
-export function ErrorMessage({ children }: { children: ReactNode }) {
+/**
+ * What went wrong; role="alert" makes screen readers announce it right away. The first sentence of the
+ * message is its title. `more` is a way on (a link, a button).
+ */
+export function ErrorMessage({ children, more }: { children: string; more?: ReactNode }) {
   return (
-    <p role="alert" className={styles.error}>
+    <Note sign="alert" tone="war" role="alert" more={more}>
       {children}
-    </p>
+    </Note>
   );
 }

@@ -1,5 +1,13 @@
-import type { Chronicle, ChronicleEntry, ChronicleMap, ChroniclePlayer } from '../api/queries/chronicle';
+import type {
+  Chronicle,
+  ChronicleEntry,
+  ChronicleFrame,
+  ChronicleMap,
+  ChroniclePlayer,
+} from '../api/queries/chronicle';
 import type { Dictionary } from '../i18n/en';
+import type { Language } from '../i18n/language';
+import { formatFactor } from './format';
 import { bracketTag } from './guilds';
 import { sideName } from './victory';
 
@@ -13,14 +21,15 @@ export const BARBARIAN = -1;
 export const ABSENT = -2;
 
 /**
- * Who owned which village at each frame: one array per frame, a value per village (the side's index,
- * {@link BARBARIAN} or {@link ABSENT} for a village that wasn't there yet or is gone). The server sends
- * each frame's changes only (side index + 1, 0 for barbarians, -1 gone).
+ * Who owned which village at each frame of a page: one array per frame, a value per village (the side's
+ * index, {@link BARBARIAN} or {@link ABSENT} for a village that wasn't there yet or is gone). The server
+ * sends a page's first frame whole and then each frame's changes only (side index + 1, 0 for barbarians,
+ * -1 gone).
  */
-export function replayStates(map: ChronicleMap): Int32Array[] {
+export function replayStates(villages: number, frames: readonly ChronicleFrame[]): Int32Array[] {
   const states: Int32Array[] = [];
-  let state = new Int32Array(map.villages.length).fill(ABSENT);
-  for (const frame of map.frames) {
+  let state = new Int32Array(villages).fill(ABSENT);
+  for (const frame of frames) {
     state = state.slice();
     for (let i = 0; i + 1 < frame.changes.length; i += 2) {
       const village = frame.changes[i] as number;
@@ -71,12 +80,20 @@ export function legend(state: Int32Array, mine: ReadonlySet<number>, max: number
 /** The frame to show for a timeline day: the last frame at or before it (the first one if none). */
 export function frameForDay(map: ChronicleMap, day: number): number {
   let index = 0;
-  map.frames.forEach((frame, i) => {
-    if (frame.day <= day) {
+  map.frameDays.forEach((frameDay, i) => {
+    if (frameDay <= day) {
       index = i;
     }
   });
   return index;
+}
+
+/** How long a game day lasts at this speed: "77 game days" reads wrong beside the real dates without it. */
+export function gameDayText(t: Dictionary, speed: number, language: Language): string {
+  const minutes = (24 * 60) / speed;
+  return minutes >= 60
+    ? t.chronicle.gameDayHours(formatFactor(minutes / 60, language))
+    : t.chronicle.gameDayMinutes(formatFactor(minutes, language));
 }
 
 /** The timeline in days: the entries of each day together, the first day first. */
@@ -146,9 +163,9 @@ export function entryText(t: Dictionary, entry: ChronicleEntry): EntryText {
     case 'CONQUESTS':
       return {
         line:
-          f.to == null || (f.count ?? 0) <= 1
-            ? c.conquests(f.count ?? 0)
-            : c.conquestsBusiest(f.count ?? 0, who(f.to), f.topCount ?? 0),
+          f.from == null
+            ? c.conquestsBarbarian(who(f.to), f.count ?? 0)
+            : c.conquests(who(f.to), f.count ?? 0, who(f.from)),
         notes: [],
       };
     case 'GUILD_FOUNDED':

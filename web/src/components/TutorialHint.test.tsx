@@ -1,82 +1,61 @@
 // @vitest-environment jsdom
-import { cleanup, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { api } from '../api/client';
-import { tutorialQueryKey, type Tutorial } from '../api/queries/tutorial';
-import { tutorial } from '../testing/fixtures';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { tutorialQueryKey } from '../api/queries/tutorial';
 import { renderPage } from '../testing/renderPage';
+import { en } from '../i18n/en';
 import { TutorialHint } from './TutorialHint';
-import { useTutorialAck } from './useTutorialAck';
 
-function Page({ steps }: { steps: Parameters<typeof TutorialHint>[0]['steps'] }) {
-  return <TutorialHint steps={steps} />;
-}
+const lift = () => document.documentElement.style.getPropertyValue('--toast-lift');
 
-function AckPage({ happened }: { happened: boolean }) {
-  useTutorialAck('WOODCUTTER', happened);
-  return <p>page</p>;
-}
-
-function open(element: React.ReactElement, shown: Tutorial = tutorial) {
-  return renderPage({ path: '/x', url: '/x', element, data: [[tutorialQueryKey, shown]] });
+function open(step: string, overPage: boolean) {
+  return renderPage({
+    path: '/',
+    url: '/',
+    element: <TutorialHint steps={['MAP_BARBARIAN']} overPage={overPage} />,
+    data: [[tutorialQueryKey, { active: true, current: { key: step, kind: 'STEP', index: 5, total: 11 } }]],
+  });
 }
 
 describe('TutorialHint', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
   afterEach(() => {
     cleanup();
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it('shows the current step on a page it is about', () => {
-    open(<Page steps={['WOODCUTTER', 'HEADQUARTERS']} />);
-
-    expect(screen.getByText('Raise a woodcutter.')).toBeTruthy();
-    expect(screen.getByText(/Upgrade a woodcutter to level 2/)).toBeTruthy();
-  });
-
-  it('shows nothing on any other page, for a lesson, or without a tutorial', () => {
-    const { unmount } = open(<Page steps={['ATTACK']} />);
-    expect(screen.queryByText('Raise a woodcutter.')).toBeNull();
-    unmount();
-
-    open(<Page steps={['LESSON_CONQUEST']} />, {
-      ...tutorial,
-      current: { key: 'LESSON_CONQUEST', kind: 'LESSON', index: 0, total: 0, refund: null, target: null },
-    });
-    expect(screen.queryByText('Conquering villages.')).toBeNull();
+  it('lifts the notices above it while it floats over the page, and only then', () => {
+    open('MAP_BARBARIAN', true);
+    expect(lift()).toBe('12px');
     cleanup();
-
-    open(<Page steps={['WOODCUTTER']} />, { ...tutorial, active: false, current: null, steps: [] });
-    expect(screen.queryByText('Raise a woodcutter.')).toBeNull();
-  });
-});
-
-describe('useTutorialAck', () => {
-  afterEach(() => {
+    expect(lift()).toBe('');
+    open('MAP_BARBARIAN', false);
+    expect(lift()).toBe('');
     cleanup();
-    vi.restoreAllMocks();
+    open('HEADQUARTERS', true);
+    expect(lift()).toBe('');
   });
 
-  it('tells the server once when the current step happened', async () => {
-    const post = vi.spyOn(api, 'POST').mockResolvedValue({
-      data: { ...tutorial, current: null },
-      response: new Response(),
-    } as never);
-    open(<AckPage happened />);
-
-    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
-    expect(post).toHaveBeenCalledWith('/api/tutorial/steps/{key}/done', {
-      params: { path: { key: 'WOODCUTTER' } },
+  it('starts folded again when the next step is on the same page', async () => {
+    const at = (key: string) => ({ active: true, current: { key, kind: 'STEP', index: 1, total: 11 } });
+    const { queryClient } = renderPage({
+      path: '/',
+      url: '/',
+      element: <TutorialHint steps={['WOODCUTTER', 'BARRACKS']} />,
+      data: [[tutorialQueryKey, at('WOODCUTTER')]],
     });
-  });
-
-  it('says nothing while it has not happened, or when another step is the current one', async () => {
-    const post = vi.spyOn(api, 'POST').mockResolvedValue({ data: tutorial, response: new Response() } as never);
-    const { unmount } = open(<AckPage happened={false} />);
-    unmount();
-    open(<AckPage happened />, { ...tutorial, current: { ...tutorial.current!, key: 'ATTACK' } });
-
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: en.tutorial.readMore }));
+    expect(screen.queryByRole('button', { name: en.tutorial.readMore })).toBeNull();
+    act(() => queryClient.setQueryData(tutorialQueryKey, at('BARRACKS')));
+    expect(await screen.findByText('Build the Barracks')).toBeTruthy();
+    expect(screen.getByRole('button', { name: en.tutorial.readMore })).toBeTruthy();
   });
 });

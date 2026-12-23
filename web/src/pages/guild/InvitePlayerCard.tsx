@@ -34,7 +34,10 @@ export function InvitePlayerCard({ guild }: { guild: Guild }) {
       <form className={`${styles.body} ${styles.form}`} onSubmit={submit}>
         {solo && (
           <p className={styles.hint}>
-            {labels.inviteLords} <Link to="/diplomacy">{labels.toDiplomacy}</Link>
+            {labels.inviteLords}{' '}
+            <Link viewTransition to="/diplomacy">
+              {labels.toDiplomacy}
+            </Link>
           </p>
         )}
         <TextField

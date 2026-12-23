@@ -1,6 +1,7 @@
 package de.bannerfall.admin;
 
 import de.bannerfall.abuse.ClientNetwork;
+import de.bannerfall.common.RealTime;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,7 +33,7 @@ public class AdminTokenLimiter {
     private final Clock clock;
     private final Map<String, Failures> failures = new HashMap<>();
 
-    AdminTokenLimiter(Clock clock) {
+    AdminTokenLimiter(@RealTime Clock clock) {
         this.clock = clock;
     }
 

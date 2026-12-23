@@ -62,11 +62,29 @@ describe('worldFromForm', () => {
       victoryHoldHours: null,
       keepCount: null,
       keepPercent: null,
+      seedCode: null,
       mapSize: null,
       mapSpread: null,
       barbarianInitialCount: null,
       npcLordCount: null,
+      mode: null,
+      restStartHour: 23,
+      restEndHour: 8,
+      startLevel: null,
+      turnPace: null,
+      turnMinutes: null,
+      turnHours: null,
+      turnLimit: null,
     });
+  });
+
+  it('sends the mode and the start only in the pre-game, the nights always', () => {
+    const blitz = { ...worldToForm(settings), mode: 'BLITZ' as const, startLevel: 'TOWN' as const, restEndHour: '9' };
+    expect(worldFromForm(blitz)).toMatchObject({ mode: null, startLevel: null, restEndHour: 9 });
+    expect(worldFromForm(blitz, true)).toMatchObject({ mode: 'BLITZ', startLevel: 'TOWN' });
+    // the same hour twice is a Blitz without nights
+    expect(worldFromForm({ ...blitz, restStartHour: '9' })).not.toBeNull();
+    expect(worldFromForm({ ...blitz, restStartHour: '24' })).toBeNull();
   });
 
   it('sends the lord shipments switch both ways', () => {

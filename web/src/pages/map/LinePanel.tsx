@@ -4,16 +4,16 @@ import { errorMessage } from '../../api/errors';
 import type { MapMovementLine } from '../../api/queries/map';
 import { useCancelMovement, useTroops, type VillageRef } from '../../api/queries/troops';
 import { Button } from '../../components/Button';
-import { Countdown } from '../../components/Countdown';
+import { CancelTimeLeft, Countdown } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
 import { Sheet } from '../../components/Sheet';
 import { UnitSummary } from '../../components/UnitSummary';
-import { formatCoords, formatDecimal, formatWhenExact } from '../../game/format';
+import { formatCoords, formatDecimal, formatWhenBeside } from '../../game/format';
 import { lineFieldsLeft, lineHostile, lineKind, lineProgress } from '../../game/mapLines';
 import type { Cover } from '../../game/mapView';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { canCancel } from '../../game/troops';
 import { useI18n } from '../../i18n';
 import { CancelConfirm } from '../rally/MovementCards';
@@ -141,7 +141,7 @@ export function LinePanel({ line, onClose, onCover, onShow, docked = false }: Li
           <dt>{t.map.lines.arrives}</dt>
           <dd>
             <Countdown until={line.arriveAt} className={styles.lineCountdown} />
-            <span className={styles.tag}>{formatWhenExact(Date.parse(line.arriveAt), now, language)}</span>
+            <span className={styles.tag}>{formatWhenBeside(Date.parse(line.arriveAt), now, language)}</span>
           </dd>
         </div>
         <div>
@@ -173,12 +173,17 @@ export function LinePanel({ line, onClose, onCover, onShow, docked = false }: Li
       <div className={styles.actions}>
         {sent !== undefined && cancelUntil !== null && (
           <Button type="button" variant="danger" disabled={cancel.isPending} onClick={() => setConfirming(true)}>
-            {t.rally.cancel} <Countdown until={cancelUntil} />
+            {t.rally.cancel}
+            <CancelTimeLeft until={cancelUntil} />
           </Button>
         )}
         {error !== null && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}
         <div className={styles.leadRow}>
-          <Link to={`${rallyPath(home.id)}#${outgoing ? 'outgoing' : 'incoming'}`} className={styles.lead}>
+          <Link
+            viewTransition
+            to={`${rallyPath(home.id)}#${outgoing ? 'outgoing' : 'incoming'}`}
+            className={styles.lead}
+          >
             <Icon name="RALLY_POINT" />
             {t.map.lines.toRally}
           </Link>

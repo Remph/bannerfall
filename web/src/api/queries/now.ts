@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { refetchDelayMs } from '../../game/buildQueue';
 import { nextNowEndMs } from '../../game/now';
-import { serverNow } from '../../game/serverTime';
+import { afterGameTime } from '../../game/serverTime';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 
@@ -35,17 +35,13 @@ export function useRefreshWhenNowEnds(now: Now | undefined, dataUpdatedAt: numbe
     if (nextEnd === undefined) {
       return;
     }
-    const timer = setTimeout(
-      () => {
-        // what ended changes the pages too (a level, units at home, troops back, merchants home);
-        // only the ones on screen are fetched again, and the list follows them (followWhatFeedsNow)
-        for (const prefix of REFRESHED_WITH_NOW) {
-          void queryClient.invalidateQueries({ queryKey: [prefix] });
-        }
-      },
-      refetchDelayMs(nextEnd, serverNow()),
-    );
-    return () => clearTimeout(timer);
+    return afterGameTime(nextEnd, refetchDelayMs, () => {
+      // what ended changes the pages too (a level, units at home, troops back, merchants home);
+      // only the ones on screen are fetched again, and the list follows them (followWhatFeedsNow)
+      for (const prefix of REFRESHED_WITH_NOW) {
+        void queryClient.invalidateQueries({ queryKey: [prefix] });
+      }
+    });
   }, [queryClient, nextEnd, dataUpdatedAt, errorUpdatedAt]);
 }
 

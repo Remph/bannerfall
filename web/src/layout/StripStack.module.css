@@ -1,0 +1,34 @@
+.more {
+  display: none;
+}
+
+@media (max-width: 1023.98px) {
+  .stack[data-folded] > :is(aside, a) ~ :is(aside, a) {
+    display: none;
+  }
+
+  /* a low line, so the fold wins room; what a thumb hits is higher */
+  .more {
+    position: relative;
+    align-self: center;
+    justify-self: center;
+    min-height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0 var(--space-3);
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .more::after {
+    content: '';
+    position: absolute;
+    inset: calc((1.75rem - var(--touch-target)) / 2) 0;
+  }
+}

@@ -473,6 +473,82 @@ class FarmFlowTest {
         }
     }
 
+    /** A guild with the farmer, the other members and, as `npc`, players who count as lords. */
+    private long guildOf(TestPlayer... others) {
+        long guildId =
+                jdbc.sql(
+                                "insert into guild (name, tag, description, created_at)"
+                                        + " values (:name, :tag, '', now()) returning id")
+                        .param("name", "Farm " + farmer.playerId)
+                        .param("tag", "F" + farmer.playerId % 100_000)
+                        .query(Long.class)
+                        .single();
+        joinGuild(guildId, farmer);
+        for (TestPlayer other : others) {
+            joinGuild(guildId, other);
+        }
+        return guildId;
+    }
+
+    private void joinGuild(long guildId, TestPlayer member) {
+        jdbc.sql(
+                        "insert into guild_member (player_id, guild_id, role, joined_at)"
+                                + " values (?, ?, 'MEMBER', now())")
+                .params(member.playerId, guildId)
+                .update();
+    }
+
+    @Test
+    void sendAllLeavesTheOwnGuildOutUntilTheTwoPart() throws Exception {
+        setProtection(farmer, clock.instant().minusSeconds(1));
+        TestPlayer lord = TestPlayer.register(mockMvc);
+        TestPlayer enemy = TestPlayer.register(mockMvc);
+        setProtection(lord, clock.instant().minusSeconds(1));
+        setProtection(enemy, clock.instant().minusSeconds(1));
+        Placed barbarian = barbarianVillage();
+        long mateEntry = addOk(victimAt, "{\"AXEMAN\":4}");
+        long lordEntry = addOk(coordinates(lord), "{\"AXEMAN\":4}");
+        long enemyEntry = addOk(coordinates(enemy), "{\"AXEMAN\":4}");
+        long barbarianEntry = addOk(barbarian.at(), "{\"AXEMAN\":4}");
+        long guildId = guildOf(victim, lord);
+        jdbc.sql("update player set npc = true where id = ?").param(lord.playerId).update();
+        try {
+            farmer.browser
+                    .get(path(farmer))
+                    .andExpect(jsonPath("$[0].friendly").value(true))
+                    .andExpect(jsonPath("$[0].bannerChance").value(false))
+                    .andExpect(jsonPath("$[1].friendly").value(true))
+                    .andExpect(jsonPath("$[1].bannerChance").value(false))
+                    .andExpect(jsonPath("$[2].friendly").value(false))
+                    .andExpect(jsonPath("$[3].friendly").value(false));
+
+            String result = sendAll();
+            assertThat(JsonPath.<List<Integer>>read(result, "$.sent"))
+                    .containsExactly((int) enemyEntry, (int) barbarianEntry);
+            assertThat(JsonPath.<List<Integer>>read(result, "$.skipped[*].targetId"))
+                    .containsExactly((int) mateEntry, (int) lordEntry);
+            assertThat(JsonPath.<List<String>>read(result, "$.skipped[*].reason"))
+                    .containsExactly("FRIENDLY_TARGET", "FRIENDLY_TARGET");
+            victim.village().andExpect(jsonPath("$.incomingAttacks").value(0));
+            assertThat(homeAxemen()).isEqualTo(12);
+
+            // the entry stayed on the list and works again once the two are apart
+            jdbc.sql("delete from guild_member where player_id = ?")
+                    .param(victim.playerId)
+                    .update();
+            farmer.browser.get(path(farmer)).andExpect(jsonPath("$[0].friendly").value(false));
+            assertThat(JsonPath.<List<Integer>>read(sendAll(), "$.sent"))
+                    .contains((int) mateEntry)
+                    .doesNotContain((int) lordEntry);
+            victim.village().andExpect(jsonPath("$.incomingAttacks").value(1));
+        } finally {
+            jdbc.sql("update player set npc = false where id = ?").param(lord.playerId).update();
+            jdbc.sql("delete from guild_member where guild_id = ?").param(guildId).update();
+            jdbc.sql("delete from guild where id = ?").param(guildId).update();
+            removeBarbarians(barbarian);
+        }
+    }
+
     @Test
     void sendAllLeavesPlayersOutWhileTheSenderIsProtected() throws Exception {
         Instant until = clock.instant().plus(Duration.ofDays(1));

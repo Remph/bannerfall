@@ -686,11 +686,14 @@ class NpcWarfare {
             int carry = Math.max(expected, NpcTargeting.MIN_FARM_CARRY);
             int targetWall = wall;
             double bulwark = bulwarkOf(turn, intel);
+            boolean walledBarbarian = target.barbarian() && intel != null && wall > 0;
+            double maxLoss = walledBarbarian ? general.farmMaxLossWall() : general.farmMaxLoss();
+            List<UnitType> units = farmUnits(turn);
             Map<UnitType, Integer> army =
                     NpcTargeting.farmArmy(
                             gameData,
-                            NpcTargeting.only(turn.available, farmUnits(turn)),
-                            farmUnits(turn),
+                            NpcTargeting.only(turn.available, units),
+                            units,
                             carry,
                             a ->
                                     NpcTargeting.estimate(
@@ -703,7 +706,7 @@ class NpcWarfare {
                                                             .withNight(nightOf(turn, target, a))
                                                             .withMorale(moraleOf(turn, target)),
                                                     general.farmMargin(),
-                                                    general.farmMaxLoss())
+                                                    maxLoss)
                                             .go());
             if (army == null) {
                 continue;
@@ -899,7 +902,12 @@ class NpcWarfare {
             return true;
         }
         long playerId = target.playerId();
-        int own = NpcBalance.sentTo(turn.memory.attacksSent, playerId, turn.now);
+        int own =
+                NpcBalance.sentTo(
+                        turn.memory.attacksSent,
+                        playerId,
+                        turn.now,
+                        NpcBalance.capWindow(turn.view.world()));
         int all = turn.view.otherLordsToHuman().getOrDefault(playerId, 0) + own;
         return NpcBalance.capsAllow(turn.view.difficulty(), own, target.human(), all, commands);
     }
@@ -913,6 +921,16 @@ class NpcWarfare {
             MapVillage target,
             Map<UnitType, Integer> army,
             BuildingType catapultTarget) {
+        CommandPreviewDto preview = sendable(turn, target, army, catapultTarget);
+        return preview == null ? null : preview.arriveAt();
+    }
+
+    /** {@link #previewAttack}, the whole preview. */
+    CommandPreviewDto sendable(
+            NpcTurn turn,
+            MapVillage target,
+            Map<UnitType, Integer> army,
+            BuildingType catapultTarget) {
         CommandPreviewDto preview =
                 commands.preview(
                         turn.villageId(), turn.lordId(), request(target, army, catapultTarget));
@@ -922,7 +940,7 @@ class NpcWarfare {
         if (target.human() && balance.quietArrival(turn.view.difficulty(), preview.arriveAt())) {
             return null;
         }
-        return preview.arriveAt();
+        return preview;
     }
 
     void send(

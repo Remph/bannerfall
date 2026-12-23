@@ -111,7 +111,7 @@ export interface RunPreview {
  * for the first tap's line: top to bottom, each entry's units taken from what is left at home;
  * skipped are the entries the units don't cover, the player's own villages (conquered since they
  * were added), targets under beginner protection at the arrival and, while the sender's own
- * protection lasts, players' villages; the banner chance run takes
+ * protection lasts, players' villages, and those of the player's own guild; the banner chance run takes
  * only the entries with `bannerChance`. The haul adds up `haulCapacity`, the most each attack can
  * bring. A hint: the server decides (a pair's banner chance that a skipped entry leaves to the next
  * one isn't counted, so that run can send one more).
@@ -128,7 +128,7 @@ export function runPreview(
     if (options.bannerChanceOnly && !target.bannerChance) {
       continue;
     }
-    if (target.target.playerId === options.playerId) {
+    if (target.friendly || target.target.playerId === options.playerId) {
       continue;
     }
     if (farmSendEndsProtection(options.senderProtectedUntilMs, target.target.playerId, options.nowMs)) {

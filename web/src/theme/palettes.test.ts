@@ -4,6 +4,7 @@ import looksCss from '../styles/looks.css?raw';
 import palettesCss from '../styles/palettes.css?raw';
 import tokensCss from '../styles/tokens.css?raw';
 import diplomacyCss from '../pages/diplomacy/DiplomacyPage.module.css?raw';
+import { villageTagColors } from '../game/villageTags';
 import { legacyPalettes, palettes } from './theme';
 
 /** The custom properties of every rule whose selector contains `selector`, merged ("--color-bar" → "#2f4a3c"). */
@@ -226,6 +227,7 @@ describe('every theme stays readable (2.0 review)', () => {
   const pairs: [string, string, string?][] = [
     ['text', 'bg'],
     ['text', 'surface'],
+    ['text', 'well'], // the strip of a world in turns
     ['text-muted', 'bg'],
     ['text-muted', 'well'], // also a disabled button
     ['text-muted', 'surface'],
@@ -245,6 +247,8 @@ describe('every theme stays readable (2.0 review)', () => {
     ['danger', 'danger-bg', 'surface'],
     ['on-danger', 'danger'],
     ['success', 'bg'],
+    // the title of a good message or notice in a window
+    ['success', 'surface'],
     // a won battle is a plain green word, also on an open or hovered report row
     ['success', 'well'],
     ['success', 'success-bg', 'bg'],
@@ -282,6 +286,15 @@ describe('every theme stays readable (2.0 review)', () => {
         const ratio = contrast(get(text), get(ground, under ? get(under) : undefined));
         return `${text} on ${ground}${under ? ` over ${under}` : ''}: ${ratio.toFixed(2)}`;
       })
+      .filter((line) => Number(line.slice(line.lastIndexOf(' ') + 1)) < 4.5);
+    expect(low).toEqual([]);
+  });
+
+  // the player's own tags are pills with one dark ink, whatever the theme
+  it.each(cases)('$name: a village tag reads on each of its colours', ({ all }) => {
+    const ink = colour(all.get('--tag-ink') ?? '', all);
+    const low = villageTagColors
+      .map((name) => `${name}: ${contrast(ink, colour(all.get(`--tag-${name.toLowerCase()}`) ?? '', all)).toFixed(2)}`)
       .filter((line) => Number(line.slice(line.lastIndexOf(' ') + 1)) < 4.5);
     expect(low).toEqual([]);
   });

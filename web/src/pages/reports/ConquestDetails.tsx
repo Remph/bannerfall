@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { ConquestReport, ConqueredBanner } from '../../api/queries/reports';
 import { Banner } from '../../components/Banner';
 import { Card } from '../../components/Card';
+import { Note } from '../../components/Note';
 import type { ReportKind } from '../../game/reports';
 import { useT } from '../../i18n';
 import { ReportVillage } from './BattleDetails';
@@ -25,9 +26,13 @@ export function ConquestDetails({ kind, report, villageId }: ConquestDetailsProp
   return (
     <>
       <div className={styles.stampClip}>
-        <p className={[styles.verdict, styles.stamp, won ? styles.won : `${styles.lost} ${styles.shake}`].join(' ')}>
+        <Note
+          sign={won ? 'check' : 'close'}
+          tone={won ? 'good' : 'war'}
+          className={won ? styles.stamp : `${styles.stamp} ${styles.shake}`}
+        >
           {won ? t.reports.conquestWon : t.reports.conquestLost}
-        </p>
+        </Note>
       </div>
       <div className={styles.columns}>
         <Card title={t.reports.conquestVillage}>
@@ -54,7 +59,7 @@ export function ConquestDetails({ kind, report, villageId }: ConquestDetailsProp
               <ConquestBanner title={t.reports.conquestStandard} banner={report.standard} won={won} />
             )}
             {won && (
-              <Link className={styles.action} to={`/v/${report.village.id}`}>
+              <Link viewTransition className={styles.action} to={`/v/${report.village.id}`}>
                 {t.reports.toVillage}
               </Link>
             )}

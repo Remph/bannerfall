@@ -6,6 +6,7 @@ import type { Paladin } from '../api/queries/paladin';
 import type { HallTraining, Smithy } from '../api/queries/smithy';
 import type { Tutorial } from '../api/queries/tutorial';
 import type { Village } from '../api/queries/villages';
+import type { TurnInfo } from '../api/queries/turn';
 import type { World } from '../api/queries/world';
 
 /*
@@ -90,6 +91,7 @@ export const me: Me = {
       points: village.points,
       incomingAttacks: 0,
       tag: null,
+      tagColor: null,
     },
   ],
 };
@@ -129,6 +131,7 @@ export const world: World = {
   paladinMaxSlots: 5,
   bannersEnabled: true,
   bannerDropFactor: 1,
+  standardTheftEnabled: true,
   marketExchangeRatio: 1.5,
   victoryMode: 'DOMINATION',
   dominationPercent: 60,
@@ -145,11 +148,33 @@ export const world: World = {
   archersEnabled: false,
   moraleFloor: 30,
   noblePriceStep: 0.25,
+  mode: 'STANDARD',
+  startLevel: 'VILLAGE',
+  rest: null,
+  turn: null,
   soloMode: false,
   pausedAt: null,
   clockSpeed: 1,
   npcGuildsEnabled: false,
 };
+
+/** Turn 15 of 40 at a table; a test gives it the deadline it needs. */
+export const turnInfo: TurnInfo = {
+  number: 15,
+  limit: 40,
+  gameNow: '2026-10-24T12:00:00Z', // fourteen days after the opening of `world`
+  running: false,
+  deadline: null,
+  timeLeftSeconds: null,
+  stopped: false,
+  pace: 'TABLE',
+  minutes: 4,
+  hours: [12, 20],
+  zone: 'Europe/Berlin',
+};
+
+/** `world` played in turns. */
+export const turnWorld: World = { ...world, mode: 'TURNS', turn: turnInfo };
 
 export const banners: Banners = {
   enabled: true,
@@ -161,7 +186,7 @@ export const banners: Banners = {
     WAR: [0.03, 0.06, 0.1],
     BULWARK: [0.03, 0.06, 0.1],
     HASTE: [0.05, 0.1, 0.15],
-    TREASURY: [0.1, 0.2, 0.3],
+    TREASURY: [0.15, 0.3, 0.45],
     PLUNDER: [0.1, 0.2, 0.3],
     OATH: [0.04, 0.08, 0.12],
     SPEAR_STANDARD: [0.05, 0.1, 0.15],
@@ -767,6 +792,15 @@ const pregameDefaults: AdminWorldSettings = {
   guildStartTogether: true,
   guildBannersEnabled: false,
   tutorialEnabled: true,
+  mode: 'STANDARD',
+  restStartHour: 23,
+  restEndHour: 8,
+  nightZone: 'Europe/Berlin',
+  turnPace: 'TABLE',
+  turnMinutes: 4,
+  turnHours: [12, 20],
+  turnLimit: 40,
+  startLevel: 'VILLAGE',
   soloMode: false,
   npcGuildsEnabled: false,
   npcGuildMaxMembers: 3,

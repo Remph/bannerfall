@@ -42,7 +42,7 @@ describe('the popup with the host’s messages (1.7)', () => {
     open([broadcast(1000, 'Update in 5 Minuten')], 'de');
 
     expect(screen.getByText('Update in 5 Minuten')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Nachricht der Spielleitung', hidden: true })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nachricht des Hosts', hidden: true })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'OK', hidden: true })).toBeTruthy();
   });
 

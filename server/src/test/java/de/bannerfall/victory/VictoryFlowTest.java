@@ -16,6 +16,7 @@ import de.bannerfall.SentMessages;
 import de.bannerfall.TestEventHandler;
 import de.bannerfall.TestPlayer;
 import de.bannerfall.barbarian.BarbarianService;
+import de.bannerfall.common.DefaultRandomSource;
 import de.bannerfall.event.EventProcessor;
 import de.bannerfall.event.EventScheduler;
 import de.bannerfall.event.GameEventKind;
@@ -156,7 +157,8 @@ class VictoryFlowTest {
     private void giveVillages(TestPlayer player, int count) {
         List<Village> spawned =
                 new TransactionTemplate(transactions)
-                        .execute(status -> barbarians.spawnInitial(count));
+                        .execute(status ->
+                                barbarians.spawnInitial(count, new DefaultRandomSource()));
         for (Village village : spawned) {
             extraVillages.add(village.getId());
             jdbc.sql("update village set player_id = ?, name = 'extra' where id = ?")
@@ -208,6 +210,13 @@ class VictoryFlowTest {
                 .get("/api/world/victory")
                 .andExpect(jsonPath("$.phase").value("ENDED"))
                 .andExpect(jsonPath("$.sides").isEmpty())
+                // what the shares in the final standings are counted against
+                .andExpect(
+                        jsonPath("$.allVillages")
+                                .value(
+                                        jdbc.sql("select count(*) from village")
+                                                .query(Integer.class)
+                                                .single()))
                 .andExpect(jsonPath("$.result.reason").value("DOMINATION"))
                 .andExpect(jsonPath("$.result.endedAt").value(end.toString()))
                 .andExpect(jsonPath("$.result.winner.id").value(alice.playerId))

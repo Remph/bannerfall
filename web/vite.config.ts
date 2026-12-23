@@ -6,8 +6,8 @@ import { defineConfig } from 'vitest/config';
 
 const serviceWorkerEntry = fileURLToPath(new URL('./src/push/serviceWorker.ts', import.meta.url));
 
-/** The push service worker as one script without imports: `/sw.js`. */
-function serviceWorkerBuild(outDir: string, write: boolean): InlineConfig {
+/** The push service worker as one script without imports: `/sw.js`. Exported for its test. */
+export function serviceWorkerBuild(outDir: string, write: boolean): InlineConfig {
   return {
     configFile: false,
     logLevel: 'warn',
@@ -79,6 +79,7 @@ export default defineConfig({
         /DiplomacyPage\.module\.css/,
         /navigation\.module\.css\?raw/,
         /AppLayout\.module\.css\?raw/,
+        /StripStack\.module\.css\?raw/,
         /VillagePage\.module\.css\?raw/,
       ],
     },

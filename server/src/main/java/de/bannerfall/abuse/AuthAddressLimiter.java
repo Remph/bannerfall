@@ -1,5 +1,6 @@
 package de.bannerfall.abuse;
 
+import de.bannerfall.common.RealTime;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -28,7 +29,7 @@ public class AuthAddressLimiter {
     private final TokenBuckets<String> external;
 
     AuthAddressLimiter(
-            Clock clock,
+            @RealTime Clock clock,
             @Value("${bannerfall.abuse.login-limit.per-minute:10}") int loginsPerMinute,
             @Value("${bannerfall.abuse.register-limit.per-minute:3}") int registrationsPerMinute,
             @Value("${bannerfall.abuse.external-limit.per-minute:20}") int externalPerMinute) {

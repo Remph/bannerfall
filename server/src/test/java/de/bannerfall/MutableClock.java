@@ -10,6 +10,7 @@ import java.time.ZoneOffset;
 public class MutableClock extends Clock {
 
     private Instant now;
+    private Duration step = Duration.ZERO;
 
     public MutableClock(Instant start) {
         this.now = start;
@@ -21,6 +22,11 @@ public class MutableClock extends Clock {
 
     public void advance(Duration duration) {
         now = now.plus(duration);
+    }
+
+    /** Runs on by {@code step} with every look, as a real clock does; zero lets it stand again. */
+    public void tick(Duration step) {
+        this.step = step;
     }
 
     public void set(Instant instant) {
@@ -39,6 +45,8 @@ public class MutableClock extends Clock {
 
     @Override
     public Instant instant() {
-        return now;
+        Instant seen = now;
+        now = now.plus(step);
+        return seen;
     }
 }

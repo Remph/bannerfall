@@ -5,6 +5,7 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
 import { SwitchRow } from '../../components/SwitchRow';
+import { Note } from '../../components/Note';
 import type { RunPreview, SendAllResult } from '../../game/farm';
 import { formatNumber } from '../../game/format';
 import { useI18n } from '../../i18n';
@@ -128,7 +129,11 @@ export function SendAllBar({
       {notifyRun !== undefined && (
         <SwitchRow label={t.farm.notifyRun} checked={notifyRun.on} onChange={notifyRun.onChange} />
       )}
-      {leavesPlayersOut && <p className={styles.notice}>{t.farm.sendAllLeavesPlayersOut}</p>}
+      {leavesPlayersOut && (
+        <Note sign="shield" small>
+          {t.farm.sendAllLeavesPlayersOut}
+        </Note>
+      )}
       {error != null && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}
     </div>
   );
@@ -164,6 +169,8 @@ function TwoTapButton({ label, armedLabel, variant, disabled, armed, onArm, onSe
     <Button
       type="button"
       variant={armed ? 'attack' : variant}
+      // the outlined one sends attacks too
+      gameAction
       className={armed ? styles.armed : undefined}
       disabled={disabled}
       onClick={onClick}

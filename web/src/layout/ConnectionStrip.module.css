@@ -1,0 +1,10 @@
+/* A slim strip like the others (NewVersionBanner), in soft text: nothing to do but wait */
+.strip {
+  width: calc(100% - 2 * var(--space-3));
+  max-width: var(--content-width);
+  margin: var(--space-2) auto 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-well);
+  color: var(--color-text-muted);
+}

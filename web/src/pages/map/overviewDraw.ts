@@ -6,13 +6,14 @@ import {
   OVERVIEW_GRID,
   overviewLabelStep,
   toScreen,
+  isFriendly,
   villageKind,
   visibleFields,
   type Camera,
   type Rect,
   type Size,
 } from '../../game/mapView';
-import { drawKeepMark, type MapColors } from './mapDraw';
+import { drawKeepMark, villageColor, type MapColors } from './mapDraw';
 
 /*
  * Draws the overview map (05-frontend §6): the map area with a light grid every 10 fields and
@@ -38,6 +39,8 @@ export interface OverviewScene {
   ownPlayerId: number;
   /** The player's guild: its members' villages get the mate colour. */
   ownGuildId: number | null;
+  /** The villages of the enemies of the player's guild: red on the owner layer. */
+  enemyIds: ReadonlySet<number>;
   currentVillage: Coords;
   /** The part the detailed map shows; null while it hasn't been measured yet. */
   view: Rect | null;
@@ -96,12 +99,15 @@ export function drawOverview(ctx: CanvasRenderingContext2D, scene: OverviewScene
     const middle = toScreen(overview, size, { x: village.x + 0.5, y: village.y + 0.5 });
     const kind = villageKind(village, scene.ownPlayerId, scene.ownGuildId);
     const guild = political && village.guildId != null ? guildColor(village.guildId, scene.theme) : undefined;
-    ctx.fillStyle = guild ?? colors.kinds[kind];
+    const enemy = scene.enemyIds.has(village.id);
+    const friendly = isFriendly(village, scene.ownPlayerId, scene.ownGuildId);
+    ctx.fillStyle = guild ?? villageColor(kind, enemy, friendly, colors);
     // players without a guild fade back so the guilds stand out
     ctx.globalAlpha = political && guild === undefined && kind === 'player' ? 0.55 : 1;
     ctx.fillRect(middle.x - side / 2, middle.y - side / 2, side, side);
     ctx.globalAlpha = 1;
-    if (kind === 'npc') {
+    // a square this small shows an enemy's red or a friend's green only without the lords' gold edge
+    if (kind === 'npc' && !((enemy || friendly) && guild === undefined)) {
       ctx.lineWidth = 1;
       ctx.strokeStyle = colors.marker;
       ctx.strokeRect(middle.x - side / 2, middle.y - side / 2, side, side);

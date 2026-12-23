@@ -14,6 +14,8 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { TextField } from '../../components/TextField';
 import { useI18n } from '../../i18n';
 import { externalProblemText } from '../login/externalLogin';
+import { Note } from '../../components/Note';
+import { PageHead } from '../../components/PageHead';
 import styles from './PasswordPage.module.css';
 
 const PASSWORD_MIN = 8;
@@ -53,22 +55,16 @@ export function PasswordPage() {
   if (me.linked) {
     return (
       <div className={styles.page}>
-        <BackLink to="/">{labels.back}</BackLink>
-        <Card title={labels.title}>
-          {externalProblem !== null && (
-            <div className={styles.form}>
-              <ErrorMessage>{externalProblem}</ErrorMessage>
-            </div>
-          )}
-          <p className={styles.text}>{server === null ? t.errors.ACCOUNT_LINKED : t.accountServer.linked(server)}</p>
-        </Card>
+        <PageHead back={<BackLink to="/">{labels.back}</BackLink>} title={labels.title} />
+        {externalProblem !== null && <ErrorMessage>{externalProblem}</ErrorMessage>}
+        <Note sign="lock">{server === null ? t.errors.ACCOUNT_LINKED : t.accountServer.linked(server)}</Note>
       </div>
     );
   }
 
   return (
     <div className={styles.page}>
-      <BackLink to="/">{labels.back}</BackLink>
+      <PageHead back={<BackLink to="/">{labels.back}</BackLink>} title={labels.title} />
       {canLink && (
         <Card title={t.accountServer.linkTitle(server)}>
           <form
@@ -99,57 +95,55 @@ export function PasswordPage() {
           </form>
         </Card>
       )}
-      <Card title={labels.title}>
-        {change.isSuccess ? (
-          <p className={styles.saved}>{labels.saved}</p>
-        ) : (
-          <form
-            className={styles.form}
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSubmitted(true);
-              const valid =
-                current !== '' && next.length >= PASSWORD_MIN && next.length <= PASSWORD_MAX && repeat === next;
-              if (valid) {
-                change.mutate({ currentPassword: current, newPassword: next });
-              }
-            }}
-          >
-            <TextField
-              label={labels.current}
-              type="password"
-              autoComplete="current-password"
-              value={current}
-              error={currentMissing}
-              onChange={(event) => setCurrent(event.target.value)}
-            />
-            <TextField
-              label={labels.new}
-              type="password"
-              autoComplete="new-password"
-              value={next}
-              maxLength={PASSWORD_MAX}
-              hint={t.auth.passwordHint}
-              error={lengthError}
-              onChange={(event) => setNext(event.target.value)}
-            />
-            <TextField
-              label={labels.repeat}
-              type="password"
-              autoComplete="new-password"
-              value={repeat}
-              maxLength={PASSWORD_MAX}
-              error={mismatch}
-              onChange={(event) => setRepeat(event.target.value)}
-            />
-            {change.isError && <ErrorMessage>{errorMessage(t, change.error)}</ErrorMessage>}
-            <Button type="submit" disabled={change.isPending}>
-              {change.isPending ? labels.saving : labels.save}
-            </Button>
-          </form>
-        )}
-      </Card>
+      {change.isSuccess ? (
+        <p className={styles.saved}>{labels.saved}</p>
+      ) : (
+        <form
+          className={styles.form}
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSubmitted(true);
+            const valid =
+              current !== '' && next.length >= PASSWORD_MIN && next.length <= PASSWORD_MAX && repeat === next;
+            if (valid) {
+              change.mutate({ currentPassword: current, newPassword: next });
+            }
+          }}
+        >
+          <TextField
+            label={labels.current}
+            type="password"
+            autoComplete="current-password"
+            value={current}
+            error={currentMissing}
+            onChange={(event) => setCurrent(event.target.value)}
+          />
+          <TextField
+            label={labels.new}
+            type="password"
+            autoComplete="new-password"
+            value={next}
+            maxLength={PASSWORD_MAX}
+            hint={t.auth.passwordHint}
+            error={lengthError}
+            onChange={(event) => setNext(event.target.value)}
+          />
+          <TextField
+            label={labels.repeat}
+            type="password"
+            autoComplete="new-password"
+            value={repeat}
+            maxLength={PASSWORD_MAX}
+            error={mismatch}
+            onChange={(event) => setRepeat(event.target.value)}
+          />
+          {change.isError && <ErrorMessage>{errorMessage(t, change.error)}</ErrorMessage>}
+          <Button type="submit" disabled={change.isPending}>
+            {change.isPending ? labels.saving : labels.save}
+          </Button>
+        </form>
+      )}
     </div>
   );
 }

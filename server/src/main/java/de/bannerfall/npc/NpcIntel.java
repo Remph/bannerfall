@@ -55,6 +55,7 @@ class NpcIntel {
             NpcMemory.Draft memory,
             double speed,
             NpcBalanceSettings.Balance general,
+            NpcBalanceSettings.Learning learning,
             double grudgeFactor) {
         long newest = reports.maxIdOfPlayer(playerId);
         if (newest <= memory.lastReportId) {
@@ -71,7 +72,7 @@ class NpcIntel {
                     gameData,
                     speed,
                     general.grudgeHours() * grudgeFactor,
-                    general.learning());
+                    learning);
             memory.lastReportId = Math.max(memory.lastReportId, report.getId());
         }
         memory.lastReportId = Math.max(memory.lastReportId, newest);
@@ -400,6 +401,7 @@ class NpcIntel {
      * arrivals older than a day ÷ speed, answered attacks that have arrived, and conquest targets
      * that expired, fell to the lord or whose academy village is lost.
      *
+     * @param capWindow how long a command counts for the caps ({@link NpcBalance#capWindow})
      * @param villages the map now
      * @param existingMovements which of the movements in {@code memory.supported} still exist
      */
@@ -408,6 +410,7 @@ class NpcIntel {
             long lordId,
             Instant now,
             double speed,
+            Duration capWindow,
             Map<Long, MapVillage> villages,
             Set<Long> existingMovements) {
         Instant intelFrom = now.minus(NpcTargeting.scaled(NpcTargeting.INTEL_KEEP, speed));
@@ -424,7 +427,7 @@ class NpcIntel {
                 });
         memory.grudges.values().removeIf(g -> !g.until().isAfter(now));
         memory.lessons = NpcLearning.prune(memory.lessons, now);
-        Instant capFrom = now.minus(NpcBalance.CAP_WINDOW);
+        Instant capFrom = now.minus(capWindow);
         memory.attacksSent.removeIf(a -> !a.at().isAfter(capFrom));
         Instant farmedFrom = now.minus(NpcTargeting.scaled(FARMED_KEEP, speed));
         memory.farmed.values().removeIf(at -> at.isBefore(farmedFrom));

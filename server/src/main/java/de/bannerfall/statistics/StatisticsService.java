@@ -1,5 +1,6 @@
 package de.bannerfall.statistics;
 
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.world.WorldPhase;
 import de.bannerfall.world.WorldService;
 import java.sql.Date;
@@ -8,6 +9,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -46,6 +48,7 @@ public class StatisticsService {
             where p.npc or not a.disabled
             """;
 
+    private final TurnStore turns;
     private final JdbcClient jdbc;
     private final WorldService world;
     private final Clock clock;
@@ -55,7 +58,9 @@ public class StatisticsService {
             JdbcClient jdbc,
             WorldService world,
             Clock clock,
-            @Value("${bannerfall.night-bonus.zone:Europe/Berlin}") String zone) {
+            @Value("${bannerfall.night-bonus.zone:Europe/Berlin}") String zone,
+            TurnStore turns) {
+        this.turns = turns;
         this.jdbc = jdbc;
         this.world = world;
         this.clock = clock;
@@ -139,7 +144,19 @@ public class StatisticsService {
         return PlayerStatsDto.of(totals(playerId), since());
     }
 
-    /** When the world started counting: the migration that brought the statistics. */
+    /**
+     * The world opens: it counts from now. Until then that was the server's first start, which can
+     * be days earlier, and a day in between would get a row although nobody could play.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void begin(Instant opened) {
+        jdbc.sql("update statistics_since set since = ?").param(Timestamp.from(opened)).update();
+    }
+
+    /**
+     * When the world started counting: its opening, or the migration that brought the statistics to
+     * an older world.
+     */
     @Transactional(readOnly = true)
     public Instant since() {
         return jdbc.sql("select since from statistics_since where id = 1")
@@ -249,9 +266,17 @@ public class StatisticsService {
 
     // ---- the nightly snapshot ----
 
+    /**
+     * Where a day begins. In a world in turns a day is a turn of exactly 24 hours: a zone with a
+     * clock change would have a day without a turn or one with two.
+     */
+    private ZoneId dayZone() {
+        return turns.active() ? ZoneOffset.UTC : zone;
+    }
+
     /** Today in the world's time zone. */
     public LocalDate today() {
-        return LocalDate.ofInstant(clock.instant(), zone);
+        return LocalDate.ofInstant(clock.instant(), dayZone());
     }
 
     /**
@@ -308,8 +333,8 @@ public class StatisticsService {
 
     /** Whether the world ran on {@code day}: after the statistics started, open, not yet ended. */
     private boolean counts(LocalDate day) {
-        Instant start = day.atStartOfDay(zone).toInstant();
-        Instant end = day.plusDays(1).atStartOfDay(zone).toInstant();
+        Instant start = day.atStartOfDay(dayZone()).toInstant();
+        Instant end = day.plusDays(1).atStartOfDay(dayZone()).toInstant();
         if (world.phase() == WorldPhase.PREGAME || !since().isBefore(end)) {
             return false;
         }
@@ -319,8 +344,12 @@ public class StatisticsService {
     /** The day the live values belong to: today, or the last day of an ended world. */
     private LocalDate liveDay() {
         LocalDate today = today();
+        if (turns.active()) {
+            // the values stand still since the last turn, which has written them as its day
+            return today.minusDays(1);
+        }
         if (world.phase() == WorldPhase.ENDED && world.endedAt() != null) {
-            LocalDate end = LocalDate.ofInstant(world.endedAt(), zone);
+            LocalDate end = LocalDate.ofInstant(world.endedAt(), dayZone());
             return end.isBefore(today) ? end : today;
         }
         return today;

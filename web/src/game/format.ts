@@ -1,4 +1,7 @@
 import type { Language } from '../i18n/language';
+import { turnWords } from '../i18n/turnWords';
+import { clockTime, TURN_MS, turnClock } from './serverTime';
+import { lengthInTurns, whenInTurns } from './turnTime';
 
 /**
  * Number, duration and date formats (05-frontend §2). Game numbers are always rounded down, like the
@@ -68,6 +71,15 @@ export function formatDuration(totalSeconds: number): string {
 }
 
 /**
+ * A countdown that ticks: "9:12" below an hour, else h:mm:ss like formatDuration. Most of them are
+ * minutes, and two zeros in front of each take the room a narrow row needs.
+ */
+export function formatCountdown(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  return seconds < 3600 ? `${Math.floor(seconds / 60)}:${pad2(seconds % 60)}` : formatDuration(seconds);
+}
+
+/**
  * Day and time, e.g. "Tue 6 Oct, 21:14" / "Di., 6. Okt., 21:14". `timeZone` is only for tests;
  * players see their device's time zone.
  */
@@ -91,6 +103,27 @@ function dateTime(ms: number, language: Language, seconds: boolean, timeZone?: s
     hourCycle: 'h23',
     timeZone,
   }).format(ms);
+}
+
+/**
+ * formatDateTime for a time of the game (when a battle happened, when the protection ends): in a
+ * world in turns the turn, "in turn 12". The dates of the real world, such as a login or a letter,
+ * keep formatDateTime.
+ */
+export function formatGameDateTime(ms: number, language: Language, timeZone?: string): string {
+  const turn = turnClock();
+  return turn === null ? formatDateTime(ms, language, timeZone) : whenInTurns(ms, turn, language);
+}
+
+/** formatDateTimeExact for a time of the game, see formatGameDateTime. */
+export function formatGameDateTimeExact(ms: number, language: Language, timeZone?: string): string {
+  const turn = turnClock();
+  return turn === null ? formatDateTimeExact(ms, language, timeZone) : whenInTurns(ms, turn, language, { exact: true });
+}
+
+/** How long troops or merchants are on their way: "7:26:05", in a world in turns "under a turn". */
+export function formatTravel(seconds: number, language: Language): string {
+  return turnClock() === null ? formatDuration(seconds) : lengthInTurns(seconds, language);
 }
 
 // Signed percentages with one decimal: the luck of a battle.
@@ -130,9 +163,19 @@ export function formatShare(percent: number, language: Language): string {
 
 /**
  * A moment in the next days, as short as possible: "21:14" today, "Tue 21:14" / "Di., 21:14" on
- * another day (end of a build order, when resources are enough).
+ * another day (end of a build order, when resources are enough). A game time: what a Blitz only
+ * reaches after its night reads as the time it comes then, and a world in turns says the turn.
  */
 export function formatWhen(ms: number, nowMs: number, language: Language, timeZone?: string): string {
+  const turn = turnClock();
+  if (turn !== null) {
+    return whenInTurns(ms, turn, language);
+  }
+  return when(clockTime(ms, nowMs), nowMs, language, false, timeZone);
+}
+
+/** Like formatWhen for a moment of the real day, which no night of a Blitz moves (the market's new day). */
+export function formatRealWhen(ms: number, nowMs: number, language: Language, timeZone?: string): string {
   return when(ms, nowMs, language, false, timeZone);
 }
 
@@ -141,7 +184,23 @@ export function formatWhen(ms: number, nowMs: number, language: Language, timeZo
  * time to the second.
  */
 export function formatWhenExact(ms: number, nowMs: number, language: Language, timeZone?: string): string {
-  return when(ms, nowMs, language, true, timeZone);
+  const turn = turnClock();
+  if (turn !== null) {
+    return whenInTurns(ms, turn, language, { exact: true });
+  }
+  return when(clockTime(ms, nowMs), nowMs, language, true, timeZone);
+}
+
+/**
+ * formatWhen (or formatWhenExact) for a line that shows the time left beside it: a world in turns
+ * says the turn's number there, "next turn · arrives in turn 15", instead of the same words twice.
+ */
+export function formatWhenBeside(ms: number, nowMs: number, language: Language, exact = true): string {
+  const turn = turnClock();
+  if (turn !== null) {
+    return whenInTurns(ms, turn, language, { exact, numbered: true });
+  }
+  return exact ? formatWhenExact(ms, nowMs, language) : formatWhen(ms, nowMs, language);
 }
 
 function when(ms: number, nowMs: number, language: Language, seconds: boolean, timeZone?: string): string {
@@ -158,9 +217,20 @@ function when(ms: number, nowMs: number, language: Language, seconds: boolean, t
 
 /**
  * A moment in the past days, as short as possible: "21:14" today, "Mon 21:14" within the last
- * six days, else with the date, "Tue 29 Sept, 21:14" (chat messages).
+ * six days, else with the date, "Tue 29 Sept, 21:14". A time of the real world (chat, letters).
  */
 export function formatRecent(ms: number, nowMs: number, language: Language, timeZone?: string): string {
+  const sixDaysMs = 6 * 24 * 3_600_000;
+  return nowMs - ms < sixDaysMs
+    ? formatRealWhen(ms, nowMs, language, timeZone)
+    : formatDateTime(ms, language, timeZone);
+}
+
+/** formatRecent for a time of the game (the last raid): in a world in turns "in turn 12". */
+export function formatRecentGame(ms: number, nowMs: number, language: Language, timeZone?: string): string {
+  if (turnClock() !== null) {
+    return formatWhen(ms, nowMs, language, timeZone);
+  }
   const sixDaysMs = 6 * 24 * 3_600_000;
   return nowMs - ms < sixDaysMs ? formatWhen(ms, nowMs, language, timeZone) : formatDateTime(ms, language, timeZone);
 }
@@ -171,6 +241,9 @@ export function formatRecent(ms: number, nowMs: number, language: Language, time
  * happens when a big warehouse fills slowly (the warehouse page).
  */
 export function formatUpcoming(ms: number, nowMs: number, language: Language, timeZone?: string): string {
+  if (turnClock() !== null) {
+    return formatWhen(ms, nowMs, language, timeZone);
+  }
   const sixDaysMs = 6 * 24 * 3_600_000;
   return ms - nowMs < sixDaysMs ? formatWhen(ms, nowMs, language, timeZone) : formatDateTime(ms, language, timeZone);
 }
@@ -250,9 +323,16 @@ const shortDayFormats = new Map<Language, Intl.DateTimeFormat>();
 
 /**
  * A calendar day of the statistics as the server sends it, "2026-10-19" → "19 Oct" (en) /
- * "19. Okt." (de). The day is a date, not a moment: no time zone moves it.
+ * "19. Okt." (de). The day is a date, not a moment: no time zone moves it. A world in turns has a day
+ * per turn, counted in UTC: "Turn 12".
  */
 export function formatShortDay(day: string, language: Language): string {
+  const turn = turnClock();
+  if (turn !== null) {
+    const days = Date.parse(`${day}T00:00:00Z`) / TURN_MS - Math.floor(turn.startMs / TURN_MS);
+    // before the first turn has run, the world as it opened stands on the day before it
+    return turnWords[language].turn(Math.min(turn.number, Math.max(1, turn.number + days)));
+  }
   let format = shortDayFormats.get(language);
   if (format === undefined) {
     format = new Intl.DateTimeFormat(locales[language], { day: 'numeric', month: 'short', timeZone: 'UTC' });

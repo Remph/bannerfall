@@ -48,6 +48,24 @@ class AdminCliTest {
     }
 
     @Test
+    void statusSaysThatABlitzRestsAndThatAWorldIsOver() {
+        JsonMapper json = JsonMapper.builder().build();
+        assertThat(
+                        AdminCli.worldLine(
+                                json.readTree(
+                                        "{\"phase\":\"OPEN\",\"mode\":\"BLITZ\",\"turn\":null,"
+                                                + "\"restsUntil\":\"2026-12-19T07:00:00Z\"}")))
+                .startsWith("World: open, rests for the night until ")
+                .contains("2026-12-19");
+        assertThat(
+                        AdminCli.worldLine(
+                                json.readTree(
+                                        "{\"phase\":\"ENDED\",\"mode\":\"TURNS\",\"turn\":null,"
+                                                + "\"restsUntil\":null}")))
+                .isEqualTo("World: ended");
+    }
+
+    @Test
     void npcListShowsWhatALordLearnedInShort() {
         JsonMapper json = JsonMapper.builder().build();
         assertThat(AdminCli.NpcCommand.learned(json.readTree("{\"learning\":null}")))

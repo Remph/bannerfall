@@ -111,6 +111,7 @@ class OpenApiConfigTest {
                 .containsEntry("BANNER_FOUND", "#/components/schemas/BannerFound")
                 .containsEntry("BANNER_STOLEN", "#/components/schemas/BannerStolen")
                 .containsEntry("WORLD_ENDED", "#/components/schemas/WorldEnded")
+                .containsEntry("WORLD_LAST_HOUR", "#/components/schemas/WorldLastHour")
                 .containsEntry("VICTORY_CLOCK", "#/components/schemas/VictoryClock")
                 .containsEntry("ATTACKS_RETURNED", "#/components/schemas/AttacksReturned")
                 .containsEntry("STORAGE_FULL", "#/components/schemas/StorageFull")
@@ -118,7 +119,11 @@ class OpenApiConfigTest {
                 .containsEntry("COURT_CHANGED", "#/components/schemas/CourtChanged")
                 .containsEntry("HELP_REQUESTED", "#/components/schemas/HelpRequested")
                 .containsEntry("HELP_REQUESTS_CHANGED", "#/components/schemas/HelpRequestsChanged")
-                .hasSize(23);
+                .containsEntry("TURN_RUNS", "#/components/schemas/TurnRuns")
+                .containsEntry("TURN_DONE", "#/components/schemas/TurnDone")
+                .containsEntry("TURN_CHANGED", "#/components/schemas/TurnChanged")
+                .containsEntry("TURN_WAITING", "#/components/schemas/TurnWaiting")
+                .hasSize(28);
         // treated like every other DTO: required properties, nullable where it can be null
         assertThat(
                         JsonPath.<List<String>>read(

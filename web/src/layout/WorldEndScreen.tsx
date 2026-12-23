@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useChronicle } from '../api/queries/chronicle';
 import { Link } from 'react-router';
 import { useCurrentAccount } from '../api/queries/auth';
 import { usePlayerProfile, useRanking } from '../api/queries/ranking';
 import { useVictory, useWorld, type WorldResult } from '../api/queries/world';
 import { Icon } from '../components/Icon';
+import { SeedCode } from '../components/SeedCode';
 import { Sheet } from '../components/Sheet';
 import { formatDateTime, formatNumber } from '../game/format';
 import { useI18n } from '../i18n';
@@ -21,7 +22,8 @@ import { endScreenDue, loadWorldEndSeen, saveWorldEndSeen } from './worldEndSeen
  */
 export function WorldEndScreen() {
   const ended = useWorld().data?.phase === 'ENDED';
-  const result = useVictory(ended).data?.result ?? null;
+  const victory = useVictory(ended).data;
+  const result = victory?.result ?? null;
   const [seen, setSeen] = useState(loadWorldEndSeen);
   if (!ended || result === null || !endScreenDue(result.endedAt, seen)) {
     return null;
@@ -30,6 +32,7 @@ export function WorldEndScreen() {
   return (
     <EndScreen
       result={result}
+      seedCode={victory?.seedCode ?? null}
       onClose={() => {
         saveWorldEndSeen(endedAt);
         setSeen(endedAt);
@@ -39,8 +42,17 @@ export function WorldEndScreen() {
 }
 
 /** The screen itself: only now the player's profile and the ranking's size are loaded. */
-function EndScreen({ result, onClose: close }: { result: WorldResult; onClose: () => void }) {
+function EndScreen({
+  result,
+  seedCode,
+  onClose: close,
+}: {
+  result: WorldResult;
+  seedCode: string | null;
+  onClose: () => void;
+}) {
   const { t, language } = useI18n();
+  const turn = useWorld().data?.turn ?? null;
   const me = useCurrentAccount();
   const profile = usePlayerProfile(me.playerId).data;
   const total = useRanking(0).data?.total;
@@ -50,7 +62,7 @@ function EndScreen({ result, onClose: close }: { result: WorldResult; onClose: (
   const place = placeText(t, result, mine);
   const chronicle = useChronicle().data;
   return (
-    <Sheet open onClose={close} title={t.worldEnd.title}>
+    <Sheet open onClose={close} title={turn === null ? t.worldEnd.title : t.turn.endedAfter(turn.number)}>
       <div className={styles.screen}>
         <div className={won ? `${styles.crest} ${styles.crestWon}` : styles.crest} aria-hidden="true">
           <Icon name="keep" />
@@ -82,7 +94,7 @@ function EndScreen({ result, onClose: close }: { result: WorldResult; onClose: (
             </dl>
           </section>
         )}
-        {chronicle !== undefined && chronicle.map.frames.length > 0 && <EndReplay chronicle={chronicle} />}
+        {chronicle !== undefined && chronicle.map.frameDays.length > 0 && <EndReplay chronicle={chronicle} />}
         <p className={styles.stays}>{t.worldEnd.stays}</p>
         <div className={styles.actions}>
           <Link to="/chronicle" className={styles.lead} onClick={close}>
@@ -92,6 +104,7 @@ function EndScreen({ result, onClose: close }: { result: WorldResult; onClose: (
             {t.worldEnd.seeResult}
           </Link>
         </div>
+        {seedCode !== null && <PlayAgain code={seedCode} />}
         <button type="button" className={styles.third} onClick={close}>
           {t.worldEnd.lookAround}
         </button>
@@ -100,10 +113,36 @@ function EndScreen({ result, onClose: close }: { result: WorldResult; onClose: (
   );
 }
 
+/** The way back into this world: its seed code and what to do with it (02-game-rules §34). */
+function PlayAgain({ code }: { code: string }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const unfolded = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // the button is the end of the scrolled part: on a phone its text would open below the edge
+    if (open) {
+      unfolded.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [open]);
+  return (
+    <>
+      <button type="button" className={styles.third} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {t.worldEnd.again}
+      </button>
+      {open && (
+        <div ref={unfolded} className={styles.again}>
+          <p>{t.worldEnd.againHint}</p>
+          <SeedCode code={code} />
+        </div>
+      )}
+    </>
+  );
+}
+
 /** The small replay on the end screen: the whole world, from the first day to the end. */
 function EndReplay({ chronicle }: { chronicle: NonNullable<ReturnType<typeof useChronicle>['data']> }) {
   const { t } = useI18n();
-  const [frame, setFrame] = useState(() => Math.max(0, chronicle.map.frames.length - 1));
+  const [frame, setFrame] = useState(() => Math.max(0, chronicle.map.frameDays.length - 1));
   return (
     <section className={styles.replay} aria-label={t.chronicle.endScreenTitle}>
       <h3>{t.chronicle.endScreenTitle}</h3>

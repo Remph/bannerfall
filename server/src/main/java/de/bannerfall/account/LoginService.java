@@ -2,6 +2,7 @@ package de.bannerfall.account;
 
 import de.bannerfall.common.ApiException;
 import de.bannerfall.common.ErrorCode;
+import de.bannerfall.common.RealTime;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -55,7 +56,7 @@ class LoginService {
             CsrfTokenRepository csrfTokenRepository,
             AccountRepository accounts,
             AccountSessions sessions,
-            Clock clock,
+            @RealTime Clock clock,
             AccountServerSettings accountServer,
             @Value("${bannerfall.login-session:30d}") Duration loginSession) {
         this.authenticationManager = authenticationManager;

@@ -26,10 +26,13 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  /* wrapped links stand far enough apart that their tap areas don't overlap */
+  gap: 1.25rem var(--space-4);
 }
 
 .links a {
+  padding-block: var(--tap-pad);
+  margin-block: calc(-1 * var(--tap-pad));
   color: var(--color-accent);
   font-weight: 500;
 }

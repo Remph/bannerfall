@@ -2,6 +2,7 @@ package de.bannerfall.guild;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -37,6 +38,15 @@ public interface GuildMemberRepository extends JpaRepository<GuildMember, Long> 
     /** The ids of the members: who hears of a change. */
     @Query("select m.playerId from GuildMember m where m.guildId = :guildId")
     List<Long> playerIdsOf(long guildId);
+
+    /** The others in the player's guild, humans and NPC lords; empty without a guild. */
+    @Query(
+            """
+            select mate.playerId from GuildMember own
+            join GuildMember mate on mate.guildId = own.guildId
+            where own.playerId = :playerId and mate.playerId <> :playerId
+            """)
+    Set<Long> matesOf(long playerId);
 
     /** How many members of a guild are humans: none for a guild of NPC lords (09 §13). */
     @Query(

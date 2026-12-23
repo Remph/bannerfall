@@ -6,6 +6,7 @@ import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Sheet } from '../../components/Sheet';
 import { UnitSummary } from '../../components/UnitSummary';
+import { WindowButtons } from '../../components/WindowButtons';
 import type { UnitType } from '../../game/gameData';
 import { presentUnits, withoutZeros, type UnitMap } from '../../game/troops';
 import { useT } from '../../i18n';
@@ -158,10 +159,7 @@ function StackReturnForm({ villageId, stack, onDone }: { villageId: number; stac
         label={t.rally.returnCountLabel}
       />
       {returnStack.isError && <ErrorMessage>{errorMessage(t, returnStack.error)}</ErrorMessage>}
-      <div className={styles.confirmActions}>
-        <Button type="button" variant="secondary" onClick={onDone}>
-          {t.rally.back}
-        </Button>
+      <WindowButtons onBack={onDone}>
         <Button
           type="button"
           disabled={presentUnits(units).length === 0 || returnStack.isPending}
@@ -169,7 +167,7 @@ function StackReturnForm({ villageId, stack, onDone }: { villageId: number; stac
         >
           {stack.kind === 'withdraw' ? t.rally.withdraw : t.rally.sendBack}
         </Button>
-      </div>
+      </WindowButtons>
     </div>
   );
 }

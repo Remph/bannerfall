@@ -12,23 +12,24 @@ import styles from './VictoryStrips.module.css';
  * ranking. It stays while the world is frozen and is the reason the game's buttons are off.
  */
 export function WorldEndedBanner() {
-  const ended = useWorld().data?.phase === 'ENDED';
+  const world = useWorld().data;
+  const ended = world?.phase === 'ENDED';
   const victory = useVictory(ended).data;
-  return ended ? <EndedStrip result={victory?.result ?? null} /> : null;
+  return ended ? <EndedStrip result={victory?.result ?? null} turn={world.turn?.number ?? null} /> : null;
 }
 
 /** The strip; the winner line once the result has loaded. */
-function EndedStrip({ result }: { result: WorldResult | null }) {
+function EndedStrip({ result, turn }: { result: WorldResult | null; turn: number | null }) {
   const { t } = useI18n();
   const mine = useMySide();
   return (
     <aside className={styles.ended} aria-label={t.endedBanner.label}>
       <Icon name="keep" className={styles.icon} />
       <div className={styles.endedText}>
-        <strong className={styles.endedTitle}>{t.worldEnd.title}</strong>
+        <strong className={styles.endedTitle}>{turn === null ? t.worldEnd.title : t.turn.endedAfter(turn)}</strong>
         {result !== null && <span>{endHeadline(t, result.winner, mine(result.winner))}</span>}
-        <Link className={styles.endedLink} to={rankingPath(0)}>
-          {t.endedBanner.link} ›
+        <Link viewTransition className={styles.endedLink} to={rankingPath(0)}>
+          {t.endedBanner.link} <Icon name="chevronRight" />
         </Link>
       </div>
     </aside>

@@ -11,6 +11,7 @@ import type { Village } from '../../api/queries/villages';
 import { renderPage } from '../../testing/renderPage';
 import { village as fixtureVillage } from '../../testing/fixtures';
 import { FarmLine } from './FarmLine';
+import { saying } from '../../testing/saying';
 
 const NOW = '2026-10-18T12:00:00Z';
 
@@ -177,9 +178,7 @@ describe('FarmLine', () => {
       const post = mockPreviews();
       open({ target: lord, list: night, world: { nightBonus } });
 
-      expect(
-        await screen.findByText('With A the attack arrives during the night bonus: the village defends ×2.'),
-      ).toBeTruthy();
+      expect(await screen.findByText(saying('With A: arrives at night. The village defends ×2.'))).toBeTruthy();
       // B doesn't fit the units at home, so it isn't asked for
       expect(post).toHaveBeenCalledTimes(2);
     });
@@ -202,9 +201,7 @@ describe('FarmLine', () => {
     open({ target: small, world: { nightBonus: null, moraleFloor: 30 } });
 
     expect(
-      await screen.findByText(
-        'Morale 48%: the owner has far fewer points than you, so your attack hits with 48% of its strength.',
-      ),
+      await screen.findByText(saying('Morale 48%. Your attack hits weaker, as the owner has far fewer points.')),
     ).toBeTruthy();
   });
 
@@ -223,6 +220,7 @@ describe('FarmLine', () => {
       target: { id: barbarian.id, name: null, x: barbarian.x, y: barbarian.y, playerId: null, playerName: null },
       units: { LIGHT_CAVALRY: 5 },
       template: 'B',
+      friendly: false,
       distance: 2.2,
       travelSeconds: 600,
       protectedUntil: null,

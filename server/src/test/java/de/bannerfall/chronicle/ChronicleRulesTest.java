@@ -53,51 +53,60 @@ class ChronicleRulesTest {
                         ChronicleKind.CONQUEST,
                         ChronicleKind.CONQUEST,
                         ChronicleKind.CONQUEST,
-                        ChronicleKind.CONQUESTS,
+                        ChronicleKind.CONQUEST, // told with who took it from whom
                         ChronicleKind.CONQUEST);
         assertThat(picked.get(1).facts().keep()).isTrue();
         assertThat(picked.get(4).facts().eliminated()).isTrue();
     }
 
     @Test
-    void theOtherConquestsOfADayAreOneLineWithTheBusiestConqueror() {
+    void theOtherConquestsOfADaySayWhoTookFromWhom() {
         conquest(1, null, ANNA, false, false); // the first: told on its own
+        conquest(1, null, BORIS, false, false);
         conquest(1, null, ANNA, false, false);
-        conquest(1, null, BORIS, false, false);
-        conquest(1, null, BORIS, false, false);
         conquest(1, null, BORIS, false, false);
         conquest(2, null, ANNA, false, false);
 
         List<Entry> picked = ChronicleRules.pick(events, List.of(), false);
 
-        assertThat(picked).hasSize(3);
-        Entry dayOne = picked.get(1);
-        assertThat(dayOne.kind()).isEqualTo(ChronicleKind.CONQUESTS);
-        assertThat(dayOne.day()).isEqualTo(1);
-        assertThat(dayOne.facts().count()).isEqualTo(4);
-        assertThat(dayOne.facts().to()).isEqualTo(BORIS);
-        assertThat(dayOne.facts().topCount()).isEqualTo(3);
-        assertThat(picked.get(2).facts().count()).isEqualTo(1);
-        assertThat(picked.get(2).facts().to()).isNull(); // one conquest: nobody is the busiest
+        assertThat(picked).hasSize(4);
+        Entry single = picked.get(1);
+        assertThat(single.kind()).isEqualTo(ChronicleKind.CONQUEST);
+        assertThat(single.facts().to()).isEqualTo(ANNA);
+        assertThat(single.facts().village()).isNotNull();
+        assertThat(single.facts().first()).isNull();
+        Entry haul = picked.get(2); // at the time of its last conquest
+        assertThat(haul.kind()).isEqualTo(ChronicleKind.CONQUESTS);
+        assertThat(haul.facts().to()).isEqualTo(BORIS);
+        assertThat(haul.facts().from()).isNull();
+        assertThat(haul.facts().count()).isEqualTo(2);
+        assertThat(picked.get(3).kind()).isEqualTo(ChronicleKind.CONQUEST);
     }
 
     @Test
-    void aTieOrASingleConquestNamesNoBusiestConqueror() {
-        conquest(1, null, ANNA, false, false); // the first: told on its own
-        conquest(2, null, ANNA, false, false);
+    void aBusyDayKeepsTheConquestsFromPlayersAndTheBiggestHauls() {
+        ChroniclePlayer carla = new ChroniclePlayer(4, "Carla", false, null, null);
+        ChroniclePlayer dora = new ChroniclePlayer(5, "Dora", false, null, null);
+        conquest(1, null, ANNA, false, false); // the first
+        conquest(1, LORD, ANNA, false, false); // her first from a player
+        conquest(2, null, carla, false, false); // left out: the smallest of the barbarian ones
         conquest(2, null, BORIS, false, false);
-        conquest(3, null, ANNA, false, false);
-        conquest(3, null, ANNA, false, false);
-        conquest(3, null, BORIS, false, false);
-        conquest(3, null, BORIS, false, false);
+        conquest(2, null, BORIS, false, false);
+        conquest(2, null, dora, false, false);
+        conquest(2, null, dora, false, false);
+        conquest(2, null, dora, false, false);
+        conquest(2, LORD, ANNA, false, false);
 
-        List<Entry> picked = ChronicleRules.pick(events, List.of(), false);
+        List<Entry> dayTwo =
+                ChronicleRules.pick(events, List.of(), false).stream()
+                        .filter(e -> e.day() == 2)
+                        .toList();
 
-        assertThat(picked).hasSize(3);
-        assertThat(picked.get(1).facts().count()).isEqualTo(2);
-        assertThat(picked.get(1).facts().to()).isNull();
-        assertThat(picked.get(2).facts().count()).isEqualTo(4);
-        assertThat(picked.get(2).facts().to()).isNull();
+        assertThat(dayTwo).hasSize(ChronicleRules.OTHERS_PER_DAY);
+        assertThat(dayTwo)
+                .extracting(e -> e.facts().to())
+                .containsExactly(BORIS, dora, ANNA); // in the order they happened
+        assertThat(dayTwo.get(2).facts().from()).isEqualTo(LORD);
     }
 
     @Test

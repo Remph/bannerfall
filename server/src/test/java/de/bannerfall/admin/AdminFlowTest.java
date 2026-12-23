@@ -323,6 +323,11 @@ class AdminFlowTest {
                 .andExpect(jsonPath("$.bannerDropFactor").value(0.5));
         // the players see that banners are off, not the drop factor's detail
         admin.get("/api/world").andExpect(jsonPath("$.bannersEnabled").value(false));
+        // whether standards can be stolen is one of the rules the players may read
+        admin.get("/api/world").andExpect(jsonPath("$.standardTheftEnabled").value(true));
+        admin.put("/api/admin/world-settings", withExtra(",\"standardTheftEnabled\":false}"))
+                .andExpect(status().isOk());
+        admin.get("/api/world").andExpect(jsonPath("$.standardTheftEnabled").value(false));
         assertThat(worldService.settings().bannersEnabled()).isFalse();
         // an older client that leaves them out keeps them
         admin.put("/api/admin/world-settings", settingsJson("Testland", 1, 5, 10, "c"))
@@ -799,6 +804,15 @@ class AdminFlowTest {
                 s.automationVillages(),
                 s.tutorialEnabled(),
                 s.soloMode(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
                 null);
     }
 }

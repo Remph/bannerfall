@@ -6,7 +6,6 @@ import { ApiError } from '../../api/errors';
 import { meQueryKey } from '../../api/queries/auth';
 import {
   enemiesQueryKey,
-  guildListQueryKey,
   guildQueryKey,
   myGuildQueryKey,
   type Enemies,
@@ -21,6 +20,7 @@ import { tutorialQueryKey } from '../../api/queries/tutorial';
 import { renderPage } from '../../testing/renderPage';
 import { GuildPage } from './GuildPage';
 import { GuildProfilePage } from './GuildProfilePage';
+import { saying } from '../../testing/saying';
 
 const guildsOn: World = { ...world, guildsEnabled: true };
 const noEnemies: Enemies = { guilds: [], players: [], villages: [], max: 30 };
@@ -54,10 +54,6 @@ function guild(id: number, name: string, tag: string, members: GuildMember[]): G
 
 const friends = guild(1, 'Friends', 'FR', [member(me.playerId!, 'aldric'), member(8, 'Brita', 'LEADER')]);
 const wolves = guild(4, 'Iron Wolves', 'IW', [member(20, 'Sir Godwin', 'LEADER')]);
-const list = [
-  { id: 1, name: 'Friends', tag: 'FR', memberCount: 2, points: 1234 },
-  { id: 4, name: 'Iron Wolves', tag: 'IW', memberCount: 1, points: 900 },
-];
 const invitation: GuildInvitation = {
   id: 9,
   guildId: 4,
@@ -78,7 +74,6 @@ function open(mine: MyGuild, shownWorld: World = guildsOn, language: 'en' | 'de'
       [meQueryKey, me],
       [worldQueryKey, shownWorld],
       [myGuildQueryKey, mine],
-      [guildListQueryKey, list],
       [enemiesQueryKey, noEnemies],
       [tutorialQueryKey, quietTutorial],
     ],
@@ -102,6 +97,8 @@ function openProfile(url: string, extra: [readonly unknown[], unknown][] = []) {
   });
 }
 
+const rankingLink = () => screen.getByRole('link', { name: 'All guilds in the ranking' });
+
 describe('GuildPage', () => {
   beforeAll(() => {
     // jsdom has no modal dialogs
@@ -115,19 +112,18 @@ describe('GuildPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('without a guild: the way in is the invitations, founding one and the list of all guilds', () => {
+  it('without a guild: the way in is the invitations, founding one and the ranking of all guilds', () => {
     open({ guild: null, role: null, invitations: [invitation] });
 
     expect(screen.getByRole('heading', { level: 1, name: 'Guild' })).toBeTruthy();
-    for (const title of ['Invitations', 'Found a guild', 'All guilds']) {
+    for (const title of ['Invitations', 'Found a guild']) {
       expect(screen.getByRole('heading', { name: title })).toBeTruthy();
     }
     const invitations = screen.getByRole('heading', { name: 'Invitations' }).closest('section') as HTMLElement;
     expect(within(invitations).getByText('invited by Sir Godwin')).toBeTruthy();
     expect(within(invitations).getByRole('button', { name: 'Join' })).toBeTruthy();
     expect(within(invitations).getByRole('button', { name: 'Decline' })).toBeTruthy();
-    // the list links to the guilds
-    expect(screen.getByRole('link', { name: '[FR] Friends' }).getAttribute('href')).toBe('/guilds/1');
+    expect(rankingLink().getAttribute('href')).toBe('/ranking?view=guilds');
   });
 
   it('where guilds are off, it says so and offers nothing to found or join', () => {
@@ -147,14 +143,14 @@ describe('GuildPage', () => {
   it('shows a member their guild with the members, and "Leave" without the leader tools', () => {
     open({ guild: friends, role: 'MEMBER', invitations: [] });
 
-    expect(screen.getByRole('heading', { level: 1, name: '[FR]Friends' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '[FR] Friends' })).toBeTruthy();
     expect(screen.getByText(/2 of 10 members/)).toBeTruthy();
     expect(screen.getByText('We farm together.')).toBeTruthy();
     expect(screen.getByText('Brita')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Leave the guild' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Invite to guild' })).toBeNull();
-    // the other guilds are listed below
-    expect(screen.getByRole('heading', { name: 'All guilds' })).toBeTruthy();
+    // the other guilds are in the ranking
+    expect(rankingLink()).toBeTruthy();
   });
 
   it('asks before leaving', () => {
@@ -207,7 +203,7 @@ describe('GuildProfilePage', () => {
   it("shows somebody else's guild read-only with a way back to the guilds", () => {
     openProfile('/guilds/4', [[guildQueryKey(4), wolves]]);
 
-    expect(screen.getByRole('heading', { level: 1, name: '[IW]Iron Wolves' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '[IW] Iron Wolves' })).toBeTruthy();
     expect(screen.getByText('Sir Godwin')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Guilds/ }).getAttribute('href')).toBe('/guild');
     expect(screen.queryByRole('button', { name: 'Leave the guild' })).toBeNull();
@@ -229,7 +225,7 @@ describe('GuildProfilePage', () => {
     vi.spyOn(api, 'GET').mockRejectedValue(new ApiError(404, 'GUILD_NOT_FOUND', 'Not found'));
     openProfile('/guilds/77');
 
-    expect(await screen.findByText('This guild does not exist (anymore).')).toBeTruthy();
+    expect(await screen.findByText(saying('This guild does not exist (anymore).'))).toBeTruthy();
     expect(screen.getByRole('link', { name: /Guilds/ }).getAttribute('href')).toBe('/guild');
   });
 });

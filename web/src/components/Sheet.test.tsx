@@ -48,4 +48,50 @@ describe('Sheet', () => {
 
     expect(onOuterClose).not.toHaveBeenCalled();
   });
+
+  it('closes on Escape the way the X does, not at once', () => {
+    const onClose = vi.fn();
+    render(
+      <I18nContext value={{ language: 'en', t: en, setLanguage: () => {} }}>
+        <Sheet open onClose={onClose} title="Levels">
+          Text
+        </Sheet>
+      </I18nContext>,
+    );
+    const cancel = new Event('cancel', { cancelable: true });
+
+    screen.getByRole('dialog').dispatchEvent(cancel);
+
+    // held back: the browser would close the dialog without its movement
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a full-screen sheet above the phone’s keyboard, and a zoomed one as it is', () => {
+    const seen = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 });
+    vi.stubGlobal('visualViewport', seen);
+    const sheet = (open: boolean) => (
+      <I18nContext value={{ language: 'en', t: en, setLanguage: () => {} }}>
+        <Sheet open={open} onClose={() => {}} title="Chat" fullScreen>
+          Text
+        </Sheet>
+      </I18nContext>
+    );
+    const { rerender } = render(sheet(true));
+    const style = screen.getByRole('dialog').style;
+    expect(style.getPropertyValue('--seen-height')).toBe('800px');
+
+    Object.assign(seen, { height: 460, offsetTop: 120 });
+    seen.dispatchEvent(new Event('resize'));
+    expect(style.getPropertyValue('--seen-height')).toBe('460px');
+    expect(style.getPropertyValue('--seen-top')).toBe('120px');
+
+    Object.assign(seen, { height: 230, offsetTop: 200, scale: 2 });
+    seen.dispatchEvent(new Event('resize'));
+    expect(style.getPropertyValue('--seen-height')).toBe('460px');
+
+    rerender(sheet(false));
+    expect(style.getPropertyValue('--seen-height')).toBe('');
+    vi.unstubAllGlobals();
+  });
 });

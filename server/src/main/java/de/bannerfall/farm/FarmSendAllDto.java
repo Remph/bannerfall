@@ -27,7 +27,12 @@ public record FarmSendAllDto(List<Long> sent, List<Skipped> skipped) {
          * The sender is under beginner protection and the target is a player's village: the attack
          * would end that protection, which a single send asks twice for, so "send all" never does.
          */
-        ENDS_OWN_PROTECTION
+        ENDS_OWN_PROTECTION,
+        /**
+         * The target belongs to somebody in the player's guild (a mate or an allied lord): a list
+         * written before the two were friends must not attack them with one tap.
+         */
+        FRIENDLY_TARGET
     }
 
     /** An entry that was passed over. */

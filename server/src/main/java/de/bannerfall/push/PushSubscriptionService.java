@@ -3,6 +3,7 @@ package de.bannerfall.push;
 import de.bannerfall.account.SessionsEnded;
 import de.bannerfall.common.ApiException;
 import de.bannerfall.common.ErrorCode;
+import de.bannerfall.common.RealTime;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.sql.Timestamp;
@@ -46,7 +47,7 @@ public class PushSubscriptionService {
     private final Clock clock;
     private final PushSettings settings;
 
-    PushSubscriptionService(JdbcClient jdbc, Clock clock, PushSettings settings) {
+    PushSubscriptionService(JdbcClient jdbc, @RealTime Clock clock, PushSettings settings) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.settings = settings;

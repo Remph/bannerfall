@@ -14,8 +14,11 @@ import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { useWorld } from '../../api/queries/world';
 import { useI18n } from '../../i18n';
-import { kindsInWorld } from '../../push/worldKinds';
+import { kindsInWorld, kindText } from '../../push/worldKinds';
 import { devicePushOn, pushSupport, PushBlockedError, turnOffPush, turnOnPush } from '../../push/pushClient';
+import { LoadError } from '../../components/LoadError';
+import { Note } from '../../components/Note';
+import { PageHead } from '../../components/PageHead';
 import styles from './NotificationsPage.module.css';
 import { Switch } from '../../components/Switch';
 
@@ -28,16 +31,17 @@ export function NotificationsPage() {
   const settings = usePushSettings();
   return (
     <div className={styles.page}>
-      <BackLink to="/">{t.push.back}</BackLink>
-      <Card title={t.push.title}>
+      <PageHead back={<BackLink to="/">{t.push.back}</BackLink>} title={t.push.title}>
+        <p className={styles.text}>{t.push.intro}</p>
+      </PageHead>
+      <Card title={t.push.deviceTitle}>
         <div className={styles.body}>
-          <p className={styles.text}>{t.push.intro}</p>
-          {settings.isError && <ErrorMessage>{errorMessage(t, settings.error)}</ErrorMessage>}
+          {settings.isError && <LoadError error={settings.error} onRetry={() => void settings.refetch()} />}
           {settings.data !== undefined &&
             (settings.data.available && settings.data.publicKey !== null ? (
               <Device publicKey={settings.data.publicKey} devices={settings.data.devices} />
             ) : (
-              <p className={styles.muted}>{t.push.unavailable}</p>
+              <Note sign="lock">{t.push.unavailable}</Note>
             ))}
         </div>
       </Card>
@@ -70,7 +74,7 @@ function Device({ publicKey, devices }: { publicKey: string; devices: number }) 
   }, []);
 
   if (support !== 'supported') {
-    return <p className={styles.muted}>{support === 'ios-install' ? t.push.iosInstall : t.push.unsupported}</p>;
+    return <Note sign="info">{support === 'ios-install' ? t.push.iosInstall : t.push.unsupported}</Note>;
   }
   const blocked = Notification.permission === 'denied';
 
@@ -86,6 +90,8 @@ function Device({ publicKey, devices }: { publicKey: string; devices: number }) 
       }
       setState(on ? 'on' : 'off');
     } catch (error) {
+      // the page only says that it failed; what the browser said is the one trace of a broken worker
+      console.error('Notifications', error);
       setProblem(
         error instanceof PushBlockedError
           ? t.push.blocked
@@ -146,12 +152,13 @@ function Kinds({ kinds }: { kinds: PushSettings['kinds'] }) {
         {kindsInWorld(kinds, world).map(({ kind, enabled }) => {
           const pending = setKind.isPending && setKind.variables.kind === kind;
           const checked = pending ? setKind.variables.enabled : enabled;
+          const text = kindText(t.push, kind, world);
           return (
             <li key={kind}>
               <label className={styles.kind}>
                 <span className={styles.kindText}>
-                  <span className={styles.kindName}>{t.push.kinds[kind]}</span>
-                  <span className={styles.kindHint}>{t.push.kindHints[kind]}</span>
+                  <span className={styles.kindName}>{text.name}</span>
+                  <span className={styles.kindHint}>{text.hint}</span>
                 </span>
                 <Switch
                   checked={checked}

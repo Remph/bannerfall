@@ -4,6 +4,7 @@ import { useDescribeGuild, type Guild } from '../../api/queries/guilds';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { WindowButtons } from '../../components/WindowButtons';
 import { DESCRIPTION_MAX, charCount } from '../../game/guilds';
 import { useI18n } from '../../i18n';
 import styles from './Guild.module.css';
@@ -54,21 +55,16 @@ export function DescriptionCard({ guild, isLeader }: { guild: Guild; isLeader: b
             <span className={styles.hint}>{labels.descriptionHint(DESCRIPTION_MAX - charCount(draft.trim()))}</span>
           </label>
           {describe.isError && <ErrorMessage>{errorMessage(t, describe.error)}</ErrorMessage>}
-          <div className={styles.buttons}>
+          <WindowButtons
+            onBack={() => {
+              setDraft(null);
+              describe.reset();
+            }}
+          >
             <Button type="submit" disabled={describe.isPending || charCount(draft.trim()) > DESCRIPTION_MAX}>
               {t.common.save}
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setDraft(null);
-                describe.reset();
-              }}
-            >
-              {t.common.cancel}
-            </Button>
-          </div>
+          </WindowButtons>
         </form>
       )}
     </Card>

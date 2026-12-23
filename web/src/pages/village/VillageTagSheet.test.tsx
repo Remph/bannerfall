@@ -12,8 +12,12 @@ import { VillagePage } from './VillagePage';
 
 const noTroops: Troops = { home: {}, supportsHere: [], ownUnitsElsewhere: [], outgoing: [], incoming: [] };
 
-function open(tag: string | null) {
-  const tagged: Me = { ...me, villages: me.villages.map((own) => ({ ...own, tag })) };
+function open(tag: string | null, others: Me['villages'] = []) {
+  const tagColor = tag === null ? null : 'BLUE';
+  const tagged: Me = {
+    ...me,
+    villages: [...me.villages.map((own) => ({ ...own, tag, tagColor }) as const), ...others],
+  };
   return renderPage({
     path: '/v/:villageId',
     url: `/v/${village.id}`,
@@ -29,7 +33,7 @@ function open(tag: string | null) {
 
 function mockPut(tag: string | null) {
   return vi.spyOn(api, 'PUT').mockResolvedValue({
-    data: { villageId: village.id, tag },
+    data: { villageId: village.id, tag, color: tag === null ? null : 'ORANGE' },
     response: new Response(),
   } as never);
 }
@@ -78,7 +82,35 @@ describe('the village tag on the village page', () => {
     fireEvent.click(save);
 
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: meQueryKey }));
-    expect(put.mock.calls[0]?.[1]).toMatchObject({ params: { path: { id: village.id } }, body: { tag: 'OFF' } });
+    expect(put.mock.calls[0]?.[1]).toMatchObject({
+      params: { path: { id: village.id } },
+      body: { tag: 'OFF', color: 'ORANGE' },
+    });
+  });
+
+  it('gives the tag the colour the player picks', async () => {
+    const put = mockPut('DEF');
+    open('DEF');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tag DEF. Change it' }));
+    expect((screen.getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked).toBe(true);
+    const save = screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Turquoise' }));
+    fireEvent.click(save);
+
+    await waitFor(() => expect(put).toHaveBeenCalled());
+    expect(put.mock.calls[0]?.[1]).toMatchObject({ body: { tag: 'DEF', color: 'CYAN' } });
+  });
+
+  it('offers the colour the word has on another village', () => {
+    const other = { ...me.villages[0]!, id: 990, name: 'Zweitdorf', tag: 'OFF', tagColor: 'PINK' as const };
+    open(null, [other]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add a tag' }));
+    expect((screen.getByRole('radio', { name: 'Orange' }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'off' } });
+    expect((screen.getByRole('radio', { name: 'Pink' }) as HTMLInputElement).checked).toBe(true);
   });
 
   it('changes and removes a tag', async () => {
@@ -90,6 +122,6 @@ describe('the village tag on the village page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
 
     await waitFor(() => expect(put).toHaveBeenCalled());
-    expect(put.mock.calls[0]?.[1]).toMatchObject({ body: { tag: '' } });
+    expect(put.mock.calls[0]?.[1]).toMatchObject({ body: { tag: '', color: null } });
   });
 });

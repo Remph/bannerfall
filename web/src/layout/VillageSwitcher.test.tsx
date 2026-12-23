@@ -17,8 +17,8 @@ const me: Me = {
   respawnNearGuild: false,
   // as the server sends them: the village held longest first
   villages: [
-    { id: 9, name: 'Dorf von Ben', x: 48, y: 52, points: 200, incomingAttacks: 0, tag: null },
-    { id: 3, name: 'Tomburg', x: 50, y: 50, points: 100, incomingAttacks: 0, tag: null },
+    { id: 9, name: 'Dorf von Ben', x: 48, y: 52, points: 200, incomingAttacks: 0, tag: null, tagColor: null },
+    { id: 3, name: 'Tomburg', x: 50, y: 50, points: 100, incomingAttacks: 0, tag: null, tagColor: null },
   ],
 };
 
@@ -61,9 +61,9 @@ describe('VillageSwitcher', () => {
 
   describe('with village tags', () => {
     const tagged: Me['villages'] = [
-      { id: 9, name: 'Dorf von Ben', x: 48, y: 52, points: 200, incomingAttacks: 0, tag: 'OFF' },
-      { id: 3, name: 'Tomburg', x: 50, y: 50, points: 100, incomingAttacks: 0, tag: 'DEF' },
-      { id: 4, name: 'Eschenau', x: 51, y: 50, points: 90, incomingAttacks: 0, tag: null },
+      { id: 9, name: 'Dorf von Ben', x: 48, y: 52, points: 200, incomingAttacks: 0, tag: 'OFF', tagColor: 'ORANGE' },
+      { id: 3, name: 'Tomburg', x: 50, y: 50, points: 100, incomingAttacks: 0, tag: 'DEF', tagColor: 'ORANGE' },
+      { id: 4, name: 'Eschenau', x: 51, y: 50, points: 90, incomingAttacks: 0, tag: null, tagColor: null },
     ];
 
     it('shows no chips while no village has a tag', () => {

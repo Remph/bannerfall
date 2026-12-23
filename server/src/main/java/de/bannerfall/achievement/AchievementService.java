@@ -1,10 +1,13 @@
 package de.bannerfall.achievement;
 
+import de.bannerfall.common.RealTime;
 import de.bannerfall.gamedata.BannerType;
+import de.bannerfall.gamedata.BuildingType;
 import de.bannerfall.notify.GameNotification;
 import de.bannerfall.notify.PlayerNotification;
 import de.bannerfall.player.Player;
 import de.bannerfall.player.PlayerRepository;
+import de.bannerfall.village.StartVillage;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -52,18 +55,21 @@ public class AchievementService {
     private final AchievementCatalog catalog;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final StartVillage startVillage;
 
     AchievementService(
             JdbcClient jdbc,
             PlayerRepository players,
             AchievementCatalog catalog,
             ApplicationEventPublisher events,
-            Clock clock) {
+            @RealTime Clock clock,
+            StartVillage startVillage) {
         this.jdbc = jdbc;
         this.players = players;
         this.catalog = catalog;
         this.events = events;
         this.clock = clock;
+        this.startVillage = startVillage;
     }
 
     // ---- granting, called by the game code ----
@@ -157,13 +163,26 @@ public class AchievementService {
         }
     }
 
+    /**
+     * The Town Hall level that makes a Foreman: {@value #FOREMAN_LEVEL}, or the first one above the
+     * start level where new villages start higher than that.
+     */
+    public int foremanLevel() {
+        return Math.max(FOREMAN_LEVEL, startVillage.level(BuildingType.HEADQUARTERS) + 1);
+    }
+
+    /** The points Growth counts: without those of the head start (02-game-rules §33.4). */
+    private long grownPoints(Player player) {
+        return Math.max(0, player.getPoints() - startVillage.headStartPoints());
+    }
+
     /** Growth and Landlord, after the player's points or villages changed. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void checkState(Player player) {
         if (!earns(player)) {
             return;
         }
-        reach(player, Achievement.GROWTH, player.getPoints());
+        reach(player, Achievement.GROWTH, grownPoints(player));
         reach(player, Achievement.LANDLORD, player.getVillageCount());
     }
 
@@ -172,7 +191,9 @@ public class AchievementService {
      * 10), Scholar (an Academy) and Pioneer (registered before the world opened). They are granted
      * by their events as well; this is for a world that already ran when v1.1 came, where those
      * events lie in the past (02 §19, "start at deploy"). Not on the hot path of the points: login
-     * and the achievements page call it. Guilds need no pass, they do not exist before v1.1.
+     * and the achievements page call it. No Pioneer in a Blitz: its opening time moves on with
+     * every night, past players who joined on the first evening. Guilds need no pass, they do not
+     * exist before v1.1.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void checkMilestones(Player player) {
@@ -191,10 +212,11 @@ public class AchievementService {
                                           where v.player_id = :player and v.b_academy >= 1),
                                   exists (select 1 from world_settings w
                                           where w.initialized_at is not null
+                                            and w.mode <> 'BLITZ'
                                             and :since < w.initialized_at)
                                 """)
                         .param("player", playerId)
-                        .param("foreman", FOREMAN_LEVEL)
+                        .param("foreman", foremanLevel())
                         .param("since", java.sql.Timestamp.from(player.getCreatedAt()))
                         .query((rs, row) ->
                                 new boolean[] {
@@ -446,7 +468,7 @@ public class AchievementService {
                     !a.leveled()
                             ? null
                             : switch (a) {
-                                case GROWTH -> (long) player.getPoints();
+                                case GROWTH -> grownPoints(player);
                                 case LANDLORD -> (long) player.getVillageCount();
                                 case VETERAN -> veteranDays(player);
                                 case BANNER_COLLECTOR -> ownedBanners(player.getId());

@@ -190,7 +190,18 @@ describe('VillagePanel with notes', () => {
     const own: MapVillage = { ...barbarian, id: home.id, name: 'Dorf von Ada', playerId: 7, playerName: 'ada' };
     const tagged: Me = {
       ...me,
-      villages: [{ id: home.id, name: 'Dorf von Ada', x: 63, y: 57, points: 26, incomingAttacks: 0, tag: 'OFF' }],
+      villages: [
+        {
+          id: home.id,
+          name: 'Dorf von Ada',
+          x: 63,
+          y: 57,
+          points: 26,
+          incomingAttacks: 0,
+          tag: 'OFF',
+          tagColor: 'ORANGE',
+        },
+      ],
     };
     function show(kind: 'own' | 'barbarian') {
       renderPage({

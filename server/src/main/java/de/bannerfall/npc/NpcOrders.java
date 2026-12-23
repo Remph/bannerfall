@@ -22,13 +22,13 @@ import de.bannerfall.movement.MovementDto;
 import de.bannerfall.npc.NpcMemory.Intel;
 import de.bannerfall.npc.NpcOrderStore.Order;
 import de.bannerfall.npc.NpcWorld.MapVillage;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.unit.UnitService;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageLocker;
 import de.bannerfall.village.VillageRefDto;
 import de.bannerfall.village.VillageRepository;
 import de.bannerfall.village.VillageStateService;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -57,6 +57,7 @@ class NpcOrders {
 
     private static final Logger log = LoggerFactory.getLogger(NpcOrders.class);
 
+    private final TurnStore turns;
     private final TransactionTemplate tx;
     private final NpcOrderStore store;
     private final NpcOrderSettings settings;
@@ -100,7 +101,9 @@ class NpcOrders {
             NpcOrderSheet sheet,
             NpcWorld world,
             NpcGuilds guilds,
-            Chronicle chronicle) {
+            Chronicle chronicle,
+            TurnStore turns) {
+        this.turns = turns;
         this.chronicle = chronicle;
         this.tx = new TransactionTemplate(transactionManager);
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -344,15 +347,17 @@ class NpcOrders {
             return Outcome.NO_GO;
         }
         BuildingType sentTarget = army.containsKey(UnitType.CATAPULT) ? catapultTarget : null;
-        Instant arrival = warfare.previewAttack(turn, target, army, sentTarget);
-        if (arrival == null) {
+        CommandPreviewDto preview = warfare.sendable(turn, target, army, sentTarget);
+        if (preview == null) {
             return Outcome.NO_GO;
         }
+        Instant arrival = preview.arriveAt();
         if (ownArrival != null) {
-            long travel = Duration.between(now, arrival).toSeconds();
+            long travel = preview.travelSeconds();
             NpcOrderRules.Timing timing =
                     NpcOrderRules.landTogether(now, ownArrival, travel, settings);
-            if (timing instanceof NpcOrderRules.Timing.TooLate) {
+            if (timing instanceof NpcOrderRules.Timing.TooLate
+                    || missesByADay(timing, preview, target)) {
                 return Outcome.LATE;
             }
             if (timing instanceof NpcOrderRules.Timing.Later later) {
@@ -403,6 +408,20 @@ class NpcOrders {
                         .withPlayer(chronicle.player(order.playerId()))
                         .withVillage(chronicle.village(order.targetVillageId())));
         return Outcome.DONE;
+    }
+
+    /**
+     * Whether an attack timed to land with the human's would land a day after it, because its
+     * target must see it coming for a turn (02-game-rules §35.5).
+     */
+    private boolean missesByADay(
+            NpcOrderRules.Timing timing, CommandPreviewDto preview, MapVillage target) {
+        return switch (timing) {
+            case NpcOrderRules.Timing.Later later ->
+                    !target.barbarian() && turns.landsUnseen(later.departAt(), later.arriveAt());
+            case NpcOrderRules.Timing.Now ignored -> preview.dayAdded();
+            case NpcOrderRules.Timing.TooLate ignored -> false;
+        };
     }
 
     /**

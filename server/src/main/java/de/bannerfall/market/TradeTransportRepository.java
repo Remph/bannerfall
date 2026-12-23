@@ -43,6 +43,9 @@ public interface TradeTransportRepository extends JpaRepository<TradeTransport, 
      * Merchants of other players on their way to some of these villages, the next arrival first
      * (Now list): what the player's own merchants bring home between his villages is already in
      * {@link #findOutgoingOf}.
+     *
+     * @param before {@code TurnStore.visibleBefore()}: what left later stays hidden, except for a
+     *     deal both sides agreed on
      */
     @Query(
             """
@@ -51,9 +54,11 @@ public interface TradeTransportRepository extends JpaRepository<TradeTransport, 
               join fetch t.targetVillage tv left join fetch tv.player
             where t.targetVillage.id in :villageIds and t.arrived = false
               and (sp is null or sp.id <> :playerId)
+              and (t.departAt < :before or t.deal = true)
             order by t.arriveAt, t.id
             """)
-    List<TradeTransport> findIncomingFromOthers(Collection<Long> villageIds, long playerId);
+    List<TradeTransport> findIncomingFromOthers(
+            Collection<Long> villageIds, long playerId, Instant before);
 
     /** The village's merchants still away after {@code at} (a change of owner). */
     List<TradeTransport> findBySourceVillageIdAndReturnAtAfter(long villageId, Instant at);
@@ -61,14 +66,21 @@ public interface TradeTransportRepository extends JpaRepository<TradeTransport, 
     /** Transports the village sent that have not arrived yet (dev cheat). */
     List<TradeTransport> findBySourceVillageIdAndArrivedFalse(long villageId);
 
-    /** Transports on their way to the village, the next arrival first. */
+    /**
+     * Transports on their way to the village, the next arrival first.
+     *
+     * @param before as for {@link #findIncomingFromOthers}; the player's own are always there
+     */
     @Query(
             """
             select t from TradeTransport t
-            where t.targetVillage.id = :villageId and t.arrived = false
+              join t.sourceVillage sv left join sv.player sp
+              join t.targetVillage tv left join tv.player tp
+            where tv.id = :villageId and t.arrived = false
+              and (t.departAt < :before or t.deal = true or sp.id = tp.id)
             order by t.arriveAt, t.id
             """)
-    List<TradeTransport> findIncoming(long villageId);
+    List<TradeTransport> findIncoming(long villageId, Instant before);
 
     /** Only the target's id, so the arrival can lock it before reading the transport. */
     @Query("select t.targetVillage.id from TradeTransport t where t.id = :id")

@@ -16,6 +16,7 @@ import de.bannerfall.notify.PlayerNotification;
 import de.bannerfall.player.Player;
 import de.bannerfall.rules.Merchants;
 import de.bannerfall.rules.Travel;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageLocker;
 import de.bannerfall.village.VillageRepository;
@@ -55,6 +56,7 @@ public class MarketService {
     /** Largest {@code count} of a new offer (so that count × amount stays an int). */
     static final int MAX_OFFER_COUNT = 1000;
 
+    private final TurnStore turns;
     private final TradeOfferRepository offers;
     private final TradeTransportRepository transports;
     private final VillageRepository villages;
@@ -80,7 +82,9 @@ public class MarketService {
             ApplicationEventPublisher events,
             Clock clock,
             AchievementService achievements,
-            MarketExchangeService exchange) {
+            MarketExchangeService exchange,
+            TurnStore turns) {
+        this.turns = turns;
         this.offers = offers;
         this.transports = transports;
         this.villages = villages;
@@ -105,7 +109,9 @@ public class MarketService {
         return new MarketDto(
                 new MarketDto.MerchantsDto(total, freeMerchants(village, own, now)),
                 transports.findOutgoing(villageId, now).stream().map(TransportDto::of).toList(),
-                transports.findIncoming(villageId).stream().map(TransportDto::of).toList(),
+                transports.findIncoming(villageId, turns.visibleBefore()).stream()
+                        .map(TransportDto::of)
+                        .toList(),
                 own.stream().map(OfferDto::own).toList(),
                 exchange.status(village, now));
     }
@@ -140,7 +146,10 @@ public class MarketService {
         int merchants = Merchants.needed(resources.total());
         pay(source, resources, merchants, now);
         TradeTransport transport = start(source, target, resources, merchants, now);
-        notifyOwnerOf(target, playerId);
+        // in a world in turns the target sees them once the turn has run (§35.3)
+        if (!turns.active()) {
+            notifyOwnerOf(target, playerId);
+        }
         return TransportDto.of(transport);
     }
 
@@ -281,6 +290,8 @@ public class MarketService {
                 start(offerVillage, acceptor, offer.offered(count), offerMerchants, now);
         TradeTransport toOffer =
                 start(acceptor, offerVillage, payment, Merchants.needed(payment.total()), now);
+        toAcceptor.markDeal();
+        toOffer.markDeal();
         if (offer.getRemainingCount() == 0) {
             offers.delete(offer);
         }

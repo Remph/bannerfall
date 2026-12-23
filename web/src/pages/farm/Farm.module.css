@@ -542,22 +542,6 @@
   font-weight: 600;
 }
 
-/* "Attacking ends your own beginner protection": the same quiet box as at the rally point */
-.notice {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-  font-size: var(--font-size-sm);
-}
-
-/* the night bonus: the attack would arrive in it */
-.nightNotice {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 /* the first tap of "Send all" or "Send banner chances": what the run would do now */
 .runPreview {
   margin: 0;

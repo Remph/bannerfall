@@ -11,6 +11,8 @@ import { tagOfVillage } from '../../game/villageTags';
 import { useT } from '../../i18n';
 import { VillageTagSheet } from './VillageTagSheet';
 import { validateVillageName } from './validation';
+import { BreakableName } from '../../components/BreakableName';
+import { WindowButtons } from '../../components/WindowButtons';
 import styles from './VillagePage.module.css';
 
 /**
@@ -59,29 +61,33 @@ export function VillageName({ village }: { village: Village }) {
   if (!editing) {
     return (
       <div className={styles.nameRow}>
-        <h1 className={styles.name}>{village.name}</h1>
-        <button
-          type="button"
-          className={styles.iconButton}
-          onClick={startEditing}
-          aria-label={t.village.rename}
-          title={t.village.rename}
-        >
-          <Icon name="pencil" />
-        </button>
-        {tag !== null && <VillageTag tag={tag} />}
-        <button
-          type="button"
-          className={styles.iconButton}
-          onClick={() => {
-            setTagOpenings((count) => count + 1);
-            setTagOpen(true);
-          }}
-          aria-label={tag === null ? t.village.tagAdd : t.village.tagEdit(tag)}
-          title={tag === null ? t.village.tagAdd : t.village.tagEdit(tag)}
-        >
-          <Icon name="tag" />
-        </button>
+        <h1 className={styles.name}>
+          <BreakableName>{village.name}</BreakableName>
+        </h1>
+        <div className={styles.nameTools}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={startEditing}
+            aria-label={t.village.rename}
+            title={t.village.rename}
+          >
+            <Icon name="pencil" />
+          </button>
+          {tag !== null && <VillageTag {...tag} />}
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={() => {
+              setTagOpenings((count) => count + 1);
+              setTagOpen(true);
+            }}
+            aria-label={tag === null ? t.village.tagAdd : t.village.tagEdit(tag.tag)}
+            title={tag === null ? t.village.tagAdd : t.village.tagEdit(tag.tag)}
+          >
+            <Icon name="tag" />
+          </button>
+        </div>
         {/* every opening counts up, so the editor starts from the saved tag */}
         <VillageTagSheet
           key={tagOpenings}
@@ -111,14 +117,11 @@ export function VillageName({ village }: { village: Village }) {
         enterKeyHint="done"
         autoFocus
       />
-      <div className={styles.renameActions}>
+      <WindowButtons onBack={() => setEditing(false)}>
         <Button type="submit" disabled={rename.isPending}>
           {t.common.save}
         </Button>
-        <Button type="button" variant="secondary" onClick={() => setEditing(false)}>
-          {t.common.cancel}
-        </Button>
-      </div>
+      </WindowButtons>
     </form>
   );
 }

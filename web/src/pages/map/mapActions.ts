@@ -5,7 +5,7 @@ import { marketPath } from '../market/marketPaths';
 import { playerPath } from '../ranking/rankingPaths';
 import { rallyPath } from '../rally/rallyPaths';
 
-export type MapActionKey = 'open' | 'attack' | 'farm' | 'support' | 'sendResources' | 'profile';
+export type MapActionKey = 'open' | 'attack' | 'farm' | 'support' | 'sendResources' | 'profile' | 'order';
 
 export interface MapAction {
   key: MapActionKey;
@@ -56,11 +56,30 @@ export function mapActions(
   }
 }
 
+/** How the village's owner stands to the player, where that changes the order of the buttons. */
+export type Stance = 'ally' | 'enemy' | 'neutral';
+
 /**
  * The panel's buttons by weight: one lead (open an own village, attack any other), support
- * next to it (the farm list for barbarians), the rest as quiet links.
+ * next to it (the farm list for barbarians), the rest as quiet links. An ally's village leads with
+ * support, resources next to it, and the attack comes last; an enemy's has the order to the allies
+ * beside the attack, if the player can give one.
  */
-export function rankActions<T extends MapAction>(actions: T[]): { lead?: T; second?: T; quiet: T[] } {
+export function rankActions<T extends MapAction>(
+  actions: T[],
+  stance: Stance = 'neutral',
+): { lead?: T; second?: T; quiet: T[] } {
+  const find = (key: MapActionKey) => actions.find((action) => action.key === key);
+  if (stance === 'ally') {
+    const [lead, second, attack] = [find('support'), find('sendResources'), find('attack')];
+    const rest = actions.filter((action) => action !== lead && action !== second && action !== attack);
+    return { lead, second, quiet: attack === undefined ? rest : [...rest, attack] };
+  }
+  const order = find('order');
+  if (stance === 'enemy' && order !== undefined) {
+    const lead = find('attack');
+    return { lead, second: order, quiet: actions.filter((action) => action !== lead && action !== order) };
+  }
   const lead = actions.find((action) => action.key === 'open' || action.key === 'attack');
   const second =
     lead === undefined

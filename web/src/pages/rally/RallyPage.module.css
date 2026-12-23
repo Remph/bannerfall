@@ -228,6 +228,13 @@
   font-size: var(--font-size-lg);
 }
 
+/* what is still missing before the buttons work */
+.missing {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .sent {
   margin: 0;
   font-weight: 600;
@@ -243,9 +250,8 @@
 .train {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
+  padding-block: var(--space-2);
+  border-block: var(--line) var(--line-style) var(--color-divider);
 }
 
 .train p {
@@ -365,10 +371,10 @@
 
 .select select {
   min-height: var(--touch-target);
-  padding: 0 var(--space-2);
+  padding: 0 var(--select-arrow-room) 0 var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   /* 16px or more stops iOS Safari from zooming into the field */
@@ -378,32 +384,6 @@
 .select select:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
-}
-
-.notice {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-  font-size: var(--font-size-sm);
-}
-
-/* the rules a command breaks (preview), right above Confirm */
-.errors {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-2) var(--space-3) var(--space-2) 1.75rem;
-  border-radius: var(--radius);
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  font-weight: 600;
-}
-
-.confirmActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
 }
 
 /* ---------- movement and stack lines ---------- */
@@ -441,21 +421,18 @@
   height: 1.75rem;
   flex: none;
   align-self: flex-start;
+  /* level with the first line of the text, which is lower than the icon */
+  margin-top: calc((1.5rem - 1.75rem) / 2);
   display: grid;
   place-items: center;
   color: var(--color-accent);
 }
 
 /* incoming attacks */
-/* room for the red line: the row itself starts at the page's edge */
-.hostile {
-  padding-left: var(--space-2);
-  box-shadow: inset 3px 0 0 var(--color-danger);
-}
-
 .hostile .moveIcon {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+  border-radius: 50%;
+  background: var(--color-war);
+  color: var(--color-on-war);
 }
 
 .hostile .moveTitle {
@@ -498,12 +475,6 @@
   gap: 0.25em;
   white-space: nowrap;
   color: var(--color-text);
-}
-
-.nightNotice {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .moveUnits {
@@ -671,10 +642,21 @@
   }
 }
 
-/* narrow phones (360 px): the unit icons go, the names stay */
-@container troop-overview (max-width: 19.99rem) {
+/* narrow phones (up to 360 px): the unit icons go, the names stay, a little smaller and closer to the numbers,
+   so the fifth column isn't cut off */
+@container troop-overview (max-width: 21.99rem) {
   .overviewIcon {
     display: none;
+  }
+
+  .overview th,
+  .overview td {
+    padding-left: var(--space-1);
+  }
+
+  .overview tbody th,
+  .overview tbody td {
+    font-size: var(--font-size-sm);
   }
 }
 

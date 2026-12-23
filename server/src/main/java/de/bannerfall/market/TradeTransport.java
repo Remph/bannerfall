@@ -41,6 +41,10 @@ public class TradeTransport {
     private Instant arriveAt;
     private Instant returnAt;
     private boolean arrived;
+
+    /** One half of an accepted offer: both sides know of it at once. */
+    private boolean deal;
+
     private Instant createdAt;
 
     protected TradeTransport() {}
@@ -82,6 +86,10 @@ public class TradeTransport {
         if (returnAt.isAfter(end)) {
             returnAt = end;
         }
+    }
+
+    void markDeal() {
+        deal = true;
     }
 
     void markArrived() {

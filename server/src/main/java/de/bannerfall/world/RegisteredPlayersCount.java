@@ -1,5 +1,6 @@
 package de.bannerfall.world;
 
+import de.bannerfall.common.RealTime;
 import de.bannerfall.player.PlayerRepository;
 import java.time.Clock;
 import java.time.Duration;
@@ -24,7 +25,7 @@ class RegisteredPlayersCount {
     private long value;
     private Instant countedAt;
 
-    RegisteredPlayersCount(PlayerRepository players, Clock clock) {
+    RegisteredPlayersCount(PlayerRepository players, @RealTime Clock clock) {
         this.players = players;
         this.clock = clock;
     }

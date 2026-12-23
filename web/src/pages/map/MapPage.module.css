@@ -152,7 +152,9 @@
   display: none;
 }
 
-@media (min-width: 640px) {
+/* not on a low window (a phone on its side, a browser zoomed to 200 %): three lines of it left the map less
+   room than a village's card needs. It is behind the layers button there */
+@media (min-width: 640px) and (min-height: 500px) {
   .legend {
     display: flex;
     flex-wrap: wrap;
@@ -238,6 +240,10 @@
   background: var(--map-npc);
 }
 
+.swatch[data-kind='enemy'] {
+  background: var(--map-enemy);
+}
+
 /* ---------- the canvas and what floats over it ---------- */
 .viewport {
   position: relative;
@@ -302,8 +308,10 @@
   width: fit-content;
   margin: 0 auto;
   display: flex;
+  /* a small phone has the button under the words: beside them they stood one to a line */
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
   padding: 0.3rem 0.9rem;
   border-radius: var(--radius);
   line-height: 1.3;
@@ -383,6 +391,24 @@
     /* a PC's scroll bar may float over the panel; a phone's is a hair, and its row of buttons needs the width */
     padding-right: var(--scrollbar-room);
     width: 22.5rem;
+  }
+}
+
+/* low windows: the panel may cover the toolbar too, up to the header; the map alone is too low for it */
+@media (max-width: 1023.98px) and (max-height: 499.98px) {
+  .map {
+    --toolbar-height: calc(var(--touch-target) + 2 * var(--space-2));
+
+    overflow: hidden;
+  }
+
+  .map .viewport {
+    overflow: visible;
+  }
+
+  .panel {
+    bottom: var(--space-2);
+    max-height: calc(100% + var(--toolbar-height) - 2 * var(--space-2));
   }
 }
 
@@ -469,11 +495,17 @@
   padding-right: var(--space-2);
 }
 
-/* lead and second share the row; on a narrow panel each takes a full line */
+/* lead and second share the row, equally wide unless one word needs more; on a narrow panel each takes a
+   full line */
 .leadRow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.leadRow > * {
+  flex: 1 1 7.25rem;
+  white-space: nowrap;
 }
 
 .lead,
@@ -482,8 +514,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0 1rem;
+  gap: 0.4rem;
+  padding: 0 0.35rem;
   border: var(--line) solid transparent;
   border-radius: var(--radius);
   font: inherit; /* also as a button (the line panel's "Show target") */
@@ -571,6 +603,11 @@
   background: none;
   font-family: inherit;
   cursor: pointer;
+}
+
+/* attacking an ally stays possible, in red and last */
+.quietAttack {
+  color: var(--color-danger);
 }
 
 .later {
@@ -891,7 +928,6 @@
 .layersSheet {
   display: grid;
   gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-3);
 }
 
 .layerRow {
@@ -1002,13 +1038,6 @@
   font-size: var(--font-size-sm);
 }
 
-/* the night bonus: the templates that would arrive in it */
-.farmLineNight {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
 .farmLineSent {
   display: flex;
   align-items: center;
@@ -1055,13 +1084,6 @@
 .farmSheet {
   display: grid;
   gap: var(--space-3);
-}
-
-.farmSheetActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
 }
 
 /* the tutorial's map step on a phone: floats at the bottom of the map until

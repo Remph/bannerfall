@@ -3,6 +3,7 @@ package de.bannerfall.npc;
 import de.bannerfall.common.Coordinates;
 import de.bannerfall.gamedata.UnitType;
 import de.bannerfall.rules.Loyalty;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.world.WorldService;
 import de.bannerfall.world.WorldSettings;
 import java.sql.Timestamp;
@@ -64,13 +65,15 @@ class NpcWorld {
      * A foreign attack on one of the lord's villages, as a human sees it (no units).
      *
      * @param distance in fields, from its source to the target
+     * @param walksFrom when it left; a day later if it waited a day to be seen in time
+     *     (02-game-rules §35.5), so the time from then on tells its pace
      */
     record Incoming(
             long id,
             long targetVillageId,
             long sourceVillageId,
             double distance,
-            Instant departAt,
+            Instant walksFrom,
             Instant arriveAt) {}
 
     private static final String VILLAGES =
@@ -84,13 +87,15 @@ class NpcWorld {
 
     private static final String INCOMING =
             """
-            select m.id, m.target_village_id, m.source_village_id, m.depart_at, m.arrive_at,
+            select m.id, m.target_village_id, m.source_village_id, m.arrive_at,
+                   m.depart_at + case when m.day_added then interval '24 hours'
+                                      else interval '0' end as walks_from,
                    s.x as sx, s.y as sy, t.x as tx, t.y as ty
             from movement m
             join village t on t.id = m.target_village_id
             join village s on s.id = m.source_village_id
             where t.player_id in (:playerIds) and m.kind = 'ATTACK'
-              and m.owner_player_id not in (:playerIds)
+              and m.owner_player_id not in (:playerIds) and m.depart_at < :before
             order by m.arrive_at, m.id
             """;
 
@@ -116,10 +121,12 @@ class NpcWorld {
     /** A fall of at least this share of the points makes a player "falling" (09 §16.4). */
     static final double FALL_SHARE = 0.03;
 
+    private final TurnStore turns;
     private final JdbcClient jdbc;
     private final WorldService worldService;
 
-    NpcWorld(JdbcClient jdbc, WorldService worldService) {
+    NpcWorld(JdbcClient jdbc, WorldService worldService, TurnStore turns) {
+        this.turns = turns;
         this.jdbc = jdbc;
         this.worldService = worldService;
     }
@@ -162,6 +169,7 @@ class NpcWorld {
     List<Incoming> incomingAttacks(Collection<Long> playerIds) {
         return jdbc.sql(INCOMING)
                 .param("playerIds", playerIds)
+                .param("before", Timestamp.from(turns.visibleBefore()))
                 .query((rs, n) ->
                         new Incoming(
                                 rs.getLong("id"),
@@ -170,7 +178,7 @@ class NpcWorld {
                                 new Coordinates(rs.getInt("sx"), rs.getInt("sy"))
                                         .distanceTo(
                                                 new Coordinates(rs.getInt("tx"), rs.getInt("ty"))),
-                                rs.getTimestamp("depart_at").toInstant(),
+                                rs.getTimestamp("walks_from").toInstant(),
                                 rs.getTimestamp("arrive_at").toInstant()))
                 .list();
     }

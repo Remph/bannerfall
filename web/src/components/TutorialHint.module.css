@@ -1,7 +1,17 @@
-.hint {
-  margin: 0;
+/* over the map: what floats keeps a surface */
+.floating {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
-  background: var(--color-well);
-  font-size: var(--font-size-sm);
+  background: var(--color-surface);
+}
+
+.more {
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }

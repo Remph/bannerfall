@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import type { RecruitOrder } from '../api/queries/recruitment';
 import { hasStarted, progress } from '../game/buildQueue';
-import { formatNumber, formatWhen } from '../game/format';
+import { formatNumber, formatWhen, formatWhenBeside } from '../game/format';
 import { nextUnitAtMs, unitsDone } from '../game/recruitment';
-import { useGameNow } from '../game/serverTime';
+import { useGameNow, useTurnClock } from '../game/useServerTime';
 import { useI18n } from '../i18n';
 // Same look as a build order line, so both queues read alike.
 import { FinishedOrderLine } from './BuildOrderLine';
+import { useWorldEnded } from '../layout/worldEnd';
 import styles from './BuildOrderLine.module.css';
 import { Countdown } from './Countdown';
 import { Icon } from './Icon';
@@ -36,6 +37,9 @@ export function RecruitOrderLine({
 }) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  // an ended world never gets there: no time then
+  const ended = useWorldEnded();
+  const turn = useTurnClock(); // nothing comes one by one there
   const started = hasStarted(order, now);
   const done = unitsDone(order, now);
   const nextAt = nextUnitAtMs(order, done);
@@ -56,13 +60,23 @@ export function RecruitOrderLine({
           {t.recruitQueue.order(formatNumber(order.count, language), t.units[order.unit])}
         </span>
         <span className={styles.time}>
-          {started && (
+          {ended ? (
+            t.worldEnd.paused
+          ) : (
             <>
-              <Countdown until={order.endAt} className={styles.countdown} />
-              {' · '}
+              {started && (
+                <>
+                  <Countdown until={order.endAt} className={styles.countdown} />
+                  {' · '}
+                </>
+              )}
+              {t.buildQueue.readyAt(
+                started
+                  ? formatWhenBeside(Date.parse(order.endAt), now, language, false)
+                  : formatWhen(Date.parse(order.endAt), now, language),
+              )}
             </>
           )}
-          {t.buildQueue.readyAt(formatWhen(Date.parse(order.endAt), now, language))}
         </span>
         {started && (
           <>
@@ -71,7 +85,7 @@ export function RecruitOrderLine({
             </span>
             <span className={styles.time}>
               {t.recruitQueue.done(formatNumber(done, language), formatNumber(order.count, language))}
-              {nextAt !== undefined && (
+              {nextAt !== undefined && turn === null && (
                 <>
                   {' · '}
                   {t.recruitQueue.nextIn} <Countdown until={new Date(nextAt).toISOString()} />

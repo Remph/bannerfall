@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useBuildPlans, useVillageAutomation } from '../../api/queries/automation';
 import { Icon } from '../../components/Icon';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import styles from './AutomationPage.module.css';
 import { statusText } from './automationText';

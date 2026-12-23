@@ -1,5 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useClosing } from '../components/useClosing';
 import styles from './FloatingMenu.module.css';
+import { useWindowStep } from './windowSteps';
 
 interface FloatingMenuProps {
   /** Where the menu hangs (menuPlaceUnder of the button); null: closed. */
@@ -16,12 +18,14 @@ interface FloatingMenuProps {
 /**
  * A small menu under the button that opened it, on the PC: the gear's settings and the village
  * switch, instead of a sheet in the middle of the window. Not modal: the page behind stays in sight.
- * A tap elsewhere, Escape, a resize or the focus moving on closes it; after Escape the focus is back
+ * A tap elsewhere, Escape, back, a resize or the focus moving on closes it; after Escape the focus is back
  * on the button. A link in it should call onClose too.
  */
 export function FloatingMenu({ place, onClose, anchor, label, children }: FloatingMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const open = place !== null;
+  const { shown, closing } = useClosing(place, ref);
+  useWindowStep(open, onClose);
 
   useEffect(() => {
     const button = anchor.current;
@@ -51,7 +55,7 @@ export function FloatingMenu({ place, onClose, anchor, label, children }: Floati
     };
   }, [open, anchor, onClose]);
 
-  if (place === null) {
+  if (shown === null) {
     return null;
   }
   return (
@@ -60,8 +64,9 @@ export function FloatingMenu({ place, onClose, anchor, label, children }: Floati
       role="dialog"
       aria-label={label}
       tabIndex={-1}
-      className={styles.menu}
-      style={place}
+      className={closing ? `${styles.menu} ${styles.closing}` : styles.menu}
+      style={shown}
+      inert={closing}
       onBlur={(event) => {
         // only when the focus goes to something else on the page (a tap on a spot that takes no focus is the pointerdown's)
         const next = event.relatedTarget;

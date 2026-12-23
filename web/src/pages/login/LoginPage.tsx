@@ -110,7 +110,10 @@ export function LoginPage() {
       </Button>
       {withAccountServer && <p className={styles.hint}>{t.accountServer.linkingHint(server)}</p>}
       <p className={styles.switch}>
-        {t.auth.noAccount} <Link to="/register">{t.auth.toRegister}</Link>
+        {t.auth.noAccount}{' '}
+        <Link viewTransition to="/register">
+          {t.auth.toRegister}
+        </Link>
       </p>
     </form>
   );

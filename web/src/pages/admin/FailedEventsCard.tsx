@@ -3,7 +3,7 @@ import { useFailedEvents, useRetryEvent, type FailedEvent } from '../../api/quer
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
-import { formatDateTime } from '../../game/format';
+import { formatGameDateTime } from '../../game/format';
 import { useI18n } from '../../i18n';
 import styles from './AdminPage.module.css';
 
@@ -39,7 +39,7 @@ export function FailedEventsCard() {
               <p className={styles.meta}>
                 {t.admin.events.about(event.refId ?? null)} · {t.admin.events.attempts(event.attempts)}
                 {event.processedAt != null &&
-                  ` · ${t.admin.events.failedAt(formatDateTime(Date.parse(event.processedAt), language))}`}
+                  ` · ${t.admin.events.failedAt(formatGameDateTime(Date.parse(event.processedAt), language))}`}
               </p>
               {event.lastError != null && <p className={styles.error}>{event.lastError}</p>}
             </li>

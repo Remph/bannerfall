@@ -1,6 +1,7 @@
 package de.bannerfall.account;
 
 import de.bannerfall.abuse.ClientNetwork;
+import de.bannerfall.common.RealTime;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -52,7 +53,7 @@ class LoginRateLimiter {
     private final Map<Key, Failures> failuresByKey = new ConcurrentHashMap<>();
     private final Map<String, AccountFailures> failuresByAccount = new ConcurrentHashMap<>();
 
-    LoginRateLimiter(Clock clock) {
+    LoginRateLimiter(@RealTime Clock clock) {
         this.clock = clock;
     }
 

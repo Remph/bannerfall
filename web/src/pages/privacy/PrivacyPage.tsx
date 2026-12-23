@@ -3,6 +3,7 @@ import { useWorldOperator, type WorldOperator } from '../../api/queries/world';
 import { BackLink } from '../../components/BackLink';
 import { useT } from '../../i18n';
 import { isEmailAddress } from './contact';
+import { PageHead } from '../../components/PageHead';
 import styles from './PrivacyPage.module.css';
 
 /**
@@ -44,9 +45,12 @@ export function PrivacyPage() {
   ];
   return (
     <article className={styles.page}>
-      <BackLink to={loggedIn ? '/' : '/login'}>{loggedIn ? privacy.backToGame : privacy.backToLogin}</BackLink>
-      <h1 className={styles.title}>{privacy.title}</h1>
-      <p className={styles.text}>{privacy.intro}</p>
+      <PageHead
+        back={<BackLink to={loggedIn ? '/' : '/login'}>{loggedIn ? privacy.backToGame : privacy.backToLogin}</BackLink>}
+        title={privacy.title}
+      >
+        <p className={styles.text}>{privacy.intro}</p>
+      </PageHead>
       {operator !== undefined && (operator.name !== null || operator.contact !== null) && (
         <OperatorSection operator={operator} />
       )}
@@ -64,7 +68,7 @@ function OperatorSection({ operator }: { operator: WorldOperator }) {
   const t = useT();
   const { name, contact } = operator;
   return (
-    <section className={`${styles.section} ${styles.operator}`}>
+    <section className={styles.section}>
       <h2 className={styles.heading}>{t.privacy.operatorTitle}</h2>
       <p className={styles.text}>{t.privacy.operatorText}</p>
       <address className={styles.address}>

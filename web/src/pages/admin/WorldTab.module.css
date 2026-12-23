@@ -113,7 +113,8 @@
   position: absolute;
   top: var(--space-2);
   bottom: var(--space-2);
-  left: 0;
+  /* beside the text: in the page's margin where the rows have no inset of their own */
+  left: min(0px, var(--card-inset, var(--space-3)) - 8px);
   width: 4px;
   border-radius: 0 3px 3px 0;
   background: var(--color-highlight);
@@ -125,6 +126,8 @@
 
 .plain {
   display: grid;
+  /* never wider than the card: the victory modes scroll in it instead of pushing over the next card */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-2) var(--card-inset, var(--space-3)) var(--space-3);
 }
@@ -174,6 +177,26 @@
 
 .wide {
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+/* label, field and hint on the same lines as the neighbour's: a long German label takes two */
+.field,
+.field > * {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+}
+
+.field label {
+  align-self: end;
+  padding-bottom: var(--space-1);
+  overflow-wrap: break-word;
+}
+
+.field p {
+  padding-top: var(--space-1);
 }
 
 /* a changed field: a gold edge; a field of a row that can't be saved: the warning colour */
@@ -396,8 +419,10 @@
     font-size: var(--font-size-2xl);
   }
 
+  /* two at most, and one below the other where they would be too narrow for their fields (before the opening
+     the page is a narrow column) */
   .columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(17rem, (100% - var(--space-3)) / 2), 1fr));
   }
 
   /* above the chat button at the lower right (ChatDock) */

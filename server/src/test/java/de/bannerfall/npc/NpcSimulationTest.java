@@ -69,7 +69,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * -PsimDirectDatabase=false} turns it off, and where the address cannot be reached, as on Docker
  * Desktop, the published port is used anyway). Lord variants (09 §16.9): {@code
  * -PsimVariants=HOTHEAD,PLAIN,…} sets the lords' templates in spawn order (the draw of §16.6
- * otherwise). A world that ends (a lord guild wins by domination) ends the run at that day.
+ * otherwise). The weekend mode has scenarios of its own, {@link NpcSimulationBlitzTest}, and so has
+ * the turn mode, {@link NpcSimulationTurnsTest}. A world that ends (a lord guild wins by
+ * domination) ends the run at that day.
  */
 abstract class NpcSimulationTest {
 
@@ -82,7 +84,6 @@ abstract class NpcSimulationTest {
     /** A quick run (-PsimQuick): the targets that need the whole run are not judged. */
     private static final boolean QUICK = Boolean.getBoolean("simulation.quick");
 
-    private static final Duration SAMPLE = Duration.ofHours(6);
     private static final Duration MAX_STEP = Duration.ofMinutes(10);
 
     @Autowired MockMvc mockMvc;
@@ -97,7 +98,7 @@ abstract class NpcSimulationTest {
     @Autowired NpcBrainRepository brains;
     @Autowired CommandService commands;
 
-    private final int days = DAYS;
+    private final int days = days();
     private final int thinkMinutes = Integer.getInteger("simulation.thinkMinutes", 60);
     private final long seed = Long.getLong("simulation.seed", 20261007L);
     private final boolean walls = Boolean.getBoolean("simulation.walls");
@@ -186,6 +187,32 @@ abstract class NpcSimulationTest {
         return false;
     }
 
+    /** How often the lords' stock and points are looked at. */
+    Duration sample() {
+        return Duration.ofHours(6);
+    }
+
+    /** How long the run is; the game's days. */
+    int days() {
+        return DAYS;
+    }
+
+    /** One step of the run: the clock moves to the next event, which then happens. */
+    void advance(Instant end) {
+        Instant now = clock.instant();
+        Instant next =
+                jdbc.sql("select min(due_at) from game_event where status = 'PENDING'")
+                        .query(Timestamp.class)
+                        .optional()
+                        .map(Timestamp::toInstant)
+                        .orElse(end);
+        Instant target = min(min(next, now.plus(MAX_STEP)), end);
+        if (target.isAfter(now)) {
+            clock.set(target);
+        }
+        processor.processDue(clock.instant());
+    }
+
     // ---- the run ----
 
     void run(String title, int sleepers) throws Exception {
@@ -231,18 +258,7 @@ abstract class NpcSimulationTest {
         // a world that has ended (a lord guild won by domination) stops the clock at its end time
         // and `processDue` goes on from there: the loop would never reach `end`
         while (clock.instant().isBefore(end) && !worldEnded()) {
-            Instant now = clock.instant();
-            Instant next =
-                    jdbc.sql("select min(due_at) from game_event where status = 'PENDING'")
-                            .query(Timestamp.class)
-                            .optional()
-                            .map(Timestamp::toInstant)
-                            .orElse(end);
-            Instant target = min(min(next, now.plus(MAX_STEP)), end);
-            if (target.isAfter(now)) {
-                clock.set(target);
-            }
-            processor.processDue(clock.instant());
+            advance(end);
             if (bots != null) {
                 bots.act(clock.instant());
             }
@@ -251,7 +267,7 @@ abstract class NpcSimulationTest {
             checkBuildOrders(orders);
             collectSends(humans, lastMovement, sends);
             if (!clock.instant().isBefore(nextSample)) {
-                nextSample = clock.instant().plus(SAMPLE);
+                nextSample = clock.instant().plus(sample());
                 sampleAcademies(start, academyDay);
                 sampleWaste(wasteByLord, waste);
                 samplePoints(start, checkpoint, pointsByDay);
@@ -390,13 +406,17 @@ abstract class NpcSimulationTest {
                 .list();
     }
 
-    /** The most commands within any 24 hours (the caps' rolling window, 09 §7). */
-    private static int maxPer24h(List<Instant> times) {
+    /**
+     * The most commands within any 24 hours (the caps' rolling window, 09 §7; a Blitz has a shorter
+     * one).
+     */
+    private int maxPer24h(List<Instant> times) {
         List<Instant> sorted = times.stream().sorted().toList();
         int max = 0;
         int from = 0;
+        Duration window = NpcBalance.capWindow(worldService.settings());
         for (int i = 0; i < sorted.size(); i++) {
-            while (!sorted.get(from).isAfter(sorted.get(i).minus(Duration.ofHours(24)))) {
+            while (!sorted.get(from).isAfter(sorted.get(i).minus(window))) {
                 from++;
             }
             max = Math.max(max, i - from + 1);
@@ -420,7 +440,7 @@ abstract class NpcSimulationTest {
      */
     private void sampleWaste(Map<Long, double[]> byLord, double[] total) {
         Instant now = clock.instant();
-        double hours = SAMPLE.toMinutes() / 60.0;
+        double hours = sample().toMinutes() / 60.0;
         jdbc.sql(
                         "select v.player_id, v.wood, v.clay, v.iron, v.resources_updated_at,"
                                 + " v.b_woodcutter, v.b_clay_pit, v.b_iron_mine, v.b_warehouse,"
@@ -435,7 +455,11 @@ abstract class NpcSimulationTest {
                     String[] mine = {"b_woodcutter", "b_clay_pit", "b_iron_mine"};
                     double[] own = byLord.computeIfAbsent(lord, k -> new double[2]);
                     for (int i = 0; i < 3; i++) {
-                        double perHour = Production.perHour(rs.getInt(mine[i]), SPEED, factor);
+                        double perHour =
+                                Production.perHour(
+                                        rs.getInt(mine[i]),
+                                        worldService.settings().speed(),
+                                        factor);
                         double now0 =
                                 Production.advance(
                                         rs.getDouble(stock[i]), perHour, capacity, from, now);
@@ -659,7 +683,10 @@ abstract class NpcSimulationTest {
                             .toList();
             int from = 0;
             for (int i = 0; i < own.size(); i++) {
-                while (own.get(i).isAfter(own.get(from).plus(Duration.ofHours(24)))) {
+                while (own.get(i)
+                        .isAfter(
+                                own.get(from)
+                                        .plus(NpcBalance.capWindow(worldService.settings())))) {
                     from++;
                 }
                 maxPer24h = Math.max(maxPer24h, i - from + 1);

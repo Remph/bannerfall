@@ -82,7 +82,10 @@ export function useSetNpcDifficulty() {
     mutationFn: (difficulty: NpcDifficulty) => expectData(api.PUT('/api/admin/npc-settings', { body: { difficulty } })),
     onSuccess: (settings) => {
       queryClient.setQueryData(npcSettingsKey, settings);
-      return queryClient.invalidateQueries({ queryKey: npcCustomKey });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: npcCustomKey }),
+        queryClient.invalidateQueries({ queryKey: seedCodeKey }),
+      ]);
     },
   });
 }
@@ -102,6 +105,7 @@ export function useSetNpcCustom() {
     mutationFn: (body: NpcDifficultyValues) => expectData(api.PUT('/api/admin/npc-balance/custom', { body })),
     onSuccess: (values) => {
       queryClient.setQueryData(npcCustomKey, values);
+      return queryClient.invalidateQueries({ queryKey: seedCodeKey });
     },
   });
 }
@@ -129,8 +133,32 @@ export function useUpdateWorldSettings() {
     mutationFn: (body: WorldSettingsUpdate) => expectData(api.PUT('/api/admin/world-settings', { body })),
     onSuccess: (settings) => {
       queryClient.setQueryData(worldSettingsKey, settings);
-      return queryClient.invalidateQueries({ queryKey: ['world'] });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['world'] }),
+        // a seed code can bring the values of a CUSTOM difficulty
+        queryClient.invalidateQueries({ queryKey: npcCustomKey }),
+      ]);
     },
+  });
+}
+
+/** Under ['world']: every change to the settings changes the code. */
+export const seedCodeKey = ['world', 'seed-code'] as const;
+
+/** GET /api/admin/seed-code (02-game-rules §34): null in a world made before there were codes. */
+export function useSeedCode() {
+  return useQuery({
+    queryKey: seedCodeKey,
+    queryFn: () => expectData(api.GET('/api/admin/seed-code')),
+  });
+}
+
+export type SeedCodePreview = components['schemas']['SeedCodePreviewDto'];
+
+/** POST /api/admin/seed-code/preview: what the code would make of this world; 400 SEED_CODE_INVALID or SEED_CODE_NEWER. */
+export function usePreviewSeedCode() {
+  return useMutation({
+    mutationFn: (code: string) => expectData(api.POST('/api/admin/seed-code/preview', { body: { code } })),
   });
 }
 

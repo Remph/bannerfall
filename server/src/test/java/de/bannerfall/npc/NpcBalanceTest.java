@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import de.bannerfall.npc.NpcBalanceSettings.Difficulty;
+import de.bannerfall.world.WorldMode;
+import de.bannerfall.world.WorldSettings;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
  * memory format and CUSTOM.
  */
 class NpcBalanceTest {
+    private static final Duration DAY = Duration.ofHours(24);
 
     private static final NpcBalanceSettings.Balance BALANCE = TestNpcData.balance().balance();
     private static final Difficulty NORMAL = BALANCE.difficulties().get(NpcDifficulty.NORMAL);
@@ -108,30 +111,31 @@ class NpcBalanceTest {
     void theFarmBudgetIsAShareOfTheLordsDailyProduction() {
         // NORMAL: 75 % of a day's production; 1000 per hour make 24 000 a day, so 18 000
         assertThat(NORMAL.farmLootShare()).isEqualTo(0.75);
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 17_999, 0, 0, 1000, 24)).isFalse();
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 18_000, 0, 0, 1000, 24)).isTrue();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 17_999, 0, 0, 1000, 24, DAY)).isFalse();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 18_000, 0, 0, 1000, 24, DAY)).isTrue();
         // a share of 0 is no budget, and no pace either
         Difficulty unlimited =
                 new Difficulty(0.9, 0, 1, 1.25, 4, 8, true, true, "23:00", "07:00", 0, false);
-        assertThat(NpcBalance.farmBudgetSpent(unlimited, 1_000_000, 1_000_000, 0, 1, 16)).isFalse();
+        assertThat(NpcBalance.farmBudgetSpent(unlimited, 1_000_000, 1_000_000, 0, 1, 16, DAY))
+                .isFalse();
     }
 
     @Test
     void theFarmBudgetIsSpreadOverTheHoursTheLordMayFarm() {
         // 18 000 a day over 16 farm hours: at most 2 250 within 2 hours
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 2_249, 2_249, 0, 1000, 16)).isFalse();
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 2_250, 2_250, 0, 1000, 16)).isTrue();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 2_249, 2_249, 0, 1000, 16, DAY)).isFalse();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 2_250, 2_250, 0, 1000, 16, DAY)).isTrue();
         // without rest the day has 24 farm hours: 1 500 within 2 hours
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 1_500, 1_500, 0, 1000, 24)).isTrue();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 1_500, 1_500, 0, 1000, 24, DAY)).isTrue();
         // the loot of earlier hours only counts towards the day
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 9_000, 0, 0, 1000, 16)).isFalse();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 9_000, 0, 0, 1000, 16, DAY)).isFalse();
     }
 
     @Test
     void theLootOnTheWayCountsTowardsTheDayAndThePace() {
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 0, 0, 2_250, 1000, 16)).isTrue();
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 0, 0, 2_249, 1000, 16)).isFalse();
-        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 17_000, 0, 1_000, 1000, 16)).isTrue();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 0, 0, 2_250, 1000, 16, DAY)).isTrue();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 0, 0, 2_249, 1000, 16, DAY)).isFalse();
+        assertThat(NpcBalance.farmBudgetSpent(NORMAL, 17_000, 0, 1_000, 1000, 16, DAY)).isTrue();
     }
 
     @Test
@@ -231,9 +235,9 @@ class NpcBalanceTest {
                         new NpcMemory.SentAttack(1, now),
                         new NpcMemory.SentAttack(2, now));
 
-        assertThat(NpcBalance.sentTo(sent, 1, now)).isEqualTo(2);
-        assertThat(NpcBalance.sentTo(sent, 2, now)).isEqualTo(1);
-        assertThat(NpcBalance.sentTo(sent, 3, now)).isZero();
+        assertThat(NpcBalance.sentTo(sent, 1, now, DAY)).isEqualTo(2);
+        assertThat(NpcBalance.sentTo(sent, 2, now, DAY)).isEqualTo(1);
+        assertThat(NpcBalance.sentTo(sent, 3, now, DAY)).isZero();
     }
 
     @Test
@@ -305,5 +309,29 @@ class NpcBalanceTest {
         assertThat(NpcBalance.farmHours(solo)).isEqualTo(24);
         assertThat(solo.attacksPerHumanPerDay()).isEqualTo(NORMAL.attacksPerHumanPerDay());
         assertThat(solo.productionFactor()).isEqualTo(NORMAL.productionFactor());
+    }
+
+    @Test
+    void inTurnsWhatALordKnowsLastsUntilItsNextRound() {
+        var turns = NpcBalance.forTurns(BALANCE, 2);
+        // the hours of these two are divided by the speed where they are used
+        assertThat(turns.intelMaxAgeHours() / 2).isGreaterThanOrEqualTo(24);
+        assertThat(turns.supportHorizonHours() / 2).isGreaterThanOrEqualTo(24);
+        assertThat(turns.grudgeHours()).isGreaterThanOrEqualTo(3 * 24);
+        assertThat(turns.farmCooldownMinutes()).isLessThan(1);
+        // the rest is as in every world
+        assertThat(turns.difficulties()).isEqualTo(BALANCE.difficulties());
+        assertThat(turns.farmsPerRound()).isEqualTo(BALANCE.farmsPerRound());
+        assertThat(turns.attackMaxLoss()).isEqualTo(BALANCE.attackMaxLoss());
+    }
+
+    @Test
+    void inTurnsALordHasNoQuietHoursAndMayFarmTheWholeDaysBudgetInItsOneRound() {
+        WorldSettings world = WorldSettings.builder().mode(WorldMode.TURNS).speed(2).build();
+        assertThat(NpcBalance.farmPaceWindow(world)).isEqualTo(NpcBalance.farmBudgetWindow(world));
+        // the share of the pace: all of it
+        assertThat(NpcBalance.farmHours(NORMAL, world)).isEqualTo(NpcBalance.PACE_HOURS);
+        assertThat(NpcBalance.memorySpeed(world)).isEqualTo(1);
+        assertThat(NpcBalance.memorySpeed(WorldSettings.builder().speed(2).build())).isEqualTo(2);
     }
 }

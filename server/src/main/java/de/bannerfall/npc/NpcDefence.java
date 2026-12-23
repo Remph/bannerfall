@@ -94,7 +94,7 @@ class NpcDefence {
         return attack.arriveAt().isAfter(now)
                 && !attack.arriveAt().isAfter(now.plus(horizon))
                 && !NpcTargeting.onlyScouts(
-                        attack.departAt(),
+                        attack.walksFrom(),
                         attack.arriveAt(),
                         attack.distance(),
                         turn.speed(),

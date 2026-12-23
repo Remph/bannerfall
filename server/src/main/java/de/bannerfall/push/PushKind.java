@@ -23,7 +23,9 @@ public enum PushKind {
     /** A resource reached the warehouse limit in one of the player's villages. */
     STORAGE_FULL(false),
     /** An allied NPC lord asks for help (12-solo-and-allies §9). */
-    HELP_REQUEST(true);
+    HELP_REQUEST(true),
+    /** A new turn begins, or everybody waits for the player (02-game-rules §35). */
+    TURN(true);
 
     private final boolean defaultEnabled;
 

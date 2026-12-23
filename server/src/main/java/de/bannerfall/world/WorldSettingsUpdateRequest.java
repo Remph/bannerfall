@@ -6,7 +6,9 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 /**
  * {@code PUT /api/admin/world-settings}: the settings the host may change in a running world, with
@@ -17,6 +19,17 @@ import jakarta.validation.constraints.Size;
  * <p>{@code mapSpread} is pre-game only, like {@code mapSize}. It is stored as sent: the clients
  * fill in the map size and noble range that go with a new spread ({@link
  * MapSpread#defaultMapSize()}), so a value the host types afterwards is never overwritten.
+ *
+ * <p>{@code mode} and {@code startLevel} are pre-game only too. A Blitz can't be a solo world, and
+ * its end date must not lie in one of its nights ({@code restStartHour} to {@code restEndHour};
+ * equal = no nights). A world in turns can't be a solo world either and has no end date: {@code
+ * turnLimit} (0 = none) ends it, and in a running world it must not lie behind the turn being
+ * planned.
+ *
+ * <p>{@code seedCode} (pre-game only) takes over the code's seed, so the map and the lords become
+ * the code's. The settings are the request's own: {@code POST /api/admin/seed-code/preview} fills
+ * them in, and the host may change them. Only the CUSTOM difficulty's values come from the code. An
+ * empty text gives the world a new random seed, so a code that was saved before can be dropped.
  */
 public record WorldSettingsUpdateRequest(
         @NotBlank @Size(max = 64) String name,
@@ -76,4 +89,13 @@ public record WorldSettingsUpdateRequest(
         @Schema(nullable = true) @Min(0) @Max(100) Integer automationVillages,
         @Schema(nullable = true) Boolean tutorialEnabled,
         @Schema(nullable = true) Boolean soloMode,
-        @Schema(nullable = true) MapSpread mapSpread) {}
+        @Schema(nullable = true) MapSpread mapSpread,
+        @Schema(nullable = true) WorldMode mode,
+        @Schema(nullable = true) @Min(0) @Max(23) Integer restStartHour,
+        @Schema(nullable = true) @Min(0) @Max(23) Integer restEndHour,
+        @Schema(nullable = true) StartLevel startLevel,
+        @Schema(nullable = true) TurnPace turnPace,
+        @Schema(nullable = true) @Min(1) @Max(60) Integer turnMinutes,
+        @Schema(nullable = true) @Size(min = 1, max = 4) List<@NotNull @Min(0) @Max(23) Integer> turnHours,
+        @Schema(nullable = true) @Min(0) @Max(500) Integer turnLimit,
+        @Schema(nullable = true) @Size(max = 1000) String seedCode) {}

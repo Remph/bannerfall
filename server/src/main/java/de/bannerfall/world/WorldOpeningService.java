@@ -1,5 +1,6 @@
 package de.bannerfall.world;
 
+import de.bannerfall.common.RealTime;
 import de.bannerfall.event.EventScheduler;
 import de.bannerfall.event.GameEventKind;
 import java.time.Clock;
@@ -22,7 +23,8 @@ public class WorldOpeningService {
     private final EventScheduler scheduler;
     private final Clock clock;
 
-    WorldOpeningService(WorldService worldService, EventScheduler scheduler, Clock clock) {
+    WorldOpeningService(
+            WorldService worldService, EventScheduler scheduler, @RealTime Clock clock) {
         this.worldService = worldService;
         this.scheduler = scheduler;
         this.clock = clock;

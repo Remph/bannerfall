@@ -7,11 +7,6 @@
   --card-inset: 0;
 }
 
-.head {
-  display: grid;
-  gap: var(--space-1);
-}
-
 .meta,
 .cardHint {
   margin: 0;

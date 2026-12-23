@@ -12,11 +12,14 @@ export type PushEvent =
   | Schemas['MessageReceived']
   | Schemas['GuildInvited']
   | Schemas['WorldEnded']
+  | Schemas['WorldLastHour']
   | Schemas['VictoryClock']
   | Schemas['BuildComplete']
   | Schemas['AttacksReturned']
   | Schemas['StorageFull']
-  | Schemas['HelpRequested'];
+  | Schemas['HelpRequested']
+  | Schemas['TurnDone']
+  | Schemas['TurnWaiting'];
 
 /**
  * What one push carries (the server's `PushMessage`, 01-architecture §4.8b): the live notification
@@ -38,6 +41,8 @@ export interface PushMessage {
   attacks?: number;
   /** When the first of them arrives (ISO). */
   firstArrival?: string;
+  /** The nights of a Blitz; missing in every other world. */
+  rest?: Schemas['RestDto'];
   /** A test the player sent from the Notifications page. */
   test?: boolean;
 }

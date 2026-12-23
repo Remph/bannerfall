@@ -35,6 +35,33 @@ public interface GuildRepository extends JpaRepository<Guild, Long> {
             """)
     List<GuildSummaryDto> findSummaries();
 
+    /**
+     * A page of the guild ranking: the sums over each guild's present members, best first; equal
+     * values share a rank. A guild of NPC lords counts like any other.
+     *
+     * @param stat the {@code player_stat} total to sort by (02-game-rules §24); null for the points
+     */
+    @Query(
+            value =
+                    """
+                    select rank() over (order by g.value desc) as rank, g.id as guildId,
+                           g.name as name, g.tag as tag, g.members as memberCount,
+                           g.villages as villageCount, g.points as points, g.value as value
+                    from (select t.id, t.name, t.tag, count(*) as members,
+                                 sum(p.village_count) as villages, sum(p.points) as points,
+                                 case when cast(:stat as varchar) is null then sum(p.points)
+                                      else coalesce(sum(s.value), 0) end as value
+                          from guild t
+                          join guild_member m on m.guild_id = t.id
+                          join player p on p.id = m.player_id
+                          left join player_stat s on s.player_id = p.id and s.stat = :stat
+                          group by t.id, t.name, t.tag) g
+                    order by g.value desc, g.id
+                    limit :size offset :offset
+                    """,
+            nativeQuery = true)
+    List<GuildRankingRow> findRankingPage(String stat, int size, long offset);
+
     /** The guild of a player, empty if he is in none. */
     @Query(
             """

@@ -1,5 +1,6 @@
 package de.bannerfall.admin;
 
+import de.bannerfall.common.RealTime;
 import java.lang.reflect.RecordComponent;
 import java.time.Clock;
 import java.util.Arrays;
@@ -42,7 +43,7 @@ public class AdminAuditService {
 
     AdminAuditService(
             AdminActionRepository actions,
-            Clock clock,
+            @RealTime Clock clock,
             PlatformTransactionManager transactionManager) {
         this.actions = actions;
         this.clock = clock;

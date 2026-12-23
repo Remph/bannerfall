@@ -8,9 +8,17 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.Instant;
 import java.util.Locale;
+import org.hibernate.annotations.DynamicUpdate;
 
-/** Login identity. The game identity (player) is a separate table. */
+/**
+ * Login identity. The game identity (player) is a separate table.
+ *
+ * <p>{@code @DynamicUpdate}: an update writes only the columns that changed. A password change
+ * hashes between its read and its write; writing every column would undo a ban, a deletion or a
+ * role change of that moment.
+ */
 @Entity
+@DynamicUpdate
 public class Account {
 
     @Id

@@ -148,7 +148,11 @@ public class AutomationService {
         // units lost in a battle are refilled now, not at the look up to 30 minutes away
         if (look.state == AutomationState.READY || look.refills(buildings)) {
             scheduler.scheduleNoLaterThan(
-                    GameEventKind.AUTOMATION_CHECK, villageId, now.plus(AFTER), null);
+                    GameEventKind.AUTOMATION_CHECK,
+                    villageId,
+                    // the game's time: a wake moves the waiting events on by the time asleep
+                    worldService.gameTime(now).plus(AFTER),
+                    null);
         }
         return look.dto(buildings);
     }

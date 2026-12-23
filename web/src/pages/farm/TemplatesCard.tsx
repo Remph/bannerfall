@@ -9,6 +9,7 @@ import { Icon } from '../../components/Icon';
 import { MoreMenu } from '../../components/MoreMenu';
 import { Sheet } from '../../components/Sheet';
 import { UnitSummary } from '../../components/UnitSummary';
+import { WindowButtons } from '../../components/WindowButtons';
 import { hasUnits, templateOf } from '../../game/farm';
 import { nextFreeLetter, type TemplateLetter } from '../../game/farmTemplates';
 import type { UnitMap } from '../../game/troops';
@@ -114,10 +115,7 @@ function EditTemplateSheet({ letter, units, home, onClose }: EditTemplateSheetPr
           }}
         />
         {save.isError && <ErrorMessage>{errorMessage(t, save.error)}</ErrorMessage>}
-        <div className={styles.actions}>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={onClose}>
           <Button
             type="button"
             disabled={letter === undefined || !hasUnits(counts) || save.isPending}
@@ -129,7 +127,7 @@ function EditTemplateSheet({ letter, units, home, onClose }: EditTemplateSheetPr
           >
             {t.farm.save}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );

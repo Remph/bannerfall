@@ -1,0 +1,17 @@
+# The head start of a world with startLevel TOWN (docs/plan/02-game-rules.md §33.4, the rulebook wins
+# if they ever disagree): what every new village of a player or NPC lord starts with, respawns
+# included. A building not named here keeps its start-level of buildings.yml.
+start-town:
+  resources: 20000       # of each; replaces the world's start resources
+  levels:
+    HEADQUARTERS: 16
+    BARRACKS: 10
+    STABLE: 7
+    SMITHY: 14
+    MARKET: 8
+    WALL: 8
+    WOODCUTTER: 18
+    CLAY_PIT: 18
+    IRON_MINE: 18
+    FARM: 18
+    WAREHOUSE: 18

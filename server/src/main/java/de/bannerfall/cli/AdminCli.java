@@ -128,11 +128,23 @@ public class AdminCli implements Callable<Integer> {
                     "noblePriceStep",
                     "automationVillages",
                     "tutorialEnabled",
-                    "soloMode");
+                    "soloMode",
+                    "restStartHour",
+                    "restEndHour",
+                    "turnPace",
+                    "turnMinutes",
+                    "turnHours",
+                    "turnLimit");
 
     /** Only in the pre-game: fixed once the world's content exists. */
     static final List<String> PREGAME_SETTINGS =
-            List.of("mapSize", "mapSpread", "barbarianInitialCount", "npcLordCount");
+            List.of(
+                    "mapSize",
+                    "mapSpread",
+                    "barbarianInitialCount",
+                    "npcLordCount",
+                    "mode",
+                    "startLevel");
 
     /** The time zone of `world open --at`: where the host and his players live. */
     static final java.time.ZoneId HOST_ZONE = java.time.ZoneId.of("Europe/Berlin");
@@ -322,6 +334,7 @@ public class AdminCli implements Callable<Integer> {
                 status.path("villages").asLong(),
                 status.path("barbarianVillages").asLong(),
                 status.path("npcLords").asLong());
+        out.println(worldLine(status.path("world")));
         out.printf(
                 "Events: %d pending, next %s, lag %s, %d failed%n",
                 events.path("pending").asLong(),
@@ -348,6 +361,24 @@ public class AdminCli implements Callable<Integer> {
                                         push.path("players").asLong())
                         : "Push: off (no keys, see `push keys`)");
         return EXIT_OK;
+    }
+
+    /** Where the round stands: a world that takes no orders right now should not look broken. */
+    static String worldLine(JsonNode world) {
+        return switch (world.path("phase").asString()) {
+            case "PREGAME" -> "World: not open yet";
+            case "ENDED" -> "World: ended";
+            default -> {
+                if (world.path("mode").asString().equals("TURNS")) {
+                    yield "World: open. " + WorldCommand.TurnCommand.describe(world);
+                }
+                if (Json.text(world, "restsUntil") != null) {
+                    yield "World: open, rests for the night until "
+                            + Json.time(world, "restsUntil");
+                }
+                yield "World: open";
+            }
+        };
     }
 
     static String cheatsBanner(JsonNode status) {
@@ -909,7 +940,8 @@ public class AdminCli implements Callable<Integer> {
                 WorldCommand.Open.class,
                 WorldCommand.End.class,
                 WorldCommand.Reopen.class,
-                WorldCommand.ClockCommand.class
+                WorldCommand.ClockCommand.class,
+                WorldCommand.TurnCommand.class
             })
     static class WorldCommand implements Callable<Integer> {
 
@@ -925,7 +957,7 @@ public class AdminCli implements Callable<Integer> {
             for (Map.Entry<String, JsonNode> entry : settings.properties()) {
                 table.row(
                         kebab(entry.getKey()),
-                        entry.getValue().asString(),
+                        Json.plain(entry.getValue()),
                         worldNote(entry.getKey()));
             }
             table.print(cli.out());
@@ -1117,9 +1149,7 @@ public class AdminCli implements Callable<Integer> {
 
         @Command(
                 name = "clock",
-                description =
-                        "A solo world's clock: show it, or pause, play, normal, fast2, fast4"
-                                + " (2.1)")
+                description = "A solo world's clock: show it, or pause, play, normal, fast2, fast4")
         static class ClockCommand implements Callable<Integer> {
 
             @ParentCommand WorldCommand world;
@@ -1152,7 +1182,7 @@ public class AdminCli implements Callable<Integer> {
 
             static String describe(JsonNode clock) {
                 if (!clock.path("soloMode").asBoolean()) {
-                    return "Not a solo world: it never sleeps (world set solo-mode true).";
+                    return "Not a solo world: it has no speed control (world set solo-mode true).";
                 }
                 String state =
                         clock.path("paused").asBoolean()
@@ -1163,6 +1193,71 @@ public class AdminCli implements Callable<Integer> {
                                         : "asleep (nobody plays)";
                 int speed = clock.path("speed").asInt(1);
                 return "The world is " + state + ", speed x" + speed + ".";
+            }
+        }
+
+        enum TurnAction {
+            STOP,
+            GO,
+            RUN
+        }
+
+        @Command(
+                name = "turn",
+                description =
+                        "A world in turns: show the turn and who is ready, or stop the timer, let"
+                                + " it go on, or run the turn now")
+        static class TurnCommand implements Callable<Integer> {
+
+            @ParentCommand WorldCommand world;
+
+            @Parameters(index = "0", arity = "0..1", paramLabel = "stop|go|run")
+            TurnAction action;
+
+            @Override
+            public Integer call() {
+                AdminCli cli = world.cli;
+                if (action == TurnAction.RUN) {
+                    cli.client().post("/api/admin/turn/run", null);
+                    cli.out().println("The turn runs within a moment.");
+                    return EXIT_OK;
+                }
+                JsonNode answer =
+                        action == null
+                                ? cli.client().get("/api/admin/turn")
+                                : cli.client()
+                                        .put(
+                                                "/api/admin/turn",
+                                                Map.of("stopped", action == TurnAction.STOP));
+                if (!cli.printedJson(answer)) {
+                    cli.out().println(describe(answer));
+                }
+                return EXIT_OK;
+            }
+
+            static String describe(JsonNode answer) {
+                JsonNode turn = answer.path("turn");
+                StringBuilder text = new StringBuilder("Turn ").append(turn.path("number").asInt());
+                if (!turn.path("limit").isNull()) {
+                    text.append(" of ").append(turn.path("limit").asInt());
+                }
+                if (turn.path("running").asBoolean()) {
+                    text.append(" is running");
+                } else if (turn.path("stopped").asBoolean()) {
+                    text.append(", the timer is stopped (until `world turn go`)");
+                } else if (Json.text(turn, "deadline") == null) {
+                    text.append(", the timer waits until somebody is there");
+                } else {
+                    text.append(", runs at the latest at ").append(Json.time(turn, "deadline"));
+                }
+                text.append('.');
+                for (JsonNode player : answer.path("players")) {
+                    text.append("\n  ")
+                            .append(player.path("name").asString())
+                            .append(": ")
+                            .append(player.path("state").asString().toLowerCase(Locale.ROOT));
+                }
+                return text.toString();
             }
         }
 
@@ -1216,7 +1311,7 @@ public class AdminCli implements Callable<Integer> {
                 }
                 JsonNode answer = client.put("/api/admin/world-settings", body);
                 if (!cli.printedJson(answer)) {
-                    cli.out().println(setting + " = " + answer.get(key).asString());
+                    cli.out().println(setting + " = " + Json.show(answer, key));
                     if (newSpread) {
                         cli.out()
                                 .println(
@@ -1255,6 +1350,18 @@ public class AdminCli implements Callable<Integer> {
                     } catch (NumberFormatException e) {
                         throw new UsageException("Expected a number, got '" + text + "'");
                     }
+                }
+                if (currentValue != null && currentValue.isArray()) {
+                    var numbers = MAPPER.createArrayNode();
+                    for (String part : text.split(",")) {
+                        try {
+                            numbers.add(Integer.parseInt(part.strip()));
+                        } catch (NumberFormatException e) {
+                            throw new UsageException(
+                                    "Expected numbers like 12,20, got '" + text + "'");
+                        }
+                    }
+                    return numbers;
                 }
                 return MAPPER.getNodeFactory().stringNode(text);
             }
@@ -1673,7 +1780,7 @@ public class AdminCli implements Callable<Integer> {
 
     @Command(
             name = "push",
-            description = "Push notifications (1.5)",
+            description = "Push notifications",
             subcommands = {PushCommand.Keys.class})
     static class PushCommand implements Callable<Integer> {
 

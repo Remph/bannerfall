@@ -3,6 +3,8 @@ package de.bannerfall.world;
 import de.bannerfall.common.AppVersion;
 import de.bannerfall.notify.PlayerConnections;
 import de.bannerfall.player.PlayerRepository;
+import de.bannerfall.turn.TurnInfoDto;
+import de.bannerfall.turn.TurnService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +21,7 @@ class WorldController {
     private final AppVersion appVersion;
     private final WorldOperator operator;
     private final NightBonusService nightBonus;
+    private final TurnService turns;
 
     WorldController(
             WorldService worldService,
@@ -27,7 +30,9 @@ class WorldController {
             RegisteredPlayersCount registeredPlayers,
             AppVersion appVersion,
             WorldOperator operator,
-            NightBonusService nightBonus) {
+            NightBonusService nightBonus,
+            TurnService turns) {
+        this.turns = turns;
         this.worldService = worldService;
         this.players = players;
         this.connections = connections;
@@ -75,6 +80,7 @@ class WorldController {
                 settings.paladinMaxSlots(),
                 settings.bannersEnabled(),
                 settings.bannerDropFactor(),
+                settings.standardTheftEnabled(),
                 settings.marketExchangeRatio(),
                 settings.victoryMode(),
                 settings.dominationPercent(),
@@ -94,7 +100,11 @@ class WorldController {
                 settings.soloMode(),
                 worldService.paused() ? worldService.asleepSince() : null,
                 worldService.clockSpeed(),
-                settings.npcGuildsEnabled());
+                settings.npcGuildsEnabled(),
+                settings.mode(),
+                settings.startLevel(),
+                worldService.rest(),
+                turns.info());
     }
 
     /**
@@ -105,13 +115,17 @@ class WorldController {
      */
     @GetMapping("/world/status")
     PublicWorldDto status() {
+        TurnInfoDto turn = turns.info();
         return new PublicWorldDto(
                 worldService.settings().name(),
                 worldService.phase(),
                 worldService.opensAt(),
                 registeredPlayers.get(),
                 connections.onlinePlayers(),
-                appVersion.get());
+                appVersion.get(),
+                worldService.settings().mode(),
+                turn == null ? null : turn.number(),
+                turn == null ? null : turn.limit());
     }
 
     /**

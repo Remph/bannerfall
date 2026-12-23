@@ -1,17 +1,36 @@
-/* A village tag: a small word like the "Main village" tag, kept on one line next to a name (a plain
-   word). */
+/* A village tag: a filled pill kept on one line next to a name. Dark text on every colour, by day and at night. */
 .tag {
+  display: inline-block;
   flex: none;
-  color: var(--color-title);
+  padding: 0.1em 0.5em;
+  border-radius: 0.35rem;
+  background: var(--tag-grey);
+  color: var(--tag-ink);
   font-family: var(--font-body);
   font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
+  line-height: 1.4;
   white-space: nowrap;
   vertical-align: 0.1em;
 }
 
-/* on the sky the tag takes the text colour */
-.onBar {
-  color: var(--color-text);
+.tag[data-color='ORANGE'] {
+  background: var(--tag-orange);
+}
+
+.tag[data-color='PURPLE'] {
+  background: var(--tag-purple);
+}
+
+.tag[data-color='BLUE'] {
+  background: var(--tag-blue);
+}
+
+.tag[data-color='PINK'] {
+  background: var(--tag-pink);
+}
+
+.tag[data-color='CYAN'] {
+  background: var(--tag-cyan);
 }

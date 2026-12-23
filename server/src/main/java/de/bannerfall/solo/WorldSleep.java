@@ -2,6 +2,7 @@ package de.bannerfall.solo;
 
 import de.bannerfall.common.ApiException;
 import de.bannerfall.common.ErrorCode;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.notify.GameNotification;
 import de.bannerfall.notify.PlayerConnections;
 import de.bannerfall.notify.PlayerNotification;
@@ -37,10 +38,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * everything again.
  *
  * <p>Time the server stood still (stopped, or the PC suspended) is no game time either: while an
- * open solo world is awake, every tick writes a heartbeat ({@code world_settings.heartbeat_at}).
- * When the next tick, request or event round finds the heartbeat more than {@link #GAP} old, the
- * world falls asleep at the heartbeat, so the wake moves every game clock on by the time the server
- * stood still. A clean shutdown falls asleep at once.
+ * open solo world is awake, a heartbeat is written every {@value #STEP_SECONDS} seconds ({@code
+ * world_settings.heartbeat_at}), on a thread of its own: the event worker can be busy with one
+ * round for longer than {@link #GAP}, and that is no stop. When the next tick, request or event
+ * round finds the heartbeat more than {@link #GAP} old, the world falls asleep at the heartbeat, so
+ * the wake moves every game clock on by the time the server stood still. A clean shutdown falls
+ * asleep at once.
  *
  * <p>Every change holds the settings row's lock ({@link WorldService#lockedClockState}), so falling
  * asleep, the wake, pause, play and a fast step never overlap.
@@ -57,8 +60,8 @@ public class WorldSleep {
     public static final int STEP_SECONDS = 10;
 
     /**
-     * A heartbeat older than this means the server stood still (a stop or a suspend): three ticks
-     * missed.
+     * A heartbeat older than this means the server stood still (a stop or a suspend): three
+     * heartbeats missed.
      */
     public static final Duration GAP = Duration.ofSeconds(30);
 
@@ -86,7 +89,7 @@ public class WorldSleep {
             WorldService worldService,
             FrozenTime frozenTime,
             PlayerConnections connections,
-            Clock clock,
+            @RealTime Clock clock,
             ApplicationEventPublisher events,
             JdbcClient jdbc,
             PlatformTransactionManager transactionManager) {
@@ -114,6 +117,27 @@ public class WorldSleep {
         }
     }
 
+    /**
+     * Every {@value #STEP_SECONDS} seconds on its own thread ({@code EventSchedulingConfig}), so it
+     * goes on while the event worker is busy: the sign that the server runs. Only the heartbeat:
+     * falling asleep for want of players and the fast-forward steps move game clocks and stay with
+     * the event worker, between two of its rounds.
+     */
+    @Scheduled(
+            fixedDelay = STEP_SECONDS * 1000L,
+            initialDelay = STEP_SECONDS * 1000L,
+            scheduler = "heartbeatScheduler")
+    public void heartbeat() {
+        try {
+            // after a suspend this thread may be the first to run: a beat now would hide the gap
+            if (!afterGap(clock.instant()) && awake()) {
+                beat();
+            }
+        } catch (RuntimeException e) {
+            log.error("World heartbeat failed", e);
+        }
+    }
+
     /** One tick at the clock's time. Tests call it directly. */
     public void step() {
         Instant now = clock.instant();
@@ -124,7 +148,8 @@ public class WorldSleep {
             lastActivity = now;
         }
         if (!worldService.settings().soloMode()) {
-            if (worldService.asleepSince() != null) {
+            // a Blitz sleeps by the clock (WorldNights), not by who is there
+            if (worldService.asleepSince() != null && !worldService.settings().blitz()) {
                 // the host switched solo off: it runs again, a pause included
                 wake(now, true);
             }
@@ -142,7 +167,13 @@ public class WorldSleep {
         if (worldService.clockSpeed() > 1) {
             fastStep(now);
         }
-        beat(now);
+        beat();
+    }
+
+    private boolean awake() {
+        return worldService.settings().soloMode()
+                && worldService.phase() == WorldPhase.OPEN
+                && worldService.asleepSince() == null;
     }
 
     /**
@@ -320,12 +351,29 @@ public class WorldSleep {
      */
     private record Gap(boolean slept, boolean asleep, Instant beat) {}
 
-    /** The tick saw the world awake: the heartbeat. */
-    private void beat(Instant now) {
-        jdbc.sql("update world_settings set heartbeat_at = ? where asleep_since is null")
-                .param(Timestamp.from(now))
-                .update();
-        lastBeat = now;
+    /**
+     * The heartbeat of a world that is awake. The time is read under the row lock: an event can
+     * hold that lock for long, and the time from before the wait would be written as an old
+     * heartbeat.
+     */
+    private void beat() {
+        Instant written =
+                transaction.execute(status -> {
+                    ClockState state = worldService.lockedClockState();
+                    if (!state.soloMode()
+                            || state.phase() != WorldPhase.OPEN
+                            || state.asleepSince() != null) {
+                        return null;
+                    }
+                    Instant now = clock.instant();
+                    jdbc.sql("update world_settings set heartbeat_at = ?")
+                            .param(Timestamp.from(now))
+                            .update();
+                    return now;
+                });
+        if (written != null) {
+            lastBeat = written;
+        }
     }
 
     private void clearHeartbeat() {

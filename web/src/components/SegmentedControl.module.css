@@ -8,6 +8,10 @@
 }
 
 /* like the admin tabs: the options keep their width and the row scrolls (where they don't fit) */
+.scroll .option {
+  white-space: nowrap;
+}
+
 .scroll {
   overflow-x: auto;
   scrollbar-width: none;
@@ -35,6 +39,18 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* on the word's line, like the counts of the report filters */
+.option:has(> .count) {
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .option:hover {

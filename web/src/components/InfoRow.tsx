@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useMediaQuery } from '../layout/useMediaQuery';
 import { Icon } from './Icon';
 import styles from './InfoRow.module.css';
@@ -50,10 +50,10 @@ export function InfoRow({ id, title, label, className, body, children }: InfoRow
   const [focused, setFocused] = useState<Anchor | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const popoverId = useId();
+  // where the mouse came in, until it moves on from there
+  const entered = useRef<{ x: number; y: number } | null>(null);
   const closeSheet = () => {
     setSheetOpen(false);
-    // Closing the sheet gives the focus back to the info button, which would open the popover and
-    // leave it open until the focus moves on: the player has just seen the same content.
     setFocused(null);
   };
   const anchor = hovered ?? focused;
@@ -89,7 +89,9 @@ export function InfoRow({ id, title, label, className, body, children }: InfoRow
       aria-haspopup="dialog"
       aria-describedby={popoverOpen ? popoverId : undefined}
       onClick={() => setSheetOpen(true)}
-      onFocus={(event) => setFocused(anchorOf(event.currentTarget.closest('li')))}
+      // Tab arriving on the button, not every focus: a closing sheet gives the focus back to it, and the
+      // popover would show what the player has just closed
+      onKeyUp={(event) => event.key === 'Tab' && setFocused(anchorOf(event.currentTarget.closest('li')))}
       onBlur={() => setFocused(null)}
     >
       <Icon name="info" />
@@ -100,9 +102,22 @@ export function InfoRow({ id, title, label, className, body, children }: InfoRow
     <li
       id={id}
       className={className}
-      // mouse only: a tap on a phone also fires mouseenter and would leave the popover stuck open
-      onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(anchorOf(event.currentTarget))}
-      onPointerLeave={() => setHovered(null)}
+      // Mouse only: a tap on a phone also fires mouseenter and would leave the popover stuck open. And only
+      // once the mouse moves: under a sheet that closes, the row is entered by a mouse that lies still.
+      onPointerEnter={(event) => {
+        entered.current = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
+      }}
+      onPointerMove={(event) => {
+        const from = entered.current;
+        if (from !== null && (event.clientX !== from.x || event.clientY !== from.y)) {
+          entered.current = null;
+          setHovered(anchorOf(event.currentTarget));
+        }
+      }}
+      onPointerLeave={() => {
+        entered.current = null;
+        setHovered(null);
+      }}
     >
       {children(infoButton, () => setSheetOpen(true))}
       {popoverOpen && (

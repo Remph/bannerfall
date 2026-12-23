@@ -162,6 +162,7 @@ describe('nowSections', () => {
       arriveAt: '2026-11-11T11:00:00Z',
       cancellableUntil: null,
       notifyReturn: false,
+      dayAdded: false,
     } as const;
     const arriving = { ...support(12, '2026-11-11T11:00:00Z'), sourceVillage: ref(1), sourcePlayerName: 'Me' };
     const both: Now = {

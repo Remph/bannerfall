@@ -26,6 +26,7 @@ bannerfall-admin world set victory-mode KEEPS   # DOMINATION (default), KEEPS or
 bannerfall-admin world end --at "2026-11-07 20:00"   # end date (Berlin time); --now, --clear; world reopen takes an end back
 bannerfall-admin world set solo-mode true   # a world that sleeps while nobody plays, with lords as allies
 bannerfall-admin world clock pause     # solo worlds: pause, play, normal, fast2, fast4; without an argument it shows the clock
+bannerfall-admin world turn            # worlds in turns: where the round is; stop, go (the timer), run (the turn, now)
 bannerfall-admin events failed          # and: events retry <id>
 bannerfall-admin npc list               # npc spawn <personality>, npc difficulty NORMAL
 bannerfall-admin barbarians spawn 40 52
@@ -62,9 +63,18 @@ Some of the bigger features can be switched per world. A new world starts with b
 | Village automation (§25) | `automation-villages` (from a player's N-th village; 0 = none) | from the 3rd village |
 | NPC lords learning from players (§11b) | `npc-learning-enabled true` | off |
 | Friends start next to their guild (§2) | `guild-start-together false` turns it off | on |
+| Blitz: a round for one weekend that rests at night (§33) | the *Blitz* starting point of the guided setup, before the world opens; `rest-start-hour`, `rest-end-hour` (German time) in a running world | off |
+| New villages start as a built-up town (§33.4) | `start-level TOWN`, before the world opens | off |
+| Turns: everybody plans, then a day passes at once (§35) | `mode TURNS` before the world opens, with `speed 2` and `start-level TOWN`; at any time `turn-pace` (`TABLE` = a timer, `DAILY` = fixed hours), `turn-minutes`, `turn-hours 12,20` (German time), `turn-limit` (0 = none) | off |
 | Solo world: sleeps while nobody plays, lords as allies (§28 to §31) | `solo-mode true` (the *Solo* starting point sets it) | off |
 
-**Victory.** How the world is won is set on the admin page (tab World, cards *Victory* and *End of the world*) or with `world set victory-mode`: by default a side (a guild, or a player without one) wins once it holds 60 % of all villages for 48 hours; `KEEPS` places banner keeps around the map centre instead, and `NONE` leaves the end to you. An end date (`world end --at …`) works in every mode: the most points win then. An ended world is frozen and stays readable; `world reopen` takes the end back. The rules are in §22.
+**Victory.** How the world is won is set on the admin page (tab World, cards *Victory* and *End of the world*) or with `world set victory-mode`: by default a side (a guild, or a player without one) wins once it holds 60 % of all villages for 48 hours; `KEEPS` places banner keeps around the map centre instead, and `NONE` leaves the end to you. With an end date (`world end --at …`) the most points win then, whatever the victory mode. A world in turns has no end date: there the most points win after `turn-limit` turns. An ended world is frozen and stays readable; `world reopen` takes the end back. The rules are in §22.
+
+**How long a turn takes.** In a world in turns everybody waits while a turn runs. With six lords that is two or three seconds, with thirty lords seven to nine, and thousands of barbarian villages can make it half a minute. For quick turns at a table, keep both numbers small when you set the world up; they are fixed once it is open.
+
+**What the world is doing.** `bannerfall-admin status` says whether the world is open, until when a Blitz rests for the night, and in turns which turn it is and what it waits for.
+
+**Playing a world again.** Every world made since 2.2 has a seed code: the admin page shows it (tab World, *Basics*), and players see it on the end screen once the world has ended. In a new world, enter it on the first page of the guided setup (*I have a seed code*): it brings back the map, the lords and all settings, and you can still change them. Names, players, dates and the luck in battle are not in it. While the world runs, keep the code to yourself: it tells where every lord sits.
 
 ## Updates
 
@@ -72,15 +82,15 @@ Some of the bigger features can be switched per world. A new world starts with b
 
 Nothing changes for the players before the backup is done, and stopping it before the restart (Ctrl+C, or a dropped connection) puts the old checkout back. If the new version doesn't come up and ran no database migration, the script puts the old image and checkout back by itself. If it already migrated the database, it stops and prints how to restore the backup it took. Every update logs everybody out (sessions are in memory). `ops/bannerfall-update --help` lists the options.
 
-**Your own image.** To run code you changed, build the image on your PC and push it to a registry (replace `2.1.5` by the version):
+**Your own image.** To run code you changed, build the image on your PC and push it to a registry (replace `2.2.0` by the version):
 
 ```
-docker build -t ghcr.io/your-name/bannerfall:2.1.5 --build-arg VERSION=2.1.5 .
+docker build -t ghcr.io/your-name/bannerfall:2.2.0 --build-arg VERSION=2.2.0 .
 docker login ghcr.io          # once, with a GitHub token that may write packages
-docker push ghcr.io/your-name/bannerfall:2.1.5
+docker push ghcr.io/your-name/bannerfall:2.2.0
 ```
 
-`VERSION` is shown by `bannerfall-admin status`. A private package needs `docker login ghcr.io` on the server too. Without a registry: `docker save ghcr.io/your-name/bannerfall:2.1.5 | ssh server docker load`, or build on the server itself (`docs/hosting.md`, section 6).
+`VERSION` is shown by `bannerfall-admin status`. A private package needs `docker login ghcr.io` on the server too. Without a registry: `docker save ghcr.io/your-name/bannerfall:2.2.0 | ssh server docker load`, or build on the server itself (`docs/hosting.md`, section 6).
 
 ## Restoring a backup
 

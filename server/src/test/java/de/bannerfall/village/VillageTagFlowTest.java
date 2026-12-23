@@ -104,6 +104,55 @@ class VillageTagFlowTest {
         assertThat(rows(player)).isZero();
     }
 
+    @Test
+    void theColourBelongsToTheWordAndToItsOwner() throws Exception {
+        long second = secondVillage();
+        // without a choice the first free colour
+        tag(player, player.villageId, "off").andExpect(jsonPath("$.color").value("ORANGE"));
+        tag(player, second, "def").andExpect(jsonPath("$.color").value("PURPLE"));
+
+        // a chosen colour goes to every village with the word
+        tag(player, second, "off").andExpect(jsonPath("$.color").value("ORANGE"));
+        color(player, second, "off", "BLUE").andExpect(jsonPath("$.color").value("BLUE"));
+        assertThat(colorsInMe(player)).containsExactly("BLUE", "BLUE");
+
+        // somebody else's tag of the same word has its own
+        TestPlayer other = TestPlayer.register(mockMvc);
+        tag(other, other.villageId, "off").andExpect(jsonPath("$.color").value("ORANGE"));
+        assertThat(colorsInMe(player)).containsExactly("BLUE", "BLUE");
+
+        tag(player, second, "").andExpect(jsonPath("$.color").doesNotExist());
+        assertThat(colorsInMe(player)).containsExactly("BLUE", null);
+    }
+
+    @Test
+    void redYellowAndGreenAreNoTagColours() throws Exception {
+        for (String bad : new String[] {"RED", "YELLOW", "GREEN", "blue"}) {
+            color(player, player.villageId, "OFF", bad).andExpect(status().isBadRequest());
+        }
+        assertThat(rows(player)).isZero();
+    }
+
+    private List<String> colorsInMe(TestPlayer who) throws Exception {
+        return JsonPath.read(TestPlayer.body(who.browser.get("/api/me")), "$.villages[*].tagColor");
+    }
+
+    /** Hands the player the village of a fresh player: he owns two then. */
+    private long secondVillage() throws Exception {
+        TestPlayer former = TestPlayer.register(mockMvc);
+        jdbc.sql("update village set player_id = ? where id = ?")
+                .params(player.playerId, former.villageId)
+                .update();
+        return former.villageId;
+    }
+
+    private ResultActions color(TestPlayer who, long villageId, String tag, String color)
+            throws Exception {
+        return who.browser.put(
+                "/api/villages/" + villageId + "/tag",
+                JSON.writeValueAsString(Map.of("tag", tag, "color", color)));
+    }
+
     private ResultActions tag(TestPlayer who, long villageId, String tag) throws Exception {
         return who.browser.put(
                 "/api/villages/" + villageId + "/tag", JSON.writeValueAsString(Map.of("tag", tag)));

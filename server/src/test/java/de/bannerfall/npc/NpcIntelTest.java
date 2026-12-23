@@ -411,7 +411,7 @@ class NpcIntelTest {
                         7L, village(7, LORD),
                         8L, village(8, LORD));
 
-        NpcIntel.prune(memory, LORD, now, 1, villages, Set.of(101L));
+        NpcIntel.prune(memory, LORD, now, 1, Duration.ofHours(24), villages, Set.of(101L));
 
         assertThat(memory.intel).containsOnlyKeys(2L);
         assertThat(memory.grudges).containsOnlyKeys(21L);

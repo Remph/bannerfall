@@ -7,9 +7,10 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { IconButton } from '../../components/IconButton';
 import { RecruitOrderLine, RecruitOrderList } from '../../components/RecruitOrderLine';
 import { Sheet } from '../../components/Sheet';
+import { WindowButtons } from '../../components/WindowButtons';
 import { formatNumber } from '../../game/format';
 import { unitsDone } from '../../game/recruitment';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import styles from './RecruitPage.module.css';
 
@@ -86,14 +87,16 @@ export function DismissQueueCard({ villageId, info, queueSize, locked }: Dismiss
             <p>
               <strong>{t.dismiss.cancelText(name(confirming, remaining(confirming)))}</strong> {t.dismiss.cancelNote}
             </p>
-            <div className={styles.confirmActions}>
-              <Button type="button" variant="secondary" onClick={() => setConfirming(null)}>
-                {t.buildQueue.keep}
-              </Button>
-              <Button type="button" disabled={cancel.isPending} onClick={() => cancelOrder(confirming)}>
+            <WindowButtons onBack={() => setConfirming(null)}>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={cancel.isPending}
+                onClick={() => cancelOrder(confirming)}
+              >
                 {t.buildQueue.confirmCancel}
               </Button>
-            </div>
+            </WindowButtons>
           </div>
         )}
       </Sheet>

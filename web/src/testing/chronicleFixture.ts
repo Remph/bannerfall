@@ -1,4 +1,4 @@
-import type { Chronicle } from '../api/queries/chronicle';
+import type { Chronicle, ChronicleFrame } from '../api/queries/chronicle';
 
 /**
  * A small ended world for the chronicle's tests: three villages on a 10 × 10 map, Anna (the
@@ -59,14 +59,22 @@ export const chronicleFixture: Chronicle = {
       { kind: 'PLAYER', id: 7, name: 'Anna', tag: null, npc: false, mine: true },
       { kind: 'PLAYER', id: 8, name: 'Boris', tag: null, npc: false, mine: false },
     ],
-    frames: [
-      { day: 0, at: '2026-11-20T18:05:00Z', changes: [0, 1, 1, 2, 2, 0] },
-      { day: 1, at: '2026-11-21T18:05:00Z', changes: [2, 1] },
-      { day: 2, at: '2026-11-22T18:05:00Z', changes: [1, 1] },
-      { day: 3, at: '2026-11-23T18:00:00Z', changes: [] },
-    ],
+    frameDays: [0, 1, 2, 3],
+    framesPerPage: 2,
   },
 };
+
+/** The replay's two pages; the second starts with every village again. */
+export const replayPagesFixture: ChronicleFrame[][] = [
+  [
+    { day: 0, at: '2026-11-20T18:05:00Z', changes: [0, 1, 1, 2, 2, 0] },
+    { day: 1, at: '2026-11-21T18:05:00Z', changes: [2, 1] },
+  ],
+  [
+    { day: 2, at: '2026-11-22T18:05:00Z', changes: [0, 1, 1, 1, 2, 1] },
+    { day: 3, at: '2026-11-23T18:00:00Z', changes: [] },
+  ],
+];
 
 function facts(values: Partial<Chronicle['entries'][number]['facts']>): Chronicle['entries'][number]['facts'] {
   return {
@@ -84,7 +92,6 @@ function facts(values: Partial<Chronicle['entries'][number]['facts']>): Chronicl
     winsAt: null,
     reason: null,
     count: null,
-    topCount: null,
     ...values,
   };
 }

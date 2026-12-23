@@ -55,9 +55,27 @@ export function tutorialPath(key: TutorialStepKey, villageId: number, target?: C
   }
 }
 
-/** A step's title and text: a solo world says some of them its own way. */
-export function tutorialText(t: Dictionary, key: TutorialStepKey, solo: boolean): { title: string; text: string } {
-  const own = solo
+/**
+ * Whether the five spearmen of the first attack win at a village without a wall and come back even with
+ * the world's worst luck (02-game-rules §8): their attack 10 each against the village's own defence of
+ * 20. With a wide luck range they can all fall there, so the texts must not promise it.
+ */
+export function firstAttackIsSafe(luckRange: number): boolean {
+  const attack = TUTORIAL_SPEARMEN * 10 * (1 - luckRange);
+  const defence = 20;
+  return attack > defence && Math.round(TUTORIAL_SPEARMEN * (defence / attack) ** 1.5) < TUTORIAL_SPEARMEN;
+}
+
+/** A step's title and text: a solo world and one with much luck say some of them their own way. */
+export function tutorialText(
+  t: Dictionary,
+  key: TutorialStepKey,
+  world: { soloMode: boolean; luckRange: number } | undefined,
+): { title: string; text: string } {
+  if (key === 'ATTACK' && world !== undefined && !firstAttackIsSafe(world.luckRange)) {
+    return { ...t.tutorial.steps.ATTACK, text: t.tutorial.attackByLuck };
+  }
+  const own = world?.soloMode
     ? (t.tutorial.stepsSolo as Partial<Record<TutorialStepKey, { title: string; text: string }>>)[key]
     : undefined;
   return own ?? t.tutorial.steps[key];

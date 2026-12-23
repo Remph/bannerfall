@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import {
   useAdminWorldSettings,
+  useSeedCode,
   useSetWorldEnd,
   useUpdateWorldSettings,
   type AdminWorldSettings,
@@ -10,19 +11,26 @@ import {
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { SeedCode } from '../../components/SeedCode';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { TextField } from '../../components/TextField';
+import { useTurn } from '../../api/queries/turn';
+import { useWorld } from '../../api/queries/world';
 import { useShowToast } from '../../components/toasts';
 import { formatDateTime } from '../../game/format';
 import { keepsNeeded } from '../../game/victory';
 import { useI18n } from '../../i18n';
 import { languageNames } from '../../i18n/language';
+import { HostTurnControls } from '../turn/HostTurnControls';
+import { hoursToTurns, turnsToHours } from '../turn/turnTiming';
+import { TurnLimitField, TurnPaceFields } from '../turn/TurnTimingFields';
 import styles from './WorldTab.module.css';
 import { BarbarianCard } from './BarbarianCard';
 import { EndedForm, EndNow } from './WorldEnd';
 import { WorldClock } from './WorldClock';
 import { VICTORY_MODES, victoryRequest } from './victoryForm';
-import { mapSpreads, villageNameLanguages, withSpread } from './worldForm';
+import { saveBesideTheEnd } from './saveOrder';
+import { mapSpreads, startLevels, villageNameLanguages, withSpread } from './worldForm';
 import {
   changedKeys,
   changedRows,
@@ -157,7 +165,17 @@ function WorldEditor({ settings }: { settings: AdminWorldSettings }) {
     setBusy(true);
     setFailure(null);
     const settingsError =
-      settingsKeys.length === 0 ? null : await attempt(() => saveSettings.mutateAsync(request), settingsKeys);
+      settingsKeys.length === 0
+        ? null
+        : await attempt(
+            () =>
+              saveBesideTheEnd({
+                save: () => saveSettings.mutateAsync(request),
+                clearEnd: () => saveEnd.mutateAsync(null),
+                endChanges: endChanged,
+              }),
+            settingsKeys,
+          );
     const endError = endChanged ? await attempt(() => saveEnd.mutateAsync(endsAt), ['endsAt']) : null;
     setBusy(false);
     if (settingsError === null && endError === null) {
@@ -186,13 +204,16 @@ function WorldEditor({ settings }: { settings: AdminWorldSettings }) {
     }
   }
 
+  // one row for the kind of world, named after the one that is switched on or off
+  const rowName = (row: WorldRow) =>
+    row === 'mode' && (form.mode === 'TURNS' || stored.mode === 'TURNS') ? t.setup.turns : labels.rows[row];
   const summary = dirty
     .map((part) =>
       labels.where(
         labels.sections[part],
         rows
           .filter((row) => worldRows[row].section === part)
-          .map((row) => labels.rows[row])
+          .map(rowName)
           .join(', '),
       ),
     )
@@ -226,7 +247,12 @@ function WorldEditor({ settings }: { settings: AdminWorldSettings }) {
           {labels.sections[section]}
         </h2>
         <p className={styles.intro}>{labels.intros[section]}</p>
-        {section === 'basics' && <BasicsSection editor={editor} />}
+        {section === 'basics' && (
+          <>
+            <BasicsSection editor={editor} />
+            <SeedCodeGroup />
+          </>
+        )}
         {section === 'pace' && <PaceSection editor={editor} />}
         {section === 'map' && <MapSection editor={editor} />}
         {section === 'rules' && <RulesSection editor={editor} />}
@@ -261,9 +287,7 @@ function WorldEditor({ settings }: { settings: AdminWorldSettings }) {
                 </Button>
               </div>
             )}
-            {wrong.length > 0 && (
-              <p className={styles.wrong}>{labels.invalid(wrong.map((row) => labels.rows[row]).join(', '))}</p>
-            )}
+            {wrong.length > 0 && <p className={styles.wrong}>{labels.invalid(wrong.map(rowName).join(', '))}</p>}
             {failure !== null && <p className={styles.wrong}>{failure}</p>}
           </div>
         )}
@@ -305,6 +329,41 @@ function Field({
           onEdit?.(event.target);
         }}
         {...props}
+      />
+    </div>
+  );
+}
+
+/** A number the world keeps in hours, asked in turns, a day each. */
+function TurnsField({
+  editor,
+  name,
+  row,
+  label,
+  hint,
+}: {
+  editor: Editor;
+  name: 'beginnerProtectionHours' | 'victoryHoldHours';
+  row: WorldRow;
+  label: string;
+  hint?: string;
+}) {
+  return (
+    <div
+      className={styles.field}
+      data-changed={editor.keyChanged(name) || undefined}
+      data-invalid={editor.invalid(row) || undefined}
+    >
+      <TextField
+        label={label}
+        hint={hint}
+        type="number"
+        inputMode="numeric"
+        step="1"
+        min="0"
+        max="30"
+        value={hoursToTurns(editor.form[name])}
+        onChange={(event) => editor.update({ [name]: turnsToHours(event.target.value) })}
       />
     </div>
   );
@@ -464,6 +523,24 @@ function Columns({ left, right }: { left: ReactNode; right: ReactNode }) {
   );
 }
 
+/** The world's seed code; an older world has none. It follows the stored settings, not the draft. */
+function SeedCodeGroup() {
+  const { t } = useI18n();
+  const labels = t.admin.worldTab;
+  const code = useSeedCode().data?.code ?? null;
+  if (code === null) {
+    return null;
+  }
+  return (
+    <Group title={labels.groups.seedCode}>
+      <Plain>
+        <p className={styles.hint}>{labels.seedCodeHint}</p>
+        <SeedCode code={code} />
+      </Plain>
+    </Group>
+  );
+}
+
 function BasicsSection({ editor }: { editor: Editor }) {
   const { t } = useI18n();
   const labels = t.admin.worldTab;
@@ -473,7 +550,9 @@ function BasicsSection({ editor }: { editor: Editor }) {
       <Plain>
         {pregame && (
           <p>
-            <Link to="/setup">{t.admin.world.setupLink}</Link>
+            <Link viewTransition to="/setup">
+              {t.admin.world.setupLink}
+            </Link>
           </p>
         )}
         <Fields>
@@ -503,10 +582,58 @@ function BasicsSection({ editor }: { editor: Editor }) {
         </div>
       </Plain>
       <Toggle editor={editor} row="tutorial" name="tutorialEnabled" hint={t.admin.world.tutorialHint} />
-      <Toggle editor={editor} row="solo" name="soloMode" hint={t.admin.world.soloHint}>
-        {/* the speed control works at once, for the stored solo world */}
-        {editor.settings.soloMode && editor.settings.phase === 'OPEN' && <WorldClock />}
-      </Toggle>
+      {/* a Blitz has nights of its own and a world in turns stands still anyway, so neither is a solo world */}
+      {editor.form.mode === 'STANDARD' && (
+        <Toggle editor={editor} row="solo" name="soloMode" hint={t.admin.world.soloHint}>
+          {/* the speed control works at once, for the stored solo world */}
+          {editor.settings.soloMode && editor.settings.phase === 'OPEN' && <WorldClock />}
+        </Toggle>
+      )}
+      {pregame && !editor.form.soloMode && (
+        <SwitchRow
+          editor={editor}
+          row="mode"
+          hint={t.setup.blitzHint}
+          checked={editor.form.mode === 'BLITZ'}
+          onChange={(value) => editor.update({ mode: value ? 'BLITZ' : 'STANDARD' })}
+        />
+      )}
+      {pregame && !editor.form.soloMode && (
+        <SwitchRow
+          editor={editor}
+          row="mode"
+          label={t.setup.turns}
+          hint={t.setup.turnsHint}
+          checked={editor.form.mode === 'TURNS'}
+          // no end date in a world in turns: the server clears a stored one with the mode
+          onChange={(value) => editor.update(value ? { mode: 'TURNS', endsAt: '' } : { mode: 'STANDARD' })}
+        />
+      )}
+      {editor.form.mode === 'BLITZ' && (
+        <Plain>
+          <Fields>
+            <Field
+              editor={editor}
+              row="rest"
+              name="restStartHour"
+              label={t.setup.restStartHour}
+              step="1"
+              min="0"
+              max="23"
+            />
+            <Field
+              editor={editor}
+              row="rest"
+              name="restEndHour"
+              label={t.setup.restEndHour}
+              step="1"
+              min="0"
+              max="23"
+            />
+          </Fields>
+          <p className={styles.hint}>{t.admin.world.restHint}</p>
+        </Plain>
+      )}
     </Group>
   );
 }
@@ -515,7 +642,8 @@ function PaceSection({ editor }: { editor: Editor }) {
   const { t } = useI18n();
   const labels = t.admin.worldTab;
   const world = t.admin.world;
-  return (
+  const turns = editor.form.mode === 'TURNS';
+  const paceGroup = (
     <Group title={labels.groups.pace}>
       <Plain>
         <Fields>
@@ -530,28 +658,55 @@ function PaceSection({ editor }: { editor: Editor }) {
             min="0.1"
             max="100"
           />
-          <Field
-            editor={editor}
-            row="beginnerProtectionHours"
-            name="beginnerProtectionHours"
-            label={world.beginnerProtectionHours}
-            hint={t.setup.protectionHint}
-            step="1"
-            min="0"
-            max="720"
-          />
-          <Field
-            editor={editor}
-            row="startResources"
-            name="startResources"
-            label={world.startResources}
-            step="50"
-            min="0"
-            max="1000000"
-          />
+          {turns ? (
+            <TurnsField
+              editor={editor}
+              row="beginnerProtectionHours"
+              name="beginnerProtectionHours"
+              label={t.setup.protectionTurns}
+              hint={t.setup.protectionHintTurns}
+            />
+          ) : (
+            <Field
+              editor={editor}
+              row="beginnerProtectionHours"
+              name="beginnerProtectionHours"
+              label={world.beginnerProtectionHours}
+              hint={editor.form.mode === 'BLITZ' ? t.setup.protectionHintBlitz : t.setup.protectionHint}
+              step="1"
+              min="0"
+              max="720"
+            />
+          )}
+          {editor.form.startLevel === 'VILLAGE' && (
+            <Field
+              editor={editor}
+              row="startResources"
+              name="startResources"
+              label={world.startResources}
+              step="50"
+              min="0"
+              max="1000000"
+            />
+          )}
         </Fields>
+        {editor.settings.phase === 'PREGAME' && (
+          <div className={styles.setting} data-changed={editor.changed('startLevel') || undefined}>
+            <span className={styles.settingLabel}>{labels.rows.startLevel}</span>
+            <SegmentedControl
+              label={labels.rows.startLevel}
+              options={startLevels.map((value) => ({ value, label: t.setup.startLevels[value] }))}
+              value={editor.form.startLevel}
+              onChange={(startLevel) => editor.update({ startLevel })}
+            />
+            <p className={styles.hint}>{t.setup.startLevelHints[editor.form.startLevel]}</p>
+          </div>
+        )}
       </Plain>
-      <More editor={editor} rows={['buildQueue', 'recruitQueueSize', 'cancelWindowSeconds']}>
+      <More
+        editor={editor}
+        rows={turns ? ['buildQueue', 'recruitQueueSize'] : ['buildQueue', 'recruitQueueSize', 'cancelWindowSeconds']}
+      >
         <Fields>
           <Field
             editor={editor}
@@ -580,17 +735,50 @@ function PaceSection({ editor }: { editor: Editor }) {
             min="1"
             max="20"
           />
-          <Field
-            editor={editor}
-            row="cancelWindowSeconds"
-            name="cancelWindowSeconds"
-            label={world.cancelWindowSeconds}
-            step="60"
-            min="0"
-            max="86400"
-          />
+          {/* in turns a command can be taken back until the turn runs, whatever this says */}
+          {!turns && (
+            <Field
+              editor={editor}
+              row="cancelWindowSeconds"
+              name="cancelWindowSeconds"
+              label={world.cancelWindowSeconds}
+              step="60"
+              min="0"
+              max="86400"
+            />
+          )}
         </Fields>
       </More>
+    </Group>
+  );
+  return turns ? <Columns left={<TurnsGroup editor={editor} />} right={paceGroup} /> : paceGroup;
+}
+
+/**
+ * How the turns are timed: before the opening part of the draft like every setting, once they are
+ * played the host's controls, which work at once.
+ */
+function TurnsGroup({ editor }: { editor: Editor }) {
+  const { t } = useI18n();
+  const { settings, form } = editor;
+  const world = useWorld().data;
+  const running = settings.phase === 'OPEN' && world?.turn != null;
+  const planning = useTurn(running).data?.players.filter((player) => player.state === 'PLANNING').length ?? 0;
+  if (settings.phase === 'ENDED') {
+    return null;
+  }
+  return (
+    <Group title={t.admin.worldTab.groups.turns}>
+      <Plain>
+        {running && world.turn != null ? (
+          <HostTurnControls info={world.turn} planning={planning} />
+        ) : (
+          <div data-changed={editor.changed('turns') || undefined} className={styles.setting}>
+            <TurnPaceFields timing={form} onChange={editor.update} />
+            <TurnLimitField timing={form} onChange={editor.update} />
+          </div>
+        )}
+      </Plain>
     </Group>
   );
 }
@@ -1045,6 +1233,7 @@ function VictorySection({ editor }: { editor: Editor }) {
           options={VICTORY_MODES.map((mode) => ({ value: mode, label: victory.modes[mode] }))}
           value={form.victoryMode}
           onChange={(victoryMode) => editor.update({ victoryMode })}
+          scroll
         />
         <p className={styles.hint}>{victory.modeHints[form.victoryMode]}</p>
         <Fields>
@@ -1081,17 +1270,20 @@ function VictorySection({ editor }: { editor: Editor }) {
               />
             </>
           )}
-          {form.victoryMode !== 'NONE' && (
-            <Field
-              editor={editor}
-              row="victory"
-              name="victoryHoldHours"
-              label={victory.victoryHoldHours}
-              step="1"
-              min="1"
-              max="720"
-            />
-          )}
+          {form.victoryMode !== 'NONE' &&
+            (form.mode === 'TURNS' ? (
+              <TurnsField editor={editor} row="victory" name="victoryHoldHours" label={t.setup.victoryHoldTurns} />
+            ) : (
+              <Field
+                editor={editor}
+                row="victory"
+                name="victoryHoldHours"
+                label={victory.victoryHoldHours}
+                step="1"
+                min="1"
+                max="720"
+              />
+            ))}
         </Fields>
         {form.victoryMode === 'KEEPS' && request?.keepCount != null && request.keepPercent != null && (
           <p className={styles.hint}>
@@ -1106,6 +1298,20 @@ function VictorySection({ editor }: { editor: Editor }) {
       <div className={styles.plain}>
         {settings.phase === 'ENDED' ? (
           <EndedForm endedAt={settings.endedAt ?? null} />
+        ) : form.mode === 'TURNS' ? (
+          <>
+            {/* no date: a number of turns ends it, among the turn settings */}
+            <p>
+              {settings.turnLimit > 0 ? end.turnLimit(settings.turnLimit) : end.noTurnLimit}{' '}
+              <Link to="?tab=world&section=pace">{t.setup.change}</Link>
+            </p>
+            {settings.mode === 'TURNS' && (
+              <>
+                <EndNow />
+                <p className={styles.hint}>{labels.endNowHint}</p>
+              </>
+            )}
+          </>
         ) : (
           <>
             <p className={styles.hint}>{end.hint}</p>

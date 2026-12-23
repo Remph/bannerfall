@@ -1,5 +1,7 @@
 package de.bannerfall.chronicle;
 
+import de.bannerfall.turn.TurnState;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.world.WorldPhase;
 import de.bannerfall.world.WorldService;
 import java.sql.Timestamp;
@@ -26,11 +28,13 @@ public class Chronicle {
 
     static final JsonMapper JSON = JsonMapper.builder().build();
 
+    private final TurnStore turns;
     private final JdbcClient jdbc;
     private final WorldService worldService;
     private final Clock clock;
 
-    Chronicle(JdbcClient jdbc, WorldService worldService, Clock clock) {
+    Chronicle(JdbcClient jdbc, WorldService worldService, Clock clock, TurnStore turns) {
+        this.turns = turns;
         this.jdbc = jdbc;
         this.worldService = worldService;
         this.clock = clock;
@@ -75,9 +79,13 @@ public class Chronicle {
     /**
      * The game day {@code gameAt} falls on: 1 for the first day ÷ speed after the opening, 0 before
      * it (or in the pre-game). The opening moves with the world's clock (FrozenTime), so the count
-     * leaves out the time the world was asleep or ended.
+     * leaves out the time the world was asleep or ended. A world in turns counts those: whatever
+     * happens in a turn is its day, also in the very moment it ends.
      */
     public int dayOf(Instant gameAt) {
+        if (turns.active()) {
+            return turns.current().number();
+        }
         Instant opened = worldService.initializedAt();
         if (opened == null || gameAt.isBefore(opened)) {
             return 0;
@@ -87,6 +95,10 @@ public class Chronicle {
 
     /** Whole days ÷ speed since the opening at {@code gameAt}: the frame due then. */
     int daysDone(Instant gameAt) {
+        if (turns.active()) {
+            TurnState turn = turns.current();
+            return turn.running() ? turn.number() : turn.number() - 1;
+        }
         return Math.max(0, dayOf(gameAt) - 1);
     }
 

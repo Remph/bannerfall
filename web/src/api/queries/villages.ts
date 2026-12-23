@@ -3,6 +3,7 @@ import { api, expectData } from '../client';
 import type { components } from '../schema';
 import { meQueryKey } from './auth';
 import { mapQueryKey } from './map';
+import type { VillageTagColor } from '../../game/villageTags';
 
 export type Village = components['schemas']['VillageDto'];
 export type VillageSummary = components['schemas']['VillageSummaryDto'];
@@ -39,13 +40,13 @@ export function useRenameVillage(villageId: number) {
 
 /**
  * PUT /api/villages/{id}/tag: the player's own tag on his village, 1 to 5 capital letters or
- * digits; a blank one removes it. Only /api/me carries tags, so that reloads.
+ * digits, and its colour; a blank one removes it. Only /api/me carries tags, so that reloads.
  */
 export function useSaveVillageTag(villageId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (tag: string) =>
-      expectData(api.PUT('/api/villages/{id}/tag', { params: { path: { id: villageId } }, body: { tag } })),
+    mutationFn: (body: { tag: string; color: VillageTagColor | null }) =>
+      expectData(api.PUT('/api/villages/{id}/tag', { params: { path: { id: villageId } }, body })),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: meQueryKey }),
   });
 }

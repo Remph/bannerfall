@@ -8,7 +8,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
 import { iconStyles, setIconStyle, useIconStyle } from '../components/iconStyle';
 import { SegmentedControl } from '../components/SegmentedControl';
-import { ServerClock } from '../components/ServerClock';
+import { ServerTime } from '../components/ServerClock';
 import { Sheet } from '../components/Sheet';
 import { SwitchRow } from '../components/SwitchRow';
 import { VersionTag } from '../components/VersionTag';
@@ -222,7 +222,7 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
         )}
       </ul>
       <p className={styles.info}>
-        {t.settings.serverTime}: <ServerClock /> <VersionTag />
+        <ServerTime colon /> <VersionTag />
       </p>
       <div className={styles.account}>
         <span className={styles.info}>{t.settings.loggedInAs(me.username)}</span>

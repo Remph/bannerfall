@@ -14,7 +14,6 @@ import {
   toRequest,
   unknownBarbarian,
   withBannerTier,
-  worstBarbarianWall,
   withCatapultTarget,
 } from './simulator';
 
@@ -211,14 +210,8 @@ describe('reportToForm after a lost attack on a barbarian village (newcomer revi
 
   it('assumes the highest wall the village can have, not wall 0', () => {
     expect(reportToForm(lost, undefined, 2)).toMatchObject({ attacker: { SPEARMAN: 5 }, defender: {}, wall: 2 });
-    // without the world's cap the form keeps the old behaviour
+    // without the server's answer the form keeps the old behaviour
     expect(reportToForm(lost).wall).toBeUndefined();
-  });
-
-  it('takes the host’s cap for barbarian walls when it is higher than the spawn walls', () => {
-    expect(worstBarbarianWall({ barbarianWallsEnabled: false, barbarianWallMaxLevel: 10 })).toBe(2);
-    expect(worstBarbarianWall({ barbarianWallsEnabled: true, barbarianWallMaxLevel: 10 })).toBe(10);
-    expect(worstBarbarianWall({ barbarianWallsEnabled: true, barbarianWallMaxLevel: 1 })).toBe(2);
   });
 });
 

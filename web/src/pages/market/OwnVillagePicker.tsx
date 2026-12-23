@@ -6,7 +6,7 @@ import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { distance, type Coords } from '../../game/coords';
-import { formatCoords, formatDecimal, formatDuration } from '../../game/format';
+import { formatCoords, formatDecimal, formatTravel } from '../../game/format';
 import { travelSeconds } from '../../game/market';
 import { useI18n } from '../../i18n';
 import styles from './MarketPage.module.css';
@@ -61,7 +61,7 @@ export function OwnVillagePicker({
                 <span className={styles.ownName}>{own.name}</span>
                 <span className={styles.ownMeta}>
                   {formatCoords(own.x, own.y)} · {t.map.fields(formatDecimal(own.fields, language))}
-                  {world !== undefined && <> · {formatDuration(travelSeconds(own.fields, world))}</>}
+                  {world !== undefined && <> · {formatTravel(travelSeconds(own.fields, world), language)}</>}
                 </span>
               </button>
             </li>

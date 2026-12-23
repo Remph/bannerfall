@@ -7,15 +7,6 @@
   --card-inset: 0;
 }
 
-.head {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.head h1 {
-  overflow-wrap: anywhere;
-}
-
 .facts {
   margin: 0;
   font-variant-numeric: tabular-nums;
@@ -132,13 +123,6 @@
 
 .confirm p {
   margin: 0;
-}
-
-.confirmButtons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
 }
 
 .villageMeta a {

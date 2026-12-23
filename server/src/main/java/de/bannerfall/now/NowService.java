@@ -5,6 +5,8 @@ import de.bannerfall.building.BuildOrderDto;
 import de.bannerfall.building.BuildOrderRepository;
 import de.bannerfall.market.TradeTransportRepository;
 import de.bannerfall.market.TransportDto;
+import de.bannerfall.movement.CancelWindow;
+import de.bannerfall.movement.CancelWindows;
 import de.bannerfall.movement.IncomingDto;
 import de.bannerfall.movement.MovementDto;
 import de.bannerfall.movement.MovementRepository;
@@ -18,6 +20,7 @@ import de.bannerfall.research.ResearchOrder;
 import de.bannerfall.research.ResearchOrderDto;
 import de.bannerfall.research.ResearchOrderRepository;
 import de.bannerfall.rules.RecruitRules;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageRefDto;
 import de.bannerfall.village.VillageRepository;
@@ -40,6 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class NowService {
 
+    private final CancelWindows cancelWindows;
+    private final TurnStore turns;
     private final VillageRepository villages;
     private final BuildOrderRepository buildOrders;
     private final RecruitOrderRepository recruitOrders;
@@ -59,7 +64,11 @@ public class NowService {
             MovementRepository movements,
             TradeTransportRepository transports,
             WorldService worldService,
-            Clock clock) {
+            Clock clock,
+            TurnStore turns,
+            CancelWindows cancelWindows) {
+        this.cancelWindows = cancelWindows;
+        this.turns = turns;
         this.villages = villages;
         this.buildOrders = buildOrders;
         this.recruitOrders = recruitOrders;
@@ -75,7 +84,8 @@ public class NowService {
     public NowDto now(long playerId) {
         // a world that has ended stands still: nothing runs on after its end
         Instant t = worldService.gameTime(clock.instant());
-        int cancelWindow = worldService.settings().cancelWindowSeconds();
+        CancelWindow cancelWindow = cancelWindows.current();
+        Instant visibleBefore = turns.visibleBefore();
         List<Village> own = villages.findByPlayerIdOrderByIdAsc(playerId);
         if (own.isEmpty()) {
             return new NowDto(List.of());
@@ -111,7 +121,7 @@ public class NowService {
                         movement -> MovementDto.of(movement, cancelWindow));
         Map<Long, List<IncomingDto>> incoming =
                 grouped(
-                        movements.findIncomingTo(ids),
+                        movements.findIncomingTo(ids, visibleBefore),
                         movement -> movement.getTargetVillage().getId(),
                         IncomingDto::of);
         Map<Long, List<TransportDto>> merchants =
@@ -121,7 +131,7 @@ public class NowService {
                         TransportDto::of);
         Map<Long, List<TransportDto>> incomingMerchants =
                 grouped(
-                        transports.findIncomingFromOthers(ids, playerId),
+                        transports.findIncomingFromOthers(ids, playerId, visibleBefore),
                         transport -> transport.getTargetVillage().getId(),
                         TransportDto::of);
 

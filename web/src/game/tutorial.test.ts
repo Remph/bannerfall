@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TutorialStepKey } from '../api/queries/tutorial';
 import { en } from '../i18n/en';
 import { de } from '../i18n/de';
-import { resourceText, splitLines, tutorialPath } from './tutorial';
+import { firstAttackIsSafe, resourceText, splitLines, tutorialPath, tutorialText } from './tutorial';
 
 const KEYS: TutorialStepKey[] = [
   'WOODCUTTER',
@@ -52,6 +52,30 @@ describe('tutorialPath', () => {
     const attack = tutorialPath('ATTACK', 7, target);
     expect(attack).toContain('/v/7/rally');
     expect(attack).toContain('SPEARMAN');
+  });
+});
+
+describe('the first attack', () => {
+  it('is promised only while the worst luck leaves some of the five spearmen', () => {
+    expect(firstAttackIsSafe(0)).toBe(true);
+    expect(firstAttackIsSafe(0.25)).toBe(true);
+    expect(firstAttackIsSafe(0.57)).toBe(true); // 21.5 against 20: four fall, one comes back
+    expect(firstAttackIsSafe(0.58)).toBe(false); // won, but nobody comes back
+    expect(firstAttackIsSafe(0.6)).toBe(false); // 20 against 20: the defender wins
+    expect(firstAttackIsSafe(1)).toBe(false);
+  });
+
+  it('says so in a world with much luck, and what it says otherwise stays', () => {
+    const calm = { soloMode: false, luckRange: 0.25 };
+    const wild = { soloMode: true, luckRange: 0.8 };
+    for (const t of [en, de]) {
+      expect(tutorialText(t, 'ATTACK', calm)).toEqual(t.tutorial.steps.ATTACK);
+      expect(tutorialText(t, 'ATTACK', undefined)).toEqual(t.tutorial.steps.ATTACK);
+      expect(tutorialText(t, 'ATTACK', wild).text).toBe(t.tutorial.attackByLuck);
+      expect(tutorialText(t, 'GUILD', wild)).toEqual(t.tutorial.stepsSolo.GUILD);
+    }
+    expect(en.tutorial.target('1|2', true)).toContain('5 spearmen win there');
+    expect(en.tutorial.target('1|2', false)).toContain('5 spearmen usually win there');
   });
 });
 

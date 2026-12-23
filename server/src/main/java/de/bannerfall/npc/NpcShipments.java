@@ -13,6 +13,7 @@ import de.bannerfall.market.TransportRequest;
 import de.bannerfall.rules.BannerRules;
 import de.bannerfall.rules.Merchants;
 import de.bannerfall.rules.Production;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageRepository;
 import de.bannerfall.world.WorldSettings;
@@ -44,6 +45,7 @@ class NpcShipments {
     /** Receivers are filled up to this share of their warehouse. */
     static final double FILL = 0.8;
 
+    private final TurnStore turns;
     private final MarketService market;
     private final VillageRepository villages;
     private final BuildService buildService;
@@ -61,7 +63,9 @@ class NpcShipments {
             VillageBanners villageBanners,
             NpcEconomy economy,
             NpcDefence defence,
-            NpcBalance balance) {
+            NpcBalance balance,
+            TurnStore turns) {
+        this.turns = turns;
         this.market = market;
         this.villages = villages;
         this.buildService = buildService;
@@ -188,7 +192,8 @@ class NpcShipments {
             expected[i] = (int) Math.ceil(Math.min(capacity, nowStock + perHour * travelHours));
         }
         ResourceAmounts incoming = ResourceAmounts.ZERO;
-        for (TradeTransport transport : transports.findIncoming(receiver.getId())) {
+        for (TradeTransport transport :
+                transports.findIncoming(receiver.getId(), turns.visibleBefore())) {
             incoming = incoming.plus(transport.getResources());
         }
         return room(new ResourceAmounts(expected[0], expected[1], expected[2]), incoming, capacity);

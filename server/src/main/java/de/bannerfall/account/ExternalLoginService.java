@@ -3,6 +3,7 @@ package de.bannerfall.account;
 import de.bannerfall.achievement.AchievementService;
 import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
+import de.bannerfall.common.RealTime;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -88,7 +89,7 @@ public class ExternalLoginService {
             AccountService accountService,
             LoginService loginService,
             AchievementService achievements,
-            Clock clock) {
+            @RealTime Clock clock) {
         this.settings = settings;
         this.client = client;
         this.accounts = accounts;

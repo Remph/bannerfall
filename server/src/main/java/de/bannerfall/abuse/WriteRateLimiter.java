@@ -1,5 +1,6 @@
 package de.bannerfall.abuse;
 
+import de.bannerfall.common.RealTime;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -16,7 +17,7 @@ public class WriteRateLimiter {
     private final TokenBuckets<Long> buckets;
 
     WriteRateLimiter(
-            Clock clock,
+            @RealTime Clock clock,
             @Value("${bannerfall.abuse.write-limit.per-second:10}") double perSecond,
             @Value("${bannerfall.abuse.write-limit.burst:30}") int burst) {
         this.buckets = new TokenBuckets<>(clock, perSecond, burst);

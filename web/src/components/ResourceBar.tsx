@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import type { Village } from '../api/queries/villages';
 import { formatNumber } from '../game/format';
 import { isFarmAlmostFull, isFull, projectResources, resourceTypes } from '../game/resources';
-import { useGameNow } from '../game/serverTime';
+import { useGameNow } from '../game/useServerTime';
 import { useI18n, useT } from '../i18n';
 import { warehousePath } from '../pages/warehouse/warehousePaths';
 import { useWorldEnded } from '../layout/worldEnd';
@@ -44,7 +44,7 @@ export function ResourceBar({
       {resourceTypes.map((type) => {
         const amount = amounts[type];
         const full = isFull(amount, capacity);
-        const rate = formatNumber(village.production[type], language);
+        const rate = formatNumber(village.production[type] * t.resources.rateHours, language);
         return (
           // keyed by village too, so switching villages shows the other amounts at once
           <li key={`${village.id}-${type}`} className={full ? `${styles.item} ${styles.full}` : styles.item}>
@@ -55,8 +55,8 @@ export function ResourceBar({
                 <CountedAmount target={amount} perHour={village.production[type]} max={capacityShown} />
                 <span className={styles.detail}>
                   {/* an ended world is frozen: nothing grows */}
-                  <span aria-hidden="true">{ended ? t.worldEnd.paused : t.resources.perHour(rate)}</span>
-                  <span className="sr-only">, {ended ? t.worldEnd.paused : t.resources.perHourLong(rate)}</span>
+                  <span aria-hidden="true">{ended ? t.worldEnd.paused : t.resources.rate(rate)}</span>
+                  <span className="sr-only">, {ended ? t.worldEnd.paused : t.resources.rateLong(rate)}</span>
                   {full && <span className="sr-only">, {t.resources.full}</span>}
                 </span>
                 <Fill fraction={amount / capacity} />
@@ -134,7 +134,7 @@ function StockCell({
     return <span className={styles.link}>{children}</span>;
   }
   return (
-    <Link className={styles.link} to={warehousePath(villageId)} title={title}>
+    <Link viewTransition className={styles.link} to={warehousePath(villageId)} title={title}>
       {children}
     </Link>
   );

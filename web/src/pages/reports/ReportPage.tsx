@@ -5,11 +5,10 @@ import { ApiError, errorMessage } from '../../api/errors';
 import { useCurrentAccount } from '../../api/queries/auth';
 import { forgetReport, useReport, type Report, type ReportSummary } from '../../api/queries/reports';
 import { BackLink } from '../../components/BackLink';
-import { Button } from '../../components/Button';
+import { PastTime } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { useInListDetail } from '../../components/listDetailContext';
-import { formatDateTimeExact } from '../../game/format';
 import { farmCandidate, farmListVillageId, ownLosses, viewerOf } from '../../game/reports';
 import { useI18n, useT } from '../../i18n';
 import { useCurrentVillageId } from '../../layout/useCurrentVillageId';
@@ -19,6 +18,8 @@ import { BattleDetails } from './BattleDetails';
 import { ConquestDetails } from './ConquestDetails';
 import { DeleteReportButton } from './DeleteReportButton';
 import { filterFromSearch, pageFromSearch, parseReportId, reportsPath } from './reportPaths';
+import { LoadError } from '../../components/LoadError';
+import { Message } from '../../components/Message';
 import styles from './ReportsPage.module.css';
 import { RecruitLossesButton } from '../recruit/RecruitLosses';
 import { reportTitle, villageName } from './reportText';
@@ -63,14 +64,15 @@ function ReportDetail({ reportId, back }: { reportId: number; back: string }) {
     <div className={styles.page}>
       {!inListDetail && <BackLink to={back}>{t.reports.back}</BackLink>}
       {report.isError ? (
-        <div className={styles.status}>
-          <ErrorMessage>{errorMessage(t, report.error)}</ErrorMessage>
-          {!(report.error instanceof ApiError && report.error.code === 'REPORT_NOT_FOUND') && (
-            <Button type="button" onClick={() => void report.refetch()}>
-              {t.common.retry}
-            </Button>
-          )}
-        </div>
+        <LoadError
+          title={inListDetail ? undefined : t.reports.title}
+          error={report.error}
+          onRetry={
+            report.error instanceof ApiError && report.error.code === 'REPORT_NOT_FOUND'
+              ? undefined
+              : () => void report.refetch()
+          }
+        />
       ) : report.isPending ? (
         <p>{t.common.loading}</p>
       ) : (
@@ -95,7 +97,7 @@ interface ReportContentProps {
 }
 
 function ReportContent({ report, back, onDeleted }: ReportContentProps) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const me = useCurrentAccount();
   const villageId = useCurrentVillageId();
   const navigate = useNavigate();
@@ -142,7 +144,7 @@ function ReportContent({ report, back, onDeleted }: ReportContentProps) {
         <div className={styles.headText}>
           <h1 className={styles.detailTitle}>{title}</h1>
           <p className={styles.meta}>
-            {t.reports.kinds[kind]} · {formatDateTimeExact(Date.parse(report.happenedAt), language)}
+            {t.reports.kinds[kind]} · <PastTime ms={Date.parse(report.happenedAt)} />
           </p>
         </div>
         <div className={styles.detailActions}>
@@ -160,12 +162,12 @@ function ReportContent({ report, back, onDeleted }: ReportContentProps) {
         </div>
       </header>
       {sharedBy !== null && (
-        <div className={styles.shared}>
-          <p className={styles.sharedFrom}>
-            <Icon name="send" /> {t.reports.sharedBy(sharedBy.name)}
-          </p>
-          <p>{t.reports.sharedView(sharedBy.viewOfName)}</p>
-        </div>
+        <Message
+          sign="send"
+          small
+          title={t.reports.sharedBy(sharedBy.name)}
+          text={t.reports.sharedView(sharedBy.viewOfName)}
+        />
       )}
       {sentTo !== null && (
         // a guild send can reach nobody: every member left out
@@ -199,7 +201,7 @@ function ReportContent({ report, back, onDeleted }: ReportContentProps) {
           <BattleDetails kind={kind} battle={payload} villageId={villageId} />
           {villageId !== undefined && (
             // the numbers of this battle in the attack simulator
-            <Link className={styles.reportAction} to={simulatorPath(villageId, report.id)}>
+            <Link viewTransition className={styles.reportAction} to={simulatorPath(villageId, report.id)}>
               {t.simulator.simulateReport}
               <Icon name="chevronRight" className={styles.reportArrow} />
             </Link>

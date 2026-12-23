@@ -57,7 +57,7 @@ export function MembersCard({ guild, ownPlayerId, isLeader }: MembersCardProps) 
               {pregame ? (
                 <span className={styles.rowName}>{nameWithPills(member)}</span>
               ) : (
-                <Link to={playerPath(member.playerId)} className={styles.rowName}>
+                <Link viewTransition to={playerPath(member.playerId)} className={styles.rowName}>
                   {nameWithPills(member)}
                 </Link>
               )}

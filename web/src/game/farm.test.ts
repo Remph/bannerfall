@@ -143,6 +143,7 @@ describe('runPreview (1.6)', () => {
       target: { id: 100 + nextId, name: null, x: 1, y: 1, playerId: null, playerName: null },
       units,
       template: null,
+      friendly: false,
       distance: 2,
       travelSeconds: 600,
       protectedUntil: null,
@@ -168,6 +169,12 @@ describe('runPreview (1.6)', () => {
     ];
 
     expect(runPreview(targets, { AXEMAN: 25, LIGHT_CAVALRY: 5 }, options)).toEqual({ attacks: 3, haul: 700 });
+  });
+
+  it('leaves out friends, whose units stay for the targets after them', () => {
+    const targets = [entry({ AXEMAN: 10 }, 150, { friendly: true }), entry({ AXEMAN: 10 }, 150)];
+
+    expect(runPreview(targets, { AXEMAN: 10 }, options)).toEqual({ attacks: 1, haul: 150 });
   });
 
   it('leaves out targets protected at the arrival, and players while the sender is protected', () => {

@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { useEnemies, useUnmarkEnemy, type EnemyKind } from '../../api/queries/guilds';
 import { useWorld } from '../../api/queries/world';
 import { Card } from '../../components/Card';
+import { GuildFlag } from '../../components/GuildFlag';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { IconButton } from '../../components/IconButton';
 import { formatCoords } from '../../game/format';
@@ -11,6 +13,8 @@ import { useI18n } from '../../i18n';
 import { useCurrentVillageId } from '../../layout/useCurrentVillageId';
 import { mapPath } from '../rally/rallyPaths';
 import { playerPath } from '../ranking/rankingPaths';
+import { BreakableName } from '../../components/BreakableName';
+import { LoadError } from '../../components/LoadError';
 import styles from './Guild.module.css';
 import { guildPath } from './guildPaths';
 
@@ -31,7 +35,7 @@ export function EnemiesCard({ isLeader }: { isLeader: boolean }) {
     return (
       <Card title={labels.title}>
         <div className={styles.body}>
-          <ErrorMessage>{errorMessage(t, enemies.error)}</ErrorMessage>
+          <LoadError error={enemies.error} onRetry={() => void enemies.refetch()} />
         </div>
       </Card>
     );
@@ -53,11 +57,11 @@ export function EnemiesCard({ isLeader }: { isLeader: boolean }) {
       )}
     </>
   );
-  const named = (name: string, to: string | null) =>
+  const named = (name: ReactNode, to: string | null) =>
     to === null || pregame ? (
       <span className={styles.rowName}>{name}</span>
     ) : (
-      <Link to={to} className={styles.rowName}>
+      <Link viewTransition to={to} className={styles.rowName}>
         {name}
       </Link>
     );
@@ -78,7 +82,12 @@ export function EnemiesCard({ isLeader }: { isLeader: boolean }) {
             {list.guilds.map((guild) => (
               <li key={`g${guild.id}`} className={`${styles.row} ${styles.memberRow}`}>
                 <span className={styles.rowMain}>
-                  {named(`${bracketTag(guild.tag)} ${guild.name}`, guildPath(guild.id))}
+                  {named(
+                    <>
+                      <GuildFlag guildId={guild.id}>{bracketTag(guild.tag)}</GuildFlag> {guild.name}
+                    </>,
+                    guildPath(guild.id),
+                  )}
                 </span>
                 {remove('GUILD', guild.id, guild.name)}
               </li>
@@ -90,7 +99,14 @@ export function EnemiesCard({ isLeader }: { isLeader: boolean }) {
               <li key={`p${player.id}`} className={`${styles.row} ${styles.memberRow}`}>
                 <span className={styles.rowMain}>
                   {named(
-                    `${player.guildTag != null ? `${bracketTag(player.guildTag)} ` : ''}${player.name}`,
+                    <>
+                      {player.guildId != null && player.guildTag != null && (
+                        <>
+                          <GuildFlag guildId={player.guildId}>{bracketTag(player.guildTag)}</GuildFlag>{' '}
+                        </>
+                      )}
+                      <BreakableName>{player.name}</BreakableName>
+                    </>,
                     playerPath(player.id),
                   )}
                   {player.npc && <span className={styles.rowSub}>{t.map.npcTag}</span>}

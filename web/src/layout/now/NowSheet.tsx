@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useNow, useRefreshWhenNowEnds } from '../../api/queries/now';
 import { useT } from '../../i18n';
+import { useWindowStep } from '../windowSteps';
 import { markNowHintSeen } from './nowHint';
 import { edgeAt, opensOnRelease, reveal, startsDrag } from './nowSwipe';
 import { NowList } from './NowList';
@@ -33,6 +34,7 @@ export function NowSheet({ headerRef, open, onOpenChange, currentVillageId }: No
   // the More tile's count follows the timers while the sheet is shut
   const now = useNow();
   useRefreshWhenNowEnds(now.data, now.dataUpdatedAt, now.errorUpdatedAt);
+  useWindowStep(open, () => onOpenChange(false));
   const liveRef = useRef<HTMLDivElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);

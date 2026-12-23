@@ -7,7 +7,7 @@ achievements:
     GROWTH: [1000, 5000, 30000]            # player points
     LANDLORD: [3, 8, 15]                   # villages owned at the same time
     STANDING_ARMY: [200, 2500, 20000]      # units finished in recruit orders (no scouts, no nobles)
-    VICTOR: [25, 250, 2500]                # counted attack wins, farm runs included
+    VICTOR: [25, 250, 1500]                # counted attack wins, farm runs included
     BULWARK: [3, 15, 50]                   # counted successful defences
     PLUNDERER: [20000, 200000, 2000000]    # resources looted in counted wins
     MERCHANT_PRINCE: [10000, 100000, 1000000]  # resources given through accepted market offers or paid at the market exchange

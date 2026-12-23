@@ -137,7 +137,7 @@ class AchievementFlowTest {
         assertThat(
                         JsonPath.<List<Integer>>read(
                                 list, "$.achievements[?(@.key=='VICTOR')].thresholds[*]"))
-                .containsExactly(25, 250, 2500);
+                .containsExactly(25, 250, 1500);
         assertThat(
                         JsonPath.<List<Integer>>read(
                                 list, "$.achievements[?(@.key=='VICTOR')].progress"))

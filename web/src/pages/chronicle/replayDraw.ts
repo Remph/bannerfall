@@ -36,32 +36,46 @@ function hueOf(color: string): number {
   return match === null ? 180 : Number(match[1]);
 }
 
-/** guildColor for `seed`, stepped on to the next seed while it lands near the own yellow. */
-function awayFromOwn(seed: number, theme: 'light' | 'dark'): string {
-  let color = guildColor(seed, theme);
-  for (let step = 1; step <= 12; step++) {
-    const distance = Math.abs(((hueOf(color) - OWN_HUE + 540) % 360) - 180);
-    if (distance >= OWN_HUE_GAP) {
-      break;
-    }
-    color = guildColor(seed + step * 1009, theme);
-  }
-  return color;
+/** Two sides closer than this on the colour wheel look like one on the map. */
+const SIDE_HUE_GAP = 24;
+/** Colours tried for a side before it takes the one furthest from the others. */
+const COLOR_TRIES = 40;
+
+function hueGap(a: number, b: number): number {
+  return Math.abs(((a - b + 540) % 360) - 180);
 }
 
 /**
- * A side's colour: the player's own in the own yellow (as on every map), guilds in their colour and
- * players without a guild each in a hue of their own, both kept away from the own yellow, lords in
- * the lords' colour.
+ * The colour of each side of the story, in the order of `sides`: the player's own in the own yellow (as
+ * on every map), lords without a guild in the lords' colour, every guild and every other player in a
+ * hue of its own. A guild keeps the colour it has on the maps unless that is near the own yellow or
+ * near another side's: guild colours come from the guild's id alone, so two of them can be alike.
  */
-export function sideColor(side: ChronicleMapSide, colors: MapColors, theme: 'light' | 'dark'): string {
-  if (side.mine) {
-    return colors.kinds.own;
+export function sideColors(sides: readonly ChronicleMapSide[], colors: MapColors, theme: 'light' | 'dark'): string[] {
+  const result = sides.map((side) => (side.mine ? colors.kinds.own : colors.kinds.npc));
+  const used: number[] = [];
+  const coloured = sides
+    .map((side, index) => ({ side, index }))
+    .filter(({ side }) => !side.mine && (side.kind === 'GUILD' || !side.npc))
+    // guilds first, each by its id, so the same story gets the same colours every time
+    .sort((a, b) => Number(a.side.kind !== 'GUILD') - Number(b.side.kind !== 'GUILD') || a.side.id - b.side.id);
+  for (const { side, index } of coloured) {
+    const seed = side.kind === 'GUILD' ? side.id : side.id * 7 + 3;
+    let best: { color: string; hue: number; gap: number } | undefined;
+    for (let step = 0; step < COLOR_TRIES && (best === undefined || best.gap < SIDE_HUE_GAP); step++) {
+      const color = guildColor(seed + step * 1009, theme);
+      const hue = hueOf(color);
+      const gap = Math.min(180, ...used.map((other) => hueGap(hue, other)));
+      if (hueGap(hue, OWN_HUE) >= OWN_HUE_GAP && (best === undefined || gap > best.gap)) {
+        best = { color, hue, gap };
+      }
+    }
+    if (best !== undefined) {
+      used.push(best.hue);
+      result[index] = best.color;
+    }
   }
-  if (side.kind === 'GUILD') {
-    return awayFromOwn(side.id, theme);
-  }
-  return side.npc ? colors.kinds.npc : awayFromOwn(side.id * 7 + 3, theme);
+  return result;
 }
 
 /** Fields of land shown around the outermost villages. */
@@ -101,7 +115,7 @@ export function drawReplay(ctx: CanvasRenderingContext2D, scene: ReplayScene): v
   ctx.strokeStyle = colors.edge;
   ctx.strokeRect(1, 1, side - 2, side - 2);
 
-  const fills = map.sides.map((entry) => sideColor(entry, colors, theme));
+  const fills = sideColors(map.sides, colors, theme);
   const middle = (index: number) => {
     const dot = map.villages[index];
     return dot === undefined ? null : { x: (dot.x - view.x + 0.5) * tile, y: (dot.y - view.y + 0.5) * tile };

@@ -8,6 +8,8 @@ import java.time.Instant;
  *
  * @param payload null if the stored payload can't be read any more (see {@link
  *     ReportPayloadConverter})
+ * @param worstWall for a lost attack on a barbarian village, whose report tells nothing of it: the
+ *     highest wall it can have ({@link de.bannerfall.rules.Barbarians#worstWall}); null otherwise
  * @param sharedBy who sent this copy and whose view it shows; null for a report the game created
  */
 public record ReportDto(
@@ -15,14 +17,16 @@ public record ReportDto(
         ReportKind kind,
         Instant happenedAt,
         @Schema(nullable = true) ReportPayload payload,
+        @Schema(nullable = true) Integer worstWall,
         @Schema(nullable = true) ReportSharedBy sharedBy) {
 
-    static ReportDto of(Report report) {
+    static ReportDto of(Report report, Integer worstWall) {
         return new ReportDto(
                 report.getId(),
                 report.getKind(),
                 report.getHappenedAt(),
                 report.getPayload(),
+                worstWall,
                 report.getSharedBy());
     }
 }

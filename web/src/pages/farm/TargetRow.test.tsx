@@ -7,11 +7,12 @@ import { farmTemplatesQueryKey } from '../../api/queries/farmTemplates';
 import { worldQueryKey } from '../../api/queries/world';
 import { renderPage } from '../../testing/renderPage';
 import { TargetRow } from './TargetRow';
+import { saying } from '../../testing/saying';
 
 /** 14:00 in Berlin. */
 const NOW = '2026-10-18T12:00:00Z';
 const VILLAGE_ID = 5;
-const NIGHT_TEXT = 'It arrives during the night bonus: the village defends ×2.';
+const NIGHT_TEXT = saying('Arrives at night. The village defends ×2.');
 /** A night of 14:00–15:00 for the test. */
 const NIGHT = { startHour: 14, endHour: 15, factor: 2, zone: 'Europe/Berlin' };
 
@@ -34,6 +35,7 @@ const lordTarget: FarmTarget = {
   target: { id: 90, name: 'Eckhart', x: 63, y: 57, playerId: 30, playerName: 'Lord Eckhart' },
   units: { AXEMAN: 10 },
   template: null,
+  friendly: false,
   distance: 2.2,
   travelSeconds: 600,
   protectedUntil: null,
@@ -104,9 +106,7 @@ describe('TargetRow morale (1.6)', () => {
   it('says so below full strength and stays quiet otherwise', () => {
     open({ ...lordTarget, morale: 0.48 }, null);
     expect(
-      screen.getByText(
-        'Morale 48%: the owner has far fewer points than you, so your attack hits with 48% of its strength.',
-      ),
+      screen.getByText(saying('Morale 48%. Your attack hits weaker, as the owner has far fewer points.')),
     ).toBeTruthy();
     cleanup();
 
@@ -163,16 +163,34 @@ describe('TargetRow compact row (1.6)', () => {
         [worldQueryKey, { nightBonus: null }],
       ],
     });
-    expect(screen.queryByText('Attacking ends your own beginner protection.')).toBeNull();
+    expect(screen.queryByText(saying('Your protection ends. Attacking ends your beginner protection.'))).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Send the usual troops to Eckhart' }));
     expect(screen.getByRole('button', { name: 'Send anyway?' })).toBeTruthy();
-    expect(screen.getByText('Attacking ends your own beginner protection.')).toBeTruthy();
+    expect(screen.getByText(saying('Your protection ends. Attacking ends your beginner protection.'))).toBeTruthy();
   });
 
   it('shows the morale as a small mark without opening', () => {
     render({ ...lordTarget, morale: 0.48 });
 
     expect(screen.getByText('48%')).toBeTruthy();
+  });
+});
+
+describe('TargetRow: a friend’s village', () => {
+  afterEach(cleanup);
+
+  it('says that the raid list leaves it out, and sends nothing', () => {
+    render({ ...lordTarget, friendly: true });
+
+    expect(screen.getByText(/belongs to your guild, so the raid list leaves it out/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: /Send|Attack/ }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('keeps the button of any other village on', () => {
+    render(lordTarget);
+
+    expect(screen.queryByText(/leaves it out/)).toBeNull();
+    expect((screen.getByRole('button', { name: /Send|Attack/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

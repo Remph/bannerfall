@@ -23,14 +23,18 @@ import java.util.TreeMap;
  *       attacks ordered, help requests answered or ignored, the court, the victory clock, the end.
  *   <li>A conquest when it is the world's first, takes a banner keep, takes a player's last
  *       village, or is the conqueror's first village taken from another player.
- *   <li>The other conquests of a day in one line: how many, and the day's busiest conqueror if one
- *       took two or more and more than anybody else.
+ *   <li>Of a day's other conquests up to {@link #OTHERS_PER_DAY} lines, each with who took what
+ *       from whom: a single one as it is, several by one conqueror from one owner as one line.
+ *       Conquests from players and the bigger hauls go first; the rest of a busy day is left out.
  *   <li>A new leader in points (by side: a guild while guilds are on), from the daily frames.
  * </ul>
  */
 final class ChronicleRules {
 
     private ChronicleRules() {}
+
+    /** How many lines a day's other conquests get at most. */
+    static final int OTHERS_PER_DAY = 3;
 
     /** A stored moment. */
     record Stored(long id, Instant at, int day, ChronicleKind kind, ChronicleFacts facts) {}
@@ -73,7 +77,7 @@ final class ChronicleRules {
                 quiet.computeIfAbsent(event.day(), d -> new ArrayList<>()).add(event);
             }
         }
-        quiet.forEach((day, list) -> picked.add(summary(day, list)));
+        quiet.values().forEach(list -> picked.addAll(others(list)));
         picked.addAll(leads(frames, guilds));
         picked.sort(
                 Comparator.comparingInt(Entry::day)
@@ -82,32 +86,40 @@ final class ChronicleRules {
         return picked;
     }
 
-    /** One line for the day's other conquests, at the time of the last of them. */
-    private static Entry summary(int day, List<Stored> list) {
-        Map<Long, Integer> byConqueror = new LinkedHashMap<>();
-        Map<Long, ChroniclePlayer> who = new LinkedHashMap<>();
-        for (Stored event : list) {
+    /** Who took from whom; {@code from} is null for the barbarians. */
+    private record Haul(Long to, Long from) {}
+
+    /** The lines of one day's other conquests, each at the time of its last conquest. */
+    private static List<Entry> others(List<Stored> ofDay) {
+        Map<Haul, List<Stored>> hauls = new LinkedHashMap<>();
+        for (Stored event : ofDay) {
             ChroniclePlayer to = event.facts().to();
-            if (to != null) {
-                byConqueror.merge(to.id(), 1, Integer::sum);
-                who.putIfAbsent(to.id(), to);
-            }
+            ChroniclePlayer from = event.facts().from();
+            hauls.computeIfAbsent(
+                            new Haul(to == null ? null : to.id(), from == null ? null : from.id()),
+                            h -> new ArrayList<>())
+                    .add(event);
         }
-        int most = byConqueror.values().stream().mapToInt(Integer::intValue).max().orElse(0);
-        List<Map.Entry<Long, Integer>> atMost =
-                byConqueror.entrySet().stream().filter(e -> e.getValue() == most).toList();
-        // named only when one conqueror took more than one and more than anybody else: "1 of them
-        // to X" out of a tie would pick X at random
-        Map.Entry<Long, Integer> busiest =
-                most >= 2 && atMost.size() == 1 ? atMost.getFirst() : null;
-        Instant last = list.stream().map(Stored::at).max(Comparator.naturalOrder()).orElseThrow();
-        ChronicleFacts facts =
-                ChronicleFacts.empty()
-                        .withCount(
-                                busiest == null ? null : who.get(busiest.getKey()),
-                                list.size(),
-                                busiest == null ? 0 : busiest.getValue());
-        return new Entry(day, last, ChronicleKind.CONQUESTS, facts);
+        return hauls.entrySet().stream()
+                .sorted(
+                        Comparator.comparing((Map.Entry<Haul, List<Stored>> haul) ->
+                                        haul.getKey().from() == null)
+                                .thenComparing(haul -> -haul.getValue().size()))
+                .limit(OTHERS_PER_DAY)
+                .map(haul -> line(haul.getValue()))
+                .toList();
+    }
+
+    private static Entry line(List<Stored> haul) {
+        Stored last = haul.getLast();
+        return haul.size() == 1
+                ? new Entry(last.day(), last.at(), ChronicleKind.CONQUEST, last.facts())
+                : new Entry(
+                        last.day(),
+                        last.at(),
+                        ChronicleKind.CONQUESTS,
+                        ChronicleFacts.empty()
+                                .withCount(last.facts().from(), last.facts().to(), haul.size()));
     }
 
     /** A line each time another side leads in points at a frame (none for the first leader). */

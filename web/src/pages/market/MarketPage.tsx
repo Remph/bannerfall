@@ -43,10 +43,10 @@ function Market({ villageId }: { villageId: number }) {
   const [tab, setTab] = useState<Tab>('send');
 
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.market.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
   if (market.isError) {
-    return <VillageError error={market.error} onRetry={() => void market.refetch()} />;
+    return <VillageError title={t.market.title} error={market.error} onRetry={() => void market.refetch()} />;
   }
   if (village.isPending || market.isPending) {
     return <p>{t.common.loading}</p>;

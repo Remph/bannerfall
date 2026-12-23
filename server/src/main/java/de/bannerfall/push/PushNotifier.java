@@ -1,7 +1,9 @@
 package de.bannerfall.push;
 
+import de.bannerfall.common.RealTime;
 import de.bannerfall.notify.GameNotification;
 import de.bannerfall.notify.PlayerNotification;
+import de.bannerfall.turn.TurnMail;
 import de.bannerfall.village.VillageRefDto;
 import de.bannerfall.world.WorldService;
 import jakarta.annotation.PreDestroy;
@@ -13,7 +15,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -64,10 +68,19 @@ class PushNotifier {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Clock clock;
+    private final TurnMail turnMail;
     private final ThreadPoolExecutor executor;
 
     /** Pushes waiting for a thread, by player and topic; null notification = a test. */
     private final Map<String, Waiting> waiting = new ConcurrentHashMap<>();
+
+    /** When a village's last attack push went out, by player and topic; only kept in a Blitz. */
+    private final Map<String, Instant> attackPushes = new ConcurrentHashMap<>();
+
+    /** Holds an attack push back until {@link #blitzAttackPause} is over. */
+    private final ScheduledExecutorService timer;
+
+    private final Duration blitzAttackPause;
 
     private record Waiting(long playerId, GameNotification notification) {}
 
@@ -78,8 +91,17 @@ class PushNotifier {
             WorldService worldService,
             JdbcClient jdbc,
             JsonMapper json,
-            Clock clock,
-            @Value("${bannerfall.push.threads:2}") int threads) {
+            @RealTime Clock clock,
+            TurnMail turnMail,
+            @Value("${bannerfall.push.threads:2}") int threads,
+            @Value("${bannerfall.push.blitz-attack-pause:1m}") Duration blitzAttackPause) {
+        this.blitzAttackPause = blitzAttackPause;
+        this.timer =
+                Executors.newSingleThreadScheduledExecutor(task -> {
+                    Thread thread = new Thread(task, "push-timer");
+                    thread.setDaemon(true);
+                    return thread;
+                });
         this.settings = settings;
         this.subscriptions = subscriptions;
         this.sender = sender;
@@ -87,6 +109,7 @@ class PushNotifier {
         this.jdbc = jdbc;
         this.json = json;
         this.clock = clock;
+        this.turnMail = turnMail;
         AtomicInteger numbers = new AtomicInteger();
         this.executor =
                 new ThreadPoolExecutor(
@@ -105,7 +128,9 @@ class PushNotifier {
 
     @TransactionalEventListener
     void on(PlayerNotification event) {
-        if (!settings.enabled() || kindOf(event.notification()) == null) {
+        if (!settings.enabled()
+                || kindOf(event.notification()) == null
+                || turnMail.holds(event.notification())) {
             return;
         }
         // only when the village's build queue ran empty, read now: the
@@ -132,6 +157,7 @@ class PushNotifier {
 
     @PreDestroy
     void stop() {
+        timer.shutdownNow();
         executor.shutdownNow();
     }
 
@@ -144,6 +170,37 @@ class PushNotifier {
         if (waiting.put(key, new Waiting(playerId, notification)) != null) {
             return;
         }
+        Duration pause = pauseBefore(key, notification);
+        if (pause.isPositive()) {
+            timer.schedule(() -> send(key), pause.toMillis(), TimeUnit.MILLISECONDS);
+        } else {
+            send(key);
+        }
+    }
+
+    /**
+     * In a Blitz marches take minutes, so attacks on one village come thick and fast: after a push
+     * the next one waits until {@link #blitzAttackPause} is over and speaks for all of them (it
+     * reads the attacks when it is sent).
+     */
+    private Duration pauseBefore(String key, GameNotification notification) {
+        if (!(notification instanceof GameNotification.IncomingAttack)
+                || !worldService.settings().blitz()) {
+            return Duration.ZERO;
+        }
+        Instant now = clock.instant();
+        attackPushes.values().removeIf(at -> !at.plus(blitzAttackPause).isAfter(now));
+        Instant last = attackPushes.get(key);
+        if (last == null) {
+            attackPushes.put(key, now);
+            return Duration.ZERO;
+        }
+        Instant next = last.plus(blitzAttackPause);
+        attackPushes.put(key, next);
+        return Duration.between(now, next);
+    }
+
+    private void send(String key) {
         try {
             executor.execute(() -> {
                 Waiting next = waiting.remove(key);
@@ -178,6 +235,8 @@ class PushNotifier {
                     "returned-" + RETURNS.incrementAndGet();
             case GameNotification.StorageFull full -> "storage-" + full.villageId();
             case GameNotification.HelpRequested help -> "help-" + help.lordId();
+            case GameNotification.TurnDone ignored -> "turn";
+            case GameNotification.TurnWaiting ignored -> "turn";
             default -> "world";
         };
     }
@@ -190,6 +249,7 @@ class PushNotifier {
             case GameNotification.MessageReceived ignored -> PushKind.MESSAGE;
             case GameNotification.GuildInvited ignored -> PushKind.GUILD_INVITE;
             case GameNotification.WorldEnded ignored -> PushKind.WORLD_END;
+            case GameNotification.WorldLastHour ignored -> PushKind.WORLD_END;
             // the toast says nothing when the clock stopped without anybody holding it
             case GameNotification.VictoryClock clock ->
                     clock.leader() == null && clock.previous() == null ? null : PushKind.WORLD_END;
@@ -197,6 +257,8 @@ class PushNotifier {
             case GameNotification.AttacksReturned ignored -> PushKind.ATTACK_RETURNED;
             case GameNotification.StorageFull ignored -> PushKind.STORAGE_FULL;
             case GameNotification.HelpRequested ignored -> PushKind.HELP_REQUEST;
+            case GameNotification.TurnDone ignored -> PushKind.TURN;
+            case GameNotification.TurnWaiting ignored -> PushKind.TURN;
             default -> null;
         };
     }
@@ -207,7 +269,7 @@ class PushNotifier {
             if (!subscriptions.wants(playerId, kind)) {
                 return;
             }
-            PushMessage message = PushMessage.of(notification);
+            PushMessage message = PushMessage.of(notification).inWorldWith(worldService.rest());
             PushSender.Delivery delivery;
             switch (notification) {
                 case GameNotification.IncomingAttack attack -> {
@@ -264,10 +326,20 @@ class PushNotifier {
                 }
                 case GameNotification.HelpRequested help ->
                         delivery = new PushSender.Delivery(DAY, "high", "help-" + help.lordId());
+                case GameNotification.WorldLastHour lastHour -> {
+                    Duration left = Duration.between(clock.instant(), lastHour.endsAt());
+                    delivery =
+                            new PushSender.Delivery(
+                                    left.compareTo(MIN_TTL) < 0 ? MIN_TTL : left, "high", "world");
+                }
                 case GameNotification.WorldEnded ignored ->
                         delivery = new PushSender.Delivery(DAY, "normal", "world");
                 case GameNotification.VictoryClock ignored ->
                         delivery = new PushSender.Delivery(DAY, "normal", "world");
+                case GameNotification.TurnDone ignored ->
+                        delivery = new PushSender.Delivery(DAY, "high", "turn");
+                case GameNotification.TurnWaiting ignored ->
+                        delivery = new PushSender.Delivery(DAY, "high", "turn");
                 default -> delivery = new PushSender.Delivery(DAY, "normal", null);
             }
             sendToDevices(playerId, message, delivery);

@@ -22,7 +22,7 @@ import {
   type OfferResource,
 } from '../../game/market';
 import { projectResources, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import styles from './MarketPage.module.css';
 import { OfferText } from './OfferText';

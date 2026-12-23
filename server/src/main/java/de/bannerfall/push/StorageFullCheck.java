@@ -38,9 +38,15 @@ import org.springframework.stereotype.Component;
  * resources meanwhile at worst makes the push a moment late.
  */
 @Component
-class StorageFullCheck implements GameEventHandler {
+public class StorageFullCheck implements GameEventHandler {
 
     static final Duration INTERVAL = Duration.ofMinutes(2);
+
+    /**
+     * A Blitz fills a warehouse in half an hour or less: a village is reported again only this long
+     * after the last push, or the evening would be one long alarm.
+     */
+    static final Duration BLITZ_QUIET = Duration.ofHours(1);
 
     private final PushSettings settings;
     private final VillageRepository villages;
@@ -78,11 +84,16 @@ class StorageFullCheck implements GameEventHandler {
     @Override
     public void handle(GameEvent event) {
         Instant now = clock.instant();
+        checkIfOn(now);
+        // from now, not from the due time: after a long downtime one check is enough
+        scheduler.schedule(GameEventKind.STORAGE_CHECK, null, now.plus(INTERVAL));
+    }
+
+    /** One look, if push is on in this world (the event; the end of a turn, which has none). */
+    public void checkIfOn(Instant now) {
         if (settings.enabled()) {
             check(now);
         }
-        // from now, not from the due time: after a long downtime one check is enough
-        scheduler.schedule(GameEventKind.STORAGE_CHECK, null, now.plus(INTERVAL));
     }
 
     /** One look at every village of the players who want the push. */
@@ -96,14 +107,16 @@ class StorageFullCheck implements GameEventHandler {
             watched.put(village.getId(), playerId);
             List<ResourceType> full = full(village, t, world);
             boolean before = Long.valueOf(playerId).equals(reported.get(village.getId()));
-            if (!full.isEmpty() && !before) {
+            if (!full.isEmpty()
+                    && (!before || fullAgain(village.getId(), now.minus(BLITZ_QUIET)))) {
                 jdbc.sql(
                                 """
                                 insert into storage_full_push (village_id, player_id, pushed_at)
                                 values (:village, :player, :at)
                                 on conflict (village_id)
                                 do update set player_id = excluded.player_id,
-                                              pushed_at = excluded.pushed_at
+                                              pushed_at = excluded.pushed_at,
+                                              emptied = false
                                 """)
                         .param("village", village.getId())
                         .param("player", playerId)
@@ -113,7 +126,11 @@ class StorageFullCheck implements GameEventHandler {
                         new PlayerNotification(
                                 playerId, new GameNotification.StorageFull(village.getId(), full)));
             } else if (full.isEmpty() && reported.containsKey(village.getId())) {
-                forget(village.getId());
+                if (world.blitz()) {
+                    emptied(village.getId());
+                } else {
+                    forget(village.getId());
+                }
             }
         }
         // switched off, no device left, or the village changed hands: start afresh next time
@@ -176,6 +193,22 @@ class StorageFullCheck implements GameEventHandler {
                     result.put(rs.getLong("village_id"), rs.getLong("player_id"));
                 });
         return result;
+    }
+
+    /** A Blitz: the owner has spent since the push, and that push is old enough for the next. */
+    private boolean fullAgain(long villageId, Instant at) {
+        return jdbc.sql(
+                        "select exists (select 1 from storage_full_push where village_id = ? and"
+                                + " emptied and pushed_at <= ?)")
+                .params(villageId, Timestamp.from(at))
+                .query(Boolean.class)
+                .single();
+    }
+
+    private void emptied(long villageId) {
+        jdbc.sql("update storage_full_push set emptied = true where village_id = :village")
+                .param("village", villageId)
+                .update();
     }
 
     private void forget(long villageId) {

@@ -51,6 +51,8 @@ class FrozenTimeColumnsTest {
                     "chronicle_event.at",
                     "chronicle_frame.at",
                     "dismiss_order.created_at",
+                    // the night of a Blitz is counted from a moment, not to one
+                    "world_settings.nights_from",
                     "farm_target.created_at",
                     // "sent 2 h ago" on the farm list: history (12 §2.4)
                     "farm_target.last_raid_at",
@@ -92,6 +94,14 @@ class FrozenTimeColumnsTest {
                     "push_subscription.last_sent_at",
                     "statistics_since.since",
                     "storage_full_push.pushed_at",
+                    // a world in turns (02-game-rules §35): it never sleeps, is no solo world and
+                    // its clock stands still after the end, so nothing of it is ever moved
+                    "turn_state.game_now",
+                    "turn_state.turn_deadline",
+                    "turn_state.ended_at",
+                    "turn_summary.game_from",
+                    "turn_summary.game_to",
+                    "turn_summary.played_at",
                     // the world's own dates: the sleep itself, the pre-game, the end
                     "world_settings.asleep_since",
                     "world_settings.ended_at",

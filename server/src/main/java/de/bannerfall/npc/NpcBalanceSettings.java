@@ -25,6 +25,9 @@ public record NpcBalanceSettings(Balance balance) {
     /**
      * @param thinkJitter a round's interval varies by ±this share
      * @param ledgerDecay the spending ledger is multiplied by this each round
+     * @param farmMaxLossWall instead of {@code farmMaxLoss} for a barbarian village with a known
+     *     wall: it is farmed again and again, so a quarter of the army each time costs more than it
+     *     brings
      * @param nobleArmyShare a village saves for nobles only with clearing units of at least this
      *     share of its farm's capacity (09 §6.6)
      * @param guildRadius in fields: lords this close form guilds (09 §13.1)
@@ -37,6 +40,7 @@ public record NpcBalanceSettings(Balance balance) {
             double intelMaxAgeHours,
             double farmMargin,
             double farmMaxLoss,
+            double farmMaxLossWall,
             double attackMaxLoss,
             double farmCooldownMinutes,
             int farmsPerRound,
@@ -65,6 +69,7 @@ public record NpcBalanceSettings(Balance balance) {
             positive(problems, "intel-max-age-hours", intelMaxAgeHours);
             positive(problems, "farm-margin", farmMargin);
             inRange(problems, "farm-max-loss", farmMaxLoss, 0, 1);
+            inRange(problems, "farm-max-loss-wall", farmMaxLossWall, 0, 1);
             inRange(problems, "attack-max-loss", attackMaxLoss, 0, 1);
             positive(problems, "farm-cooldown-minutes", farmCooldownMinutes);
             positive(problems, "support-horizon-hours", supportHorizonHours);

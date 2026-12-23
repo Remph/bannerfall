@@ -173,6 +173,14 @@
   }
 }
 
+/* The sky has its new size at once during a page change: Firefox keeps drawing the header in the box it had when
+   the change began, so a sky that still grew was squashed (the sun an egg) and snapped into shape at the end.
+   Also back on a page that was scrolled (scrollPlaces.ts): it is there at once, and so is its slim header.
+   `:is()` forgives a browser that doesn't know the pseudo-class. */
+:root:is(:active-view-transition, [data-returning]) :is(.topBar, .orb, .hills) {
+  transition: none;
+}
+
 .brand,
 .settingsButton,
 .footer {
@@ -517,9 +525,7 @@
   view-transition-name: header;
 }
 
-/* on a PC the strips stay put too; on a phone they belong to the page that changes */
-@media (min-width: 1024px) {
-  .strips {
-    view-transition-name: strips;
-  }
+/* The strips stay too: under a sky of another height they stood there twice while the page faded. */
+.strips {
+  view-transition-name: strips;
 }

@@ -82,13 +82,14 @@ function formatProduction(value: number, language: Language): string {
 
 /**
  * The numbers of a building effect as text. The unit of each kind is part of the number (a
- * percentage) or of the label (per hour), so the two come out as "30.0 → 34.9".
+ * percentage) or of the label (per hour), so the two come out as "30.0 → 34.9". `rateHours`: how many
+ * hours the label of a rate stands for (`resources.rateHours`).
  */
-export function formatEffect(effect: BuildingEffect, language: Language): FormattedEffect {
+export function formatEffect(effect: BuildingEffect, language: Language, rateHours: number): FormattedEffect {
   const format = (value: number): string => {
     switch (effect.kind) {
       case 'PRODUCTION_PER_HOUR':
-        return formatProduction(value, language);
+        return formatProduction(value * rateHours, language);
       case 'BUILD_TIME_PERCENT':
       case 'RECRUIT_TIME_PERCENT':
       case 'WALL_DEFENSE_PERCENT':

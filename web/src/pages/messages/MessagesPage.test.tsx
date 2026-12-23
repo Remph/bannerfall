@@ -3,6 +3,7 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blocksQueryKey, messagesQueryKey, type Conversation } from '../../api/queries/messages';
 import { renderPage } from '../../testing/renderPage';
+import { ConversationPage } from './ConversationPage';
 import { MessagesPage } from './MessagesPage';
 
 function conversation(playerId: number, playerName: string): Conversation {
@@ -19,13 +20,13 @@ function conversation(playerId: number, playerName: string): Conversation {
   };
 }
 
-function open(url: string) {
+function open(url: string, conversationElement = <p>The open conversation</p>) {
   return renderPage({
     path: '/messages',
     url,
     element: <MessagesPage />,
     // the conversation itself is ConversationPage's: here only where it goes
-    children: [{ path: ':playerId', element: <p>The open conversation</p> }],
+    children: [{ path: ':playerId', element: conversationElement }],
     data: [
       [
         [...messagesQueryKey, 'inbox'],
@@ -70,6 +71,12 @@ describe('MessagesPage on desktop', () => {
     expect(
       screen.getByText('Pick a conversation on the left, or open a player’s profile to write to them.'),
     ).toBeTruthy();
+  });
+
+  it('has its title once when the conversation beside the inbox is with nobody', () => {
+    open('/messages/nobody', <ConversationPage />);
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
   it('shows the open conversation next to the inbox and marks its line', () => {

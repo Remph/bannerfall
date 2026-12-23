@@ -1,5 +1,6 @@
 package de.bannerfall.player;
 
+import de.bannerfall.common.RealTime;
 import de.bannerfall.world.WorldService;
 import java.time.Clock;
 import java.time.Duration;
@@ -14,11 +15,17 @@ public class PlayerService {
     private final PlayerRepository players;
     private final WorldService worldService;
     private final Clock clock;
+    private final Clock realClock;
 
-    PlayerService(PlayerRepository players, WorldService worldService, Clock clock) {
+    PlayerService(
+            PlayerRepository players,
+            WorldService worldService,
+            Clock clock,
+            @RealTime Clock realClock) {
         this.players = players;
         this.worldService = worldService;
         this.clock = clock;
+        this.realClock = realClock;
     }
 
     /**
@@ -29,7 +36,9 @@ public class PlayerService {
     public Player createForAccount(long accountId, String name) {
         Instant now = clock.instant();
         Duration protection = Duration.ofHours(worldService.settings().beginnerProtectionHours());
-        return players.save(Player.human(accountId, name, now.plus(protection), now));
+        // from the game time: a Blitz at night moves every protection on by the night when it wakes
+        Instant until = worldService.gameTime(now).plus(protection);
+        return players.save(Player.human(accountId, name, until, realClock.instant()));
     }
 
     /**
@@ -52,6 +61,15 @@ public class PlayerService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void endProtection(long playerId, Instant now) {
         players.endProtection(playerId, now);
+    }
+
+    /**
+     * {@link #endProtection} for everybody who sent such an attack at {@code now}, the moment a
+     * world in turns stands at: a turn starts.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void endProtectionOfAttackers(Instant now) {
+        players.endProtectionOfAttackers(now);
     }
 
     /** Shortcut for controllers: the id of the current player. */

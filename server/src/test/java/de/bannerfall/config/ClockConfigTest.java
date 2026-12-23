@@ -10,7 +10,7 @@ class ClockConfigTest {
     /** Finer steps would not survive the round trip through PostgreSQL (microseconds). */
     @Test
     void theClockTicksInWholeMilliseconds() {
-        Instant now = new ClockConfig().clock().instant();
+        Instant now = new ClockConfig().realClock().instant();
 
         assertThat(now.getNano() % 1_000_000).isZero();
     }

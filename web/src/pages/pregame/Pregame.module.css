@@ -75,21 +75,9 @@
 
 /* the notice under the login and register forms */
 .notice {
-  margin-top: var(--space-3);
-  padding: var(--space-3);
-  text-align: center;
-  /* a shade of the land, no outline */
-  border-radius: var(--radius);
-  background: var(--color-well);
-}
-
-.notice p {
-  margin: 0;
-}
-
-.notice p + p {
-  margin-top: var(--space-1);
-  color: var(--color-text-muted);
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 /* the slim frame of the pre-game */
@@ -161,31 +149,16 @@
 
 .mainWide {
   max-width: 60rem;
-}
 
-.adminHint {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
+  @media (min-width: 1024px) {
+    max-width: 96rem;
+  }
 }
 
 /* the host's way into the guided world setup */
-.setupCard {
-  /* a shade of the land, no frame */
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-}
-
 .setupTitle {
   margin: 0;
-  font-size: var(--font-size-xl);
-  color: var(--color-title);
-}
-
-.setupCard .text {
-  margin-top: var(--space-2);
+  font: inherit;
 }
 
 .setupActions {

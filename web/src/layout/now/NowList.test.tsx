@@ -20,8 +20,8 @@ const me: Me = {
   linked: false,
   respawnNearGuild: false,
   villages: [
-    { id: 9, name: 'Wulfsfeld', x: 49, y: 50, points: 200, incomingAttacks: 0, tag: null },
-    { id: 10, name: 'Bertramsfeld', x: 50, y: 50, points: 100, incomingAttacks: 1, tag: null },
+    { id: 9, name: 'Wulfsfeld', x: 49, y: 50, points: 200, incomingAttacks: 0, tag: null, tagColor: null },
+    { id: 10, name: 'Bertramsfeld', x: 50, y: 50, points: 100, incomingAttacks: 1, tag: null, tagColor: null },
   ],
 };
 
@@ -89,6 +89,7 @@ const now: Now = {
           arriveAt: iso(1500),
           cancellableUntil: iso(500),
           notifyReturn: false,
+          dayAdded: false,
         },
       ],
     },

@@ -18,24 +18,6 @@
   overflow-wrap: anywhere;
 }
 
-.notice {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-}
-
-.noticeLink {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  color: var(--color-accent);
-  font-weight: 700;
-}
-
 /* one card per tab on its own, two side by side on wide screens */
 .oneColumn,
 .twoColumns {
@@ -84,9 +66,10 @@
 }
 
 /* rows split by thin lines, the chosen one on a soft shade, like the village switcher */
+/* a row's shade reaches past its text, which lines up with the window's title */
 .ownList {
   display: grid;
-  margin: 0;
+  margin: 0 calc(-1 * var(--space-2));
   padding: 0;
   list-style: none;
 }
@@ -105,7 +88,7 @@
   min-height: 3.5rem;
   display: grid;
   align-content: center;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: 0;
   border-radius: var(--radius);
   background: transparent;
@@ -327,12 +310,6 @@
 .confirmTitle {
   display: grid;
   gap: 2px;
-}
-
-.confirmActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
 }
 
 /* ---------- merchants on their way ---------- */

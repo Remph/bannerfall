@@ -16,7 +16,7 @@ vi.mock('../../api/queries/recruitment', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../api/queries/recruitment')>();
   return {
     ...original,
-    useEnqueueRecruit: () => ({ mutate: recruit, isPending: false, isError: false, variables: undefined }),
+    useEnqueueRecruitAll: () => ({ mutate: recruit, isPending: false, isError: false, variables: undefined }),
   };
 });
 
@@ -107,18 +107,44 @@ describe('RecruitPage', () => {
     expect(screen.getByText(/Smithy/)).toBeTruthy();
   });
 
-  it('sends the typed count of one unit', () => {
+  const count = (unit: string) => screen.getByLabelText(`Number of units to recruit: ${unit}`);
+
+  it('sends the typed count with the one button under the list', () => {
     open('barracks');
 
     expect(screen.getByText('Enter a number for a unit first.')).toBeTruthy();
-    // no grey "Recruit" per row while nothing is typed, only the page's own, off
-    const idle = screen.getAllByRole('button', { name: 'Recruit' });
-    expect(idle).toHaveLength(1);
-    expect((idle[0] as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Number of units to recruit: Spearman'), { target: { value: '10' } });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Recruit' })[0]!);
+    const button = () => screen.getByRole('button', { name: 'Recruit' }) as HTMLButtonElement;
+    expect(button().disabled).toBe(true);
+    fireEvent.change(count('Spearman'), { target: { value: '10' } });
+    fireEvent.click(button()); // still the only one: a row has none of its own
 
-    expect(recruit.mock.calls[0]?.[0]).toEqual({ unit: 'SPEARMAN', count: 10 });
+    expect(recruit.mock.calls[0]?.[0]).toEqual([{ unit: 'SPEARMAN', count: 10 }]);
+  });
+
+  it('sends with Enter too, but nothing while the count is too much', () => {
+    open('barracks');
+
+    fireEvent.change(count('Spearman'), { target: { value: '9999' } });
+    fireEvent.keyDown(count('Spearman'), { key: 'Enter' });
+    expect(recruit).not.toHaveBeenCalled();
+    fireEvent.change(count('Spearman'), { target: { value: '2' } });
+    fireEvent.keyDown(count('Spearman'), { key: 'Enter' });
+    expect(recruit.mock.calls[0]?.[0]).toEqual([{ unit: 'SPEARMAN', count: 2 }]);
+  });
+
+  it('shows the total in the place of the price, and why a count is too much in a line that is always there', () => {
+    open('barracks');
+
+    const row = count('Spearman').closest('li') as HTMLElement;
+    const parts = () => [row.querySelectorAll('li').length, row.querySelectorAll('p').length];
+    const before = parts();
+    expect(within(row).getByRole('list', { name: 'Cost per unit' })).toBeTruthy();
+    fireEvent.change(count('Spearman'), { target: { value: '9999' } });
+    expect(within(row).queryByRole('list', { name: 'Cost per unit' })).toBeNull();
+    expect(within(row).getByText('499,950')).toBeTruthy(); // 9,999 x 50 wood
+    expect(within(row).getByText('The warehouse is too small.')).toBeTruthy();
+    // nothing was added to the row or taken from it, so it can't change its height
+    expect(parts()).toEqual(before);
   });
 
   it('keeps Dismiss behind the row’s "…" (1.7 design review)', () => {
@@ -142,7 +168,7 @@ describe('RecruitPage', () => {
   it('sends a building that is not built to the Town Hall', () => {
     open('stable');
 
-    expect(screen.getByText('Stable: not built yet.')).toBeTruthy();
+    expect(screen.getByText('Stable not built yet')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Build it in the Town Hall' }).getAttribute('href')).toBe(
       `/v/${village.id}/hq#STABLE`,
     );

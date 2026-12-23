@@ -313,8 +313,8 @@ public class TutorialService {
     /**
      * The nearest barbarian village without a wall and without troops in it, at most {@link
      * TutorialRules#TARGET_MAX_DISTANCE} fields from the player's first village: the five spearmen
-     * of the step win there even with the world's worst luck (02-game-rules §8, §27). Empty when
-     * there is none that near.
+     * of the step win there unless the host's luck range is very wide (02-game-rules §8, §27; the
+     * web app words it by {@code luckRange}). Empty when there is none that near.
      */
     private Optional<TutorialTargetDto> target(long playerId) {
         int max = TutorialRules.TARGET_MAX_DISTANCE;

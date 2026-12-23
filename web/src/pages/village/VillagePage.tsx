@@ -14,10 +14,12 @@ import { Icon } from '../../components/Icon';
 import { RecruitOrderLine, RecruitOrderList } from '../../components/RecruitOrderLine';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { useFinishedOrders } from '../../components/useFinishedOrders';
-import { formatCoords, formatDateTime, formatNumber } from '../../game/format';
+import { Message } from '../../components/Message';
+import { formatCoords, formatGameDateTime, formatNumber } from '../../game/format';
 import { bannerHallAvailable } from '../../game/banners';
 import { buildingTypes, type UnitType } from '../../game/gameData';
-import { useGameNow } from '../../game/serverTime';
+import { clockTime } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { presentUnits, supportTotals } from '../../game/troops';
 import { useI18n, useT } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
@@ -55,7 +57,7 @@ function VillageOverview({ villageId }: { villageId: number }) {
     return <p>{t.common.loading}</p>;
   }
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.nav.village} error={village.error} onRetry={() => void village.refetch()} />;
   }
 
   const data = village.data;
@@ -202,7 +204,7 @@ function QueueSummary({ village }: { village: Village }) {
         </BuildOrderList>
       )}
       <p className={styles.cardFooter}>
-        <Link className={styles.link} to={`/v/${village.id}/hq`}>
+        <Link viewTransition className={styles.link} to={`/v/${village.id}/hq`}>
           {t.buildQueue.toTownHall}
           <Icon name="chevronRight" />
         </Link>
@@ -226,7 +228,7 @@ function VillageFacts({ village }: { village: Village }) {
         <div>
           <dt>{t.village.storage}</dt>
           <dd>
-            <Link className={styles.factLink} to={warehousePath(village.id)}>
+            <Link viewTransition className={styles.factLink} to={warehousePath(village.id)}>
               {formatNumber(village.storageCapacity, language)}
               <Icon name="chevronRight" />
             </Link>
@@ -246,6 +248,7 @@ function VillageFacts({ village }: { village: Village }) {
             <dd>
               {/* only the owner gets this field from the server (02-game-rules §21.7) */}
               <Link
+                viewTransition
                 className={`${styles.link} ${styles.bannerFact}`}
                 to={bannersPath(village.id)}
                 title={t.banners.flyingTitle(
@@ -356,7 +359,7 @@ function TrainingSummary({ villageId }: { villageId: number }) {
     <Card title={t.training.title}>
       {content}
       <p className={styles.cardFooter}>
-        <Link className={styles.link} to={`/v/${villageId}/recruit`}>
+        <Link viewTransition className={styles.link} to={`/v/${villageId}/recruit`}>
           {t.training.toRecruit}
           <Icon name="chevronRight" />
         </Link>
@@ -387,15 +390,21 @@ function IncomingAttacksNotice({ village }: { village: Village }) {
     return null;
   }
   return (
-    <p className={styles.attacks}>
-      <Icon name="troops" className={styles.attacksIcon} />
-      <span>
-        <strong>{t.village.incomingAttacks(village.incomingAttacks)}</strong>{' '}
-        <Link className={styles.attacksLink} to={{ pathname: `/v/${village.id}/rally`, hash: 'incoming' }}>
+    <Message
+      sign="troops"
+      tone="war"
+      className={styles.attacks}
+      title={t.village.incomingAttacks(village.incomingAttacks)}
+      text={
+        <Link
+          viewTransition
+          className={styles.attacksLink}
+          to={{ pathname: `/v/${village.id}/rally`, hash: 'incoming' }}
+        >
           {t.village.toIncoming}
         </Link>
-      </span>
-    </p>
+      }
+    />
   );
 }
 
@@ -409,11 +418,11 @@ function ProtectionNotice() {
     return null;
   }
   return (
-    <p className={styles.protection}>
-      <Icon name="shield" className={styles.protectionIcon} />
-      <span>
-        <strong>{t.village.protection(formatDateTime(until, language))}</strong> {t.village.protectionHint}
-      </span>
-    </p>
+    <Message
+      sign="shield"
+      small
+      title={t.village.protection(formatGameDateTime(clockTime(until, now), language))}
+      text={t.village.protectionHint}
+    />
   );
 }

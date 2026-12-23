@@ -5,6 +5,7 @@ import { BackLink } from '../../components/BackLink';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ConfirmSheet } from '../../components/ConfirmSheet';
+import { GuildFlag } from '../../components/GuildFlag';
 import { formatNumber } from '../../game/format';
 import { enemySets } from '../../game/enemies';
 import { bracketTag } from '../../game/guilds';
@@ -16,6 +17,7 @@ import { EnemyPill } from './EnemyPill';
 import { GuildBannerCard } from './GuildBannerCard';
 import { InvitePlayerCard } from './InvitePlayerCard';
 import { MembersCard } from './MembersCard';
+import { PageHead } from '../../components/PageHead';
 import styles from './Guild.module.css';
 import { OWN_GUILD_PATH } from './guildPaths';
 
@@ -48,13 +50,18 @@ export function GuildView({ guild, ownPlayerId, maxMembers, back = false, childr
 
   return (
     <div className={split ? `${styles.page} ${styles.wide}` : styles.page}>
-      {back && <BackLink to={OWN_GUILD_PATH}>{t.guild.back}</BackLink>}
-      <header className={styles.head}>
-        <h1>
-          <span className={styles.tagInName}>{bracketTag(guild.tag)}</span>
-          {guild.name}
-          {own === undefined && enemies.guilds.has(guild.id) && <EnemyPill />}
-        </h1>
+      <PageHead
+        back={back && <BackLink to={OWN_GUILD_PATH}>{t.guild.back}</BackLink>}
+        title={
+          <>
+            <GuildFlag guildId={guild.id}>
+              <span className={styles.tagInName}>{bracketTag(guild.tag)}</span>
+            </GuildFlag>{' '}
+            {guild.name}
+            {own === undefined && enemies.guilds.has(guild.id) && <EnemyPill />}
+          </>
+        }
+      >
         <p className={styles.facts}>
           {t.guild.membersOf(guild.members.length, maxMembers)} · {t.guild.points(formatNumber(guild.points, language))}
           {/* the level of somebody else's guild banner, nothing more */}
@@ -69,7 +76,7 @@ export function GuildView({ guild, ownPlayerId, maxMembers, back = false, childr
             label={t.guild.enemies.more(guild.name)}
           />
         )}
-      </header>
+      </PageHead>
       {/* desktop: description, members and the banner left, the rest at the right; the banner
           is the long card, so it sits in the wide column */}
       <div className={split ? `${styles.columns} ${styles.split}` : styles.columns}>

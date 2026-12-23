@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -24,14 +25,24 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Reads the chronicle of an ended world (02-game-rules §32): the turning points ({@link
  * ChronicleRules}) and the replay map from the daily frames, with the end as the last frame.
+ *
+ * <p>An ended world doesn't change, so the story is worked out once ({@link Story}) and kept: every
+ * frame names every village, and reading them all for each player who opens the end screen would
+ * grow with the days and the map. A reader only gets his own marks added.
  */
 @Service
 public class ChronicleService {
+
+    /** Frames in one page of the replay. */
+    static final int FRAMES_PER_PAGE = 20;
 
     private final JdbcClient jdbc;
     private final WorldService worldService;
     private final ChronicleFrames frames;
     private final Chronicle chronicle;
+
+    /** The story of the end it was worked out for; null before the first reader. */
+    private Story kept;
 
     ChronicleService(
             JdbcClient jdbc,
@@ -45,28 +56,14 @@ public class ChronicleService {
     }
 
     /**
-     * The chronicle as {@code viewerId} reads it (his moments marked).
+     * The chronicle as {@code viewerId} reads it (his moments marked), without the replay's frames
+     * ({@link #frames}).
      *
      * @throws ApiException {@code 409 WORLD_NOT_ENDED} while the world runs
      */
     @Transactional(readOnly = true)
     public ChronicleDto read(long viewerId) {
-        Instant endedAt = worldService.endedAt();
-        if (endedAt == null) {
-            throw new ApiException(
-                    HttpStatus.CONFLICT,
-                    ErrorCode.WORLD_NOT_ENDED,
-                    "The chronicle opens when the world has ended");
-        }
-        WorldSettings world = worldService.settings();
-        boolean guilds = world.guildsEnabled();
-        int endDay = chronicle.dayOf(endedAt);
-        List<Frame> all = new ArrayList<>(frames.stored());
-        if (all.isEmpty() || all.getLast().day() < endDay) {
-            // a world that ended before the chronicle existed, or an end without its frame: the
-            // world stands still at its end, so it is that frame
-            all.add(frames.now(endDay, endedAt));
-        }
+        Story story = story();
         Long viewerGuild =
                 jdbc.sql("select guild_id from guild_member where player_id = :player")
                         .param("player", viewerId)
@@ -74,11 +71,140 @@ public class ChronicleService {
                         .optional()
                         .orElse(null);
         Viewer viewer = new Viewer(viewerId, viewerGuild);
-        List<ChronicleDto.Entry> entries =
-                ChronicleRules.pick(events(), all, guilds).stream()
-                        .map(entry -> dto(entry, viewer))
-                        .toList();
-        return new ChronicleDto(endedAt, endDay, guilds, entries, map(world, all, guilds, viewer));
+        return new ChronicleDto(
+                story.key().endedAt(),
+                story.endDay(),
+                story.key().guilds(),
+                story.entries().stream().map(entry -> dto(entry, viewer)).toList(),
+                new ChronicleDto.MapDto(
+                        story.key().mapSize(),
+                        story.villages(),
+                        story.sides().stream().map(side -> dto(side, viewer)).toList(),
+                        story.frames().stream().map(ChronicleDto.FrameDto::day).toList(),
+                        FRAMES_PER_PAGE));
+    }
+
+    /**
+     * A page of the replay's frames; empty past the last one.
+     *
+     * @throws ApiException {@code 409 WORLD_NOT_ENDED} while the world runs
+     */
+    @Transactional(readOnly = true)
+    public ChronicleDto.FramesDto frames(int page) {
+        Story story = story();
+        long from = (long) page * FRAMES_PER_PAGE;
+        if (from >= story.frames().size()) {
+            return new ChronicleDto.FramesDto(page, List.of());
+        }
+        int first = (int) from;
+        int end = Math.min(first + FRAMES_PER_PAGE, story.frames().size());
+        List<ChronicleDto.FrameDto> out = new ArrayList<>(story.frames().subList(first, end));
+        ChronicleDto.FrameDto start = out.getFirst();
+        out.set(
+                0,
+                new ChronicleDto.FrameDto(start.day(), start.at(), stateAt(story.frames(), first)));
+        return new ChronicleDto.FramesDto(page, out);
+    }
+
+    /** Who owned what at frame {@code index}, as pairs for every village there is then. */
+    private static List<Integer> stateAt(List<ChronicleDto.FrameDto> all, int index) {
+        Map<Integer, Integer> state = new TreeMap<>();
+        for (ChronicleDto.FrameDto frame : all.subList(0, index + 1)) {
+            List<Integer> changes = frame.changes();
+            for (int i = 0; i < changes.size(); i += 2) {
+                if (changes.get(i + 1) < 0) {
+                    state.remove(changes.get(i));
+                } else {
+                    state.put(changes.get(i), changes.get(i + 1));
+                }
+            }
+        }
+        List<Integer> flat = new ArrayList<>(state.size() * 2);
+        state.forEach((village, code) -> {
+            flat.add(village);
+            flat.add(code);
+        });
+        return flat;
+    }
+
+    /**
+     * What a kept story was worked out from. A host can take the end back and the world ends again
+     * later, with more moments and frames.
+     */
+    private record Key(
+            Instant endedAt,
+            boolean guilds,
+            int mapSize,
+            long events,
+            long lastEvent,
+            long frames,
+            Instant lastFrame) {}
+
+    /**
+     * The story for every reader alike.
+     *
+     * @param frames each with only what changed since the one before, the first with every village
+     */
+    private record Story(
+            Key key,
+            int endDay,
+            List<Entry> entries,
+            List<ChronicleDto.Dot> villages,
+            List<ChronicleSide> sides,
+            List<ChronicleDto.FrameDto> frames) {}
+
+    /**
+     * The kept story, or a new one; the readers of the end screen wait for one, not each for his.
+     */
+    private synchronized Story story() {
+        Instant endedAt = worldService.endedAt();
+        if (endedAt == null) {
+            kept = null;
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    ErrorCode.WORLD_NOT_ENDED,
+                    "The chronicle opens when the world has ended");
+        }
+        Key key = key(endedAt);
+        if (kept == null || !kept.key().equals(key)) {
+            kept = work(key);
+        }
+        return kept;
+    }
+
+    private Key key(Instant endedAt) {
+        WorldSettings world = worldService.settings();
+        return jdbc.sql(
+                        """
+                        select (select count(*) from chronicle_event) as events,
+                               (select coalesce(max(id), 0) from chronicle_event) as last_event,
+                               (select count(*) from chronicle_frame) as frames,
+                               (select max(at) from chronicle_frame) as last_frame
+                        """)
+                .query((rs, row) ->
+                        new Key(
+                                endedAt,
+                                world.guildsEnabled(),
+                                world.mapSize(),
+                                rs.getLong("events"),
+                                rs.getLong("last_event"),
+                                rs.getLong("frames"),
+                                rs.getTimestamp("last_frame") == null
+                                        ? null
+                                        : rs.getTimestamp("last_frame").toInstant()))
+                .single();
+    }
+
+    private Story work(Key key) {
+        int endDay = chronicle.dayOf(key.endedAt());
+        List<Frame> all = new ArrayList<>(frames.stored());
+        if (all.isEmpty() || all.getLast().day() < endDay) {
+            // a world that ended before the chronicle existed, or an end without its frame: the
+            // world stands still at its end, so it is that frame
+            all.add(frames.now(endDay, key.endedAt()));
+        }
+        List<Entry> entries = ChronicleRules.pick(events(), all, key.guilds());
+        return replay(key, endDay, entries, all);
     }
 
     private List<Stored> events() {
@@ -106,9 +232,13 @@ public class ChronicleService {
         return new ChronicleDto.Entry(entry.day(), entry.at(), entry.kind(), f, mine);
     }
 
-    /** The replay map: the villages, the sides and each frame's changes. */
-    private ChronicleDto.MapDto map(
-            WorldSettings world, List<Frame> all, boolean guilds, Viewer viewer) {
+    private static ChronicleDto.MapSide dto(ChronicleSide side, Viewer viewer) {
+        return new ChronicleDto.MapSide(
+                side.kind(), side.id(), side.name(), side.tag(), side.npc(), viewer.is(side));
+    }
+
+    /** The story with its replay: the villages, the sides and each frame's changes. */
+    private Story replay(Key key, int endDay, List<Entry> entries, List<Frame> all) {
         Map<Long, ChronicleDto.Dot> places = new HashMap<>();
         jdbc.sql("select id, x, y, keep from village")
                 .query((rs, row) ->
@@ -120,7 +250,7 @@ public class ChronicleService {
         Map<Long, Integer> villageIndex = new LinkedHashMap<>();
         List<ChronicleDto.Dot> villages = new ArrayList<>();
         Map<String, Integer> sideIndex = new LinkedHashMap<>();
-        List<ChronicleDto.MapSide> sides = new ArrayList<>();
+        List<ChronicleSide> sides = new ArrayList<>();
         Map<Long, Integer> state = new HashMap<>(); // village index -> code
         List<ChronicleDto.FrameDto> out = new ArrayList<>();
         for (Frame frame : all) {
@@ -142,19 +272,12 @@ public class ChronicleService {
                 Owner owner = pair[1] == 0 ? null : owners.get(pair[1]);
                 int code = 0;
                 if (owner != null) {
-                    ChronicleSide side = ChronicleRules.sideOf(owner, guilds);
+                    ChronicleSide side = ChronicleRules.sideOf(owner, key.guilds());
                     code =
                             sideIndex.computeIfAbsent(
                                             side.key(),
-                                            key -> {
-                                                sides.add(
-                                                        new ChronicleDto.MapSide(
-                                                                side.kind(),
-                                                                side.id(),
-                                                                side.name(),
-                                                                side.tag(),
-                                                                side.npc(),
-                                                                viewer.is(side)));
+                                            k -> {
+                                                sides.add(side);
                                                 return sides.size() - 1;
                                             })
                                     + 1;
@@ -178,7 +301,8 @@ public class ChronicleService {
             state.putAll(next);
             out.add(new ChronicleDto.FrameDto(frame.day(), frame.at(), sorted(changes)));
         }
-        return new ChronicleDto.MapDto(world.mapSize(), villages, sides, out);
+        return new Story(
+                key, endDay, entries, List.copyOf(villages), List.copyOf(sides), List.copyOf(out));
     }
 
     /** The pairs by village index, so a frame reads the same every time. */

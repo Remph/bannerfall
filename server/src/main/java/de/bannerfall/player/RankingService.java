@@ -72,6 +72,26 @@ public class RankingService {
         return new RankingPageDto(page, size, players.countRanked(), entries);
     }
 
+    /** The guilds by the sums over their members: two statements, however many guilds there are. */
+    @Transactional(readOnly = true)
+    public GuildRankingPageDto guildRanking(int page, int size, RankingKind by) {
+        String stat = by.stat() == null ? null : by.stat().name();
+        List<GuildRankingEntryDto> entries =
+                guilds.findRankingPage(stat, size, (long) page * size).stream()
+                        .map(row ->
+                                new GuildRankingEntryDto(
+                                        row.getRank(),
+                                        row.getGuildId(),
+                                        row.getName(),
+                                        row.getTag(),
+                                        row.getMemberCount(),
+                                        row.getVillageCount(),
+                                        row.getPoints(),
+                                        row.getValue()))
+                        .toList();
+        return new GuildRankingPageDto(page, size, guilds.count(), entries);
+    }
+
     /** A player's page for a viewer without a player of its own (no lord variant shown). */
     @Transactional(readOnly = true)
     public PlayerProfileDto profile(long playerId) {

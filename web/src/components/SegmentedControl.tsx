@@ -4,6 +4,8 @@ import styles from './SegmentedControl.module.css';
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
+  /** How many things wait behind the option: a small figure after the word. */
+  count?: number;
   /** Language of the label, if it differs from the page (e.g. "Deutsch" on an English page). */
   lang?: string;
 }
@@ -54,7 +56,7 @@ export function SegmentedControl<T extends string>({
   const group = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<Pill | null>(null);
   // the labels decide the buttons' widths (another language, other options)
-  const labels = options.map((option) => option.label).join('\n');
+  const labels = options.map((option) => `${option.label} ${option.count ?? ''}`).join('\n');
 
   useLayoutEffect(() => {
     const element = group.current;
@@ -100,6 +102,12 @@ export function SegmentedControl<T extends string>({
           onClick={() => onChange(option.value)}
         >
           {option.label}
+          {option.count !== undefined && option.count > 0 && (
+            <>
+              {' '}
+              <span className={styles.count}>{option.count}</span>
+            </>
+          )}
         </button>
       ))}
     </div>

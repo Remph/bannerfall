@@ -2,6 +2,7 @@ import { useSoloWorld } from '../../api/queries/world';
 import { BackLink } from '../../components/BackLink';
 import { Card } from '../../components/Card';
 import { useI18n } from '../../i18n';
+import { PageHead } from '../../components/PageHead';
 import styles from './AboutPage.module.css';
 
 /** Where the medieval icons come from, and their licence. */
@@ -18,9 +19,9 @@ export function AboutPage() {
   const solo = useSoloWorld();
   return (
     <div className={styles.page}>
-      <BackLink to="/">{about.back}</BackLink>
-      <h1>{about.title}</h1>
-      <p className={styles.intro}>{solo ? about.introSolo : about.intro}</p>
+      <PageHead back={<BackLink to="/">{about.back}</BackLink>} title={about.title}>
+        <p className={styles.intro}>{solo ? about.introSolo : about.intro}</p>
+      </PageHead>
       <Card title={about.testersTitle}>
         <p className={styles.text}>{about.testers}</p>
         <p className={`${styles.text} ${styles.signature}`}>{about.testersSignature}</p>

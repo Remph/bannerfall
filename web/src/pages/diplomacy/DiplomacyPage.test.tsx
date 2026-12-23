@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../../api/client';
+import { ApiError } from '../../api/errors';
 import { diplomacyQueryKey, type Diplomacy, type Lord } from '../../api/queries/diplomacy';
 import { enemiesQueryKey, myGuildQueryKey } from '../../api/queries/guilds';
 import { victoryQueryKey, type Victory, type VictorySide } from '../../api/queries/world';
@@ -101,6 +103,7 @@ const victory: Victory = {
   sides: [court, mine],
   leader: null,
   leaderSince: null,
+  seedCode: null,
   winsAt: null,
   result: null,
 };
@@ -230,7 +233,7 @@ describe('DiplomacyPage', () => {
 
   it('sends a player without a guild to found one', () => {
     open({ ...page, leader: false }, 'en', false);
-    expect(screen.getByText(/Found a guild to invite lords/)).toBeTruthy();
+    expect(screen.getByText('You need a guild')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'To the guild' }).getAttribute('href')).toBe('/guild');
   });
 
@@ -322,5 +325,14 @@ describe('DiplomacyPage', () => {
       expect(screen.queryByRole('button', { name: /^Order allies against/ })).toBeNull();
       cleanup();
     }
+  });
+
+  it('says plainly that this world has none, without an error or a button', async () => {
+    vi.spyOn(api, 'GET').mockRejectedValueOnce(new ApiError(409, 'GUILDS_DISABLED', 'x'));
+    renderPage({ path: '/diplomacy', url: '/diplomacy', element: <DiplomacyPage />, data: [] });
+    expect(await screen.findByText('There is no diplomacy in this world.')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Diplomacy' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

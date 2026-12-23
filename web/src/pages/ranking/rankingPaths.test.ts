@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePlayerId, playerPath, rankingKindFromSearch, rankingPath } from './rankingPaths';
+import { parsePlayerId, playerPath, rankingKindFromSearch, rankingPath, rankingViewFromSearch } from './rankingPaths';
 
 describe('rankingPath', () => {
   it('leaves the first page out of the URL and counts from 1', () => {
@@ -13,6 +13,16 @@ describe('rankingPath', () => {
     expect(rankingKindFromSearch(new URLSearchParams('by=defender'))).toBe('DEFENDER');
     expect(rankingKindFromSearch(new URLSearchParams('by=nope'))).toBe('POINTS');
     expect(rankingKindFromSearch(new URLSearchParams(''))).toBe('POINTS');
+  });
+});
+
+describe('the guild view', () => {
+  it('has its own part in the URL, beside the tab and the page', () => {
+    expect(rankingPath(0, 'POINTS', 'guilds')).toBe('/ranking?view=guilds');
+    expect(rankingPath(1, 'DEFENDER', 'guilds')).toBe('/ranking?view=guilds&by=defender&page=2');
+    expect(rankingViewFromSearch(new URLSearchParams('view=guilds'))).toBe('guilds');
+    expect(rankingViewFromSearch(new URLSearchParams('view=nope'))).toBe('players');
+    expect(rankingViewFromSearch(new URLSearchParams(''))).toBe('players');
   });
 });
 

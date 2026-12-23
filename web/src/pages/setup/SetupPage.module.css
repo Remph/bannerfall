@@ -78,6 +78,12 @@
   gap: var(--space-3);
 }
 
+/* one hint for the fields above it */
+.fieldsHint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
 /* fields without hints whose labels wrap differently (map size and noble range): inputs on one line */
 .fieldsEnd {
   align-items: end;
@@ -108,13 +114,6 @@
 .hint {
   margin: 0;
   color: var(--color-text-muted);
-}
-
-.note {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
 }
 
 .withAction {
@@ -155,27 +154,45 @@
   cursor: pointer;
 }
 
-/* the presets: outlined like a quiet button, the picked one a shade of the land with a dark outline */
+/* the presets: rows with their round mark at the right, the picked one on a shade of the land */
 .presets {
   display: grid;
-  gap: var(--space-2);
 }
 
 .preset {
   position: relative;
   display: grid;
+  /* a row is as tall as its longest text: the shorter ones keep their lines together at the top */
+  align-content: start;
   gap: var(--space-1);
-  padding: var(--space-3);
-  border: var(--line) solid var(--color-border);
-  border-radius: var(--radius);
-  background: transparent;
+  /* the shade reaches past the text, which lines up with the page title */
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-3) calc(var(--space-2) + 2.75rem) var(--space-3) var(--space-2);
+  border-bottom: var(--line) var(--line-style) var(--color-divider);
   cursor: pointer;
 }
 
 .preset[data-picked] {
-  border-color: var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  border-radius: var(--radius);
+  border-bottom-color: transparent;
   background: var(--color-well);
+}
+
+.preset::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--color-text-muted);
+  border-radius: 50%;
+  translate: 0 -50%;
+}
+
+.preset[data-picked]::after {
+  border: 0.45rem solid var(--color-accent);
 }
 
 .preset:has(:focus-visible) {
@@ -192,16 +209,44 @@
 .presetName {
   font-family: var(--font-head);
   font-size: var(--font-size-lg);
+  font-weight: 700;
   color: var(--color-title);
-}
-
-.preset[data-picked] .presetName::after {
-  content: ' ✓';
-  color: var(--color-accent);
 }
 
 .presetText {
   color: var(--color-text-muted);
+}
+
+/* "I have a seed code" under the starting points and what it unfolds; the code in use above them */
+.seedCode {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.seedCode > p {
+  margin: 0;
+}
+
+.codeField {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* 16px or more stops iOS Safari from zooming into the field */
+  font-size: max(1rem, 16px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+.codeField:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
 /* small facts as plain words with a dot between them, no pills */
@@ -246,6 +291,11 @@
 
 .switches > li {
   border-bottom: var(--line) var(--line-style) var(--color-divider);
+}
+
+/* two lists under each other read as one */
+.switchColumns > .switches + .switches {
+  border-top: 0;
 }
 
 .switchRow,
@@ -419,12 +469,68 @@
     display: none;
   }
 
+  /* a wide page is for the lists; sentences and fields keep a width that reads well */
+  .intro {
+    max-width: 60rem;
+  }
+
+  .body > :not(.presets, .switches, .switchColumns, .summary) {
+    max-width: 45rem;
+  }
+
   .presets {
     grid-template-columns: 1fr 1fr;
+    /* the picked shade reaches past its column on both sides: twice that is where two of them touch */
+    column-gap: calc(3 * var(--space-2));
+  }
+
+  .switchColumns,
+  .switchPairs,
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .switchColumns,
+  .summary {
+    align-items: start;
+  }
+
+  .switchColumns > .switches + .switches {
+    border-top: var(--line) var(--line-style) var(--color-divider);
+  }
+
+  /* the line above a pair of switches ends where theirs end */
+  .switchPairs {
+    border-top: 0;
+  }
+
+  .switchPairs > li:nth-child(-n + 2) {
+    border-top: var(--line) var(--line-style) var(--color-divider);
   }
 
   .actions {
     position: static;
     border-radius: 0 0 var(--radius) var(--radius);
+  }
+}
+
+/* as far as the chat button floats over the page's right edge, "Next" stands beside it, not under it */
+@media (min-width: 1024px) and (max-width: 1759.98px) {
+  .actions {
+    padding-right: 7rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .presets {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1600px) {
+  .summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

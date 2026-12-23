@@ -58,7 +58,7 @@ class AchievementCatalogTest {
         assertThat(catalog.thresholds(Achievement.LANDLORD)).containsExactly(3L, 8L, 15L);
         assertThat(catalog.thresholds(Achievement.STANDING_ARMY))
                 .containsExactly(200L, 2500L, 20000L);
-        assertThat(catalog.thresholds(Achievement.VICTOR)).containsExactly(25L, 250L, 2500L);
+        assertThat(catalog.thresholds(Achievement.VICTOR)).containsExactly(25L, 250L, 1500L);
         assertThat(catalog.thresholds(Achievement.BULWARK)).containsExactly(3L, 15L, 50L);
         assertThat(catalog.thresholds(Achievement.PLUNDERER))
                 .containsExactly(20000L, 200000L, 2000000L);
@@ -80,7 +80,7 @@ class AchievementCatalogTest {
         assertThat(catalog.levelFor(Achievement.VICTOR, 25)).isEqualTo(1);
         assertThat(catalog.levelFor(Achievement.VICTOR, 249)).isEqualTo(1);
         assertThat(catalog.levelFor(Achievement.VICTOR, 250)).isEqualTo(2);
-        assertThat(catalog.levelFor(Achievement.VICTOR, 2500)).isEqualTo(3);
+        assertThat(catalog.levelFor(Achievement.VICTOR, 1500)).isEqualTo(3);
         assertThat(catalog.levelFor(Achievement.VICTOR, 1_000_000)).isEqualTo(3);
     }
 

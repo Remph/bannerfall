@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useBroadcasts } from '../api/queries/broadcast';
 import { Button } from '../components/Button';
 import { Sheet } from '../components/Sheet';
+import { WindowButtons } from '../components/WindowButtons';
 import { newestBroadcastId, unseenBroadcasts } from '../game/broadcast';
 import { useT } from '../i18n';
 import styles from './BroadcastPopup.module.css';
@@ -64,11 +65,11 @@ export function BroadcastPopup() {
             {broadcast.text}
           </p>
         ))}
-        <div ref={buttons} className={styles.buttons}>
+        <WindowButtons ref={buttons}>
           <Button type="button" onClick={dismiss}>
             {t.broadcast.ok}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );

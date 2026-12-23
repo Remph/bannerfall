@@ -2,7 +2,8 @@ package de.bannerfall;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
@@ -21,7 +22,10 @@ public class SentMessages implements ChannelInterceptor {
     /** One message: destination and payload (JSON text). */
     public record Sent(String destination, String json) {}
 
-    private final List<Sent> sent = new CopyOnWriteArrayList<>();
+    /**
+     * Grows over the whole test run, so adding must not copy it (a turn writes to every player).
+     */
+    private final Queue<Sent> sent = new ConcurrentLinkedQueue<>();
 
     public SentMessages(@Qualifier("brokerChannel") AbstractSubscribableChannel brokerChannel) {
         brokerChannel.addInterceptor(this);

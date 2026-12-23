@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/turn/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ready"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/turn/away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["away"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/recruit-templates/{letter}": {
         parameters: {
             query?: never;
@@ -301,6 +333,22 @@ export interface paths {
         };
         get: operations["clock"];
         put: operations["change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["turn"];
+        put: operations["control"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1428,6 +1476,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/turn/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/setup-code": {
         parameters: {
             query?: never;
@@ -1438,6 +1502,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["setupCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seed-code/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewSeedCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1908,6 +1988,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/turn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["turn_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/turn/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/statistics/world": {
         parameters: {
             query?: never;
@@ -2012,6 +2124,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ranking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ranking/guilds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["guildRanking"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2404,6 +2532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chronicle/frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["frames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/chat/messages": {
         parameters: {
             query?: never;
@@ -2572,6 +2716,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["status_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/seed-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["seedCode"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2896,6 +3056,7 @@ export interface components {
             };
             /** @enum {string|null} */
             template: "A" | "B" | "C" | "D" | "E" | null;
+            friendly: boolean;
             /** Format: double */
             distance: number;
             /** Format: int64 */
@@ -3017,11 +3178,15 @@ export interface components {
         };
         VillageTagRequest: {
             tag: string;
+            /** @enum {string|null} */
+            color: "ORANGE" | "PURPLE" | "BLUE" | "PINK" | "CYAN" | "GREY" | null;
         };
         VillageTagDto: {
             /** Format: int64 */
             villageId: number;
             tag: string | null;
+            /** @enum {string|null} */
+            color: "ORANGE" | "PURPLE" | "BLUE" | "PINK" | "CYAN" | "GREY" | null;
         };
         VillageNoteRequest: {
             text: string;
@@ -3030,6 +3195,45 @@ export interface components {
             /** Format: int64 */
             villageId: number;
             text: string | null;
+        };
+        TurnReadyRequest: {
+            ready: boolean;
+        };
+        TurnDto: {
+            turn: components["schemas"]["TurnInfoDto"];
+            /** @enum {string|null} */
+            me: "PLANNING" | "READY" | "AWAY" | null;
+            players: components["schemas"]["TurnPlayer"][];
+        };
+        TurnInfoDto: {
+            /** Format: int32 */
+            number: number;
+            /** Format: int32 */
+            limit: number | null;
+            /** Format: date-time */
+            gameNow: string | null;
+            running: boolean;
+            /** Format: date-time */
+            deadline: string | null;
+            /** Format: int64 */
+            timeLeftSeconds: number | null;
+            stopped: boolean;
+            /** @enum {string} */
+            pace: "TABLE" | "DAILY";
+            /** Format: int32 */
+            minutes: number;
+            hours: number[];
+            zone: string;
+        };
+        TurnPlayer: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** @enum {string} */
+            state: "PLANNING" | "READY" | "AWAY";
+        };
+        TurnAwayRequest: {
+            away: boolean;
         };
         RecruitTemplateRequest: {
             name: string;
@@ -3056,7 +3260,7 @@ export interface components {
         };
         PushKindDto: {
             /** @enum {string} */
-            kind: "ATTACK" | "VILLAGE_LOST" | "ATTACK_RETURNED" | "MESSAGE" | "GUILD_INVITE" | "WORLD_END" | "BUILDS_DONE" | "STORAGE_FULL" | "HELP_REQUEST";
+            kind: "ATTACK" | "VILLAGE_LOST" | "ATTACK_RETURNED" | "MESSAGE" | "GUILD_INVITE" | "WORLD_END" | "BUILDS_DONE" | "STORAGE_FULL" | "HELP_REQUEST" | "TURN";
             enabled: boolean;
         };
         PushPreferencesRequest: {
@@ -3093,6 +3297,7 @@ export interface components {
             /** Format: date-time */
             cancellableUntil: string | null;
             notifyReturn: boolean;
+            dayAdded: boolean;
         };
         ResourceAmounts: {
             /** Format: int32 */
@@ -3335,6 +3540,22 @@ export interface components {
             soloMode: boolean | null;
             /** @enum {string|null} */
             mapSpread: "CLOSE" | "NORMAL" | "WIDE" | "VAST" | null;
+            /** @enum {string|null} */
+            mode: "STANDARD" | "BLITZ" | "TURNS" | null;
+            /** Format: int32 */
+            restStartHour: number | null;
+            /** Format: int32 */
+            restEndHour: number | null;
+            /** @enum {string|null} */
+            startLevel: "VILLAGE" | "TOWN" | null;
+            /** @enum {string|null} */
+            turnPace: "TABLE" | "DAILY" | null;
+            /** Format: int32 */
+            turnMinutes: number | null;
+            turnHours: number[] | null;
+            /** Format: int32 */
+            turnLimit: number | null;
+            seedCode: string | null;
         };
         AdminWorldSettingsDto: {
             name: string;
@@ -3436,6 +3657,22 @@ export interface components {
             tutorialEnabled: boolean;
             soloMode: boolean;
             /** @enum {string} */
+            mode: "STANDARD" | "BLITZ" | "TURNS";
+            /** Format: int32 */
+            restStartHour: number;
+            /** Format: int32 */
+            restEndHour: number;
+            nightZone: string;
+            /** @enum {string} */
+            startLevel: "VILLAGE" | "TOWN";
+            /** @enum {string} */
+            turnPace: "TABLE" | "DAILY";
+            /** Format: int32 */
+            turnMinutes: number;
+            turnHours: number[];
+            /** Format: int32 */
+            turnLimit: number;
+            /** @enum {string} */
             phase: "PREGAME" | "OPEN" | "ENDED";
             setupDone: boolean;
             /** Format: date-time */
@@ -3465,6 +3702,16 @@ export interface components {
             paused: boolean;
             /** Format: int32 */
             speed: number;
+        };
+        TurnControlRequest: {
+            stopped: boolean | null;
+            /** @enum {string|null} */
+            pace: "TABLE" | "DAILY" | null;
+            /** Format: int32 */
+            minutes: number | null;
+            hours: number[] | null;
+            /** Format: int32 */
+            limit: number | null;
         };
         NpcSettingsDto: {
             /** @enum {string} */
@@ -3723,7 +3970,7 @@ export interface components {
             /** Format: int64 */
             targetId: number;
             /** @enum {string} */
-            reason: "NOT_ENOUGH_UNITS" | "PROTECTED_TARGET" | "OWN_VILLAGE" | "ENDS_OWN_PROTECTION";
+            reason: "NOT_ENOUGH_UNITS" | "PROTECTED_TARGET" | "OWN_VILLAGE" | "ENDS_OWN_PROTECTION" | "FRIENDLY_TARGET";
         };
         FarmCopyRequest: {
             /** Format: int64 */
@@ -3805,7 +4052,7 @@ export interface components {
             notifyReturn: boolean | null;
         };
         TrainAttackPreviewDto: {
-            errors: ("VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE")[];
+            errors: ("VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "SEED_CODE_INVALID" | "SEED_CODE_NEWER" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "WORLD_RESTS" | "END_IN_THE_NIGHT" | "TURN_RUNNING" | "NOT_IN_TURNS" | "TURN_LIMIT_PASSED" | "TURN_SUMMARY_NOT_FOUND" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE")[];
         };
         TrainPreviewDto: {
             targetVillage: components["schemas"]["VillageRefDto"];
@@ -3818,6 +4065,7 @@ export interface components {
             attacks: components["schemas"]["TrainAttackPreviewDto"][];
             /** Format: double */
             morale: number | null;
+            dayAdded: boolean;
         };
         CommandPreviewDto: {
             targetVillage: components["schemas"]["VillageRefDto"];
@@ -3827,9 +4075,10 @@ export interface components {
             travelSeconds: number | null;
             /** Format: date-time */
             arriveAt: string | null;
-            errors: ("VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE")[];
+            errors: ("VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "SEED_CODE_INVALID" | "SEED_CODE_NEWER" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "WORLD_RESTS" | "END_IN_THE_NIGHT" | "TURN_RUNNING" | "NOT_IN_TURNS" | "TURN_LIMIT_PASSED" | "TURN_SUMMARY_NOT_FOUND" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE")[];
             /** Format: double */
             morale: number | null;
+            dayAdded: boolean;
         };
         BuildOrderMoveRequest: {
             /** Format: int32 */
@@ -4105,6 +4354,8 @@ export interface components {
             /** Format: int32 */
             incomingAttacks: number;
             tag: string | null;
+            /** @enum {string|null} */
+            tagColor: "ORANGE" | "PURPLE" | "BLUE" | "PINK" | "CYAN" | "GREY" | null;
         };
         ChangePasswordRequest: {
             currentPassword: string;
@@ -4439,6 +4690,16 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        SeedCodeRequest: {
+            code: string;
+        };
+        SeedCodePreviewDto: {
+            code: string;
+            sameMap: boolean;
+            /** Format: int32 */
+            blitzMinutes: number;
+            settings: components["schemas"]["AdminWorldSettingsDto"];
+        };
         AdminPlayerDto: {
             /** Format: int64 */
             playerId: number;
@@ -4561,6 +4822,17 @@ export interface components {
             factor: number;
             zone: string;
         };
+        RestDto: {
+            /** Format: int32 */
+            startHour: number;
+            /** Format: int32 */
+            endHour: number;
+            zone: string;
+            /** Format: date-time */
+            since: string | null;
+            /** Format: date-time */
+            until: string | null;
+        };
         WorldDto: {
             name: string;
             /** Format: double */
@@ -4619,6 +4891,7 @@ export interface components {
             bannersEnabled: boolean;
             /** Format: double */
             bannerDropFactor: number;
+            standardTheftEnabled: boolean;
             /** Format: double */
             marketExchangeRatio: number;
             /** @enum {string} */
@@ -4654,6 +4927,12 @@ export interface components {
             /** Format: int32 */
             clockSpeed: number;
             npcGuildsEnabled: boolean;
+            /** @enum {string} */
+            mode: "STANDARD" | "BLITZ" | "TURNS";
+            /** @enum {string} */
+            startLevel: "VILLAGE" | "TOWN";
+            rest: components["schemas"]["RestDto"] | null;
+            turn: components["schemas"]["TurnInfoDto"] | null;
         };
         VictoryDto: {
             /** @enum {string} */
@@ -4681,6 +4960,7 @@ export interface components {
             /** Format: date-time */
             winsAt: string | null;
             result: components["schemas"]["WorldResultDto"] | null;
+            seedCode: string | null;
         };
         WorldResultDto: {
             /** @enum {string} */
@@ -4701,6 +4981,12 @@ export interface components {
             /** Format: int32 */
             onlinePlayers: number;
             version: string;
+            /** @enum {string} */
+            mode: "STANDARD" | "BLITZ" | "TURNS";
+            /** Format: int32 */
+            turn: number | null;
+            /** Format: int32 */
+            turnLimit: number | null;
         };
         OperatorDto: {
             name: string | null;
@@ -4866,7 +5152,7 @@ export interface components {
             locksBuildings: ("HEADQUARTERS" | "BARRACKS" | "STABLE" | "WORKSHOP" | "ACADEMY" | "SMITHY" | "RALLY_POINT" | "MARKET" | "WOODCUTTER" | "CLAY_PIT" | "IRON_MINE" | "FARM" | "WAREHOUSE" | "HIDING_PLACE" | "WALL" | "BANNER_HALL")[];
             locksUnits: ("SPEARMAN" | "SWORDSMAN" | "AXEMAN" | "SCOUT" | "LIGHT_CAVALRY" | "HEAVY_CAVALRY" | "RAM" | "CATAPULT" | "NOBLE" | "PALADIN" | "BANNER_THIEF" | "ARCHER" | "MOUNTED_ARCHER")[];
             /** @enum {string|null} */
-            blocker: "VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE" | null;
+            blocker: "VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "SEED_CODE_INVALID" | "SEED_CODE_NEWER" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "WORLD_RESTS" | "END_IN_THE_NIGHT" | "TURN_RUNNING" | "NOT_IN_TURNS" | "TURN_LIMIT_PASSED" | "TURN_SUMMARY_NOT_FOUND" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE" | null;
         };
         NextLevelDto: {
             /** Format: int32 */
@@ -4888,6 +5174,415 @@ export interface components {
             units: components["schemas"]["SmithyUnitDto"][];
             running: components["schemas"]["ResearchOrderDto"] | null;
             theftChancePerThief: number[] | null;
+        };
+        AchievementEarned: Omit<components["schemas"]["GameNotification"], "type"> & {
+            achievement: string;
+            leveled: boolean;
+            /** Format: int32 */
+            level: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ACHIEVEMENT_EARNED";
+        };
+        AttacksReturned: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            villageId: number;
+            target: components["schemas"]["VillageRefDto"] | null;
+            /** Format: int32 */
+            attacks: number;
+            /** Format: int32 */
+            lost: number;
+            loot: components["schemas"]["ResourceAmounts"];
+            farmRun: boolean;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ATTACKS_RETURNED";
+        };
+        BannerFound: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** @enum {string} */
+            bannerType: "HARVEST" | "BUILDERS" | "DRILL" | "WAR" | "BULWARK" | "HASTE" | "TREASURY" | "PLUNDER" | "OATH" | "SPEAR_STANDARD" | "SWORD_STANDARD" | "AXE_STANDARD" | "LANCE_STANDARD" | "KNIGHT_STANDARD" | "RAM_STANDARD" | "SIEGE_STANDARD";
+            /** Format: int32 */
+            tier: number;
+            village: components["schemas"]["VillageRefDto"];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "BANNER_FOUND";
+        };
+        BannerStolen: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** @enum {string} */
+            bannerType: "HARVEST" | "BUILDERS" | "DRILL" | "WAR" | "BULWARK" | "HASTE" | "TREASURY" | "PLUNDER" | "OATH" | "SPEAR_STANDARD" | "SWORD_STANDARD" | "AXE_STANDARD" | "LANCE_STANDARD" | "KNIGHT_STANDARD" | "RAM_STANDARD" | "SIEGE_STANDARD";
+            /** Format: int32 */
+            tier: number;
+            village: components["schemas"]["VillageRefDto"];
+            lost: boolean;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "BANNER_STOLEN";
+        };
+        BuildComplete: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            villageId: number;
+            /** @enum {string} */
+            building: "HEADQUARTERS" | "BARRACKS" | "STABLE" | "WORKSHOP" | "ACADEMY" | "SMITHY" | "RALLY_POINT" | "MARKET" | "WOODCUTTER" | "CLAY_PIT" | "IRON_MINE" | "FARM" | "WAREHOUSE" | "HIDING_PLACE" | "WALL" | "BANNER_HALL";
+            /** Format: int32 */
+            level: number;
+            demolished: boolean;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "BUILD_COMPLETE";
+        };
+        Built: {
+            village: components["schemas"]["Place"];
+            /** @enum {string} */
+            building: "HEADQUARTERS" | "BARRACKS" | "STABLE" | "WORKSHOP" | "ACADEMY" | "SMITHY" | "RALLY_POINT" | "MARKET" | "WOODCUTTER" | "CLAY_PIT" | "IRON_MINE" | "FARM" | "WAREHOUSE" | "HIDING_PLACE" | "WALL" | "BANNER_HALL";
+            /** Format: int32 */
+            level: number;
+            demolished: boolean;
+        };
+        Coming: {
+            village: components["schemas"]["Place"];
+            /** Format: int32 */
+            attacks: number;
+            /** Format: date-time */
+            firstAttackAt: string | null;
+            /** Format: int32 */
+            supports: number;
+            /** Format: date-time */
+            firstSupportAt: string | null;
+            /** Format: int32 */
+            returns: number;
+            /** Format: date-time */
+            firstReturnAt: string | null;
+        };
+        CourtChanged: Omit<components["schemas"]["GameNotification"], "type"> & {
+            court: components["schemas"]["VictorySide"];
+            previous: components["schemas"]["VictorySide"] | null;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "COURT_CHANGED";
+        };
+        GameNotification: {
+            type: string;
+        };
+        GuildBannerRaised: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int32 */
+            level: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GUILD_BANNER_RAISED";
+        };
+        GuildChanged: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GUILD_CHANGED";
+        };
+        GuildInvited: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            guildId: number;
+            guildName: string;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "GUILD_INVITED";
+        };
+        HelpRequested: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            requestId: number;
+            /** Format: int64 */
+            lordId: number;
+            lordName: string;
+            kind: string;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "HELP_REQUESTED";
+        };
+        HelpRequestsChanged: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "HELP_REQUESTS_CHANGED";
+        };
+        IncomingAttack: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            targetVillageId: number;
+            sourceVillage: components["schemas"]["VillageRefDto"];
+            sourcePlayerName: string | null;
+            /** Format: date-time */
+            arriveAt: string;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "INCOMING_ATTACK";
+        };
+        MessageReceived: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            fromPlayerId: number;
+            fromPlayerName: string;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MESSAGE_RECEIVED";
+        };
+        Place: {
+            /** Format: int64 */
+            id: number;
+            name: string | null;
+            /** Format: int32 */
+            x: number;
+            /** Format: int32 */
+            y: number;
+        };
+        ReportCreated: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            reportId: number;
+            /** @enum {string} */
+            kind: "ATTACK" | "DEFENSE" | "SCOUT" | "SUPPORT_ARRIVED" | "SUPPORT_RETURNED" | "CONQUEST" | "VILLAGE_LOST" | "TRADE_ARRIVED";
+            sharedBy: string | null;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "REPORT_CREATED";
+        };
+        ReportItemDto: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            kind: "ATTACK" | "DEFENSE" | "SCOUT" | "SUPPORT_ARRIVED" | "SUPPORT_RETURNED" | "CONQUEST" | "VILLAGE_LOST" | "TRADE_ARRIVED";
+            /** Format: date-time */
+            happenedAt: string;
+            read: boolean;
+            summary: components["schemas"]["ReportSummary"] | null;
+            sharedBy: components["schemas"]["ReportSharedBy"] | null;
+            /** Format: date-time */
+            listedAt: string;
+        };
+        ReportSharedBy: {
+            /** Format: int64 */
+            playerId: number;
+            name: string;
+            /** Format: int64 */
+            viewOfPlayerId: number;
+            viewOfName: string;
+        };
+        ReportSummary: {
+            from: components["schemas"]["VillageRefDto"];
+            to: components["schemas"]["VillageRefDto"];
+            /** @enum {string|null} */
+            outcome: "ATTACKER_WON" | "DEFENDER_WON" | "SCOUTS_ONLY" | null;
+            bannersGained: components["schemas"]["ScoutedBanner"][];
+            loot: components["schemas"]["ResourceAmounts"] | null;
+            losses: {
+                [key: string]: number;
+            };
+            fullHaul: boolean;
+            nobles: boolean;
+        };
+        Researched: {
+            /** @enum {string} */
+            unit: "SPEARMAN" | "SWORDSMAN" | "AXEMAN" | "SCOUT" | "LIGHT_CAVALRY" | "HEAVY_CAVALRY" | "RAM" | "CATAPULT" | "NOBLE" | "PALADIN" | "BANNER_THIEF" | "ARCHER" | "MOUNTED_ARCHER";
+            /** Format: int32 */
+            level: number;
+        };
+        ScoutedBanner: {
+            /** @enum {string} */
+            type: "HARVEST" | "BUILDERS" | "DRILL" | "WAR" | "BULWARK" | "HASTE" | "TREASURY" | "PLUNDER" | "OATH" | "SPEAR_STANDARD" | "SWORD_STANDARD" | "AXE_STANDARD" | "LANCE_STANDARD" | "KNIGHT_STANDARD" | "RAM_STANDARD" | "SIEGE_STANDARD";
+            /** Format: int32 */
+            tier: number;
+        };
+        StorageFull: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            villageId: number;
+            full: ("WOOD" | "CLAY" | "IRON")[];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "STORAGE_FULL";
+        };
+        SupportArrived: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            villageId: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "SUPPORT_ARRIVED";
+        };
+        Trained: {
+            village: components["schemas"]["Place"];
+            /** @enum {string} */
+            unit: "SPEARMAN" | "SWORDSMAN" | "AXEMAN" | "SCOUT" | "LIGHT_CAVALRY" | "HEAVY_CAVALRY" | "RAM" | "CATAPULT" | "NOBLE" | "PALADIN" | "BANNER_THIEF" | "ARCHER" | "MOUNTED_ARCHER";
+            /** Format: int32 */
+            count: number;
+        };
+        TurnChanged: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TURN_CHANGED";
+        };
+        TurnDone: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int32 */
+            turn: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TURN_DONE";
+        };
+        TurnRuns: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int32 */
+            turn: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TURN_RUNS";
+        };
+        TurnSummaryDto: {
+            /** Format: int32 */
+            turn: number;
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            /** Format: date-time */
+            playedAt: string;
+            reports: components["schemas"]["ReportItemDto"][];
+            builds: components["schemas"]["Built"][];
+            trained: components["schemas"]["Trained"][];
+            research: components["schemas"]["Researched"][];
+            coming: components["schemas"]["Coming"][];
+            events: (components["schemas"]["AchievementEarned"] | components["schemas"]["AttacksReturned"] | components["schemas"]["BannerFound"] | components["schemas"]["BannerStolen"] | components["schemas"]["BuildComplete"] | components["schemas"]["CourtChanged"] | components["schemas"]["GuildBannerRaised"] | components["schemas"]["GuildChanged"] | components["schemas"]["GuildInvited"] | components["schemas"]["HelpRequested"] | components["schemas"]["HelpRequestsChanged"] | components["schemas"]["IncomingAttack"] | components["schemas"]["MessageReceived"] | components["schemas"]["ReportCreated"] | components["schemas"]["StorageFull"] | components["schemas"]["SupportArrived"] | components["schemas"]["TurnChanged"] | components["schemas"]["TurnDone"] | components["schemas"]["TurnRuns"] | components["schemas"]["TurnWaiting"] | components["schemas"]["VictoryClock"] | components["schemas"]["VillageConquered"] | components["schemas"]["VillageLost"] | components["schemas"]["VillageUpdated"] | components["schemas"]["WorldEnded"] | components["schemas"]["WorldLastHour"] | components["schemas"]["WorldOpened"] | components["schemas"]["WorldTimeMoved"])[];
+        };
+        TurnWaiting: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int32 */
+            turn: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "TURN_WAITING";
+        };
+        VictoryClock: Omit<components["schemas"]["GameNotification"], "type"> & {
+            leader: components["schemas"]["VictorySide"] | null;
+            /** Format: date-time */
+            winsAt: string | null;
+            previous: components["schemas"]["VictorySide"] | null;
+            leaderYours: boolean;
+            previousYours: boolean;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "VICTORY_CLOCK";
+        };
+        VillageConquered: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            villageId: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "VILLAGE_CONQUERED";
+        };
+        VillageLost: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            villageId: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "VILLAGE_LOST";
+        };
+        VillageUpdated: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: int64 */
+            villageId: number;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "VILLAGE_UPDATED";
+        };
+        WorldEnded: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** @enum {string} */
+            reason: "DOMINATION" | "KEEPS" | "END_DATE";
+            winnerName: string | null;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "WORLD_ENDED";
+        };
+        WorldLastHour: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /** Format: date-time */
+            endsAt: string;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "WORLD_LAST_HOUR";
+        };
+        WorldOpened: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "WORLD_OPENED";
+        };
+        WorldTimeMoved: Omit<components["schemas"]["GameNotification"], "type"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "WORLD_TIME_MOVED";
         };
         LeaderLine: {
             /** Format: int64 */
@@ -4920,19 +5615,6 @@ export interface components {
             days: components["schemas"]["WorldDay"][];
             leaders: components["schemas"]["LeaderLine"][];
         };
-        ReportItemDto: {
-            /** Format: int64 */
-            id: number;
-            /** @enum {string} */
-            kind: "ATTACK" | "DEFENSE" | "SCOUT" | "SUPPORT_ARRIVED" | "SUPPORT_RETURNED" | "CONQUEST" | "VILLAGE_LOST" | "TRADE_ARRIVED";
-            /** Format: date-time */
-            happenedAt: string;
-            read: boolean;
-            summary: components["schemas"]["ReportSummary"] | null;
-            sharedBy: components["schemas"]["ReportSharedBy"] | null;
-            /** Format: date-time */
-            listedAt: string;
-        };
         ReportPageDto: {
             items: components["schemas"]["ReportItemDto"][];
             /** Format: int32 */
@@ -4950,33 +5632,6 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
-        };
-        ReportSharedBy: {
-            /** Format: int64 */
-            playerId: number;
-            name: string;
-            /** Format: int64 */
-            viewOfPlayerId: number;
-            viewOfName: string;
-        };
-        ReportSummary: {
-            from: components["schemas"]["VillageRefDto"];
-            to: components["schemas"]["VillageRefDto"];
-            /** @enum {string|null} */
-            outcome: "ATTACKER_WON" | "DEFENDER_WON" | "SCOUTS_ONLY" | null;
-            bannersGained: components["schemas"]["ScoutedBanner"][];
-            loot: components["schemas"]["ResourceAmounts"] | null;
-            losses: {
-                [key: string]: number;
-            };
-            fullHaul: boolean;
-            nobles: boolean;
-        };
-        ScoutedBanner: {
-            /** @enum {string} */
-            type: "HARVEST" | "BUILDERS" | "DRILL" | "WAR" | "BULWARK" | "HASTE" | "TREASURY" | "PLUNDER" | "OATH" | "SPEAR_STANDARD" | "SWORD_STANDARD" | "AXE_STANDARD" | "LANCE_STANDARD" | "KNIGHT_STANDARD" | "RAM_STANDARD" | "SIEGE_STANDARD";
-            /** Format: int32 */
-            tier: number;
         };
         BannerReport: {
             /** Format: double */
@@ -5096,6 +5751,8 @@ export interface components {
             /** Format: date-time */
             happenedAt: string;
             payload: components["schemas"]["BattleReport"] | components["schemas"]["ConquestReport"] | components["schemas"]["SupportReport"] | components["schemas"]["TradeReport"] | null;
+            /** Format: int32 */
+            worstWall: number | null;
             sharedBy: components["schemas"]["ReportSharedBy"] | null;
         };
         ReportPayload: {
@@ -5197,6 +5854,31 @@ export interface components {
             /** Format: int64 */
             total: number;
             entries: components["schemas"]["RankingEntryDto"][];
+        };
+        GuildRankingEntryDto: {
+            /** Format: int64 */
+            rank: number;
+            /** Format: int64 */
+            guildId: number;
+            name: string;
+            tag: string;
+            /** Format: int64 */
+            memberCount: number;
+            /** Format: int64 */
+            villageCount: number;
+            /** Format: int64 */
+            points: number;
+            /** Format: int64 */
+            value: number;
+        };
+        GuildRankingPageDto: {
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+            entries: components["schemas"]["GuildRankingEntryDto"][];
         };
         EarnedAchievementDto: {
             key: string;
@@ -5453,22 +6135,15 @@ export interface components {
             reason: string | null;
             /** Format: int32 */
             count: number | null;
-            /** Format: int32 */
-            topCount: number | null;
-        };
-        ChronicleFrame: {
-            /** Format: int32 */
-            day: number;
-            /** Format: date-time */
-            at: string;
-            changes: number[];
         };
         ChronicleMap: {
             /** Format: int32 */
             size: number;
             villages: components["schemas"]["ChronicleDot"][];
             sides: components["schemas"]["ChronicleMapSide"][];
-            frames: components["schemas"]["ChronicleFrame"][];
+            frameDays: number[];
+            /** Format: int32 */
+            framesPerPage: number;
         };
         ChronicleMapSide: {
             /** @enum {string} */
@@ -5507,6 +6182,18 @@ export interface components {
             x: number;
             /** Format: int32 */
             y: number;
+        };
+        ChronicleFrame: {
+            /** Format: int32 */
+            day: number;
+            /** Format: date-time */
+            at: string;
+            changes: number[];
+        };
+        ChronicleFrames: {
+            /** Format: int32 */
+            page: number;
+            frames: components["schemas"]["ChronicleFrame"][];
         };
         PlanBuildingDto: {
             /** @enum {string} */
@@ -5587,6 +6274,7 @@ export interface components {
             barbarianVillages: number;
             /** Format: int64 */
             npcLords: number;
+            world: components["schemas"]["WorldStateDto"];
             events: components["schemas"]["EventQueueDto"];
             cheatsEnabled: boolean;
             abuse: components["schemas"]["AbuseStatusDto"];
@@ -5610,11 +6298,23 @@ export interface components {
             /** Format: int64 */
             players: number;
         };
+        WorldStateDto: {
+            /** @enum {string} */
+            phase: "PREGAME" | "OPEN" | "ENDED";
+            /** @enum {string} */
+            mode: "STANDARD" | "BLITZ" | "TURNS";
+            /** Format: date-time */
+            restsUntil: string | null;
+            turn: components["schemas"]["TurnInfoDto"] | null;
+        };
+        SeedCodeDto: {
+            code: string | null;
+        };
         FailedEventDto: {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            kind: "BUILD_COMPLETE" | "MOVEMENT_ARRIVE" | "TRADE_ARRIVE" | "BARBARIAN_GROWTH" | "NPC_THINK" | "WORLD_OPEN" | "VICTORY_CHECK" | "WORLD_END" | "AUTOMATION_CHECK" | "STORAGE_CHECK" | "NPC_ORDER_MARCH" | "TEST" | "TEST_UNHANDLED";
+            kind: "BUILD_COMPLETE" | "MOVEMENT_ARRIVE" | "TRADE_ARRIVE" | "BARBARIAN_GROWTH" | "NPC_THINK" | "WORLD_OPEN" | "VICTORY_CHECK" | "WORLD_END" | "WORLD_LAST_HOUR" | "AUTOMATION_CHECK" | "STORAGE_CHECK" | "NPC_ORDER_MARCH" | "TEST" | "TEST_UNHANDLED";
             /** Format: int64 */
             refId: number | null;
             /** Format: date-time */
@@ -5654,270 +6354,9 @@ export interface components {
         AchievementsDto: {
             achievements: components["schemas"]["AchievementDto"][];
         };
-        AchievementEarned: Omit<components["schemas"]["GameNotification"], "type"> & {
-            achievement: string;
-            leveled: boolean;
-            /** Format: int32 */
-            level: number;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "ACHIEVEMENT_EARNED";
-        };
-        AttacksReturned: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            villageId: number;
-            target: components["schemas"]["VillageRefDto"] | null;
-            /** Format: int32 */
-            attacks: number;
-            /** Format: int32 */
-            lost: number;
-            loot: components["schemas"]["ResourceAmounts"];
-            farmRun: boolean;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "ATTACKS_RETURNED";
-        };
-        BannerFound: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** @enum {string} */
-            bannerType: "HARVEST" | "BUILDERS" | "DRILL" | "WAR" | "BULWARK" | "HASTE" | "TREASURY" | "PLUNDER" | "OATH" | "SPEAR_STANDARD" | "SWORD_STANDARD" | "AXE_STANDARD" | "LANCE_STANDARD" | "KNIGHT_STANDARD" | "RAM_STANDARD" | "SIEGE_STANDARD";
-            /** Format: int32 */
-            tier: number;
-            village: components["schemas"]["VillageRefDto"];
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "BANNER_FOUND";
-        };
-        BannerStolen: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** @enum {string} */
-            bannerType: "HARVEST" | "BUILDERS" | "DRILL" | "WAR" | "BULWARK" | "HASTE" | "TREASURY" | "PLUNDER" | "OATH" | "SPEAR_STANDARD" | "SWORD_STANDARD" | "AXE_STANDARD" | "LANCE_STANDARD" | "KNIGHT_STANDARD" | "RAM_STANDARD" | "SIEGE_STANDARD";
-            /** Format: int32 */
-            tier: number;
-            village: components["schemas"]["VillageRefDto"];
-            lost: boolean;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "BANNER_STOLEN";
-        };
-        BuildComplete: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            villageId: number;
-            /** @enum {string} */
-            building: "HEADQUARTERS" | "BARRACKS" | "STABLE" | "WORKSHOP" | "ACADEMY" | "SMITHY" | "RALLY_POINT" | "MARKET" | "WOODCUTTER" | "CLAY_PIT" | "IRON_MINE" | "FARM" | "WAREHOUSE" | "HIDING_PLACE" | "WALL" | "BANNER_HALL";
-            /** Format: int32 */
-            level: number;
-            demolished: boolean;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "BUILD_COMPLETE";
-        };
-        CourtChanged: Omit<components["schemas"]["GameNotification"], "type"> & {
-            court: components["schemas"]["VictorySide"];
-            previous: components["schemas"]["VictorySide"] | null;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "COURT_CHANGED";
-        };
-        GameNotification: {
-            type: string;
-        };
-        GuildBannerRaised: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int32 */
-            level: number;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "GUILD_BANNER_RAISED";
-        };
-        GuildChanged: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "GUILD_CHANGED";
-        };
-        GuildInvited: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            guildId: number;
-            guildName: string;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "GUILD_INVITED";
-        };
-        HelpRequested: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            requestId: number;
-            /** Format: int64 */
-            lordId: number;
-            lordName: string;
-            kind: string;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "HELP_REQUESTED";
-        };
-        HelpRequestsChanged: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "HELP_REQUESTS_CHANGED";
-        };
-        IncomingAttack: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            targetVillageId: number;
-            sourceVillage: components["schemas"]["VillageRefDto"];
-            sourcePlayerName: string | null;
-            /** Format: date-time */
-            arriveAt: string;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "INCOMING_ATTACK";
-        };
-        MessageReceived: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            fromPlayerId: number;
-            fromPlayerName: string;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "MESSAGE_RECEIVED";
-        };
-        ReportCreated: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            reportId: number;
-            /** @enum {string} */
-            kind: "ATTACK" | "DEFENSE" | "SCOUT" | "SUPPORT_ARRIVED" | "SUPPORT_RETURNED" | "CONQUEST" | "VILLAGE_LOST" | "TRADE_ARRIVED";
-            sharedBy: string | null;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "REPORT_CREATED";
-        };
-        StorageFull: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            villageId: number;
-            full: ("WOOD" | "CLAY" | "IRON")[];
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "STORAGE_FULL";
-        };
-        SupportArrived: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            villageId: number;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "SUPPORT_ARRIVED";
-        };
-        VictoryClock: Omit<components["schemas"]["GameNotification"], "type"> & {
-            leader: components["schemas"]["VictorySide"] | null;
-            /** Format: date-time */
-            winsAt: string | null;
-            previous: components["schemas"]["VictorySide"] | null;
-            leaderYours: boolean;
-            previousYours: boolean;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "VICTORY_CLOCK";
-        };
-        VillageConquered: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            villageId: number;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "VILLAGE_CONQUERED";
-        };
-        VillageLost: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            villageId: number;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "VILLAGE_LOST";
-        };
-        VillageUpdated: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** Format: int64 */
-            villageId: number;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "VILLAGE_UPDATED";
-        };
-        WorldEnded: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /** @enum {string} */
-            reason: "DOMINATION" | "KEEPS" | "END_DATE";
-            winnerName: string | null;
-        } & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "WORLD_ENDED";
-        };
-        WorldOpened: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "WORLD_OPENED";
-        };
-        WorldTimeMoved: Omit<components["schemas"]["GameNotification"], "type"> & {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "WORLD_TIME_MOVED";
-        };
         ChatErrorDto: {
             /** @enum {string} */
-            code: "VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE";
+            code: "VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "CSRF_TOKEN_INVALID" | "INTERNAL_ERROR" | "NOT_FOUND" | "BAD_REQUEST" | "INVALID_INVITE_CODE" | "USERNAME_TAKEN" | "BAD_CREDENTIALS" | "TOO_MANY_LOGIN_ATTEMPTS" | "ACCOUNT_NOT_FOUND" | "WORLD_FULL" | "VILLAGE_NOT_FOUND" | "NOT_ENOUGH_RESOURCES" | "NOT_ENOUGH_POPULATION" | "REQUIREMENTS_NOT_MET" | "MAX_LEVEL_REACHED" | "QUEUE_FULL" | "BUILD_ORDER_NOT_FOUND" | "ORDER_NOT_MOVABLE" | "MIN_LEVEL_REACHED" | "BUILD_ORDER_CONFLICT" | "RECRUIT_ORDER_NOT_FOUND" | "RECRUIT_TEMPLATE_NOT_FOUND" | "DISMISS_ORDER_NOT_FOUND" | "DISMISS_LOCKED" | "TARGET_NOT_FOUND" | "MOVEMENT_NOT_FOUND" | "STACK_NOT_FOUND" | "NOT_ENOUGH_UNITS" | "EMPTY_COMMAND" | "OWN_VILLAGE" | "SAME_VILLAGE" | "PROTECTED_TARGET" | "NOBLE_TOO_FAR" | "NOBLE_ONLY_IN_ATTACK" | "CANCEL_WINDOW_OVER" | "REPORT_NOT_FOUND" | "REPORT_UNREADABLE" | "CHAT_RATE_LIMIT" | "FIELD_NOT_FREE" | "RESPAWN_NOT_ALLOWED" | "NOT_ENOUGH_MERCHANTS" | "INVALID_RATIO" | "SAME_RESOURCE" | "EMPTY_TRANSPORT" | "OWN_OFFER" | "OFFER_EXHAUSTED" | "OFFER_NOT_FOUND" | "EXCHANGE_OFF" | "EXCHANGE_LIMIT" | "WAREHOUSE_FULL" | "PLAYER_NOT_FOUND" | "CANNOT_DELETE_SELF" | "MESSAGE_NOT_FOUND" | "EVENT_NOT_FOUND" | "EVENT_NOT_FAILED" | "LAST_ADMIN" | "TOO_MANY_ADMIN_ATTEMPTS" | "WRONG_PASSWORD" | "PASSWORD_TOO_COMMON" | "ACCOUNT_BANNED" | "TOO_MANY_REQUESTS" | "CANNOT_BAN_ADMIN" | "BODY_TOO_LARGE" | "WORLD_NOT_OPEN" | "WORLD_ALREADY_OPEN" | "SETUP_CODE_INVALID" | "SEED_CODE_INVALID" | "SEED_CODE_NEWER" | "WORLD_ENDED" | "WORLD_NOT_ENDED" | "WORLD_PAUSED" | "WORLD_NOT_SOLO" | "WORLD_RESTS" | "END_IN_THE_NIGHT" | "TURN_RUNNING" | "NOT_IN_TURNS" | "TURN_LIMIT_PASSED" | "TURN_SUMMARY_NOT_FOUND" | "SERVER_STARTING" | "GUILDS_DISABLED" | "GUILD_NOT_FOUND" | "ALREADY_IN_GUILD" | "NOT_IN_GUILD" | "NOT_GUILD_LEADER" | "GUILD_NAME_TAKEN" | "GUILD_TAG_TAKEN" | "GUILD_FULL" | "LEADER_MUST_TRANSFER" | "INVITATION_NOT_FOUND" | "ALREADY_INVITED" | "LORD_NOT_READY" | "LORD_ALLIED" | "NOT_AN_ALLY" | "ORDER_TARGET_INVALID" | "HELP_REQUEST_CLOSED" | "GUILD_MEMBER_NOT_FOUND" | "INVITATION_RATE_LIMIT" | "ENEMY_NOT_ALLOWED" | "ENEMY_LIMIT" | "GUILD_BANNERS_DISABLED" | "BANNER_MAX_LEVEL" | "DONATION_TOO_LARGE" | "BANNER_FUND_LOW" | "GUILD_BANNER_LOCKED" | "OWN_PLAYER" | "MESSAGE_RATE_LIMIT" | "INBOX_FULL" | "PLAYER_BLOCKED" | "BLOCK_LIST_FULL" | "ACHIEVEMENT_NOT_FOUND" | "FARM_TARGET_NOT_FOUND" | "ALREADY_IN_FARM_LIST" | "FARM_LIST_FULL" | "FARM_TEMPLATE_NOT_FOUND" | "BUILD_PLAN_NOT_FOUND" | "AUTOMATION_LOCKED" | "TUTORIAL_STEP_NOT_FOUND" | "TUTORIAL_STEP_NOT_OPEN" | "UNIT_LEVELS_DISABLED" | "RESEARCH_BUSY" | "RESEARCH_ORDER_NOT_FOUND" | "PALADIN_SLOTS_FULL" | "PALADIN_DISABLED" | "ARCHERS_DISABLED" | "BANNERS_DISABLED" | "BANNER_NOT_FOUND" | "BANNER_NOT_IN_STASH" | "BANNER_HALL_REQUIRED" | "BANNER_LOCKED" | "NO_BANNER_EQUIPPED" | "BANNER_TIERS_DIFFER" | "BANNER_TIER_MAX" | "BANNER_FUSE_TYPE" | "BANNER_FAMILIES_DIFFER" | "LOCAL_LOGIN_OFF" | "ACCOUNT_LINKED" | "EXTERNAL_LOGIN_MISSING" | "EXTERNAL_NAME_INVALID" | "LINK_NOT_ALLOWED" | "PUSH_UNAVAILABLE";
             detail: string;
         };
     };
@@ -6096,6 +6535,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["VillageNoteDto"];
+                };
+            };
+        };
+    };
+    ready: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnReadyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TurnDto"];
+                };
+            };
+        };
+    };
+    away: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnAwayRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TurnDto"];
                 };
             };
         };
@@ -6594,6 +7081,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WorldClockDto"];
+                };
+            };
+        };
+    };
+    turn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TurnDto"];
+                };
+            };
+        };
+    };
+    control: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnControlRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TurnDto"];
                 };
             };
         };
@@ -8343,6 +8874,24 @@ export interface operations {
             };
         };
     };
+    run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     setupCode: {
         parameters: {
             query?: never;
@@ -8359,6 +8908,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SetupCodeDto"];
+                };
+            };
+        };
+    };
+    previewSeedCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeedCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeedCodePreviewDto"];
                 };
             };
         };
@@ -9090,6 +9663,48 @@ export interface operations {
             };
         };
     };
+    turn_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TurnDto"];
+                };
+            };
+        };
+    };
+    summary: {
+        parameters: {
+            query?: {
+                turn?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TurnSummaryDto"];
+                };
+            };
+        };
+    };
     worldStatistics: {
         parameters: {
             query?: never;
@@ -9256,6 +9871,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RankingPageDto"];
+                };
+            };
+        };
+    };
+    guildRanking: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+                by?: "POINTS" | "ATTACKER" | "DEFENDER" | "PLUNDERER";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GuildRankingPageDto"];
                 };
             };
         };
@@ -9775,6 +10414,28 @@ export interface operations {
             };
         };
     };
+    frames: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChronicleFrames"];
+                };
+            };
+        };
+    };
     history: {
         parameters: {
             query?: {
@@ -9993,6 +10654,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdminStatusDto"];
+                };
+            };
+        };
+    };
+    seedCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeedCodeDto"];
                 };
             };
         };

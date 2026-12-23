@@ -113,23 +113,28 @@ describe('formatEffect', () => {
     return { kind, from, to };
   }
 
+  it('tells a rate for as many hours as its label says', () => {
+    expect(formatEffect(effect('PRODUCTION_PER_HOUR', 30, 34.95), 'en', 24)).toEqual({ from: '720', to: '838' });
+    expect(formatEffect(effect('MERCHANTS', 1, 2), 'en', 24)).toEqual({ from: '1', to: '2' });
+  });
+
   it('keeps a decimal for small productions and rounds down large ones', () => {
-    expect(formatEffect(effect('PRODUCTION_PER_HOUR', 30, 34.95), 'en')).toEqual({ from: '30.0', to: '35.0' });
-    expect(formatEffect(effect('PRODUCTION_PER_HOUR', 546.15, 636.2), 'en')).toEqual({ from: '546', to: '636' });
+    expect(formatEffect(effect('PRODUCTION_PER_HOUR', 30, 34.95), 'en', 1)).toEqual({ from: '30.0', to: '35.0' });
+    expect(formatEffect(effect('PRODUCTION_PER_HOUR', 546.15, 636.2), 'en', 1)).toEqual({ from: '546', to: '636' });
   });
 
   it('uses the thousands separator of the language', () => {
-    expect(formatEffect(effect('WAREHOUSE_CAPACITY', 6397, 7862), 'en').to).toBe('7,862');
-    expect(formatEffect(effect('WAREHOUSE_CAPACITY', 6397, 7862), 'de').to).toBe('7.862');
+    expect(formatEffect(effect('WAREHOUSE_CAPACITY', 6397, 7862), 'en', 1).to).toBe('7,862');
+    expect(formatEffect(effect('WAREHOUSE_CAPACITY', 6397, 7862), 'de', 1).to).toBe('7.862');
   });
 
   it('shows percentages of the base with at most one decimal', () => {
-    expect(formatEffect(effect('BUILD_TIME_PERCENT', 95.2, 90.6304), 'en')).toEqual({ from: '95.2%', to: '90.6%' });
-    expect(formatEffect(effect('WALL_DEFENSE_PERCENT', 20, 25), 'en')).toEqual({ from: '20%', to: '25%' });
-    expect(formatEffect(effect('RECRUIT_TIME_PERCENT', 100, 93.7), 'de').to).toMatch(/^93,7\s%$/);
+    expect(formatEffect(effect('BUILD_TIME_PERCENT', 95.2, 90.6304), 'en', 1)).toEqual({ from: '95.2%', to: '90.6%' });
+    expect(formatEffect(effect('WALL_DEFENSE_PERCENT', 20, 25), 'en', 1)).toEqual({ from: '20%', to: '25%' });
+    expect(formatEffect(effect('RECRUIT_TIME_PERCENT', 100, 93.7), 'de', 1).to).toMatch(/^93,7\s%$/);
   });
 
   it('has no before for an effect a new building starts with', () => {
-    expect(formatEffect(effect('RECRUIT_TIME_PERCENT', null, 100), 'en')).toEqual({ from: null, to: '100%' });
+    expect(formatEffect(effect('RECRUIT_TIME_PERCENT', null, 100), 'en', 1)).toEqual({ from: null, to: '100%' });
   });
 });

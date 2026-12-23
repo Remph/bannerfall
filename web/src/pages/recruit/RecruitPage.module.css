@@ -225,10 +225,14 @@
   list-style: none;
 }
 
+/* phones: name | "…", then the count, the costs and the line for the reason. Every line has its place from
+   the start, so typing a number moves nothing. */
 .row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch-target);
+  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--card-inset, var(--space-3)) var(--space-3);
+  padding: var(--space-2) var(--card-inset, var(--space-3)) var(--space-1);
   border-top: var(--line) var(--line-style) var(--color-divider);
 }
 
@@ -262,17 +266,17 @@
 .factorChip::after {
   content: '';
   position: absolute;
-  inset: calc((1.6rem - var(--touch-target)) / 2) 0;
+  inset: calc((1.6rem - var(--touch-target)) / 2 - var(--line)) 0;
 }
 
 .factorChip:hover {
   border-color: var(--color-accent);
 }
 
-/* icon | name over the count | Dismiss, in the same columns on every row */
+/* icon | name over the count | the noble's info button */
 .unitHead {
   min-width: 0;
-  min-height: 2rem;
+  min-height: var(--touch-target);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -315,21 +319,38 @@
   white-space: nowrap;
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+.controls,
+.below,
+.needs,
+.rowError {
+  grid-column: 1 / -1;
 }
 
-.action {
-  flex: 1 1 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
+/* the free line for the reason is part of the room under the costs */
+.below {
+  display: grid;
+  gap: 2px;
+}
+
+/* the five values in fixed cells, so they don't move when the numbers grow; a phone has three over two */
+.costs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+
+.costsTotal {
+  color: var(--color-title);
+  font-weight: 700;
+}
+
+/* one line, there also when it has nothing to say */
+.reason {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
 }
 
 .hint {
@@ -351,36 +372,26 @@
   color: var(--color-text-muted);
 }
 
-/* Wider screens: what it costs on the left, count and button on the right. */
+/* Wider screens: name | "…" | count on one line, below it the costs in one line. */
 @media (min-width: 640px) {
   .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--space-4);
-    padding-bottom: var(--space-2);
+    grid-template-columns: minmax(0, 1fr) var(--touch-target) auto;
+    row-gap: var(--space-1);
   }
 
-  /* a fixed width with the stepper at its left edge, so − / count / + line up from row to row
-     whatever the "max" chip says */
   .controls {
-    flex-direction: column;
-    align-items: stretch;
-    width: 18.5rem;
-    gap: var(--space-1);
+    grid-column: auto;
   }
 
-  .action {
-    flex: none;
+  .costs {
+    grid-template-columns: repeat(5, minmax(4.5rem, max-content));
+    gap: var(--space-2);
   }
 
   .hint {
     flex: none;
     max-width: 16rem;
     text-align: right;
-  }
-
-  .rowError {
-    grid-column: 1 / -1;
   }
 }
 
@@ -468,11 +479,11 @@
 
 /* ---------- small things in cards ---------- */
 .notice {
-  margin: 0 var(--card-inset, var(--space-3)) var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-  font-size: var(--font-size-sm);
+  margin: 0 var(--card-inset, var(--space-3)) var(--space-3);
+}
+
+.loading {
+  margin: 0 0 var(--space-2);
 }
 
 .empty {
@@ -492,13 +503,6 @@
 
 .confirm p {
   margin: 0;
-}
-
-.confirmActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
 }
 
 /* ---------- recruit templates: a row above the tabs that folds to its toggle ---------- */
@@ -599,6 +603,25 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* a very narrow phone: the names say enough, the numbers need the room */
+@media (max-width: 359.98px) {
+  .planUnit > :first-child:not(:only-child) {
+    display: none;
+  }
+
+  .planTable th,
+  .planTable td {
+    padding-left: var(--space-1);
+  }
+}
+
+/* why nothing is recruited: under the name, where it has room, not in the narrow number column */
+.planReason {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
 }
 
 .planNow {

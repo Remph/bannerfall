@@ -85,14 +85,21 @@ public class DiplomacyService {
         boolean solo = worldService.settings().soloMode();
         List<LordDto> allies = new ArrayList<>();
         List<LordDto> lords = new ArrayList<>();
-        for (Lord lord : lords()) {
+        List<Lord> all = lords();
+        // read for all lords at once: a world has dozens of them, and the page is opened often
+        Map<Long, NpcBrain> brainOf = new HashMap<>();
+        brains.findAllById(all.stream().map(Lord::id).toList())
+                .forEach(brain -> brainOf.put(brain.getPlayerId(), brain));
+        Map<Long, LordVariantDto> variants = contacts.variantsFor(playerId, brainOf.values());
+        Map<Long, VillageRefDto> homes = homes();
+        for (Lord lord : all) {
             NpcTrust.Row row = rows.get(lord.id());
             double value = row == null ? 0 : trust.current(row, now);
             boolean ally = me.guildId() != null && me.guildId().equals(lord.guildId());
-            NpcBrain brain = brains.findById(lord.id()).orElse(null);
+            NpcBrain brain = brainOf.get(lord.id());
             // present only once the human has met the lord (09 §16.7): the bar gives its
             // personality away, so it waits for the same contact
-            LordVariantDto variant = contacts.variantFor(playerId, lord.id()).orElse(null);
+            LordVariantDto variant = variants.get(lord.id());
             Integer bar =
                     !solo || ally || brain == null || variant == null
                             ? null
@@ -119,7 +126,7 @@ public class DiplomacyService {
                                             .toList(),
                             lord.villages(),
                             lord.points(),
-                            homeOf(lord.id()),
+                            homes.get(lord.id()),
                             invitations.get(lord.id()),
                             inviteAfter,
                             variant,
@@ -256,24 +263,28 @@ public class DiplomacyService {
         return out;
     }
 
-    /** The lord's strongest village. */
-    private VillageRefDto homeOf(long lordId) {
-        return jdbc.sql(
+    /** Every lord's strongest village by the lord's id. */
+    private Map<Long, VillageRefDto> homes() {
+        Map<Long, VillageRefDto> out = new HashMap<>();
+        jdbc.sql(
                         """
-                        select v.id, v.name, v.x, v.y, p.id as player_id, p.name as player_name
+                        select distinct on (v.player_id) v.id, v.name, v.x, v.y,
+                               p.id as player_id, p.name as player_name
                         from village v join player p on p.id = v.player_id
-                        where v.player_id = :lord order by v.points desc, v.id limit 1
+                        where p.npc order by v.player_id, v.points desc, v.id
                         """)
-                .param("lord", lordId)
-                .query((rs, n) ->
-                        new VillageRefDto(
-                                rs.getLong("id"),
-                                rs.getString("name"),
-                                rs.getInt("x"),
-                                rs.getInt("y"),
-                                rs.getLong("player_id"),
-                                rs.getString("player_name")))
-                .optional()
-                .orElse(null);
+                .query(rs -> {
+                    long lordId = rs.getLong("player_id");
+                    out.put(
+                            lordId,
+                            new VillageRefDto(
+                                    rs.getLong("id"),
+                                    rs.getString("name"),
+                                    rs.getInt("x"),
+                                    rs.getInt("y"),
+                                    lordId,
+                                    rs.getString("player_name")));
+                });
+        return out;
     }
 }

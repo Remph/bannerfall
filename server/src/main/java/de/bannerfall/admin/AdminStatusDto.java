@@ -1,6 +1,9 @@
 package de.bannerfall.admin;
 
 import de.bannerfall.abuse.InvariantReportDto;
+import de.bannerfall.turn.TurnInfoDto;
+import de.bannerfall.world.WorldMode;
+import de.bannerfall.world.WorldPhase;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
@@ -13,6 +16,7 @@ import java.time.Instant;
  * @param humanPlayers human players that aren't deleted
  * @param barbarianVillages villages without an owner
  * @param npcLords NPC lords that still own a village
+ * @param world where the round stands
  * @param events the event queue
  * @param cheatsEnabled {@code bannerfall.cheats.enabled}: the host cheats exist (08 §3)
  * @param abuse the abuse protection
@@ -28,11 +32,22 @@ public record AdminStatusDto(
         long villages,
         long barbarianVillages,
         long npcLords,
+        WorldStateDto world,
         EventQueueDto events,
         boolean cheatsEnabled,
         AbuseStatusDto abuse,
         PushStatusDto push,
         boolean debugLogging) {
+
+    /**
+     * @param restsUntil when a Blitz that rests for the night wakes; null while it doesn't
+     * @param turn the turn of a world in turns; null in any other world
+     */
+    public record WorldStateDto(
+            WorldPhase phase,
+            WorldMode mode,
+            @Schema(nullable = true) Instant restsUntil,
+            @Schema(nullable = true) TurnInfoDto turn) {}
 
     /**
      * Push notifications.

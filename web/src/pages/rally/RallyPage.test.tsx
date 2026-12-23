@@ -141,6 +141,7 @@ describe('RallyPage', () => {
       arriveAt: '2026-10-15T20:40:00Z',
       cancellableUntil: null,
       notifyReturn: false,
+      dayAdded: false,
     };
     open(undefined, {
       ...troops,
@@ -201,6 +202,7 @@ describe('RallyPage', () => {
       arriveAt: '2026-10-15T20:50:00Z',
       cancellableUntil: null,
       notifyReturn: false,
+      dayAdded: false,
     };
     const data = {
       ...troops,
@@ -232,6 +234,7 @@ describe('RallyPage', () => {
       arriveAt: '2026-10-15T20:50:00Z',
       cancellableUntil: null,
       notifyReturn: true,
+      dayAdded: false,
     };
     const data = { ...troops, outgoing: [attack, { ...attack, id: 6, notifyReturn: false }] };
 
@@ -290,5 +293,45 @@ describe('RallyPage', () => {
 
       expect(screen.getByRole('button', { name: /Incoming/ }).getAttribute('aria-expanded')).toBe('true');
     });
+  });
+});
+
+describe('the form for sending troops', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(FIXTURE_NOW));
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  const attack = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Attack' });
+  const support = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Support' });
+
+  it('has both buttons off until there is a target and a unit, and says what is missing', () => {
+    open();
+    expect([attack().disabled, support().disabled]).toEqual([true, true]);
+    expect(screen.getByText('Pick a target and at least one unit.')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Target'), { target: { value: '50|61' } });
+    expect(attack().disabled).toBe(true);
+    const missing = screen.getByText('Pick at least one unit.');
+    expect(attack().getAttribute('aria-describedby')).toBe(missing.id);
+
+    fireEvent.click(screen.getByRole('button', { name: 'All troops' }));
+    expect([attack().disabled, support().disabled]).toEqual([false, false]);
+    expect(screen.queryByText(/^Pick /)).toBeNull();
+  });
+
+  it('says it for a field outside the map, and for units without a target', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'All troops' }));
+    expect(screen.getByText('Pick a target.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Target'), { target: { value: '150|61' } });
+    expect(attack().disabled).toBe(true);
+    expect(screen.getByLabelText('Target').getAttribute('aria-invalid')).toBe('true');
   });
 });

@@ -21,6 +21,7 @@ import { Card } from '../../components/Card';
 import { ConfirmSheet } from '../../components/ConfirmSheet';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
+import { Note } from '../../components/Note';
 import {
   FUSE_COUNT,
   effectOfTier,
@@ -63,10 +64,10 @@ function BannersScreen({ villageId }: { villageId: number }) {
   const village = useVillage(villageId);
   const banners = useBanners();
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.banners.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
   if (banners.isError) {
-    return <VillageError error={banners.error} onRetry={() => void banners.refetch()} />;
+    return <VillageError title={t.banners.title} error={banners.error} onRetry={() => void banners.refetch()} />;
   }
   if (village.isPending || banners.isPending) {
     return <p>{t.common.loading}</p>;
@@ -136,20 +137,18 @@ function BannersView({ village, data, here }: { village: Village; data: Banners;
         {here.hallLevel === 0 && <NotBuilt villageId={villageId} building="BANNER_HALL" why={s.notBuiltWhy} />}
         <p className={styles.hint}>{data.enabled ? s.hallExplain : s.disabled}</p>
         {bothLocked && (
-          <p className={styles.lockChip}>
-            <Icon name="lock" />
+          <Note sign="lock" tone="war">
             {s.bothLocked}
-          </p>
+          </Note>
         )}
       </header>
 
       <Card title={s.slotTitle}>
         <div className={styles.body}>
           {here.locked && !bothLocked && (
-            <p className={styles.lockChip}>
-              <Icon name="lock" />
+            <Note sign="lock" tone="war">
               {s.locked}
-            </p>
+            </Note>
           )}
           <Slot data={data} here={here} flying={flying} busy={busy} onUnequip={() => unequip.mutate()} />
           {error !== null && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}
@@ -160,10 +159,9 @@ function BannersView({ village, data, here }: { village: Village; data: Banners;
         <Card title={s.standardSlotTitle}>
           <div className={styles.body}>
             {here.standardLocked && !bothLocked && (
-              <p className={styles.lockChip}>
-                <Icon name="lock" />
+              <Note sign="lock" tone="war">
                 {s.standardLocked}
-              </p>
+              </Note>
             )}
             <StandardSlot
               data={data}
@@ -222,7 +220,7 @@ function BannersView({ village, data, here }: { village: Village; data: Banners;
             </HowItWorks>
             {here.hallLevel > 0 ? (
               <p>
-                <Link className={styles.link} to={recruitPath(villageId, 'BANNER_HALL')}>
+                <Link viewTransition className={styles.link} to={recruitPath(villageId, 'BANNER_HALL')}>
                   {paladins ? s.toRecruitWithPaladin : s.toRecruit}
                 </Link>
               </p>
@@ -300,6 +298,7 @@ function Slot({
         type="button"
         size="small"
         variant="secondary"
+        gameAction
         className={styles.takeDown}
         disabled={busy || here.locked}
         onClick={onUnequip}
@@ -360,6 +359,7 @@ function StandardSlot({
         type="button"
         size="small"
         variant="secondary"
+        gameAction
         className={styles.takeDown}
         disabled={busy || here.standardLocked}
         onClick={onUnequip}
@@ -417,6 +417,8 @@ function StashRow({ banner, count, data, here, swapping, pending, disabled, onEq
         <Button
           type="button"
           size="small"
+          variant="secondary"
+          gameAction
           disabled={disabled}
           aria-label={swapping ? s.swapLabel(name) : s.equipLabel(name)}
           onClick={onEquip}
@@ -495,15 +497,17 @@ function FuseCard({ stash }: { stash: OwnBanner[] }) {
       <div ref={bodyRef} className={`${styles.body} ${styles.fuseBody}`}>
         {fusing !== null && (
           <div className={styles.fuseAnimation} aria-hidden="true">
-            {fusing.from.map((banner, index) => (
-              <span key={banner.id} className={styles.fuseFrom} data-place={index}>
-                <Banner type={banner.type} tier={banner.tier} size={48} decorative />
+            <div className={styles.fuseStage}>
+              {fusing.from.map((banner, index) => (
+                <span key={banner.id} className={styles.fuseFrom} data-place={index}>
+                  <Banner type={banner.type} tier={banner.tier} size={48} decorative />
+                </span>
+              ))}
+              <span className={styles.fuseFlash} />
+              <span className={styles.fuseTo}>
+                <Banner type={fusing.type} tier={fusing.tier} size={72} decorative />
               </span>
-            ))}
-            <span className={styles.fuseFlash} />
-            <span className={styles.fuseTo}>
-              <Banner type={fusing.type} tier={fusing.tier} size={72} decorative />
-            </span>
+            </div>
           </div>
         )}
         <p className={styles.hint}>{s.fuseExplain}</p>
@@ -659,7 +663,7 @@ function VillageRow({
           {content}
         </span>
       ) : (
-        <Link className={styles.villageLink} to={bannersPath(entry.id)} aria-label={s.open(entry.name)}>
+        <Link viewTransition className={styles.villageLink} to={bannersPath(entry.id)} aria-label={s.open(entry.name)}>
           {content}
         </Link>
       )}

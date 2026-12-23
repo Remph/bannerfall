@@ -15,9 +15,12 @@ import java.util.Map;
  * @param units missing types mean 0
  * @param catapultTarget only for an attack with catapults
  * @param loot only a RETURN carries some
- * @param cancellableUntil the owner may cancel before this (exclusive); null for a RETURN
+ * @param cancellableUntil the owner may cancel before this (exclusive); null for a RETURN, and in a
+ *     world in turns for everything sent before the turn being planned (02-game-rules §35.3)
  * @param notifyReturn the owner gets told when the units are home (the bell): alone or with the
  *     other attacks of a farm list run or a train
+ * @param dayAdded the way is a day longer than the units need, so the target sees the attack for a
+ *     turn (02-game-rules §35.5)
  */
 public record MovementDto(
         long id,
@@ -31,9 +34,10 @@ public record MovementDto(
         Instant departAt,
         Instant arriveAt,
         @Schema(nullable = true) Instant cancellableUntil,
-        boolean notifyReturn) {
+        boolean notifyReturn,
+        boolean dayAdded) {
 
-    public static MovementDto of(Movement movement, int cancelWindowSeconds) {
+    public static MovementDto of(Movement movement, CancelWindow cancelWindow) {
         return new MovementDto(
                 movement.getId(),
                 movement.getKind(),
@@ -45,7 +49,8 @@ public record MovementDto(
                 movement.getLoot(),
                 movement.getDepartAt(),
                 movement.getArriveAt(),
-                movement.cancellableUntil(cancelWindowSeconds),
-                movement.getReturnWatchId() != null);
+                cancelWindow.until(movement),
+                movement.getReturnWatchId() != null,
+                movement.isDayAdded());
     }
 }

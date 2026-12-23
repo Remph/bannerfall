@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { meQueryKey, type Me } from '../../api/queries/auth';
 import { enemiesQueryKey, myGuildQueryKey, type Enemies } from '../../api/queries/guilds';
-import { rankingQueryKey, type RankingPage as Page } from '../../api/queries/ranking';
+import { rankingQueryKey, type GuildRankingPage, type RankingPage as Page } from '../../api/queries/ranking';
+import { worldQueryKey } from '../../api/queries/world';
+import { world } from '../../testing/fixtures';
 import { renderPage } from '../../testing/renderPage';
 import { RankingPage } from './RankingPage';
 
@@ -153,5 +155,52 @@ describe('RankingPage enemy marks (1.7)', () => {
 
     expect(screen.getByRole('link', { name: /Cord/ })).toBeTruthy();
     expect(screen.queryByText('Enemy')).toBeNull();
+  });
+});
+
+describe('RankingPage: the guilds', () => {
+  const guilds: GuildRankingPage = {
+    page: 0,
+    size: 50,
+    total: 2,
+    entries: [
+      { rank: 1, guildId: 4, tag: 'IW', name: 'Iron Wolves', memberCount: 1, villageCount: 3, points: 700, value: 900 },
+      { rank: 2, guildId: 1, tag: 'FR', name: 'Friends', memberCount: 2, villageCount: 1, points: 800, value: 400 },
+    ],
+  };
+  const data: Parameters<typeof renderPage>[0]['data'] = [
+    [meQueryKey, me],
+    [worldQueryKey, { ...world, guildsEnabled: true }],
+    [myGuildQueryKey, { guild: { id: 1 }, role: 'MEMBER', invitations: [] }],
+    [enemiesQueryKey, { guilds: [{ id: 4, name: 'Iron Wolves', tag: 'IW' }], players: [], villages: [], max: 30 }],
+    [[...rankingQueryKey, 'ATTACKER', 0], attackers],
+    [[...rankingQueryKey, 'guilds', 'ATTACKER', 0], guilds],
+  ];
+
+  it('is a switch away on the same tab, each line leads to the guild', () => {
+    renderPage({ path: '/ranking', url: '/ranking?by=attacker', element: <RankingPage />, data });
+
+    const views = screen.getByRole('group', { name: 'Whose ranking' });
+    fireEvent.click(within(views).getByRole('button', { name: 'Guilds' }));
+
+    expect(screen.getByRole('button', { name: 'Attacker' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText(/2 guilds/)).toBeTruthy();
+    const wolves = screen.getByRole('link', { name: /Iron Wolves/ });
+    expect(wolves.getAttribute('href')).toBe('/guilds/4');
+    expect(wolves.textContent).toContain('[IW]');
+    expect(wolves.textContent).toContain('1 member · 3 villages');
+    expect(wolves.textContent).toContain('900');
+    expect(wolves.textContent).toContain('Enemy');
+    expect(screen.getByRole('link', { name: /Friends/ }).textContent).not.toContain('Enemy');
+    expect(screen.queryByText('Sir Godwin')).toBeNull();
+  });
+
+  it('is not offered in a world without guilds', () => {
+    const off = data.map((entry) =>
+      entry[0] === worldQueryKey ? ([worldQueryKey, { ...world, guildsEnabled: false }] as typeof entry) : entry,
+    );
+    renderPage({ path: '/ranking', url: '/ranking?by=attacker', element: <RankingPage />, data: off });
+
+    expect(screen.queryByRole('group', { name: 'Whose ranking' })).toBeNull();
   });
 });

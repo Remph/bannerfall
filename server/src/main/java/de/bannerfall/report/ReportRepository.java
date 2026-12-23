@@ -186,4 +186,8 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
                             + BARBARIAN_WITHOUT_BANNER,
             nativeQuery = true)
     int deleteBarbarianWithoutBannerUpTo(long playerId, long upToId);
+
+    /** Those of the reports that are the player's and still there, newest first. */
+    List<Report> findByPlayerIdAndIdInOrderByHappenedAtDescIdDesc(
+            long playerId, Collection<Long> ids);
 }

@@ -7,6 +7,7 @@ npc:
     intel-max-age-hours: 6        # ÷ speed
     farm-margin: 3.0
     farm-max-loss: 0.25
+    farm-max-loss-wall: 0.1       # barbarian village with a known wall (09 §6.2)
     attack-max-loss: 0.5
     farm-cooldown-minutes: 720    # ÷ speed
     farms-per-round: 3

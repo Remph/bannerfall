@@ -1,3 +1,4 @@
+import { ApiError } from '../../api/errors';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { errorMessage } from '../../api/errors';
@@ -6,6 +7,7 @@ import { useEnemies, useMyGuild } from '../../api/queries/guilds';
 import { useVictory, type Victory, type VictorySide } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { GuildFlag } from '../../components/GuildFlag';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { inviteBlock, lordState, signedTrust } from '../../game/diplomacy';
 import {
@@ -18,13 +20,14 @@ import {
 } from '../../game/format';
 import { bracketTag } from '../../game/guilds';
 import { orderLine } from '../../game/orders';
-import { useServerNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { sideName, villageShare } from '../../game/victory';
 import { useI18n } from '../../i18n';
 import { useWorldStill } from '../../layout/worldEnd';
-import { ActionsStayOn } from '../../layout/ActionsStayOn';
 import { OWN_GUILD_PATH, guildPath } from '../guild/guildPaths';
 import { playerPath } from '../ranking/rankingPaths';
+import { LoadError } from '../../components/LoadError';
+import { Note } from '../../components/Note';
 import styles from './DiplomacyPage.module.css';
 import { OrderSheet } from './OrderSheet';
 
@@ -45,14 +48,12 @@ export function DiplomacyPage() {
     return (
       <div className={styles.page}>
         <h1>{labels.title}</h1>
-        <ErrorMessage>{errorMessage(t, page.error)}</ErrorMessage>
-        <ActionsStayOn>
-          <div>
-            <Button type="button" onClick={() => void page.refetch()}>
-              {t.common.retry}
-            </Button>
-          </div>
-        </ActionsStayOn>
+        {/* the address typed in a world without lord guilds: nothing went wrong, and asking again gives the same */}
+        {page.error instanceof ApiError && page.error.code === 'GUILDS_DISABLED' ? (
+          <p>{labels.notHere}</p>
+        ) : (
+          <LoadError error={page.error} onRetry={() => void page.refetch()} />
+        )}
       </div>
     );
   }
@@ -89,14 +90,14 @@ function CourtCard({ data, victory }: { data: Diplomacy; victory: Victory | unde
   }
   const name = sideName(court, t);
   const members = [...data.allies, ...data.lords].filter((lord) => lord.guild?.id === court.id).length;
-  const guildLine = labels.courtGuild(`${court.tag === null ? '' : `${bracketTag(court.tag)} `}${court.name}`, members);
+  const guildLine = labels.courtGuild(court.name, members);
   return (
     // the court's name is the card's title: one headline, not "The court" over "The Raven Court"
     <Card title={name}>
       <div className={styles.court}>
         <p className={styles.sub}>
-          <Link to={guildPath(court.id)} className={styles.inlineLink}>
-            {guildLine}
+          <Link viewTransition to={guildPath(court.id)} className={styles.inlineLink}>
+            <GuildFlag guildId={court.id}>{court.tag !== null && bracketTag(court.tag)}</GuildFlag> {guildLine}
           </Link>
         </p>
         {victory !== undefined && <p className={styles.goal}>{goalLine(t, victory, name, language)}</p>}
@@ -296,17 +297,20 @@ function LordsCard({ data }: { data: Diplomacy }) {
   return (
     <Card title={data.soloMode ? labels.lords : labels.lordsWorld}>
       {blockedLine !== null && (
-        <p className={styles.blocked}>
-          {blockedLine}
-          {data.soloMode && !inGuild && (
-            <>
-              {' '}
-              <Link to={OWN_GUILD_PATH} className={styles.inlineLink}>
+        <Note
+          sign="guild"
+          className={styles.blocked}
+          more={
+            data.soloMode &&
+            !inGuild && (
+              <Link viewTransition to={OWN_GUILD_PATH}>
                 {labels.toGuild}
               </Link>
-            </>
-          )}
-        </p>
+            )
+          }
+        >
+          {blockedLine}
+        </Note>
       )}
       {data.lords.length === 0 ? (
         <p className={styles.empty}>{labels.lordsEmpty}</p>
@@ -348,7 +352,7 @@ interface LordRowProps {
 function LordRow({ lord, canInvite = false, inviting = false, onInvite, cancelling = false, onCancel }: LordRowProps) {
   const { t, language } = useI18n();
   const labels = t.diplomacy;
-  const now = useServerNow();
+  const now = useGameNow();
   const last = lord.changes[0];
   const state = lordState(lord, now);
   const status =
@@ -367,9 +371,11 @@ function LordRow({ lord, canInvite = false, inviting = false, onInvite, cancelli
   return (
     <li className={styles.row}>
       <span className={styles.rowMain}>
-        <Link to={playerPath(lord.playerId)} className={styles.rowName}>
+        <Link viewTransition to={playerPath(lord.playerId)} className={styles.rowName}>
           {lord.guild !== null && lord.guild !== undefined && (
-            <span className={styles.tag}>{bracketTag(lord.guild.tag)}</span>
+            <span className={styles.tag}>
+              <GuildFlag guildId={lord.guild.id}>{bracketTag(lord.guild.tag)}</GuildFlag>{' '}
+            </span>
           )}
           {lord.name}
         </Link>
@@ -383,7 +389,11 @@ function LordRow({ lord, canInvite = false, inviting = false, onInvite, cancelli
       </span>
       {lord.trust !== null && (
         <span className={styles.trust}>
-          <span className={styles.trustValue} aria-label={labels.trustLabel(lord.trust)}>
+          <span
+            className={styles.trustValue}
+            data-sign={lord.trust > 0 ? 'plus' : lord.trust < 0 ? 'minus' : 'zero'}
+            aria-label={labels.trustLabel(lord.trust)}
+          >
             {signedTrust(lord.trust)}
           </span>
           {!lord.ally && lord.bar !== null && <span className={styles.bar}>{labels.joinsAt(lord.bar)}</span>}

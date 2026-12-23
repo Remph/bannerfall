@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { replayStates } from '../../game/chronicle';
-import { chronicleFixture } from '../../testing/chronicleFixture';
+import { chronicleFixture, replayPagesFixture } from '../../testing/chronicleFixture';
 import type { MapColors } from '../map/mapDraw';
-import { drawReplay, sideColor, viewOf } from './replayDraw';
+import { drawReplay, sideColors, viewOf } from './replayDraw';
 
 /** A 2D context that only records the squares it fills and the rings it strokes. */
 function recorder() {
@@ -42,6 +42,8 @@ const colors = {
   kinds: { own: 'own', mate: 'mate', player: 'player', npc: 'npc', barbarian: 'barbarian' },
 } as unknown as MapColors;
 
+const guild = (id: number) => ({ kind: 'GUILD' as const, id, name: 'G', tag: 'G', npc: false, mine: false });
+
 class FakePath {
   moveTo() {}
   arc() {}
@@ -50,7 +52,7 @@ class FakePath {
 describe('the replay map (2.1 I1)', () => {
   it('draws each village of a day in its owner colour, the reader in the own colour', () => {
     (globalThis as { Path2D?: unknown }).Path2D = FakePath;
-    const states = replayStates(chronicleFixture.map);
+    const states = replayPagesFixture.flatMap((frames) => replayStates(3, frames));
     const { ctx, squares } = recorder();
 
     drawReplay(ctx, {
@@ -70,7 +72,7 @@ describe('the replay map (2.1 I1)', () => {
 
   it('shows the conquest on the day after it and rings the picked village', () => {
     (globalThis as { Path2D?: unknown }).Path2D = FakePath;
-    const states = replayStates(chronicleFixture.map);
+    const states = replayPagesFixture.flatMap((frames) => replayStates(3, frames));
     const { ctx, squares, rings } = recorder();
 
     drawReplay(ctx, { side: 100, map: chronicleFixture.map, state: states[2]!, colors, theme: 'dark', highlight: 1 });
@@ -82,11 +84,27 @@ describe('the replay map (2.1 I1)', () => {
   it('keeps every other side away from the own yellow', () => {
     for (let id = 1; id <= 60; id++) {
       for (const theme of ['light', 'dark'] as const) {
-        const color = sideColor({ kind: 'GUILD', id, name: 'G', tag: 'G', npc: false, mine: false }, colors, theme);
-        const hue = Number(/hsl\((\d+)/.exec(color)?.[1]);
+        const [color] = sideColors([guild(id)], colors, theme);
+        const hue = Number(/hsl\((\d+)/.exec(color ?? '')?.[1]);
         expect(Math.abs(((hue - 45 + 540) % 360) - 180)).toBeGreaterThanOrEqual(32);
       }
     }
+  });
+
+  it('gives every guild a colour of its own, whatever their ids', () => {
+    // 1 and 35 are nearly the same colour on the other maps
+    const ids = [1, 35, 69, 2, 36, 3];
+    const hues = sideColors(ids.map(guild), colors, 'dark').map((color) => Number(/hsl\((\d+)/.exec(color)?.[1]));
+    hues.forEach((hue, i) =>
+      hues.slice(i + 1).forEach((other) => {
+        expect(Math.abs(((hue - other + 540) % 360) - 180)).toBeGreaterThanOrEqual(20);
+      }),
+    );
+  });
+
+  it('keeps the own yellow and the lords without a guild as on the maps', () => {
+    const lord = { kind: 'PLAYER' as const, id: 9, name: 'Eckhart', tag: null, npc: true, mine: false };
+    expect(sideColors([{ ...guild(1), mine: true }, lord], colors, 'light')).toEqual(['own', 'npc']);
   });
 
   it('zooms to the villages of the story with a margin, inside the map', () => {

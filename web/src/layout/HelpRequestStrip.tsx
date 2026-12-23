@@ -3,9 +3,10 @@ import { useSearchParams } from 'react-router';
 import { useHelpRequests, type HelpRequest } from '../api/queries/diplomacy';
 import { useWorld } from '../api/queries/world';
 import { Countdown } from '../components/Countdown';
-import { formatDuration } from '../game/format';
+import { formatCountdown } from '../game/format';
 import { byDeadline, helpNeed } from '../game/helpRequests';
-import { secondsUntil, useGameNow } from '../game/serverTime';
+import { secondsUntil } from '../game/serverTime';
+import { useGameNow } from '../game/useServerTime';
 import { useI18n } from '../i18n';
 import { HelpRequestSheet } from '../pages/diplomacy/HelpRequestSheet';
 import { HELP_PARAM, helpFromSearch } from '../pages/diplomacy/helpPaths';
@@ -56,7 +57,7 @@ function Strip({ request, more, onOpen }: { request: HelpRequest; more: number; 
   const texts = t.diplomacy.help;
   const now = useGameNow();
   const need = helpNeed(t, request, language);
-  const left = formatDuration(secondsUntil(Date.parse(request.deadline), now));
+  const left = formatCountdown(secondsUntil(Date.parse(request.deadline), now));
   const label = [texts.stripLabel(request.lordName, need, left), more > 0 ? texts.moreLabel(more) : '']
     .filter(Boolean)
     .join(', ');

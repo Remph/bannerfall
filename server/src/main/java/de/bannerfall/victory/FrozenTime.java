@@ -1,5 +1,6 @@
 package de.bannerfall.victory;
 
+import de.bannerfall.event.GameEventKind;
 import de.bannerfall.world.WorldService;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -35,8 +36,9 @@ import tools.jackson.databind.node.StringNode;
  * moves the game clocks of the settings row (when the world opened, the end date, the victory hold
  * time: {@link WorldService#shiftClocks}), the guild banners' lock after a member left and every
  * time inside the NPC lords' memory (grudges, the attacks of the 24-hour caps, intel, farm ages,
- * conquest targets, wall goals). {@code FrozenTimeColumnsTest} fails on a timestamp column that is
- * neither moved here nor listed as real time.
+ * conquest targets, wall goals). It also ends the night of a Blitz (02-game-rules §33.2), whose end
+ * date stays where it is. {@code FrozenTimeColumnsTest} fails on a timestamp column that is neither
+ * moved here nor listed as real time.
  */
 @Component
 public class FrozenTime {
@@ -45,7 +47,7 @@ public class FrozenTime {
     private static final List<String> SHIFTS =
             List.of(
                     "update game_event set due_at = due_at + make_interval(secs => :secs)"
-                            + " where status = 'PENDING'",
+                            + " where status = 'PENDING' and kind not in (:fixed)",
                     "update build_order set start_at = start_at + make_interval(secs => :secs),"
                             + " end_at = end_at + make_interval(secs => :secs)",
                     "update recruit_order set start_at = start_at + make_interval(secs => :secs),"
@@ -95,6 +97,10 @@ public class FrozenTime {
                             + " :secs), deadline = deadline + make_interval(secs => :secs),"
                             + " thanked_at = thanked_at + make_interval(secs => :secs)");
 
+    /** A Blitz ends when the host said: its nights move neither the end nor its notice. */
+    private static final List<String> END_OF_A_BLITZ =
+            List.of(GameEventKind.WORLD_END.name(), GameEventKind.WORLD_LAST_HOUR.name());
+
     /** An instant as Jackson writes it into the lords' memory: ISO-8601 in UTC. */
     private static final Pattern INSTANT =
             Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?Z");
@@ -129,8 +135,13 @@ public class FrozenTime {
             return;
         }
         double secs = by.toNanos() / 1e9;
+        List<String> fixed = worldService.settings().blitz() ? END_OF_A_BLITZ : List.of("");
         for (String sql : SHIFTS) {
-            jdbc.sql(sql).param("secs", secs).param("now", Timestamp.from(now)).update();
+            jdbc.sql(sql)
+                    .param("secs", secs)
+                    .param("now", Timestamp.from(now))
+                    .param("fixed", fixed)
+                    .update();
         }
         worldService.shiftClocks(by);
         shiftLordMemories(by);

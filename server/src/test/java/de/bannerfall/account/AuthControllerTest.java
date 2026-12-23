@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import de.bannerfall.Browser;
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.abuse.AuthAddressLimiter;
+import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +20,9 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @IntegrationTest
 class AuthControllerTest {
@@ -30,6 +34,8 @@ class AuthControllerTest {
     @Autowired AccountRepository accounts;
     @Autowired AuthAddressLimiter addressLimiter;
     @Autowired AccountSessions sessions;
+    @Autowired AccountService accountService;
+    @Autowired PlatformTransactionManager transactions;
 
     private Browser browser;
 
@@ -305,5 +311,29 @@ class AuthControllerTest {
         third.get("/api/me").andExpect(status().isOk());
         long accountId = accounts.findByUsernameKey(Account.keyOf(name)).orElseThrow().getId();
         assertThat(sessions.count(accountId)).isEqualTo(2);
+    }
+
+    @Test
+    void aPasswordChangeKeepsABanFromTheSameMoment() throws Exception {
+        String name = uniqueName();
+        Browser.open(mockMvc).register(name, PASSWORD).andExpect(status().isCreated());
+        long accountId = accounts.findByUsernameKey(Account.keyOf(name)).orElseThrow().getId();
+        Instant until = Instant.parse("2099-01-01T00:00:00Z");
+        TransactionTemplate host = new TransactionTemplate(transactions);
+        host.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        new TransactionTemplate(transactions)
+                .executeWithoutResult(status -> {
+                    // the password change has read the account and is hashing while the host bans
+                    accounts.findById(accountId).orElseThrow();
+                    host.executeWithoutResult(s -> accountService.ban(accountId, until, "x"));
+                    accountService.changePassword(accountId, PASSWORD, "brand new pw", "192.0.2.7");
+                });
+
+        Account account = accounts.findById(accountId).orElseThrow();
+        assertThat(account.getBannedUntil()).isEqualTo(until);
+        Browser.open(mockMvc)
+                .login(name, "brand new pw")
+                .andExpect(jsonPath("$.code").value("ACCOUNT_BANNED"));
     }
 }

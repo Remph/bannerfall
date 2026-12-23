@@ -31,4 +31,14 @@ class EventSchedulingConfig {
     ThreadPoolTaskScheduler taskScheduler(ThreadPoolTaskSchedulerBuilder builder) {
         return builder.build();
     }
+
+    /**
+     * A second thread, only for the world's heartbeat ({@code WorldSleep.heartbeat}): it says that
+     * the server runs, also while the one above is busy with a long round of events. Nothing that
+     * handles events or moves game clocks belongs here: events run one at a time, in order.
+     */
+    @Bean
+    ThreadPoolTaskScheduler heartbeatScheduler(ThreadPoolTaskSchedulerBuilder builder) {
+        return builder.poolSize(1).threadNamePrefix("heartbeat-").build();
+    }
 }

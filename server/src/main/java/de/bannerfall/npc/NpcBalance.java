@@ -1,6 +1,8 @@
 package de.bannerfall.npc;
 
 import de.bannerfall.npc.NpcBalanceSettings.Difficulty;
+import de.bannerfall.rules.Turns;
+import de.bannerfall.rules.WorldPace;
 import de.bannerfall.world.WorldService;
 import de.bannerfall.world.WorldSettings;
 import java.time.Duration;
@@ -32,8 +34,65 @@ public class NpcBalance {
         this.worldService = worldService;
     }
 
+    /**
+     * The general numbers. In a world in turns a lord has one round a day of the game
+     * (02-game-rules §35), so whatever is over sooner than that would be gone before it can act on
+     * it: what its scouts saw, an attack to answer, a grudge (scouts sent, seen, the attack: three
+     * turns).
+     */
     public NpcBalanceSettings.Balance general() {
-        return settings.balance();
+        WorldSettings world = worldService.settings();
+        if (!world.turns()) {
+            return settings.balance();
+        }
+        ForTurns made = forTurns;
+        if (made == null || made.speed() != world.speed()) {
+            made = new ForTurns(world.speed(), forTurns(settings.balance(), world.speed()));
+            forTurns = made;
+        }
+        return made.balance();
+    }
+
+    private record ForTurns(double speed, NpcBalanceSettings.Balance balance) {}
+
+    /** {@link #general()} of a world in turns; made once per speed. */
+    private volatile ForTurns forTurns;
+
+    static NpcBalanceSettings.Balance forTurns(NpcBalanceSettings.Balance b, double speed) {
+        double turn = Turns.LENGTH.toHours();
+        return new NpcBalanceSettings.Balance(
+                b.thinkJitter(),
+                b.ledgerDecay(),
+                Math.max(b.intelMaxAgeHours(), turn * speed),
+                b.farmMargin(),
+                b.farmMaxLoss(),
+                b.farmMaxLossWall(),
+                b.attackMaxLoss(),
+                NO_COOLDOWN, // one round a turn is spacing enough
+                b.farmsPerRound(),
+                b.nobleTroopShare(),
+                b.nobleArmyShare(),
+                Math.max(b.supportHorizonHours(), turn * speed),
+                Math.max(b.grudgeHours(), GRUDGE_TURNS * turn), // see memorySpeed()
+                b.guildRadius(),
+                b.quietFrom(),
+                b.quietTo(),
+                b.quietZone(),
+                b.learning(),
+                b.difficulties());
+    }
+
+    /** In minutes; the settings allow no 0. */
+    private static final double NO_COOLDOWN = 0.01;
+
+    private static final int GRUDGE_TURNS = 4;
+
+    /**
+     * What the hours of a lord's memory are divided by (grudges, targets left alone, old intel):
+     * the speed; 1 in a world in turns, where a lord lives by turns whatever the speed.
+     */
+    public static double memorySpeed(WorldSettings world) {
+        return world.turns() ? 1 : world.speed();
     }
 
     /**
@@ -56,12 +115,33 @@ public class NpcBalance {
             }
         }
         Difficulty d = settings.balance().difficulty(world.npcDifficulty(), custom);
-        return world.soloMode() ? withoutQuietHours(d) : d;
+        return world.soloMode() || world.blitz() || world.turns() ? withoutQuietHours(d) : d;
+    }
+
+    /**
+     * The numbers of the learning lords (09 §15): real hours, because humans attack by their real
+     * day; in a Blitz they follow the speed ({@link WorldPace}).
+     */
+    public NpcBalanceSettings.Learning learning() {
+        WorldSettings world = worldService.settings();
+        NpcBalanceSettings.Learning l = settings.balance().learning();
+        return l == null || !world.blitz()
+                ? l
+                : new NpcBalanceSettings.Learning(
+                        l.maxShift(),
+                        WorldPace.hours(world, l.halfLifeHours()),
+                        l.evidence(),
+                        WorldPace.hours(world, l.windowHours()),
+                        l.scoutShare(),
+                        l.wallStep(),
+                        WorldPace.hours(world, l.wallHours()));
     }
 
     /**
      * A solo world keeps no quiet hours (12-solo-and-allies §3): they protect a human's real night,
-     * and a solo world sleeps while he does. No arrival quiet hours, no build quiet hours (an empty
+     * and a solo world sleeps while he does. The same in a Blitz, which stands still at night, and
+     * in a world in turns, whose night is no human's: opened at two in the morning, its lords would
+     * have every round in the quiet hours. No arrival quiet hours, no build quiet hours (an empty
      * window) and no farm rest.
      */
     static Difficulty withoutQuietHours(Difficulty d) {
@@ -152,29 +232,40 @@ public class NpcBalance {
 
     // ---- the farm budget (09 §6.2) ----
 
-    /** The farm budget counts the loot of the last 24 real hours. */
-    public static final Duration FARM_BUDGET_WINDOW = Duration.ofHours(24);
+    /** The farm budget counts the loot of the last 24 real hours ({@link WorldPace#day}). */
+    public static Duration farmBudgetWindow(WorldSettings world) {
+        return WorldPace.day(world);
+    }
 
     /**
      * The pace window: within any 2 real hours a lord takes at most its share of the day's budget,
      * so the farm runs spread over the day instead of one burst.
      */
-    public static final Duration FARM_PACE_WINDOW = Duration.ofHours(2);
+    public static Duration farmPaceWindow(WorldSettings world) {
+        // a round a turn: there is nothing to spread, the day's budget is the limit
+        return world.turns()
+                ? farmBudgetWindow(world)
+                : WorldPace.of(world, Duration.ofHours(PACE_HOURS));
+    }
+
+    static final int PACE_HOURS = 2;
 
     /**
      * Whether the lord has farmed enough for now (09 §6.2): its loot of the last 24 real hours plus
      * the loot on the way is at least the day's budget, the difficulty's {@code farmLootShare} of
      * what its villages produce in 24 hours; or its loot of the last 2 hours plus the loot on the
      * way is at least the pace window's part of that budget (the budget spread over the hours the
-     * lord may farm). A share of 0 is no budget.
+     * lord may farm). A share of 0 is no budget. In a Blitz both windows are game time ({@link
+     * WorldPace}).
      *
      * @param loot the loot of the lord's own ATTACK reports in the last 24 real hours
-     * @param recentLoot the same for the last {@link #FARM_PACE_WINDOW}
+     * @param recentLoot the same for the last {@link #farmPaceWindow}
      * @param underWay what the lord's attacks on the way can carry (an upper bound of their loot)
      * @param productionPerHour the lord's production per real hour, all villages and resources
      *     (world speed and production factor included)
      * @param farmHours the real hours a day the lord may farm: 24, or 24 minus the build quiet
      *     hours with {@code farm-rest}
+     * @param window how long the budget's day is ({@link #farmBudgetWindow})
      */
     public static boolean farmBudgetSpent(
             Difficulty d,
@@ -182,20 +273,26 @@ public class NpcBalance {
             long recentLoot,
             long underWay,
             double productionPerHour,
-            double farmHours) {
+            double farmHours,
+            Duration window) {
         double share = d.farmLootShare();
         if (share <= 0) {
             return false;
         }
-        double budget = share * productionPerHour * FARM_BUDGET_WINDOW.toHours();
-        double pace = budget * FARM_PACE_WINDOW.toHours() / Math.max(farmHours, 1);
+        double budget = share * productionPerHour * window.toMillis() / 3_600_000.0;
+        double pace = budget * PACE_HOURS / Math.max(farmHours, 1);
         return loot + underWay >= budget || recentLoot + underWay >= pace;
     }
 
     /**
      * The real hours a day the lords may farm (09 §6.2): 24, less the build quiet hours with rest.
      */
-    public static double farmHours(Difficulty d) {
+    public static double farmHours(Difficulty d, WorldSettings world) {
+        return world.turns() ? PACE_HOURS : farmHours(d);
+    }
+
+    /** {@link #farmHours(Difficulty, WorldSettings)} outside a world in turns. */
+    static double farmHours(Difficulty d) {
         if (!d.farmRest()) {
             return 24;
         }
@@ -208,15 +305,18 @@ public class NpcBalance {
 
     // ---- limits towards players (§7) ----
 
-    /** The caps count the commands of the last 24 real hours. */
-    public static final Duration CAP_WINDOW = Duration.ofHours(24);
+    /** The caps count the commands of the last 24 real hours ({@link WorldPace#day}). */
+    public static Duration capWindow(WorldSettings world) {
+        return WorldPace.day(world);
+    }
 
     /**
      * How many of {@code sent} went to {@code playerId} within the cap window before {@code now}
-     * (an entry exactly 24 hours old no longer counts).
+     * (an entry exactly as old as the window no longer counts).
      */
-    public static int sentTo(Collection<NpcMemory.SentAttack> sent, long playerId, Instant now) {
-        Instant from = now.minus(CAP_WINDOW);
+    public static int sentTo(
+            Collection<NpcMemory.SentAttack> sent, long playerId, Instant now, Duration window) {
+        Instant from = now.minus(window);
         return (int)
                 sent.stream()
                         .filter(a -> a.targetPlayerId() == playerId && a.at().isAfter(from))

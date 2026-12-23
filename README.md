@@ -1,25 +1,77 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-header-dark.png">
-    <img src="docs/images/readme-header-light.png" alt="Bannerfall" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-header-dark.svg">
+    <img src="docs/images/readme-header-light.svg" alt="Bannerfall: a drawn village behind its palisade, with the sun over the hills by day and a moon and lit windows by night">
   </picture>
 </h1>
 
-<p align="center"><b>A browser strategy game: build villages, raise armies, win over the lords or take their land.</b><br>
-Play it alone on your own PC, or host a world for your friends. Free software, in English and German, made for phones first.</p>
+<p align="center">
+  <b>A browser strategy game. Build villages, win over the lords, or take their land.</b><br>
+  Alone on your own PC or with friends in a world you host. Free software: no ads, no premium.
+</p>
+
+<p align="center">
+  <b><a href="#play-alone">Play alone</a></b>
+  &nbsp;·&nbsp; <a href="#play-with-friends">Host a world for friends</a>
+  &nbsp;·&nbsp; <a href="https://bannerfall.de/en/features/">Everything in the game</a>
+  &nbsp;·&nbsp; <a href="https://bannerfall.de/en/guide/">Guide</a>
+</p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-map-dark.png">
-  <img src="docs/images/readme-map-light.png" alt="The map on a desktop by day: the player's villages, NPC lords and barbarian villages among hills, woods and a river, an ally's request for help above it and the overview map beside it">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-game-dark.webp">
+  <img src="docs/images/readme-game-light.webp" alt="The map on a computer in the middle of a war: red lines are attacks, green ones support, and two attacks are on their way to the player. In front of it the village Wulfsburg on a phone">
 </picture>
 
-Bannerfall is a strategy game in the style of the classic "villages, troops, attacks" browser games. You start with one village, build it up, train troops, raid barbarians and fight computer-controlled NPC lords or your friends until one side holds the map.
+You start with one village. Around it are barbarians worth raiding and lords with plans of their own. Build, recruit, raid and conquer until one side holds the map.
+
+## Lords who remember
+
+The computer's lords play the same game as you, by the same rules, each with a character of its own.
+
+- **Nine characters.** The Robber Knight lives off raids, the Castellan sits behind the highest walls, the Vulture strikes whoever was just weakened.
+- **What you do counts.** Send troops when a lord is in trouble and it trusts you. Attack it and it bears a grudge.
+- **Win allies.** When you play alone, a lord that trusts you joins your guild, marches on your orders and asks for your help in turn.
+- **Beat the court.** In a world of your own, the strongest lord guild races you for the land.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-phone-diplomacy-dark.webp">
+    <img src="docs/images/readme-phone-diplomacy-light.webp" alt="The diplomacy page on a phone: the Raven Court is ahead of your guild in the race for the land, and an allied lord trusts you with +72" width="30%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-phone-rally-dark.webp">
+    <img src="docs/images/readme-phone-rally-light.webp" alt="The rally point on a phone: an attack from a hostile lord arrives in three hours, and your support for an ally is on its way" width="30%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-phone-report-dark.webp">
+    <img src="docs/images/readme-phone-report-light.webp" alt="A battle report on a phone: a victory, with the troops sent, lost and left" width="30%">
+  </picture>
+</p>
+
+## Wars worth planning
+
+- **See every march.** Attacks and support are lines on the map, with the time they land.
+- **Land together.** Send a wave of up to five attacks at once, the nobles right behind the rams.
+- **Know before you go.** The attack simulator uses the real battle code, and [all rules and numbers](docs/plan/02-game-rules.md) are open.
+- **Carry a banner.** Win banners in battle, fuse them, and send your paladin out with a standard.
+- **Sleep at night.** From the third one on, villages build by your plan, and your phone can wake you when an attack comes.
+
+## Every world ends with a story
+
+A world is won by land, by banner keeps or by points on an end date. Then the chronicle replays it: who held what, day by day, and the moments that turned it.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/readme-chronicle-dark-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/readme-chronicle-light-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-chronicle-dark.webp">
+  <img src="docs/images/readme-chronicle-light.webp" alt="The chronicle of an ended world, playing day by day: the guild of the player grows from two villages to 26 and overtakes the Raven Court, with the turning points listed beside the map">
+</picture>
 
 ## Play alone
 
 You need [Docker](https://docs.docker.com/get-docker/) (Docker Desktop on Windows and macOS). On Windows, run the commands in WSL or Git Bash.
 
-```
+```sh
 git clone https://github.com/Remph/bannerfall.git
 cd bannerfall
 ops/bannerfall-solo
@@ -28,82 +80,39 @@ ops/bannerfall-solo
 The first start builds the game, which takes a few minutes, and prints a setup link. Then:
 
 1. Open <http://localhost:8461> and register with the invite code `change-me`.
-2. Open the setup link in the same browser and pick **Solo**: you against eight NPC lords. It also replaces the invite code, so nobody else can register.
-3. Go through the steps and press *Finish setup*. Your village appears at the opening time you set, or at once with *Open the world now* on the admin page.
+2. Open the setup link in the same browser and pick **Solo**: you against eight lords.
+3. Go through the steps and press **Finish setup**. Your village appears when the world opens.
 
-The game only listens on your own computer. When you close it, the world falls asleep after about two minutes and goes on where it stopped when you come back. As the host you can also pause it or let it run two or four times as fast.
-
-| Command | What it does |
-|---|---|
-| `ops/bannerfall-solo` | Start the game (again) |
-| `ops/bannerfall-solo stop` | Stop it; the world sleeps until the next start |
-| `ops/bannerfall-solo update` | Save a backup, rebuild and restart, for example after `git pull` |
-| `ops/bannerfall-solo backup` | Save the world to `backups/` |
-| `ops/bannerfall-solo restore <file>` | Put a saved world back |
-| `ops/bannerfall-solo reset` | Delete the world and start afresh |
-| `ops/bannerfall-solo admin …` | The host console, for example `admin world clock pause` |
+The world sleeps while you are away and goes on when you come back. [Playing alone](docs/solo.md) has the rest: stop, update, back up, speed up.
 
 ## Play with friends
 
-One of you runs the world on a small server with a domain; everybody plays in the browser, on the phone or the computer. The server needs Docker and nothing else: the game, its database and Caddy for HTTPS come as containers. `docs/hosting.md` walks you through it step by step, from DNS to backups and updates. `docs/operating.md` is the reference for running a world: the admin console, feature switches, logs, and how to put the game behind a proxy you already run (TrueNAS, nginx proxy manager).
+One of you runs the world on a small server with a domain, and everybody plays in the browser, on a phone or a computer. The server only needs Docker.
 
-<p align="center">
-  <img src="docs/images/readme-phone-village.png" alt="A village on a phone by day: the drawn village with every building and its level, and an ally's request for resources under the sky" width="260">
-  &nbsp;
-  <img src="docs/images/readme-phone-diplomacy.png" alt="The diplomacy page on a phone: the Raven Court and its race for the land against your guild, and an allied lord with its trust" width="260">
-  &nbsp;
-  <img src="docs/images/readme-phone-chronicle.png" alt="The chronicle of an ended world on a phone: a lord joining as an ally, a help request answered in time and the villages that changed hands, day by day" width="260">
-</p>
+Only one weekend? A **Blitz** world is fast, starts with built-up towns, rests at night and ends on time.
 
-## What is in the game
+No time to keep up? In **turn mode** everybody plans in peace, then a whole day of the game passes at once: an evening at one table, or a few weeks with two turns a day.
 
-- **Villages:** sixteen buildings in a drawn village, wood, clay and iron, a market and trade between players, and build plans that run by themselves from the third village on.
-- **Battle:** thirteen units from spearmen to nobles and the paladin; attacks, supports, scouting, attack trains, walls, loot, luck and morale; conquest with nobles; banners won in battle.
-- **NPC lords:** computer players that play the same game in nine characters, from the Robber Knight to the Vulture. Every lord remembers what you do to it.
-- **Playing alone:** win a lord's trust and it joins your guild, takes your orders from the map and asks you for help in turn. The strongest lord guild becomes the court and races you for the map.
-- **The world:** a drawn map with terrain and an overview map, barbarian villages, victory by holding most of the land, by banner keeps or by points on an end date. An ended world tells its story in a chronicle.
-- **Together:** guilds with their own chat, a world chat and private messages, rankings, statistics, achievements and push notifications.
-- **Look:** the page is the land your village stands on, the header the sky above it, by day and by night; five colour themes and Black for OLED screens.
-- **For the host:** a guided world setup, an admin page and console, signed releases, nightly backups with an optional encrypted copy elsewhere, updates in one command and several worlds on one server.
+Liked a world? Its **seed code** brings back the same map, lords and settings.
 
-<picture>
-  <img src="docs/images/readme-chronicle.png" alt="The chronicle of an ended world on a desktop: the replay map of who held what beside the turning points, day by day">
-</picture>
+- [Host your own world](docs/hosting.md): step by step, from DNS to nightly backups.
+- [Running a world](docs/operating.md): the admin page and console, feature switches, updates, other proxies.
 
-The rules and all numbers are in `docs/plan/02-game-rules.md`.
+## Good to know
 
-Not affiliated with any existing game. Own name, own numbers, own village picture and map; the medieval icons are credited below.
+- **Phones first.** Made for touch, and just as good on a wide screen. In English and German.
+- **Your look.** Day, night or black for OLED, in five colour themes.
+- **Your rules.** A guided setup for each world, and switches for archers, morale, night bonus and more.
 
 ## Development
 
-The server is a Spring Boot app (`server/`, Java 25, PostgreSQL), the client a React app (`web/`, TypeScript, Vite). You need JDK 25, Docker and Node 24 with pnpm. Start both, each in its own terminal:
+A Spring Boot server (Java 25, PostgreSQL) and a React client (TypeScript, Vite). [Development](docs/development.md) has the setup, the checks and where things are.
 
-```
-cd server && ./gradlew bootRun       # the API on http://localhost:8080, starts the database from compose.yaml
-cd web && pnpm install && pnpm dev   # the game on http://localhost:5173
-```
+Found a bug or have an idea? [Open an issue](https://github.com/Remph/bannerfall/issues). Pull requests are not accepted: this repository gets one commit per release, and the next one would overwrite them.
 
-Register in the game, then make yourself admin and log in again:
+## License and credits
 
-```
-docker compose exec db psql -U bannerfall -c "update account set role = 'ADMIN' where username = 'YourName'"
-```
-
-Checks: `./gradlew check` in `server/` (needs Docker), and `pnpm test`, `pnpm build`, `pnpm format:check`, `pnpm lint` and `pnpm check:api` in `web/`. After changing REST endpoints, run `./gradlew test --tests '*OpenApiSnapshotTest' -PupdateOpenApi` in `server/`, then `pnpm gen:api` in `web/`.
-
-| Folder | What |
-|---|---|
-| `server/`, `web/` | The game: Spring Boot server and React client |
-| `docs/` | The game rules (`plan/02-game-rules.md`), the hosting guide and reference, release notes, README images |
-| `ops/` | The scripts for players and hosts: solo, admin console, backup, restore, update |
-| `edge/` | The shared Caddy for several worlds on one server |
-| `compose*.yaml`, `Dockerfile`, `Caddyfile` | Development database, solo, production image and stack |
-
-## Releases and issues
-
-Releases are published to <https://github.com/Remph/bannerfall>, one commit per release with its tag. Bug reports and ideas are welcome as issues there. Pull requests are not accepted, because the next release would overwrite them; describe the change in an issue instead.
-
-## License
+Not affiliated with any existing game. Own name, own numbers, own village picture and map.
 
 Bannerfall is free software under the [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version (`AGPL-3.0-or-later`). If you run a modified version of the server for other players, the AGPL requires you to offer them its source code.
 

@@ -1,5 +1,6 @@
 package de.bannerfall.movement;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -40,23 +41,38 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
     /**
      * Everything arriving at the villages, next first, with the villages and owners read along (the
      * Now list).
+     *
+     * @param before {@code TurnStore.visibleBefore()}: somebody else's that left later stay hidden
      */
     @Query(
             """
             select m from Movement m
               join fetch m.sourceVillage sv left join fetch sv.player
-              join fetch m.targetVillage tv left join fetch tv.player
+              join fetch m.targetVillage tv left join fetch tv.player p
             where m.targetVillage.id in :villageIds
+              and (m.departAt < :before or m.ownerPlayerId = p.id)
             order by m.arriveAt, m.id
             """)
-    List<Movement> findIncomingTo(Collection<Long> villageIds);
+    List<Movement> findIncomingTo(Collection<Long> villageIds, Instant before);
 
-    /** Everything arriving at the village, next first: attacks, supports, own units returning. */
-    List<Movement> findByTargetVillageIdOrderByArriveAtAscIdAsc(long villageId);
+    /**
+     * Everything arriving at the village, next first: attacks, supports, own units returning.
+     *
+     * @param before as for {@link #findIncomingTo}
+     */
+    @Query(
+            """
+            select m from Movement m join m.targetVillage t left join t.player p
+            where t.id = :villageId and (m.departAt < :before or m.ownerPlayerId = p.id)
+            order by m.arriveAt, m.id
+            """)
+    List<Movement> findIncoming(long villageId, Instant before);
 
     /**
      * Attacks on the way to the village, not counting the owner's own: after a conquest the
      * conqueror's later attacks still head there (they arrive like a support).
+     *
+     * @param before as for {@link #findIncomingTo}
      */
     @Query(
             """
@@ -64,8 +80,9 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
             where t.id = :villageId
               and m.kind = de.bannerfall.movement.MovementKind.ATTACK
               and (p is null or m.ownerPlayerId <> p.id)
+              and m.departAt < :before
             """)
-    long countIncomingAttacks(long villageId);
+    long countIncomingAttacks(long villageId, Instant before);
 
     /**
      * Attacks with a paladin that the village has sent and that haven't fought yet: while one is on

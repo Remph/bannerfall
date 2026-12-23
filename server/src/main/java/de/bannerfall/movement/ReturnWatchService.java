@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ReturnWatchService {
 
+    private final CancelWindows cancelWindows;
     private final ReturnWatchRepository watches;
     private final MovementRepository movements;
     private final VillageRepository villages;
@@ -46,7 +47,9 @@ public class ReturnWatchService {
             VillageLocker locker,
             WorldService worldService,
             ApplicationEventPublisher events,
-            Clock clock) {
+            Clock clock,
+            CancelWindows cancelWindows) {
+        this.cancelWindows = cancelWindows;
         this.watches = watches;
         this.movements = movements;
         this.villages = villages;
@@ -124,7 +127,7 @@ public class ReturnWatchService {
         } else if (!on && watchId != null) {
             watches.findById(watchId).ifPresent(watch -> leave(watch, movement));
         }
-        return MovementDto.of(movement, worldService.settings().cancelWindowSeconds());
+        return MovementDto.of(movement, cancelWindows.current());
     }
 
     /** A RETURN arrived and its units are home. */

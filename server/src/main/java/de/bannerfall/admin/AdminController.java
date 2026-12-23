@@ -14,6 +14,9 @@ import de.bannerfall.victory.VictoryService;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageRefDto;
 import de.bannerfall.world.AdminWorldSettingsDto;
+import de.bannerfall.world.SeedCodeDto;
+import de.bannerfall.world.SeedCodePreviewDto;
+import de.bannerfall.world.SeedCodeRequest;
 import de.bannerfall.world.WorldEndRequest;
 import de.bannerfall.world.WorldOpeningRequest;
 import de.bannerfall.world.WorldOpeningService;
@@ -111,14 +114,30 @@ class AdminController {
     @PutMapping("/world-settings")
     AdminWorldSettingsDto setWorldSettings(@Valid @RequestBody WorldSettingsUpdateRequest body) {
         return audit.inTransaction(() -> {
-            AdminWorldSettingsDto before = world.adminSettings();
+            AdminWorldSettingsDto before = world.lockedAdminSettings();
             AdminWorldSettingsDto after = world.updateSettings(body);
             if (before.npcGuildsEnabled() && !after.npcGuildsEnabled()) {
                 npcAdmin.disbandLordGuilds(); // 09-npc-lords §13: off ends them
             }
-            audit.record("WORLD_SETTINGS", "world", null, AdminAuditService.changes(before, after));
+            Map<String, Object> changes = AdminAuditService.changes(before, after);
+            if (body.seedCode() != null) {
+                changes.put("seedCode", world.seedCode());
+            }
+            audit.record("WORLD_SETTINGS", "world", null, changes);
             return after;
         });
+    }
+
+    /** The code that recreates this world (02-game-rules §34). */
+    @GetMapping("/seed-code")
+    SeedCodeDto seedCode() {
+        return new SeedCodeDto(world.seedCode());
+    }
+
+    /** Reads a pasted code and answers the settings it brings; changes nothing. */
+    @PostMapping("/seed-code/preview")
+    SeedCodePreviewDto previewSeedCode(@Valid @RequestBody SeedCodeRequest body) {
+        return world.previewSeedCode(body.code());
     }
 
     /**
@@ -128,7 +147,7 @@ class AdminController {
     @PutMapping("/world-opening")
     AdminWorldSettingsDto setWorldOpening(@Valid @RequestBody WorldOpeningRequest body) {
         return audit.inTransaction(() -> {
-            AdminWorldSettingsDto before = world.adminSettings();
+            AdminWorldSettingsDto before = world.lockedAdminSettings();
             opening.schedule(body.opensAt());
             AdminWorldSettingsDto after = world.adminSettings();
             audit.record("WORLD_OPENING", "world", null, AdminAuditService.changes(before, after));
@@ -140,7 +159,7 @@ class AdminController {
     @PostMapping("/world-opening/now")
     AdminWorldSettingsDto openWorldNow() {
         return audit.inTransaction(() -> {
-            AdminWorldSettingsDto before = world.adminSettings();
+            AdminWorldSettingsDto before = world.lockedAdminSettings();
             opening.openNow();
             AdminWorldSettingsDto after = world.adminSettings();
             audit.record("WORLD_OPENING", "world", null, AdminAuditService.changes(before, after));
@@ -171,7 +190,7 @@ class AdminController {
 
     private AdminWorldSettingsDto worldEndChange(Runnable change) {
         return audit.inTransaction(() -> {
-            AdminWorldSettingsDto before = world.adminSettings();
+            AdminWorldSettingsDto before = world.lockedAdminSettings();
             change.run();
             AdminWorldSettingsDto after = world.adminSettings();
             audit.record("WORLD_END", "world", null, AdminAuditService.changes(before, after));

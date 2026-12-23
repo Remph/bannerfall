@@ -9,6 +9,7 @@ import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.NotFoundException;
 import de.bannerfall.gamedata.GameData;
 import de.bannerfall.gamedata.UnitType;
+import de.bannerfall.guild.GuildMemberRepository;
 import de.bannerfall.movement.CommandKind;
 import de.bannerfall.movement.CommandRequest;
 import de.bannerfall.movement.CommandService;
@@ -67,6 +68,7 @@ public class FarmService {
     private final MovementRepository movements;
     private final VillageNoteService villageNotes;
     private final ReturnWatchService returnWatches;
+    private final GuildMemberRepository guildMembers;
 
     FarmService(
             FarmTargetRepository targets,
@@ -81,7 +83,8 @@ public class FarmService {
             BannerBattleService bannerBattles,
             MovementRepository movements,
             VillageNoteService villageNotes,
-            ReturnWatchService returnWatches) {
+            ReturnWatchService returnWatches,
+            GuildMemberRepository guildMembers) {
         this.targets = targets;
         this.templates = templates;
         this.villages = villages;
@@ -95,6 +98,7 @@ public class FarmService {
         this.movements = movements;
         this.villageNotes = villageNotes;
         this.returnWatches = returnWatches;
+        this.guildMembers = guildMembers;
     }
 
     /**
@@ -121,6 +125,7 @@ public class FarmService {
         BannerChances chances = new BannerChances(playerId, byId.values(), now); // and for all
         Map<Long, FarmTemplateLetter> letters = letters(playerId);
         Map<Long, String> notes = villageNotes.notesOn(playerId, byId.keySet());
+        Set<Long> mates = guildMembers.matesOf(playerId);
         return entries.stream()
                 .map(entry ->
                         toDto(
@@ -131,6 +136,7 @@ public class FarmService {
                                 chances,
                                 letters,
                                 notes,
+                                mates,
                                 now))
                 .toList();
     }
@@ -188,6 +194,7 @@ public class FarmService {
                 new BannerChances(playerId, List.of(target), now),
                 letters(playerId),
                 villageNotes.notesOn(playerId, List.of(target.getId())),
+                guildMembers.matesOf(playerId),
                 now);
     }
 
@@ -272,6 +279,7 @@ public class FarmService {
                 new BannerChances(playerId, List.of(target), now),
                 letters(playerId),
                 villageNotes.notesOn(playerId, List.of(target.getId())),
+                guildMembers.matesOf(playerId),
                 now);
     }
 
@@ -406,11 +414,11 @@ public class FarmService {
      * "Send all": works through the list from the top, sending each entry's template as {@link
      * #send} would. An entry whose target can't be hit now (beginner protection at arrival, the
      * player's own village by now) is skipped, and so is a player's village while the sender's own
-     * beginner protection lasts: one tap for the whole list must not end it. An entry the units at
-     * home don't cover is skipped too (before, the run stopped there), so a later entry with other
-     * units still goes out; the run always ends at the end of the list. Each attack that went out
-     * stays sent; the whole run holds the village's lock, so nothing else takes units from it in
-     * between.
+     * beginner protection lasts: one tap for the whole list must not end it. A village of the
+     * player's guild (a mate's or an allied lord's) is skipped as well. An entry the units at home
+     * don't cover is skipped too (before, the run stopped there), so a later entry with other units
+     * still goes out; the run always ends at the end of the list. Each attack that went out stays
+     * sent; the whole run holds the village's lock, so nothing else takes units from it in between.
      *
      * <p>With {@code bannerChanceOnly} the run sends only the entries with a banner chance ({@link
      * FarmTargetDto#bannerChance()}): the others are neither sent nor skipped. Those are entries
@@ -443,6 +451,7 @@ public class FarmService {
         }
         BannerChances chances =
                 bannerChanceOnly ? new BannerChances(playerId, byId.values(), now) : null;
+        Set<Long> mates = guildMembers.matesOf(playerId);
         Instant ownProtection = source.getPlayer().getProtectedUntil();
         boolean senderProtected = ownProtection != null && ownProtection.isAfter(now);
 
@@ -451,10 +460,17 @@ public class FarmService {
         List<FarmSendAllDto.Skipped> skipped = new ArrayList<>();
         for (FarmTarget entry : entries) {
             Village target = byId.get(entry.getTargetVillageId());
-            if (chances != null && !chances.has(entry, target)) {
+            boolean friendly = isFriendly(target, mates);
+            if (chances != null && (friendly || !chances.has(entry, target))) {
                 continue;
             }
             Player owner = target.getPlayer();
+            if (friendly) {
+                skipped.add(
+                        new FarmSendAllDto.Skipped(
+                                entry.getId(), FarmSendAllDto.SkipReason.FRIENDLY_TARGET));
+                continue;
+            }
             if (senderProtected && owner != null && owner.getId() != playerId) {
                 skipped.add(
                         new FarmSendAllDto.Skipped(
@@ -504,6 +520,11 @@ public class FarmService {
             returnWatches.watchFarmRun(playerId, source, attacks, now);
         }
         return new FarmSendAllDto(sent, skipped);
+    }
+
+    private static boolean isFriendly(Village target, Set<Long> mates) {
+        Player owner = target.getPlayer();
+        return owner != null && mates.contains(owner.getId());
     }
 
     private FarmTarget find(long villageId, long targetId) {
@@ -609,6 +630,7 @@ public class FarmService {
      * @param chances the banner chances of this answer; the entry claims its pair if it has one
      * @param letters the player's templates by id
      * @param notes the player's village notes by village id
+     * @param mates the others in the player's guild
      */
     private FarmTargetDto toDto(
             Village source,
@@ -618,6 +640,7 @@ public class FarmService {
             BannerChances chances,
             Map<Long, FarmTemplateLetter> letters,
             Map<Long, String> notes,
+            Set<Long> mates,
             Instant now) {
         UnitCounts units = entry.getUnits();
         double distance = Travel.distance(source.coordinates(), target.coordinates());
@@ -630,7 +653,9 @@ public class FarmService {
                         banner.haste());
         Player owner = target.getPlayer();
         Instant protectedUntil = owner == null ? null : owner.getProtectedUntil();
-        boolean bannerChance = bannerDrops(worldService.settings()) && chances.has(entry, target);
+        boolean friendly = isFriendly(target, mates);
+        boolean bannerChance =
+                !friendly && bannerDrops(worldService.settings()) && chances.has(entry, target);
         if (bannerChance) {
             chances.claim(target);
         }
@@ -639,6 +664,7 @@ public class FarmService {
                 VillageRefDto.of(target),
                 units.toMap(),
                 entry.getTemplateId() == null ? null : letters.get(entry.getTemplateId()),
+                friendly,
                 distance,
                 travelSeconds,
                 protectedUntil != null && protectedUntil.isAfter(now) ? protectedUntil : null,

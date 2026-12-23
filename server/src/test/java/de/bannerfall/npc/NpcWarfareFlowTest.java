@@ -12,6 +12,7 @@ import de.bannerfall.TestFields;
 import de.bannerfall.TestPlayer;
 import de.bannerfall.TestRandomSource;
 import de.bannerfall.common.Coordinates;
+import de.bannerfall.common.GameClock;
 import de.bannerfall.event.EventProcessor;
 import de.bannerfall.event.EventScheduler;
 import de.bannerfall.event.GameEventKind;
@@ -24,6 +25,7 @@ import de.bannerfall.player.Player;
 import de.bannerfall.player.PlayerRepository;
 import de.bannerfall.report.BattleOutcome;
 import de.bannerfall.rules.BuildRules;
+import de.bannerfall.turn.TurnWorld;
 import de.bannerfall.unit.UnitStack;
 import de.bannerfall.unit.UnitStackRepository;
 import de.bannerfall.village.BuildingLevels;
@@ -47,6 +49,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -75,10 +78,13 @@ class NpcWarfareFlowTest {
     @Autowired VillageRepository villages;
     @Autowired UnitStackRepository stacks;
     @Autowired GameData gameData;
+    @Autowired NpcBalanceSettings balance;
     @Autowired TestRandomSource random;
     @Autowired PlatformTransactionManager transactionManager;
     @Autowired GuildService guildService;
     @Autowired NpcGuilds npcGuilds;
+    @Autowired ApplicationContext spring;
+    @Autowired GameClock gameClock;
 
     private TransactionTemplate transaction;
     private int baseX;
@@ -88,6 +94,7 @@ class NpcWarfareFlowTest {
     private final List<long[]> movedHumans = new ArrayList<>();
 
     private boolean guildsWereOn;
+    private boolean inTurns;
 
     @BeforeEach
     void setUp() {
@@ -106,6 +113,10 @@ class NpcWarfareFlowTest {
     @AfterEach
     void cleanUp() {
         random.reset();
+        if (inTurns) {
+            inTurns = false;
+            TurnWorld.close(spring);
+        }
         jdbc.sql("delete from game_event").update();
         String scene = "select id from village where x >= 2000";
         jdbc.sql(
@@ -1045,6 +1056,43 @@ class NpcWarfareFlowTest {
     }
 
     @Test
+    void aFarmRunAgainstAKnownWallMayLoseOnlyATenth() {
+        long lord = lord(NpcPersonality.OFFENSIVE);
+        long village = villageOf(lord);
+        long barbarian = barbarian(3, 0, 2);
+        NpcBalanceSettings.Balance general = balance.balance();
+
+        // the whole army would lose more than a tenth, but less than a farm run elsewhere may
+        int few = 12;
+        assertThat(lossAgainstWall(few, 2))
+                .isBetween(general.farmMaxLossWall(), general.farmMaxLoss());
+        units(village, Map.of(UnitType.AXEMAN, few));
+        knows(lord, barbarian, barbarianIntel(clock.instant(), 2));
+        round(lord);
+        assertThat(movementsTo(lord, barbarian)).isEmpty();
+
+        clock.advance(Duration.ofMinutes(1));
+        units(village, Map.of(UnitType.AXEMAN, 5 * few));
+        round(lord);
+        assertThat(movementsTo(lord, barbarian))
+                .singleElement()
+                .satisfies(run ->
+                        assertThat(lossAgainstWall(((Number) run.get("u_axeman")).intValue(), 2))
+                                .isLessThanOrEqualTo(general.farmMaxLossWall()));
+    }
+
+    private double lossAgainstWall(int axemen, int wall) {
+        return NpcTargeting.estimate(
+                        gameData,
+                        Map.of(UnitType.AXEMAN, axemen),
+                        Map.of(),
+                        NpcTargeting.Expected.at(wall),
+                        1,
+                        1)
+                .lossRatio();
+    }
+
+    @Test
     void aLordRestsFromFarmingAtNightAndOnceItsFarmBudgetIsSpent() {
         long lord = lord(NpcPersonality.DEFENSIVE);
         long village = villageOf(lord);
@@ -1975,6 +2023,136 @@ class NpcWarfareFlowTest {
     // ---- helpers: memory ----
 
     /** Plays {@code template}: a variant's key or a personality's name (09 §16.5). */
+    // ---- a world in turns (02-game-rules §35) ----
+
+    @Test
+    void inTurnsALordAttacksOnceItsScoutsAreBackAndItsTargetSeesItComing() {
+        long lord = lord(NpcPersonality.OFFENSIVE);
+        units(villageOf(lord), Map.of(UnitType.AXEMAN, 50, UnitType.SCOUT, 10));
+        TestPlayer human = human(3, 0, true);
+        inTurns();
+        Instant opened = gameClock.instant();
+        everyTurn(lord);
+
+        // the scouts are an attack too: they land in the second turn, seen like one
+        turn();
+        assertThat(movementsTo(lord, human.villageId))
+                .singleElement()
+                .satisfies(m -> assertThat(m).containsEntry("u_axeman", 0));
+        turn();
+        assertThat(attacksTo(lord, human.villageId)).isEmpty();
+
+        // what they saw is almost a turn old and still counts
+        turn();
+        Instant third = opened.plus(Duration.ofHours(48));
+        assertThat(attacksTo(lord, human.villageId))
+                .singleElement()
+                .satisfies(at -> assertThat(at).isAfter(third.plus(Duration.ofHours(24))));
+        assertThat(attacksOn(human)).isZero();
+
+        turn();
+        assertThat(attacksOn(human)).isEqualTo(1);
+    }
+
+    @Test
+    void inTurnsALordKnowsNothingOfAnAttackBeforeTheTurnAndAnswersItInTime() {
+        long lord = lord(NpcPersonality.DEFENSIVE);
+        long helper = villageOf(lord);
+        long attacked = addVillage(lord, 3, 0);
+        units(helper, Map.of(UnitType.SPEARMAN, 100));
+        TestPlayer human = human(3, 10, true);
+        units(human.villageId, Map.of(UnitType.AXEMAN, 80));
+        inTurns();
+        everyTurn(lord);
+        send(human, 3, 0);
+
+        turn(); // the round comes first: it was planned at the same moment
+        assertThat(supportsFrom(helper)).isEmpty();
+        assertThat(supportIn(attacked)).isZero();
+
+        // axemen, although they are a day and more on the way: not taken for slow scouts or a ram
+        turn();
+        assertThat(
+                        jdbc.sql(
+                                        "select count(*) from report where player_id = ? and kind ="
+                                                + " 'DEFENSE'")
+                                .param(lord)
+                                .query(Integer.class)
+                                .single())
+                .isEqualTo(1);
+        assertThat(
+                        jdbc.sql(
+                                                "select count(*) from report where player_id = ?"
+                                                        + " and kind = 'SUPPORT_ARRIVED'")
+                                        .param(lord)
+                                        .query(Integer.class)
+                                        .single()
+                                + supportIn(attacked))
+                .as("half of the spearmen were there in time")
+                .isPositive();
+    }
+
+    @Test
+    void inTurnsEveryLordHasOneRoundATurn() {
+        long lord = lord(NpcPersonality.DEFENSIVE);
+        inTurns();
+        everyTurn(lord);
+        for (int i = 0; i < 3; i++) {
+            Instant standing = gameClock.instant();
+            turn();
+            assertThat(
+                            jdbc.sql(
+                                            "select due_at from game_event where kind = 'NPC_THINK'"
+                                                    + " and status = 'PENDING'")
+                                    .query(java.sql.Timestamp.class)
+                                    .single()
+                                    .toInstant())
+                    .isEqualTo(standing.plus(Duration.ofHours(24)));
+        }
+    }
+
+    private void inTurns() {
+        inTurns = true;
+        TurnWorld.open(spring);
+    }
+
+    /** As the opening of the world schedules it. */
+    private void everyTurn(long lord) {
+        transaction.executeWithoutResult(
+                status -> scheduler.schedule(GameEventKind.NPC_THINK, lord, gameClock.instant()));
+    }
+
+    private void turn() {
+        TurnWorld.run(spring);
+    }
+
+    private void send(TestPlayer human, int dx, int dy) {
+        try {
+            human.command("ATTACK", new Coordinates(baseX + dx, baseY + dy), "{\"AXEMAN\":80}")
+                    .andExpect(status().isCreated());
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private int attacksOn(TestPlayer human) {
+        return jdbc.sql(
+                        "select count(*) from report where player_id = ? and kind = 'DEFENSE'"
+                                + " and payload -> 'attackerUnits' ->> 'AXEMAN' is not null")
+                .param(human.playerId)
+                .query(Integer.class)
+                .single();
+    }
+
+    private int supportIn(long villageId) {
+        return jdbc.sql(
+                        "select coalesce(sum(u_spearman), 0) from unit_stack where"
+                                + " location_village_id = ? and home_village_id <> ?")
+                .params(villageId, villageId)
+                .query(Integer.class)
+                .single();
+    }
+
     private void variant(long lord, String template) {
         jdbc.sql("update npc_brain set template = ? where player_id = ?")
                 .param(template)
@@ -2070,11 +2248,15 @@ class NpcWarfareFlowTest {
 
     /** Fresh intel of a barbarian village that showed nobody at home. */
     private static Intel barbarianIntel(Instant at) {
+        return barbarianIntel(at, 0);
+    }
+
+    private static Intel barbarianIntel(Instant at, int wall) {
         return new Intel(
                 at,
                 null,
                 Map.of(),
-                0,
+                wall,
                 null,
                 null,
                 null,

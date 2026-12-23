@@ -56,6 +56,7 @@ const world: World = {
   noblePriceStep: 0.25,
   bannersEnabled: true,
   bannerDropFactor: 1,
+  standardTheftEnabled: true,
   marketExchangeRatio: 1.5,
   victoryMode: 'DOMINATION',
   dominationPercent: 60,
@@ -72,6 +73,10 @@ const world: World = {
   archersEnabled: false,
   moraleFloor: null,
   soloMode: false,
+  mode: 'STANDARD',
+  startLevel: 'VILLAGE',
+  rest: null,
+  turn: null,
   pausedAt: null,
   clockSpeed: 1,
   npcGuildsEnabled: false,
@@ -113,6 +118,7 @@ const running: Victory = {
   sides: [wolves, ada],
   leader: wolves,
   leaderSince: '2026-10-15T08:00:00Z',
+  seedCode: null,
   winsAt: '2026-10-17T08:00:00Z',
   result: null,
 };
@@ -263,12 +269,31 @@ describe('VictoryCard', () => {
     expect(screen.getByRole('heading', { name: 'Ergebnis' })).toBeTruthy();
     expect(screen.getByText('[IW] Iron Wolves hat gewonnen.')).toBeTruthy();
     expect(screen.getByText('Gewonnen mit den meisten Punkten am Weltende.')).toBeTruthy();
-    expect(screen.getByText('Du: Platz 2 von 5')).toBeTruthy();
+    expect(screen.getByText('Du: Platz 2 von 5 nach Punkten')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Endstand' })).toBeTruthy();
     expect(screen.getByText(/^41\.000 Punkte$/)).toBeTruthy();
     expect(screen.getByText('Sieger')).toBeTruthy();
     // one NPC lord in the top three, the others not
     expect(screen.getAllByText('Graf Ottmar')).toHaveLength(1);
+  });
+
+  it('gives sides with the same points the same place', () => {
+    const tied = (id: number): VictorySide => ({ ...ada, id, name: `Lord ${id}`, npc: true });
+    open({
+      ...running,
+      phase: 'ENDED',
+      sides: [],
+      leader: null,
+      winsAt: null,
+      result: {
+        reason: 'END_DATE',
+        endedAt: '2026-11-01T18:00:00Z',
+        winner: wolves,
+        sides: [wolves, tied(11), tied(12), ada],
+      },
+    });
+
+    expect(screen.getByText('You: place 2 of 4 by points')).toBeTruthy();
   });
 
   it('cheers when the own guild won', () => {

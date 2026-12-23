@@ -26,6 +26,6 @@ class VillageTagController {
             @PathVariable long id,
             @Valid @RequestBody VillageTagRequest body,
             @AuthenticationPrincipal AccountPrincipal me) {
-        return tags.save(playerService.idOf(me.accountId()), id, body.tag());
+        return tags.save(playerService.idOf(me.accountId()), id, body.tag(), body.color());
     }
 }

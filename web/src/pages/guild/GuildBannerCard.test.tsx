@@ -67,7 +67,7 @@ describe('GuildBannerCard (1.7)', () => {
   it('says why raising is blocked after a member left, and offers no button', () => {
     render({ fund: 270_000, missing: 0, lockedUntil: '2999-01-01T12:00:00Z' });
 
-    expect(screen.getByText(/Raising is blocked until/)).toBeTruthy();
+    expect(screen.getByText(/^Raising locked until/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Raise level' })).toBeNull();
   });
 

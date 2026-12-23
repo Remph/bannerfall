@@ -1,6 +1,6 @@
 import type { TutorialStepLine } from '../../api/queries/tutorial';
 import { Sheet } from '../../components/Sheet';
-import { useSoloWorld } from '../../api/queries/world';
+import { useWorld } from '../../api/queries/world';
 import { splitLines, tutorialText } from '../../game/tutorial';
 import { useT } from '../../i18n';
 import styles from './TutorialSheet.module.css';
@@ -27,14 +27,14 @@ export function TutorialSheet({ open, onClose, lines, currentKey }: TutorialShee
 
 function Group({ title, lines, currentKey }: { title: string; lines: TutorialStepLine[]; currentKey: string | null }) {
   const t = useT();
-  const solo = useSoloWorld();
+  const world = useWorld().data;
   return (
     <section>
       <h3 className={styles.heading}>{title}</h3>
       <ul className={styles.list}>
         {lines.map((line) => (
           <li key={line.key} className={styles.row} data-status={line.status} data-current={line.key === currentKey}>
-            <span className={styles.name}>{tutorialText(t, line.key, solo).title}</span>
+            <span className={styles.name}>{tutorialText(t, line.key, world).title}</span>
             <span className={styles.status}>
               {line.status === 'OPEN' && line.key === currentKey ? t.tutorial.next : t.tutorial.status[line.status]}
             </span>

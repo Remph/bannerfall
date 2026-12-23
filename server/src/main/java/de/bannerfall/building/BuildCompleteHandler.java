@@ -113,7 +113,7 @@ class BuildCompleteHandler implements GameEventHandler {
             statistics.add(village.getPlayer().getId(), Stat.BUILDING_LEVELS, 1);
         }
         int level = village.getBuildings().get(building);
-        if (building == BuildingType.HEADQUARTERS && level >= AchievementService.FOREMAN_LEVEL) {
+        if (building == BuildingType.HEADQUARTERS && level >= achievements.foremanLevel()) {
             achievements.grant(village.getPlayer(), Achievement.FOREMAN);
         } else if (building == BuildingType.ACADEMY) {
             achievements.grant(village.getPlayer(), Achievement.SCHOLAR);

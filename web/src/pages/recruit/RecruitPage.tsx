@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, useParams } from 'react-router';
 import { ApiError, errorMessage } from '../../api/errors';
 import {
-  useEnqueueRecruit,
   useEnqueueRecruitAll,
   useRecruitment,
   useRefreshWhenUnitsDone,
@@ -25,6 +24,7 @@ import { Icon } from '../../components/Icon';
 import { InfoRow } from '../../components/InfoRow';
 import { UnitCountInput } from '../../components/UnitCountInput';
 import { TutorialHint } from '../../components/TutorialHint';
+import { Note } from '../../components/Note';
 import { formatFactor, formatNumber, formatUpcoming } from '../../game/format';
 import { recruitingBuildings, type RecruitingBuilding, type UnitType } from '../../game/gameData';
 import { nobleUnitPrice } from '../../game/noblePrice';
@@ -40,7 +40,7 @@ import {
 } from '../../game/recruitment';
 import { freePaladinSlots, cappedBySlots } from '../../game/paladin';
 import { projectResources, whenAffordable, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { unitsAway, type UnitMap } from '../../game/troops';
 import { useI18n, useT } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
@@ -89,10 +89,12 @@ function Recruit({ villageId, building }: { villageId: number; building: Recruit
   const away = troops.data === undefined ? undefined : unitsAway(troops.data);
 
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.recruit.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
   if (recruitment.isError) {
-    return <VillageError error={recruitment.error} onRetry={() => void recruitment.refetch()} />;
+    return (
+      <VillageError title={t.recruit.title} error={recruitment.error} onRetry={() => void recruitment.refetch()} />
+    );
   }
   if (village.isPending || recruitment.isPending) {
     return <p>{t.common.loading}</p>;
@@ -176,6 +178,7 @@ function BuildingTabs(props: {
           const orders = info.queue.length;
           return (
             <NavLink
+              viewTransition
               key={type}
               to={recruitPath(villageId, type)}
               replace
@@ -203,7 +206,7 @@ function BuildingTabs(props: {
           {t.recruit.later(
             later.map((type) => (type === 'BANNER_HALL' ? t.recruit.bannerHallTab : t.buildings[type])).join(', '),
           )}{' '}
-          <Link className={styles.laterLink} to={`/v/${villageId}/hq`}>
+          <Link viewTransition className={styles.laterLink} to={`/v/${villageId}/hq`}>
             {t.nav.townHall}
           </Link>
         </p>
@@ -229,7 +232,6 @@ interface UnitListProps {
 function UnitList({ village, info, queueSize, away }: UnitListProps) {
   const t = useT();
   const now = useGameNow();
-  const enqueue = useEnqueueRecruit(village.id);
   const enqueueAll = useEnqueueRecruitAll(village.id);
   // A paladin needs a free slot, on top of resources and population
   const paladin = usePaladin(info.units.some((unit) => unit.unit === 'PALADIN'));
@@ -246,11 +248,8 @@ function UnitList({ village, info, queueSize, away }: UnitListProps) {
   const dismissQueueFull = queueSize !== undefined && info.dismissQueue.length >= queueSize;
   const stock = projectResources(village, now);
   const freePop = village.population.capacity - village.population.used;
-  const pending = enqueue.isPending || enqueueAll.isPending;
-  const pendingUnit = enqueue.isPending ? enqueue.variables?.unit : undefined;
-  const failedUnit = enqueue.isError ? enqueue.variables?.unit : undefined;
-  // a refused "recruit all" names the order that failed: its row shows the error
-  const failedAllUnit =
+  // a refused order names its unit: that row shows the error
+  const failedUnit =
     enqueueAll.error instanceof ApiError && enqueueAll.error.unit !== null ? enqueueAll.error.unit : undefined;
 
   const available = info.units.filter((unit) => unit.available);
@@ -261,6 +260,23 @@ function UnitList({ village, info, queueSize, away }: UnitListProps) {
     filled
       .filter((row) => row.unit.unit !== except)
       .map((row) => ({ cost: unitPriceFor(row.priced, row.count), pop: row.unit.pop, count: row.count }));
+  const freePlaces = queueSize === undefined ? undefined : queueSize - info.queue.length;
+  const tooFewPlaces = freePlaces !== undefined && filled.length > freePlaces;
+  // then the total fits too: each row's maximum is what the others leave
+  const fits = filled.every(
+    (row) =>
+      row.count <=
+      cappedBySlots(
+        sharedMax(stock, freePop, row.priced, typed(row.unit.unit)),
+        row.unit.unit === 'PALADIN' ? freeSlots : undefined,
+      ),
+  );
+  const ready = filled.length > 0 && fits && !tooFewPlaces && !queueFull && !enqueueAll.isPending;
+  const recruit = () =>
+    enqueueAll.mutate(
+      filled.map((row) => ({ unit: row.unit.unit, count: row.count })),
+      { onSuccess: () => setCounts({}) },
+    );
   const setCount = (unit: UnitType, count: number) => setCounts((current) => ({ ...current, [unit]: count }));
   // at home plus away; unknown until the troops are loaded
   const ownTotal = (unit: UnitType) =>
@@ -268,7 +284,11 @@ function UnitList({ village, info, queueSize, away }: UnitListProps) {
 
   return (
     <Card title={t.recruit.unitsTitle(t.buildings[info.building])}>
-      {queueFull && <p className={styles.notice}>{t.recruit.queueFull}</p>}
+      {queueFull && (
+        <Note sign="lock" className={styles.notice}>
+          {t.recruit.queueFull}
+        </Note>
+      )}
       <ul className={styles.list}>
         {info.units.map((unit) =>
           unit.available ? (
@@ -287,16 +307,14 @@ function UnitList({ village, info, queueSize, away }: UnitListProps) {
               slotLimit={unit.unit === 'PALADIN' ? freeSlots : undefined}
               queueFull={queueFull}
               now={now}
-              pending={pending}
-              recruiting={pendingUnit === unit.unit}
-              error={failedUnit === unit.unit ? enqueue.error : failedAllUnit === unit.unit ? enqueueAll.error : null}
+              error={failedUnit === unit.unit ? enqueueAll.error : null}
               dismissQueueFull={dismissQueueFull}
-              onRecruit={(count) =>
-                enqueue.mutate(
-                  { unit: unit.unit, count },
-                  { onSuccess: () => setCount(unit.unit, 0), onSettled: () => enqueueAll.reset() },
-                )
-              }
+              // Enter does what the button under the list does, when that button could
+              onEnter={() => {
+                if (ready) {
+                  recruit();
+                }
+              }}
             />
           ) : (
             <LockedUnitRow
@@ -316,18 +334,12 @@ function UnitList({ village, info, queueSize, away }: UnitListProps) {
           rows={filled}
           stock={stock}
           freePop={freePop}
-          freePlaces={queueSize === undefined ? undefined : queueSize - info.queue.length}
-          freeSlots={freeSlots}
-          pending={pending}
+          freePlaces={tooFewPlaces ? freePlaces : undefined}
+          ready={ready}
           recruiting={enqueueAll.isPending}
           // an error that names no order (e.g. no connection) is shown here
-          error={enqueueAll.isError && failedAllUnit === undefined ? enqueueAll.error : null}
-          onRecruit={() =>
-            enqueueAll.mutate(
-              filled.map((row) => ({ unit: row.unit.unit, count: row.count })),
-              { onSuccess: () => setCounts({}), onSettled: () => enqueue.reset() },
-            )
-          }
+          error={enqueueAll.isError && failedUnit === undefined ? enqueueAll.error : null}
+          onRecruit={recruit}
         />
       )}
     </Card>
@@ -339,37 +351,26 @@ interface RecruitAllProps {
   rows: readonly { unit: RecruitUnit; priced: PricedUnit; count: number }[];
   stock: ResourceAmounts;
   freePop: number;
-  /** Free places in the building's queue; undefined while the world settings load. */
+  /** The free places in the building's queue, if the rows need more than that. */
   freePlaces: number | undefined;
-  /** Free paladin slots (the Banner Hall's tab); undefined elsewhere and while they load. */
-  freeSlots: number | undefined;
-  pending: boolean;
+  /** Every row fits, together with the others and into the queue. */
+  ready: boolean;
   recruiting: boolean;
   error: Error | null;
   onRecruit: () => void;
 }
 
 /**
- * Below the rows: what all filled-in rows cost together and the "recruit all" button. The
- * button needs every row to fit (then the total fits: each row's maximum is what the others leave)
- * and a free place in the queue per row; the server checks all of it again.
+ * Below the rows: what all filled-in rows cost together and the list's one button. It needs every
+ * row to fit and a free place in the queue per row; the server checks all of it again.
  */
 function RecruitAll(props: RecruitAllProps) {
-  const { rows, stock, freePop, freePlaces, freeSlots, pending, recruiting, error, onRecruit } = props;
+  const { rows, stock, freePop, freePlaces, ready, recruiting, error, onRecruit } = props;
   const { t, language } = useI18n();
-  const typedRow = (row: (typeof rows)[number]): TypedRow => ({
-    cost: unitPriceFor(row.priced, row.count),
-    pop: row.unit.pop,
-    count: row.count,
-  });
-  const total = totalOf(rows.map(typedRow));
+  const total = totalOf(
+    rows.map((row) => ({ cost: unitPriceFor(row.priced, row.count), pop: row.unit.pop, count: row.count })),
+  );
   const seconds = rows.reduce((sum, row) => sum + row.unit.secondsPerUnit * row.count, 0);
-  const fits = rows.every((row) => {
-    const others = rows.filter((other) => other !== row).map(typedRow);
-    const slotLimit = row.unit.unit === 'PALADIN' ? freeSlots : undefined;
-    return row.count <= cappedBySlots(sharedMax(stock, freePop, row.priced, others), slotLimit);
-  });
-  const tooFewPlaces = freePlaces !== undefined && rows.length > freePlaces;
   return (
     <div className={styles.all}>
       {rows.length > 0 && (
@@ -385,9 +386,9 @@ function RecruitAll(props: RecruitAllProps) {
         />
       )}
       <div className={styles.allAction}>
-        {tooFewPlaces && <p className={styles.hint}>{t.recruit.queuePlaces(freePlaces)}</p>}
+        {freePlaces !== undefined && <p className={styles.hint}>{t.recruit.queuePlaces(freePlaces)}</p>}
         {rows.length === 0 && <p className={styles.hint}>{t.recruit.enterCount}</p>}
-        <Button type="button" disabled={rows.length === 0 || !fits || tooFewPlaces || pending} onClick={onRecruit}>
+        <Button type="button" disabled={!ready} onClick={onRecruit}>
           {recruiting
             ? t.recruit.recruiting
             : rows.length > 1
@@ -421,16 +422,16 @@ interface UnitRowProps {
   queueFull: boolean;
   dismissQueueFull: boolean;
   now: number;
-  /** Some order is being sent right now (all buttons wait). */
-  pending: boolean;
-  /** This unit's order is being sent right now. */
-  recruiting: boolean;
   error: Error | null;
-  /** Sends the order (the field is emptied once the server accepted it). */
-  onRecruit: (count: number) => void;
+  /** Enter in the count field. */
+  onEnter: () => void;
 }
 
-/** A unit that can be trained: costs per unit, the count field, the total for that count, the button. */
+/**
+ * A unit that can be trained. The row keeps its height whatever is typed: one line of costs, per unit
+ * or, once there is a count, the total in bold in the same cells, and a line kept free for why the count is
+ * too much. The button is the one under the list.
+ */
 function UnitRow(props: UnitRowProps) {
   const {
     unit,
@@ -447,68 +448,73 @@ function UnitRow(props: UnitRowProps) {
     queueFull,
     dismissQueueFull,
     now,
-    pending,
-    recruiting,
     error,
-    onRecruit,
+    onEnter,
   } = props;
   const { t, language } = useI18n();
-  // + and "max" stop at what the other filled-in rows leave. The button sends this row
-  // alone, so it only needs what this row costs by itself (the server checks the same).
+  // + and "max" stop at what the other filled-in rows leave
   const max = cappedBySlots(sharedMax(stock, freePop, priced, others), slotLimit);
   const aloneMax = cappedBySlots(maxAffordableOf(stock, priced, freePop), slotLimit);
-  const canRecruit = !queueFull && count >= 1 && count <= aloneMax;
 
-  // Why it can't be recruited (for the typed count, or for one unit while the field is empty): the
-  // same order of reasons as in the Town Hall. When the row alone fits but not together with the
-  // other rows, that is said instead ("recruit all" waits for it). A full queue is said once above
-  // the list.
+  // Why the count is too much (for one unit while the field is empty): the same order of reasons as in
+  // the Town Hall, in few words, because the line for it must not wrap. An empty row that only the other rows
+  // leave nothing for just says "max 0". A full queue is said once above the list.
   const wanted = Math.max(count, 1);
-  let hint: string | null = null;
+  let reason: string | null = null;
   if (!queueFull && slotLimit !== undefined && wanted > slotLimit) {
-    hint = t.paladin.freeSlots(slotLimit);
+    reason = t.paladin.freeSlots(slotLimit);
   } else if (!queueFull && wanted > aloneMax) {
     const affordable = whenAffordable(village, orderCost(priced, wanted), now);
     if (affordable.kind === 'warehouse') {
-      hint = t.townHall.warehouseTooSmall;
+      reason = t.recruit.warehouseTooSmall;
     } else if (affordable.kind === 'never') {
-      hint = t.townHall.notProduced;
+      reason = t.recruit.notProduced;
     } else if (wanted * unit.pop > freePop) {
-      hint = t.townHall.farmTooSmall;
+      reason = t.recruit.farmTooSmall;
     } else if (affordable.kind === 'later') {
-      hint = t.townHall.enoughAt(formatUpcoming(affordable.atMs, now, language));
+      reason = t.townHall.enoughAt(formatUpcoming(affordable.atMs, now, language));
     }
-  } else if (!queueFull && wanted > max) {
-    // also on an empty field, where it explains why + and "max" do nothing
-    hint = t.recruit.sharedByOthers;
+  } else if (!queueFull && count > max) {
+    reason = t.recruit.sharedByOthers;
   }
+  const typed = count >= 1;
 
   return (
     <UnitRowItem className={styles.row} noble={noble} stock={stock}>
       {(infoButton, openPrice) => (
         <>
           <div className={styles.info}>
-            <UnitHead
+            <UnitHead unit={unit} atHome={village.unitsHome[unit.unit] ?? 0} total={total} info={infoButton} />
+            {unit.unit === 'PALADIN' && <PaladinSlots />}
+          </div>
+          {/* the same place in every row, empty while no unit is home */}
+          <div className={styles.dismissSlot}>
+            <DismissUnit
+              villageId={village.id}
               unit={unit}
               atHome={village.unitsHome[unit.unit] ?? 0}
-              total={total}
-              info={infoButton}
-              dismiss={
-                <DismissUnit
-                  villageId={village.id}
-                  unit={unit}
-                  atHome={village.unitsHome[unit.unit] ?? 0}
-                  queueFull={dismissQueueFull}
-                />
-              }
+              queueFull={dismissQueueFull}
             />
-            {unit.unit === 'PALADIN' && <PaladinSlots />}
+          </div>
+          <div className={styles.controls}>
+            <UnitCountInput
+              value={count}
+              onChange={onCount}
+              max={max}
+              limit={MAX_RECRUIT_COUNT}
+              label={t.recruit.countLabel(t.units[unit.unit])}
+              disabled={queueFull}
+              onEnter={onEnter}
+            />
+          </div>
+          <div className={styles.below}>
             <CostList
-              label={t.recruit.perUnit}
+              className={typed ? `${styles.costs} ${styles.costsTotal}` : styles.costs}
+              label={typed ? t.recruit.total(formatNumber(count, language)) : t.recruit.perUnit}
               timeLabel={t.recruit.time}
-              cost={unit.cost}
-              pop={unit.pop}
-              seconds={unit.secondsPerUnit}
+              cost={typed ? orderCost(priced, count) : unit.cost}
+              pop={unit.pop * wanted}
+              seconds={unit.secondsPerUnit * wanted}
               stock={stock}
               freePop={freePop}
               extra={
@@ -526,44 +532,7 @@ function UnitRow(props: UnitRowProps) {
                 ) : undefined
               }
             />
-            {count >= 1 && (
-              <CostList
-                label={t.recruit.total(formatNumber(count, language))}
-                timeLabel={t.recruit.time}
-                showLabel
-                cost={orderCost(priced, count)}
-                pop={unit.pop * count}
-                seconds={unit.secondsPerUnit * count}
-                stock={stock}
-                freePop={freePop}
-              />
-            )}
-          </div>
-          <div className={styles.controls}>
-            <UnitCountInput
-              value={count}
-              onChange={onCount}
-              max={max}
-              limit={MAX_RECRUIT_COUNT}
-              label={t.recruit.countLabel(t.units[unit.unit])}
-              disabled={queueFull}
-              // Enter does what the row's button does, when that button could
-              onEnter={() => {
-                if (canRecruit && !pending) {
-                  onRecruit(count);
-                }
-              }}
-            />
-            <div className={styles.action}>
-              {hint !== null && <p className={styles.hint}>{hint}</p>}
-              {/* only once there is something to say or send: an empty list no
-                  longer shows a grey "Recruit" in every row; "Recruit all" below says what to do */}
-              {(count >= 1 || hint !== null) && (
-                <Button type="button" size="small" disabled={!canRecruit || pending} onClick={() => onRecruit(count)}>
-                  {recruiting ? t.recruit.recruiting : t.recruit.recruit}
-                </Button>
-              )}
-            </div>
+            <p className={styles.reason}>{reason}</p>
           </div>
           {error !== null && (
             <div className={styles.rowError}>
@@ -617,22 +586,24 @@ function LockedUnitRow(props: {
   return (
     <UnitRowItem className={`${styles.row} ${styles.locked}`} noble={noble}>
       {(infoButton) => (
-        <div className={styles.info}>
-          <UnitHead
-            unit={unit}
-            atHome={atHome}
-            total={total}
-            info={infoButton}
-            dismiss={<DismissUnit villageId={villageId} unit={unit} atHome={atHome} queueFull={dismissQueueFull} />}
-          />
-          {unit.unit === 'PALADIN' && <PaladinSlots />}
-          <CostList
-            label={t.recruit.perUnit}
-            timeLabel={t.recruit.time}
-            cost={unit.cost}
-            pop={unit.pop}
-            seconds={unit.secondsPerUnit}
-          />
+        <>
+          <div className={styles.info}>
+            <UnitHead unit={unit} atHome={atHome} total={total} info={infoButton} />
+            {unit.unit === 'PALADIN' && <PaladinSlots />}
+          </div>
+          <div className={styles.dismissSlot}>
+            <DismissUnit villageId={villageId} unit={unit} atHome={atHome} queueFull={dismissQueueFull} />
+          </div>
+          <div className={styles.below}>
+            <CostList
+              className={styles.costs}
+              label={t.recruit.perUnit}
+              timeLabel={t.recruit.time}
+              cost={unit.cost}
+              pop={unit.pop}
+              seconds={unit.secondsPerUnit}
+            />
+          </div>
           <p className={styles.needs}>
             {t.townHall.needs(
               unit.missing
@@ -640,7 +611,7 @@ function LockedUnitRow(props: {
                 .join(', '),
             )}
           </p>
-        </div>
+        </>
       )}
     </UnitRowItem>
   );
@@ -648,16 +619,10 @@ function LockedUnitRow(props: {
 
 /**
  * Icon, name and how many of them are at home, with the village's total once the troops are loaded;
- * the noble's info button and the dismiss button at the end.
+ * the noble's info button at the end.
  */
-function UnitHead(props: {
-  unit: RecruitUnit;
-  atHome: number;
-  total: number | undefined;
-  info?: ReactNode;
-  dismiss: ReactNode;
-}) {
-  const { unit, atHome, total, info, dismiss } = props;
+function UnitHead(props: { unit: RecruitUnit; atHome: number; total: number | undefined; info?: ReactNode }) {
+  const { unit, atHome, total, info } = props;
   const { t, language } = useI18n();
   return (
     <div className={styles.unitHead}>
@@ -677,11 +642,7 @@ function UnitHead(props: {
           )}
         </span>
       </span>
-      {/* the same place in every row, empty while no unit is home */}
-      <span className={styles.dismissSlot}>
-        {info}
-        {dismiss}
-      </span>
+      {info}
     </div>
   );
 }

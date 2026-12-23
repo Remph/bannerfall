@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Chronicle } from '../../api/queries/chronicle';
+import { type Chronicle, useReplayPage } from '../../api/queries/chronicle';
 import { IconButton } from '../../components/IconButton';
 import { legend, replayStates } from '../../game/chronicle';
 import { prefersReducedMotion } from '../../game/motion';
@@ -8,8 +8,9 @@ import { useI18n } from '../../i18n';
 import { useEffectiveTheme, usePalette } from '../../theme/useEffectiveTheme';
 import { readMapColors } from '../map/mapDraw';
 import { useDevicePixelRatio } from '../map/useDevicePixelRatio';
+import { LoadError } from '../../components/LoadError';
 import styles from './ReplayMap.module.css';
-import { drawReplay, sideColor } from './replayDraw';
+import { drawReplay, sideColors } from './replayDraw';
 
 /** How long each day stays on screen while the replay plays. */
 export const PLAY_STEP_MS = 900;
@@ -18,7 +19,7 @@ const LEGEND_MAX = 5;
 
 interface ReplayMapProps {
   chronicle: Chronicle;
-  /** The frame shown (its index in `map.frames`). */
+  /** The frame shown (its index in `map.frameDays`). */
   frame: number;
   onFrame: (frame: number) => void;
   /** A village to ring (its index in `map.villages`), or null. */
@@ -31,15 +32,26 @@ interface ReplayMapProps {
  * The replay of who owned what: the whole map on one day, a slider over the days, a step
  * back and forward, and a play button that walks through the days. Touch first, nothing hover-only;
  * with reduced motion there is no play button (the days are stepped by hand).
+ *
+ * The days come in pages as they are shown; until a page is there the map keeps the day before.
  */
 export function ReplayMap({ chronicle, frame, onFrame, highlight = null, compact = false }: ReplayMapProps) {
   const { t } = useI18n();
   const map = chronicle.map;
-  const states = useMemo(() => replayStates(map), [map]);
-  const last = Math.max(0, map.frames.length - 1);
+  const last = Math.max(0, map.frameDays.length - 1);
   const shown = Math.min(Math.max(0, frame), last);
-  const state = states[shown];
-  const day = map.frames[shown]?.day ?? 0;
+  const page = Math.floor(shown / map.framesPerPage);
+  const loaded = useReplayPage(page);
+  const frames = loaded.data?.frames;
+  const states = useMemo(() => replayStates(map.villages.length, frames ?? []), [map, frames]);
+  const ready = states[shown - page * map.framesPerPage];
+  // what the canvas and the legend show: the last day that was there
+  const [state, setState] = useState(ready);
+  if (ready !== undefined && ready !== state) {
+    setState(ready);
+  }
+  const waiting = ready === undefined && loaded.isPending;
+  const day = map.frameDays[shown] ?? 0;
   const [playing, setPlaying] = useState(false);
   const reduced = prefersReducedMotion();
   const theme = useEffectiveTheme();
@@ -81,19 +93,26 @@ export function ReplayMap({ chronicle, frame, onFrame, highlight = null, compact
 
   // playing walks one day further every step and stops on the last day
   const running = playing && shown < last;
+  const there = ready !== undefined;
+  // the next page before its first day is due
+  useReplayPage(page + 1, running && page < Math.floor(last / map.framesPerPage));
   useEffect(() => {
     if (!running) {
       return;
     }
+    if (!there) {
+      return; // the day isn't loaded yet: it gets its time on screen once it is
+    }
     const timer = window.setTimeout(() => onFrame(shown + 1), PLAY_STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [running, shown, onFrame]);
+  }, [running, there, shown, onFrame]);
 
-  const lastDay = map.frames[last]?.day ?? 0;
+  const lastDay = map.frameDays[last] ?? 0;
   const dayText = t.chronicle.dayOf(day, lastDay);
   const mine = new Set(map.sides.flatMap((entry, index) => (entry.mine ? [index] : [])));
   // the legend's swatches: the same colour tokens the canvas reads, from the page
   const colors = useMemo(() => readMapColors(document.documentElement), [theme, palette]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fills = useMemo(() => sideColors(map.sides, colors, theme), [map, colors, theme]);
   const counts = state === undefined ? [] : legend(state, mine, LEGEND_MAX);
 
   return (
@@ -101,14 +120,18 @@ export function ReplayMap({ chronicle, frame, onFrame, highlight = null, compact
       className={compact ? `${styles.replay} ${styles.compact}` : styles.replay}
       aria-label={t.chronicle.replayLabel}
     >
-      <div ref={boxRef} className={styles.box}>
+      <div ref={boxRef} className={styles.box} aria-busy={waiting}>
         <canvas
           ref={canvasRef}
           className={styles.canvas}
           role="img"
           aria-label={`${t.chronicle.replayLabel}: ${dayText}`}
         />
+        {waiting && <p className={styles.wait}>{t.common.loading}</p>}
       </div>
+      {ready === undefined && loaded.isError && (
+        <LoadError error={loaded.error} onRetry={() => void loaded.refetch()} />
+      )}
       <div className={styles.controls}>
         <IconButton
           icon="chevronLeft"
@@ -175,11 +198,7 @@ export function ReplayMap({ chronicle, frame, onFrame, highlight = null, compact
             }
             return (
               <li key={index} className={entry.mine ? styles.mine : undefined}>
-                <span
-                  className={styles.swatch}
-                  style={{ background: sideColor(entry, colors, theme) }}
-                  aria-hidden="true"
-                />
+                <span className={styles.swatch} style={{ background: fills[index] }} aria-hidden="true" />
                 <span className={styles.name}>
                   {sideName(entry, t)}
                   {entry.mine && <span className={styles.yours}> · {t.chronicle.yours}</span>}

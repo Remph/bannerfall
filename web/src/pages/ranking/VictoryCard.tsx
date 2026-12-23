@@ -4,8 +4,12 @@ import { useCurrentAccount } from '../../api/queries/auth';
 import { useVictory, useWorld, type Victory, type VictorySide } from '../../api/queries/world';
 import { NameNote } from '../../components/NameNote';
 import { Card } from '../../components/Card';
+import { GuildFlag } from '../../components/GuildFlag';
 import { Icon } from '../../components/Icon';
-import { formatDateTime, formatNumber, formatShare } from '../../game/format';
+import { Message } from '../../components/Message';
+import { formatDateTime, formatGameDateTime, formatNumber, formatShare } from '../../game/format';
+import { bracketTag } from '../../game/guilds';
+import { clockTime, serverNow } from '../../game/serverTime';
 import {
   isPlayer,
   sameSide,
@@ -17,7 +21,7 @@ import {
 } from '../../game/victory';
 import { useI18n } from '../../i18n';
 import { DESKTOP_QUERY, useMediaQuery } from '../../layout/useMediaQuery';
-import { OpeningCountdown } from '../pregame/OpeningCountdown';
+import { WinCountdown } from '../pregame/OpeningCountdown';
 import styles from './RankingPage.module.css';
 import { endHeadline, placeText, stateText, useMySide } from './victoryState';
 
@@ -70,7 +74,7 @@ function PhoneStrip({ victory }: { victory: Victory }) {
           </strong>
           {open ? null : leader !== null && victory.winsAt !== null ? (
             <span>
-              {t.victory.winsIn} <OpeningCountdown opensAt={victory.winsAt} />
+              {t.victory.winsIn} <WinCountdown winsAt={victory.winsAt} />
             </span>
           ) : (
             <span>{victory.mode === 'NONE' ? t.victory.ruleNone : t.victory.noLeaderYet}</span>
@@ -119,23 +123,22 @@ function Running({ victory }: { victory: Victory }) {
         ).length;
   return (
     <>
-      <div
-        className={leader !== null && mine(leader) ? `${styles.leader} ${styles.leaderMine}` : styles.leader}
-        role="status"
-      >
-        <p className={styles.stateLine}>
-          {leader === null ? labels.noLeaderYet : stateText(t, victory, leader, mine(leader), language)}
-        </p>
+      <div className={styles.leader} role="status">
+        <Message
+          sign="banner"
+          tone={leader !== null && mine(leader) ? 'good' : 'plain'}
+          title={leader === null ? labels.noLeaderYet : stateText(t, victory, leader, mine(leader), language)}
+        />
         <Race victory={victory} side={leader ?? closest} />
         {leader !== null && victory.winsAt !== null ? (
           <>
             <p className={styles.winsIn}>
               <span className={styles.winsInLabel}>{labels.winsIn}</span>
-              <OpeningCountdown opensAt={victory.winsAt} />
+              <WinCountdown winsAt={victory.winsAt} />
             </p>
             <p className={styles.meta}>
               {(mine(leader) ? (leader.kind === 'GUILD' ? labels.winsAtYours : labels.winsAtYou) : labels.winsAt)(
-                formatDateTime(Date.parse(victory.winsAt), language),
+                formatGameDateTime(clockTime(Date.parse(victory.winsAt), serverNow()), language),
               )}
             </p>
           </>
@@ -231,15 +234,18 @@ function Ended({ victory }: { victory: Victory }) {
   const place = placeText(t, result, mine);
   return (
     <>
-      <div className={won ? `${styles.leader} ${styles.leaderMine}` : styles.leader} role="status">
-        <p className={styles.stateLine}>{endHeadline(t, winner, won)}</p>
-        {winner !== null && <p className={styles.victoryText}>{labels.wonBy[result.reason]}</p>}
-        <p className={styles.meta}>{labels.ended(formatDateTime(Date.parse(result.endedAt), language))}</p>
-      </div>
+      <Message
+        sign="keep"
+        tone={won ? 'good' : 'plain'}
+        role="status"
+        title={endHeadline(t, winner, won)}
+        text={winner !== null && labels.wonBy[result.reason]}
+      />
+      <p className={styles.meta}>{labels.ended(formatDateTime(Date.parse(result.endedAt), language))}</p>
       {place !== null && <p className={styles.victoryText}>{place}</p>}
       <p className={styles.meta}>{labels.frozen}</p>
       <p>
-        <Link to="/chronicle" className={styles.pageLink}>
+        <Link viewTransition to="/chronicle" className={styles.pageLink}>
           {t.chronicle.read}
           <Icon name="chevronRight" />
         </Link>
@@ -287,7 +293,14 @@ function Sides({
         {sides.map((side) => (
           <li key={`${side.kind}:${side.id}`} className={mine(side) ? `${styles.side} ${styles.mine}` : styles.side}>
             <span className={styles.name}>
-              {sideName(side, t)}
+              {side.kind === 'GUILD' && (
+                <>
+                  <GuildFlag guildId={side.id}>
+                    {side.court == null && side.tag !== null && bracketTag(side.tag)}
+                  </GuildFlag>{' '}
+                </>
+              )}
+              {sideName(side.kind === 'GUILD' ? { ...side, tag: null } : side, t)}
               {isPlayer(side, me.playerId) && <NameNote className={styles.tag}>{t.map.youTag}</NameNote>}
               {side.kind === 'GUILD' && mine(side) && <NameNote className={styles.tag}>{labels.guildTag}</NameNote>}
               {side.npc && <NameNote className={styles.tag}>{t.map.npcTag}</NameNote>}

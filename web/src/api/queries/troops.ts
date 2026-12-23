@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { refetchDelayMs } from '../../game/buildQueue';
-import { serverNow } from '../../game/serverTime';
+import { afterGameTime } from '../../game/serverTime';
 import { nextArrivalMs, type UnitMap } from '../../game/troops';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
@@ -211,13 +211,9 @@ export function useRefreshWhenMovementsArrive(
     if (nextArrival === undefined) {
       return;
     }
-    const timer = setTimeout(
-      () => {
-        void refreshTroops(queryClient, villageId);
-        void refreshReports(queryClient);
-      },
-      refetchDelayMs(nextArrival, serverNow()),
-    );
-    return () => clearTimeout(timer);
+    return afterGameTime(nextArrival, refetchDelayMs, () => {
+      void refreshTroops(queryClient, villageId);
+      void refreshReports(queryClient);
+    });
   }, [queryClient, villageId, nextArrival, dataUpdatedAt, errorUpdatedAt]);
 }

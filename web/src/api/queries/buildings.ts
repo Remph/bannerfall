@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useEffect } from 'react';
 import { refetchDelayMs } from '../../game/buildQueue';
 import type { BuildingType } from '../../game/gameData';
-import { serverNow } from '../../game/serverTime';
+import { afterGameTime } from '../../game/serverTime';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 import { automationQueryKey } from './automation';
@@ -123,14 +123,10 @@ export function useRefreshWhenBuildsEnd(village: Village | undefined, dataUpdate
     if (villageId === undefined || nextEnd === undefined) {
       return;
     }
-    const timer = setTimeout(
-      () => {
-        void refreshBuildState(queryClient, villageId);
-        void queryClient.invalidateQueries({ queryKey: recruitmentQueryKey(villageId) });
-      },
-      refetchDelayMs(Date.parse(nextEnd), serverNow()),
-    );
     // The cleanup runs before the effect runs again and when the component goes away: no stray timers.
-    return () => clearTimeout(timer);
+    return afterGameTime(Date.parse(nextEnd), refetchDelayMs, () => {
+      void refreshBuildState(queryClient, villageId);
+      void queryClient.invalidateQueries({ queryKey: recruitmentQueryKey(villageId) });
+    });
   }, [queryClient, villageId, nextEnd, dataUpdatedAt, errorUpdatedAt]);
 }

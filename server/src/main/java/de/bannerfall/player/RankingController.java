@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** {@code GET /api/ranking} and {@code GET /api/players/{id}} (04-api, World &amp; player). */
+/**
+ * {@code GET /api/ranking}, {@code GET /api/ranking/guilds} and {@code GET /api/players/{id}}
+ * (04-api, World &amp; player).
+ */
 @RestController
 class RankingController {
 
@@ -25,6 +28,14 @@ class RankingController {
             @RequestParam(defaultValue = "50") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "POINTS") RankingKind by) {
         return ranking.ranking(page, size, by);
+    }
+
+    @GetMapping("/api/ranking/guilds")
+    GuildRankingPageDto guildRanking(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "50") @Min(1) @Max(100) int size,
+            @RequestParam(defaultValue = "POINTS") RankingKind by) {
+        return ranking.guildRanking(page, size, by);
     }
 
     @GetMapping("/api/players/{id}")

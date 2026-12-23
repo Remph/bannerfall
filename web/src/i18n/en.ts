@@ -7,8 +7,10 @@ import type { MarkerKind } from '../game/mapMovements';
 import type { VillageKind } from '../game/mapView';
 import type { ReportKind, TheftResult } from '../game/reports';
 import type { CommandKind, MovementKind } from '../game/troops';
+import type { VillageTagColor } from '../game/villageTags';
 import type { WorldRow, WorldSection } from '../pages/admin/worldTabForm';
 import type { MapActionKey } from '../pages/map/mapActions';
+import type { RankingView } from '../pages/ranking/rankingPaths';
 import type { RankingKind } from '../api/queries/ranking';
 import type { OrderKind } from '../api/queries/diplomacy';
 import type { Palette } from '../theme/theme';
@@ -36,8 +38,9 @@ export const en = {
     otherLanguage: 'Deutsch',
     switchLanguage: 'Switch language',
     close: 'Close',
+    /** The way out of every window with buttons. */
+    back: 'Back',
     save: 'Save',
-    cancel: 'Cancel',
     comingSoon: 'coming soon',
   },
   auth: {
@@ -91,7 +94,7 @@ export const en = {
     joining: 'Founding your village…',
     joinMissing: (server: string) => `Log in with ${server} first.`,
     joinNameTaken: (name: string, server: string) =>
-      `A player named ${name} already plays on this world. If that is you, log in with your password and link the account to ${server} under “Change password”.`,
+      `The name ${name} is taken here. Is that you? Log in with your password and link the account to ${server} under “Change password”.`,
     linkTitle: (server: string) => `Log in with ${server}`,
     linkText: (server: string) =>
       `Link this account to your ${server} account: from then on you log in there, with the same account on every world. Your name here stays. The password of this world stops working.`,
@@ -114,6 +117,15 @@ export const en = {
     guildText: 'Your guild is still in the game: you can also start a few fields from a guild mate.',
     nearGuild: 'Start next to my guild',
     elsewhere: 'Start somewhere new',
+  },
+  /** The strips above the page on a phone: one shows, this line has the rest. */
+  strips: {
+    more: (count: number) => (count === 1 ? '1 more notice' : `${count} more notices`),
+    fewer: 'Fewer notices',
+  },
+  connection: {
+    label: 'Connection',
+    lost: 'No connection, we keep trying',
   },
   nav: {
     label: 'Game sections',
@@ -194,23 +206,38 @@ export const en = {
     seeResult: 'See the result',
     lookAround: 'Look around',
     stays: 'Reports, messages and the chat stay open.',
+    again: 'Play this world again',
+    againHint:
+      'This code holds the map, the lords and all settings. Whoever hosts the next world enters it on the first page of the world setup. The luck in battle is new every time.',
+  },
+  /** A seed code: the map, the lords and all settings of a world as a short text (02-game-rules §34). */
+  seedCode: {
+    label: 'Seed code',
+    copy: 'Copy code',
+    copied: 'Copied.',
+    copyFailed: 'Could not copy. Select the code and copy it by hand.',
   },
   /** The world chronicle, the story of an ended world (02-game-rules §32). */
   chronicle: {
     title: 'Chronicle',
+    /** The page's address opened before the end. */
+    notYet: 'The chronicle opens when the world ends.',
     intro: (days: number, when: string) =>
-      `The story of this world: ${days} ${days === 1 ? 'day' : 'days'}, ended on ${when}.`,
+      `The story of this world: ${days} ${days === 1 ? 'game day' : 'game days'}, ended on ${when}.`,
+    /** Only in a world whose speed isn't 1. */
+    gameDayHours: (hours: string) => `A game day lasts ${hours} ${hours === '1' ? 'hour' : 'hours'} here.`,
+    gameDayMinutes: (minutes: string) => `A game day lasts ${minutes} ${minutes === '1' ? 'minute' : 'minutes'} here.`,
     read: 'Read the chronicle',
     endScreenTitle: 'How it went',
     replay: 'Who held what',
-    replayLabel: 'Replay of who owned which village, day by day',
+    replayLabel: 'Replay of who owned which village, game day by game day',
     play: 'Play',
     pause: 'Pause',
-    previous: 'Day before',
-    next: 'Day after',
-    slider: 'Day',
-    dayName: (day: number) => (day === 0 ? 'The opening' : `Day ${day}`),
-    dayOf: (day: number, last: number) => (day === 0 ? 'The opening' : `Day ${day} of ${last}`),
+    previous: 'Game day before',
+    next: 'Game day after',
+    slider: 'Game day',
+    dayName: (day: number) => (day === 0 ? 'The opening' : `Game day ${day}`),
+    dayOf: (day: number, last: number) => (day === 0 ? 'The opening' : `Game day ${day} of ${last}`),
     beforeOpening: 'Before the opening',
     barbarians: 'Barbarians',
     villages: (count: number) => `${count} ${count === 1 ? 'village' : 'villages'}`,
@@ -228,10 +255,8 @@ export const en = {
       firstConquest: 'The first conquest of the world.',
       keep: 'A banner keep changed hands.',
       lastVillage: (who: string) => `It was the last village of ${who}.`,
-      conquests: (count: number) =>
-        count === 1 ? 'One more village changed hands.' : `${count} more villages changed hands.`,
-      conquestsBusiest: (count: number, who: string, taken: number) =>
-        `${count} more villages changed hands, ${taken} of them to ${who}.`,
+      conquests: (to: string, count: number, from: string) => `${to} took ${count} villages from ${from}.`,
+      conquestsBarbarian: (to: string, count: number) => `${to} took ${count} villages from the barbarians.`,
       guildFounded: (guild: string, founder: string) => `${founder} founded ${guild}.`,
       guildDisbanded: (guild: string) => `${guild} came to an end.`,
       war: (guild: string, enemy: string) => `${guild} named ${enemy} its enemy.`,
@@ -268,6 +293,143 @@ export const en = {
     /** The same for the host, who starts it again. */
     frozenHost: 'The world is paused: press play to go on',
   },
+  /** A Blitz stands still at night (02-game-rules §33.2). */
+  restingBanner: {
+    label: 'World at rest',
+    title: (time: string) => `The world rests until ${time}`,
+    text: 'Everything stands still until then. You can read and chat.',
+  },
+  /** A world in turns (02-game-rules §35): everybody plans, then one day of the game passes at once. */
+  turn: {
+    /** On a time such as "next turn": what a tap does. */
+    showHours: 'Show the hours of the game',
+    hideHours: 'Show the turns',
+    numberOf: (turn: number, limit: number | null) => (limit === null ? `Turn ${turn}` : `Turn ${turn} of ${limit}`),
+    runsNow: 'The turn is running…',
+    everyTurn: 'every turn',
+    /** Instead of "This world has ended". */
+    endedAfter: (turn: number) => `This world ended after turn ${turn}`,
+    takeBack: 'The troops are home at once, as if they had never been sent.',
+    hiddenOrders: 'What others send this turn shows here once the turn has run.',
+    /** On the confirm sheet of an attack: when it lands, and what the target knows. */
+    warning: {
+      nextTurn: 'The target is warned. It sees the attack one turn before it lands.',
+      later: (turns: number) =>
+        `The target is warned. It sees the attack from next turn on; it lands ${turns} turns from now.`,
+      dayAdded: 'So it takes a day longer than the way itself.',
+      barbarians: 'Barbarians get no warning.',
+    },
+    /** The strip above every page. */
+    strip: {
+      label: 'The turn',
+      open: 'See who is ready',
+      last: 'The last turn',
+      /** The names of who is still planning; long ones and more than two are only counted. */
+      planning: (names: readonly string[]) =>
+        names.length === 1
+          ? `${names[0]} is still planning`
+          : `${names.slice(0, -1).join(', ')} and ${names.at(-1)} are still planning`,
+      planningCount: (count: number) => (count === 1 ? '1 is still planning' : `${count} are still planning`),
+      onlyYou: 'Waiting for you',
+      alone: 'It runs as soon as you are ready',
+      away: 'You are away: nobody waits for you',
+      /** On a phone, beside "I’m back". */
+      awayShort: 'You are away',
+      watching: 'You have no village, so nobody waits for you',
+      everybodyReady: 'Everybody is ready',
+      ready: 'Ready',
+      takeBack: 'Not ready after all',
+      back: 'I’m back',
+      stopped: 'Timer stopped',
+      left: 'Time left',
+      almostUp: 'Almost over',
+      /** By the day, small above the hour. */
+      at: 'runs at',
+      /** The same as a sentence, read aloud: "Next turn at 20:00". */
+      nextAt: (when: string) => `Next turn at ${when}`,
+      /** The last turn has none after it. */
+      runsAt: (when: string) => `It runs at ${when}`,
+      summary: (turn: number) => `See what turn ${turn} brought`,
+    },
+    /** The sheet behind the strip. */
+    sheet: {
+      players: 'Players',
+      states: { PLANNING: 'planning', READY: 'ready', AWAY: 'away' },
+      you: 'you',
+      table: (minutes: number) =>
+        `Each turn takes at most ${minutes === 1 ? 'one minute' : `${minutes} minutes`}. When everybody is ready, it runs at once.`,
+      daily: (hours: string) => `The turn runs at ${hours} German time, or sooner when everybody is ready.`,
+      stopped: 'The host has stopped the timer: the turn runs when everybody is ready.',
+      waits: 'The timer waits until somebody is here.',
+      explain: 'A turn is one day of the game: 24 hours pass at once. Tap a time such as “next turn” to see its hours.',
+      away: 'I’m away',
+      awayHint: 'Nobody waits for you until you are back. You can still give orders.',
+      noPlayers: 'Nobody has a village.',
+    },
+    /** The host's part of that sheet, also on the World tab. */
+    host: {
+      title: 'Host',
+      stopTimer: 'Stop the timer',
+      startTimer: 'Start the timer',
+      run: 'Run the turn now',
+      runTitle: 'Run the turn now?',
+      runText: (planning: number) =>
+        planning === 0
+          ? 'The turn runs with the orders given so far.'
+          : `${planning === 1 ? 'One player is' : `${planning} players are`} still planning. The turn runs with the orders given so far, and nobody can add any.`,
+      pace: 'Pace',
+      paces: { TABLE: 'At a table', DAILY: 'By the day' },
+      paceHints: {
+        TABLE: 'Everybody plays at the same time, with a timer for each turn. It only runs while somebody is here.',
+        DAILY: 'The turn runs at fixed hours, so everybody plans when it suits them.',
+      },
+      change: 'Change the pace',
+      /** Between the last two hours: "12:00 and 20:00". */
+      and: 'and',
+      minutes: 'Minutes per turn',
+      minutesError: 'Between 1 and 60 minutes.',
+      hours: 'Turns run at',
+      hoursHint: 'German time, one to four hours a day, such as 12, 20.',
+      limit: 'Number of turns',
+      limitHint: 'After the last one the most points win. 0 means no end.',
+      limitError: 'Between 0 and 500 turns.',
+      save: 'Save',
+      saved: 'Saved. The timer starts anew.',
+      /** Only the number of turns changed. */
+      savedLimit: 'Saved.',
+    },
+    /** What a turn brought: opens by itself after every turn. */
+    summary: {
+      link: 'Summary',
+      title: (turn: number) => `Turn ${turn} is over`,
+      titleEarlier: (turn: number) => `What turn ${turn} brought`,
+      missed: (turns: number) =>
+        turns === 1
+          ? 'One more turn has passed since you were here.'
+          : `${turns} more turns have passed since you were here.`,
+      battles: 'Battles',
+      home: 'At home',
+      coming: 'Coming to you',
+      news: 'Other news',
+      nothing: 'Nothing happened to you in this turn.',
+      none: 'There is no summary of this turn for you.',
+      trained: 'Recruited',
+      researched: (unit: string, level: number) => `Researched: ${unit}, level ${level}`,
+      built: (building: string, level: number) => `${building} is now level ${level}`,
+      demolished: (building: string, level: number) => `${building} was demolished to level ${level}`,
+      attacks: (count: number) => (count === 1 ? '1 attack' : `${count} attacks`),
+      supports: (count: number) => (count === 1 ? '1 support' : `${count} supports`),
+      returns: (count: number) => (count === 1 ? 'troops coming home' : `${count} marches coming home`),
+      /** Before the turn of the first of several. */
+      first: (when: string) => `the first ${when}`,
+      moreReports: (count: number) => `${count} more in Reports`,
+      plan: (turn: number) => `Plan turn ${turn}`,
+      close: 'Close',
+      before: (turn: number) => `Turn ${turn}`,
+      after: (turn: number) => `Turn ${turn}`,
+      browse: 'Other turns',
+    },
+  },
   /** The pre-game: the world exists but has not opened; players can chat and read the settings. */
   pregame: {
     title: (world: string) => `${world} has not opened yet`,
@@ -279,11 +441,10 @@ export const en = {
       count === 1 ? '1 player has registered so far.' : `${count} players have registered so far.`,
     explainer:
       'Your account is ready. When the world opens, every registered player gets a village at the same moment and the beginner protection starts. Until then you can chat and read the world settings below.',
-    adminHint: 'You are the host: set the opening time and the world settings on the admin page.',
+    adminHint: 'You are the host. The opening time and the settings are on the admin page.',
     toAdmin: 'Open the admin page',
-    guildsHint: 'Guilds are switched on in this world: you can found one now, or wait for an invitation.',
-    guildsTogetherHint:
-      'Guilds are switched on in this world, and guild mates start next to each other: found one now with your friends, or wait for an invitation.',
+    guildsHint: 'This world has guilds. Found one now, or wait for an invitation.',
+    guildsTogetherHint: 'This world has guilds. Members start next to each other: found one now with your friends.',
     toGuilds: 'Open guilds',
     /** A solo world: the host opens it himself, nobody else registers. */
     soloHost:
@@ -291,13 +452,24 @@ export const en = {
     openNow: 'Open the world now',
     explainerSolo:
       'Your account is ready. Until the world opens you can read its settings below and change them on the admin page.',
-    guildsHintSolo:
-      'Guilds are switched on: once the world runs, found your own guild, and the lords whose trust you win can join it as allies.',
+    guildsHintSolo: 'This world has guilds. Once it runs, found yours and win lords for it.',
+    /** What a Blitz is, under the title: "23:00–08:00" (null without nights), when it ends (null = no end date). */
+    blitz: (night: string | null, endsAt: string | null) =>
+      `This world is a Blitz: a round for one weekend${endsAt === null ? '' : `, until ${endsAt}`}. ${
+        night === null ? 'It runs through the nights.' : `It rests at night (${night}): everything stands still then.`
+      }`,
     /** The notice under the login and register forms. */
+    /** What a world in turns is, under the title; the pace is `worldInfo.turnPaceValue`. */
+    turns: (limit: number | null) =>
+      `This world is played in turns: everybody plans while it stands still, then a whole day of the game passes at once.${limit === null ? '' : ` It ends after turn ${limit}.`}`,
     notice: {
-      opensAt: (world: string, when: string) => `${world} opens ${when}.`,
-      noTime: (world: string) => `${world} has not opened yet. The opening time will be announced.`,
-      register: 'You can create your account now; your village is founded when the world opens.',
+      blitz: 'This world is a Blitz. A round lasts one weekend.',
+      turns: 'This world is played in turns. Everybody plans, then a whole day of the game passes at once.',
+      /** Once it runs: "Turn 15 of 40 is being planned." */
+      turn: (turn: number, limit: number | null) =>
+        `Turn ${turn}${limit === null ? '' : ` of ${limit}`} is being planned.`,
+      opensAt: (world: string, when: string) => `${world} opens ${when}`,
+      register: 'You can create your account already.',
     },
   },
   /** The world settings every player may see (pre-game page and the settings menu). */
@@ -335,6 +507,14 @@ export const en = {
         name: 'Friends’ round',
         text: 'One to two weeks with a few friends: a quick pace, short protection and four lords as opponents.',
       },
+      blitz: {
+        name: 'Blitz',
+        text: 'One weekend with friends: everybody starts with a built-up town, the world rests at night, and the most points win on Sunday evening.',
+      },
+      turns: {
+        name: 'Turn mode',
+        text: 'An evening at one table, or a few weeks with two turns a day: everybody plans, then a whole day of the game passes at once. You start with a built-up town.',
+      },
       long: {
         name: 'Long-running world',
         text: 'A world that stays: a calm pace, full protection, lords in guilds and no planned end.',
@@ -352,10 +532,24 @@ export const en = {
         text: 'Start from the default settings and set everything yourself.',
       },
     },
+    seedCode: {
+      open: 'I have a seed code',
+      hint: 'Paste the code of an earlier world: it brings back the map, the lords and all settings. You can still change everything afterwards.',
+      use: 'Use code',
+      /** The starting point in the summary. */
+      from: 'From a seed code',
+      active: 'This world comes from this seed code. Picking a starting point below drops it.',
+      summaryIntro:
+        'The seed code has filled in every step: the map, the lords and all settings. Check them, then pick when the world opens.',
+      mapDiffers: 'The map will differ. Its size, spread, barbarians, lords or keeps no longer match the seed code.',
+      otherVersion: 'The map will differ. The code is from another version; its settings are taken over.',
+    },
     facts: {
       speed: (value: string) => `Speed ${value}`,
       protection: (hours: string) => `${hours} h protection`,
       lords: (count: string) => `${count} lords`,
+      turns: (count: string) => (count === '0' ? 'Turns without end' : `${count} turns`),
+      protectionTurns: (turns: string) => `${turns} turns protection`,
     },
     name: 'World name',
     inviteCode: 'Invite code',
@@ -364,11 +558,43 @@ export const en = {
     villageNames: 'Village names',
     speed: 'World speed',
     unitSpeed: 'Unit speed',
+    blitz: 'Blitz',
+    blitzHint:
+      'A round for one weekend: the world rests at night, and what protects a real day elsewhere (attack limits of the lords, for example) follows the world speed.',
+    turns: 'Turn mode',
+    turnsHint:
+      'The world stands still while everybody plans. When all are ready or the time is up, a whole day of the game passes at once.',
+    protectionTurns: 'Beginner protection (turns)',
+    protectionHintTurns: 'Turns from the opening in which nobody can attack a new player.',
+    victoryHoldTurns: 'Held for (turns)',
+    /** The setup's summary: "At a table · 4 minutes per turn". */
+    turnsAtTable: (minutes: string) => `At a table, ${minutes === '1' ? 'one minute' : `${minutes} minutes`} per turn`,
+    turnsByDay: (hours: string) => `By the day, at ${hours}`,
+    turnsDay: 'A day of the lords is one turn: the limits per day count for that.',
     unitSpeedHint: 'Only marching troops and merchants; 1 keeps them at the world speed.',
     protection: 'Beginner protection (hours)',
     protectionHint: 'Real hours from the opening in which nobody can attack a new player.',
+    protectionHintBlitz: 'Played hours from the opening in which nobody can attack a new player.',
     startResources: 'Start resources (each)',
-    paceHint: (from: number, to: number) => `At this speed the first nobles come around day ${from} to ${to}.`,
+    paceHint: (from: number, to: number) => `The first nobles come around day ${from} to ${to}`,
+    startLevel: 'Start with',
+    startLevels: { VILLAGE: 'Village', TOWN: 'Town' },
+    startLevelHints: {
+      VILLAGE: 'Every new village starts small, with the start resources below.',
+      TOWN: 'Every new village starts built up (Town Hall 16, mines, farm and warehouse 18) with 20,000 of each resource.',
+    },
+    restStartHour: 'Rests from (hour)',
+    restEndHour: 'Rests until (hour)',
+    restHint: 'German time; the same hour twice switches the nights off.',
+    /** "34" played hours between the opening and the end, "23:00–08:00" (null without nights). */
+    played: (hours: string, night: string | null) =>
+      night === null
+        ? `${hours} hours of play. The nights count too.`
+        : `${hours} hours of play. The nights (${night}) do not count.`,
+    playedUnknown: 'No playing time yet. Set the opening and an end after it.',
+    endInTheNight: 'The world rests at that time: pick an end before or after the night.',
+    blitzDay: (minutes: string) =>
+      `In a Blitz a day of the lords is a game day: ${minutes} minutes at this speed. The limits per day count for that.`,
     mapSpread: 'Map spread',
     mapSpreadHint: 'Picking one also sets the map size and the noble range; you can still change both.',
     mapSize: 'Map size (fields per side)',
@@ -396,7 +622,7 @@ export const en = {
       NORMAL:
         'The lords grow about as fast as a player and catch up when they fall behind; they attack you up to eight times a day and never take your last village.',
       HARD: 'The lords grow faster than a player, attack you up to sixteen times a day at any hour and take your last village too.',
-      CUSTOM: 'The values set on the admin page, for hosts who want to tune every number.',
+      CUSTOM: 'The values from the admin page or the seed code, for hosts who want to tune every number.',
     },
     solo: 'Solo world',
     soloHint:
@@ -412,7 +638,8 @@ export const en = {
     guildStartTogether: 'Guild mates start next to each other',
     guildStartTogetherHint:
       'Players in a guild at the opening get villages a few fields apart; a player who loses their last village may start again next to their guild.',
-    guildsStartTogether: 'on, mates start together',
+    /** The summary: guilds with their most members, lord guilds with their most lords. */
+    upTo: (count: string) => `on, up to ${count}`,
     morale: 'Morale',
     moraleHint: 'Attacks on much smaller players hit weaker. Only the attack changes, never the defence.',
     /** The range in the hint, so the label fits on one line on a phone */
@@ -465,7 +692,7 @@ export const en = {
     serverHint: 'These come from the server’s .env file (hosting guide); the wizard only shows them.',
     loginMode: 'Login',
     push: 'Push notifications',
-    invalid: 'A value is out of range: check the fields of this step.',
+    invalid: 'A value is out of range. Check the fields of this step.',
     claiming: 'Making you the host of this world…',
     toHome: 'Back to the start page',
     worldOpen:
@@ -474,13 +701,25 @@ export const en = {
     loginModes: { OFF: 'own accounts', LINKING: 'own accounts or the account server', REQUIRED: 'account server only' },
     entry: {
       title: 'Set up this world',
-      text: 'A few short steps: pick a starting point, check pace, map and rules, and set the opening time. Until the world opens you can still change everything on the admin page.',
+      text: 'Just a few short steps. You can still change everything until the world opens.',
       start: 'Start the setup',
       skip: 'Not now',
     },
   },
   worldInfo: {
     title: 'World settings',
+    mode: 'Kind of world',
+    modeStandard: 'Standard: it runs day and night',
+    modeSolo: 'Solo: you and the NPC lords; it sleeps while nobody plays',
+    modeBlitz: 'Blitz: a round for one weekend',
+    modeTurns: 'Turn mode: one turn is a day of the game',
+    turnPace: 'When a turn runs',
+    turnPaceTable: (minutes: number) =>
+      `when everybody is ready, or after ${minutes === 1 ? 'one minute' : `${minutes} minutes`}`,
+    turnPaceDaily: (hours: string) => `when everybody is ready, or at ${hours} German time`,
+    turnLimitValue: (turns: number) => `after turn ${turns}`,
+    rest: 'Rests at night',
+    restValue: (hours: string) => `${hours} German time: everything stands still, and the end does not move`,
     speed: 'World speed',
     unitSpeed: 'Unit speed',
     mapSize: 'Map',
@@ -497,12 +736,14 @@ export const en = {
     },
     startResources: 'Start resources',
     startResourcesValue: (amount: string) => `${amount} of each`,
+    startLevel: 'Start',
+    startTown: 'with a built-up town and 20,000 of each resource',
     beginnerProtection: 'Beginner protection',
     beginnerProtectionValue: (hours: number) => (hours === 0 ? 'none' : `${hours} hours`),
     nobleMaxDistance: 'Noble range',
     nobleMaxDistanceValue: (fields: number) => `${fields} fields`,
     loyaltyRegen: 'Loyalty regeneration',
-    loyaltyRegenValue: (perHour: string) => `${perHour} per hour`,
+    loyaltyRegenValue: (rate: string) => `${rate} per hour`,
     luck: 'Luck in battle',
     luckValue: (percent: string) => `±${percent}`,
     buildQueue: 'Build queue',
@@ -514,10 +755,11 @@ export const en = {
     cancelWindowValue: (minutes: string) => `${minutes} min`,
     barbarianGrowth: 'Barbarian villages grow',
     barbarianWalls: 'Barbarian walls',
-    barbarianWallsValue: (days: number, maxLevel: number, rebuild: boolean) =>
-      `after ${days} ${days === 1 ? 'day' : 'days'}, up to level ${maxLevel}${rebuild ? ', rebuilt after attacks' : ''}`,
+    barbarianWallsValue: (days: number, maxLevel: number, rebuild: boolean, gameDays: boolean) =>
+      `after ${days} ${gameDays ? 'game ' : ''}${days === 1 ? 'day' : 'days'}, up to level ${maxLevel}${rebuild ? ', rebuilt after attacks' : ''}`,
     npcLords: 'NPC lords',
     npcLordsValue: (count: number, difficulty: string) => (count === 0 ? 'none' : `${count}, ${difficulty}`),
+    npcGuildsValue: (max: number) => `yes, up to ${max} lords each`,
     marketRatio: 'Widest market ratio',
     marketRatioValue: (ratio: string) => `1 : ${ratio}`,
     /** Trading with the market itself, "1.5 for 1" (or "No" when the world has it off). */
@@ -537,6 +779,8 @@ export const en = {
         : `one slot, another ${perSlot === 1 ? 'for every village' : `for every ${perSlot} villages`}, up to ${max}`,
     banners: 'Banners',
     bannersValue: 'Banner Hall, equip and swap banners',
+    /** The host changed how often banners drop. */
+    bannersValueDrops: (factor: string) => `Banner Hall, equip and swap banners; drops × ${factor}`,
     /** 02-game-rules §5.7: "25" */
     noblePrice: 'Noble price',
     noblePriceValue: (percent: string) => `+${percent}% for every village and noble beyond four`,
@@ -603,6 +847,16 @@ export const en = {
     tagHint: (max: number) => `Up to ${max} letters or digits, e.g. OFF or DEF. Only you can see it.`,
     tagPlaceholder: 'OFF',
     tagRemove: 'Remove',
+    tagColor: 'Colour',
+    tagColorHint: 'All your villages with this tag take the colour.',
+    tagColors: {
+      ORANGE: 'Orange',
+      PURPLE: 'Purple',
+      BLUE: 'Blue',
+      PINK: 'Pink',
+      CYAN: 'Turquoise',
+      GREY: 'Grey',
+    } satisfies Record<VillageTagColor, string>,
     tagFilter: 'Show villages with the tag',
     tagAll: 'All',
     nameLabel: 'Village name',
@@ -613,7 +867,7 @@ export const en = {
     protection: (until: string) => `Beginner protection until ${until}`,
     protectionHint: 'Nobody can attack you until then.',
     incomingAttacks: (count: number) =>
-      count === 1 ? '1 attack is on its way here.' : `${count} attacks are on their way here.`,
+      count === 1 ? '1 attack on its way here' : `${count} attacks on their way here`,
     toIncoming: 'See incoming troops',
     buildingsTitle: 'Buildings',
     level: (level: number) => `Lv ${level}`,
@@ -635,8 +889,8 @@ export const en = {
   },
   /** One "not built" block for every building page. */
   notBuilt: {
-    title: (building: string) => `${building}: not built yet.`,
-    needs: (list: string) => `It needs ${list}.`,
+    title: (building: string) => `${building} not built yet`,
+    needs: (list: string) => `Needs ${list}.`,
     ready: 'You can build it now.',
     build: 'Build it in the Town Hall',
     see: 'See it in the Town Hall',
@@ -729,7 +983,7 @@ export const en = {
     cancelTitle: 'Cancel the training?',
     confirmCancel: 'Cancel training',
     /** On the smithy page: the paladin's and thief's levels come from the hall. */
-    inTheHall: 'Its levels are trained in the Banner Hall.',
+    inTheHall: 'The levels are trained in the Banner Hall.',
     toHall: 'To the Banner Hall',
   },
 
@@ -741,7 +995,7 @@ export const en = {
     upgrade: (level: number) => `Upgrade to Lv ${level}`,
     queueing: 'Queueing…',
     /** Level after everything queued for the building is done. */
-    queuedLevel: (level: number) => `→ Lv ${level}`,
+    queuedLevel: (level: number) => `→ ${level}`,
     queuedLevelLong: (level: number) => `(Lv ${level} once the queue is done)`,
     maxLevel: 'Maximum level reached',
     /** The switch at the top of the Town Hall: upgrading or demolishing. */
@@ -753,7 +1007,7 @@ export const en = {
     demolish: {
       title: 'Demolish',
       intro:
-        'Each demolition takes one level away and joins the build queue. It takes a fifth of the build time and costs nothing; nothing comes back.',
+        'Each demolition takes one level away. It costs nothing, takes a fifth of the build time and gives no resources back.',
       button: (level: number) => `Demolish to Lv ${level}`,
       /** The button on phones: one level down; the screen-reader name stays `buttonLabel`. */
       buttonShort: '−1',
@@ -774,11 +1028,10 @@ export const en = {
       confirmText: (time: string) => ` in ${time}. Demolishing costs nothing, and nothing comes back.`,
       confirmFrees: (pop: number) => ` ${pop} population becomes free.`,
       confirmPoints: (points: number) => ` The village loses ${points} points.`,
-      warehouse: 'Resources above the smaller warehouse stay, but nothing is produced until you are below it.',
-      locksTitle: 'Locked afterwards until you build it up again:',
+      warehouse: 'The warehouse gets smaller. Your stock stays, but nothing is produced until it fits again.',
+      locksTitle: 'Locked afterwards',
       locksBuilding: (building: string) => `${building}: no further upgrades`,
       locksUnit: (unit: string) => `${unit}: no recruiting`,
-      keep: 'Keep it',
       confirm: 'Demolish',
       queueing: 'Queueing…',
     },
@@ -789,14 +1042,14 @@ export const en = {
     costsLabel: 'Cost of the next level',
     /** Screen-reader note after a cost the village can't pay yet. */
     notEnough: 'not enough',
-    enoughAt: (time: string) => `Enough resources at ${time}`,
+    enoughAt: (time: string) => `Enough resources at\u00a0${time}`,
     warehouseTooSmall: 'The warehouse is too small for this.',
     notProduced: 'A resource for this is not produced.',
     farmTooSmall: 'Not enough free population – upgrade the farm.',
     queueFull: 'The build queue is full.',
     /** On the build button when the next order takes a paid slot. */
     surcharge: (percent: number) => `+${percent}%`,
-    surchargeNote: (percent: number) => `The next order takes a paid slot: it costs ${percent}% more.`,
+    surchargeNote: (percent: number) => `Next order: +${percent}%. It takes a paid slot.`,
     /** The upgrade preview: hover or focus on a building row on a computer, the info button elsewhere. */
     preview: {
       button: (building: string) => `Preview of the next level: ${building}`,
@@ -835,7 +1088,6 @@ export const en = {
     cancelText: (order: string) => `${order} will not be built.`,
     cancelRefund:
       'You get the resources back, as far as the warehouse has room. Later orders that need this one are cancelled too.',
-    keep: 'Keep it',
     confirmCancel: 'Cancel order',
     moveBlocked: 'This order cannot come before an order it needs.',
     /** Next to an order in a paid slot (behind the world's queue size). */
@@ -878,8 +1130,11 @@ export const en = {
     recruitAll: 'Recruit all',
     /** Label of the cost list of all filled-in fields together. */
     allTotal: (orders: number) => (orders === 1 ? 'Total (1 order):' : `Total (${orders} orders):`),
-    /** The field alone fits (its own button works), but not together with the other fields. */
-    sharedByOthers: 'Too much together with the other fields.',
+    /** Why a typed count is too much: short, the row keeps one line for it. */
+    sharedByOthers: 'Too much with the other fields.',
+    warehouseTooSmall: 'The warehouse is too small.',
+    notProduced: "A resource isn't produced here.",
+    farmTooSmall: 'The farm is too small.',
     queuePlaces: (free: number) =>
       free === 1
         ? 'Only 1 free place in the queue: recruit one order at a time.'
@@ -1043,7 +1298,7 @@ export const en = {
     moveDown: (line: number) => `Move line ${line} down`,
     remove: (line: number) => `Remove line ${line}`,
     needs: (list: string) => `Needs ${list} in a line above`,
-    tooMany: (max: number) => `A plan has at most ${max} lines.`,
+    tooMany: (max: number) => `The plan is too long. It has at most ${max} lines.`,
     save: 'Save',
     delete: 'Delete plan',
     deleteTitle: (letter: string) => `Delete plan ${letter}?`,
@@ -1162,10 +1417,9 @@ export const en = {
           : `${name}, tier ${tierName(tier)}`,
     unequip: 'Take down',
     unequipping: 'Taking down…',
-    locked: 'An attack is on its way: banners cannot be changed here until it has arrived.',
+    locked: 'Locked: attack under way. You can change it once it has arrived.',
     /** Both slots locked by the same attack: said once above the cards. */
-    bothLocked:
-      'An attack is on its way here: neither the banner nor the standard can be changed until it has arrived.',
+    bothLocked: 'Locked: attack under way. Banner and standard can be changed once it has arrived.',
     /** The fold with the rules of a card. */
     howItWorks: 'How it works',
     stashTitle: (count: number) => `Stash (${count})`,
@@ -1222,8 +1476,7 @@ export const en = {
     standardEmpty: 'No standard in this village.',
     standardEmptyHint: 'Equip one from your stash below.',
     standardCappedAt: (tier: number) => `Your paladin’s level caps it: the standard works as tier ${tierName(tier)}.`,
-    standardLocked:
-      'An attack is on its way here, or one with a paladin from this village is under way: the standard cannot be changed until it is over.',
+    standardLocked: 'Standard locked. An attack on this village, or one with your paladin, is still under way.',
     stashBanners: 'Village banners',
     stashStandards: 'Paladin standards',
     noStandard: 'no standard',
@@ -1242,7 +1495,6 @@ export const en = {
     countLabel: (unit: string) => `Number of units to dismiss: ${unit}`,
     total: (count: string, time: string) => `${count} units take ${time} in all.`,
     confirm: 'Dismiss units',
-    keep: 'Keep them',
     queueFull: 'The dismiss queue of this building is full.',
     queueTitle: 'Dismissing',
     queueTitleCount: (count: number, max: number) => `Dismissing (${count}/${max})`,
@@ -1344,11 +1596,12 @@ export const en = {
     legendFold: 'Legend',
     legendKinds: {
       own: 'Your villages',
-      mate: 'Guild mates',
+      mate: 'Your guild',
       player: 'Players',
       npc: 'NPC lords',
       barbarian: 'Barbarians',
     } satisfies Record<VillageKind, string>,
+    legendEnemies: 'Enemies of your guild',
     barbarianVillage: enPushTexts.map.barbarianVillage,
     owner: 'Owner',
     noOwner: 'nobody (barbarians)',
@@ -1399,7 +1652,10 @@ export const en = {
       farm: 'Add to raid list',
       sendResources: 'Send resources',
       profile: 'Player profile',
+      order: 'Order allies',
     } satisfies Record<MapActionKey, string>,
+    /** The outlined button beside the main one: room for one or two short words. */
+    actionsShort: { sendResources: 'Resources', order: 'Give order' } as Partial<Record<MapActionKey, string>>,
     /** The overview map: a broad area around the village, the detailed map's part as a rectangle. */
     overviewTitle: 'Overview map',
     overviewLabel:
@@ -1490,6 +1746,12 @@ export const en = {
     targetHint: 'Coordinates, e.g. 48|52 or 48.52',
     targetLoading: 'Looking for the village…',
     noVillageThere: 'There is no village on this field.',
+    /** Above the buttons while they are off. */
+    missing: {
+      both: 'Pick a target and at least one unit.',
+      target: 'Pick a target.',
+      units: 'Pick at least one unit.',
+    },
     thisVillage: 'This is the village the troops would leave from.',
     countLabel: (unit: string) => `Number of units to send: ${unit}`,
     /** The chip of a unit row: every unit of that kind at home. */
@@ -1504,16 +1766,14 @@ export const en = {
     travelTime: 'Travel time',
     arrival: 'Arrival',
     catapultTarget: 'Catapults aim at',
-    endsProtection: 'Attacking ends your own beginner protection.',
+    endsProtection: 'Your protection ends. Attacking ends your beginner protection.',
     /** The night bonus: the attack would arrive at night at an owned village. */
-    nightBonus: (factor: string) => `It arrives during the night bonus: the village defends ×${factor}.`,
+    nightBonus: (factor: string) => `Arrives at night. The village defends ×${factor}.`,
     /** Morale with today's points: "48%" */
-    morale: (percent: string) =>
-      `Morale ${percent}: the owner has far fewer points than you, so your attack hits with ${percent} of its strength.`,
+    morale: (percent: string) => `Morale ${percent}. Your attack hits weaker, as the owner has far fewer points.`,
     /** The moon tag on an attack that arrives at night. */
     nightTag: (factor: string) => `Night bonus ×${factor}`,
-    paladinLeads: 'The paladin leads this support: all units walk at his speed.',
-    back: 'Back',
+    paladinLeads: 'The paladin leads. All units walk at his speed.',
     confirm: { ATTACK: 'Send attack', SUPPORT: 'Send support' } satisfies Record<CommandKind, string>,
     sending: 'Sending…',
     /** The switch on the confirm sheet, and the bell on an outgoing attack. */
@@ -1529,8 +1789,7 @@ export const en = {
     trainHint:
       'Attack sends these, then the troops picked below as the last attack. They land one after another in this order.',
     trainFull: 'The wave is full: Attack sends these attacks.',
-    trainPace:
-      'The whole wave walks at the pace of its slowest unit, and the attacks land one after another in this order.',
+    trainPace: 'One pace for all. The slowest unit sets it; the attacks land in this order.',
     trainPreviewTitle: (count: number) => `Send ${count} attacks?`,
     confirmTrain: (count: number) => `Send ${count} attacks`,
     sentTrain: (count: number, target: string, time: string) =>
@@ -1625,13 +1884,12 @@ export const en = {
     /** One entry of the report list: "Scouting · Hilltop → Marsh · Tue 21:14". */
     reportOption: (kind: string, from: string, to: string, when: string) => `${kind} · ${from} → ${to} · ${when}`,
     /** Under the report list after one was taken. */
-    reportTaken: 'Numbers taken from the report as they were before that battle.',
-    reportTakenSpy:
-      'Numbers taken from the report. A scouting report has no army of yours, so the attacker stays as it is.',
-    reportTakenPartly: 'Nobody came back from that attack, so the report did not tell the defender’s numbers.',
+    reportTaken: 'Numbers taken over. This is how it stood before the battle.',
+    reportTakenSpy: 'Numbers taken over. The attacker stays, as a scouting report has no army of yours.',
+    reportTakenPartly: 'The defender’s numbers are missing. Nobody came back from that attack.',
     /** A lost attack on a barbarian village; the simulator takes the worst wall. */
     reportTakenBarbarian: (wall: number) =>
-      `Nobody came back from that attack, so the report shows nothing of the village. Barbarians recruit no troops, and their wall is 0 to ${wall}: the simulator counts the worst, wall ${wall}.`,
+      `Nothing is known of the village. The simulator counts the worst case: wall ${wall}, no troops.`,
     wall: 'Wall level',
     loyalty: 'Loyalty of the village',
     loyaltyHint: 'Only matters if nobles survive.',
@@ -1651,7 +1909,7 @@ export const en = {
     verdicts: {
       ATTACKER_WON: 'The attacker wins.',
       DEFENDER_WON: 'The defenders hold.',
-      SCOUTS_ONLY: 'Only scouts attack: there is no battle.',
+      SCOUTS_ONLY: 'No battle. Only scouts attack.',
     },
     attackStrength: 'Attack',
     defenseStrength: 'Defence',
@@ -1769,7 +2027,7 @@ export const en = {
     youPay: 'You pay',
     youGet: 'You get',
     goodsArrive: 'The goods arrive',
-    cannotAccept: 'You cannot pay for even one unit with your resources and free merchants.',
+    cannotAccept: 'You cannot pay for this. Resources or free merchants are missing even for one unit.',
     accepted: (when: string) => `Accepted – the goods arrive at ${when}.`,
     createTitle: 'Create an offer',
     iGive: 'I give',
@@ -1777,7 +2035,7 @@ export const en = {
     times1: 'How many times',
     offerAmountLabel: 'Amount you give per unit',
     wantAmountLabel: 'Amount you want per unit',
-    ratioHint: (min: string, max: string) => `You can ask between ${min} and ${max} for this amount.`,
+    ratioHint: (min: string, max: string) => `That is too lopsided. Ask between ${min} and ${max} for this amount.`,
     merchantsReserved: 'Merchants reserved (free)',
     create: 'Create offer',
     creating: 'Creating…',
@@ -1889,7 +2147,7 @@ export const en = {
     },
     /** A copy someone sent: above the report, and "from …" in the list. */
     sharedBy: (name: string) => `Sent by ${name}`,
-    sharedView: (owner: string) => `This is ${owner}’s report: “you” and “your” in it mean ${owner}.`,
+    sharedView: (owner: string) => `“You” and “your” mean ${owner} here.`,
     sharedFrom: (name: string) => `from ${name}`,
     deleteAllTitle: 'Delete all reports?',
     deleteAllText: (total: number, unread: number) =>
@@ -1937,16 +2195,16 @@ export const en = {
     },
     /** The line under a battle's title, from the reader's side (game/reports.ts battleVerdict). */
     verdicts: {
-      attackWon: 'Victory – the defenders were beaten.',
-      attackLost: 'Defeat – your troops were beaten.',
-      defenseWon: 'Victory – the attack was beaten off.',
-      defenseLost: 'Defeat – the attackers won.',
+      attackWon: 'Victory. The defenders were beaten.',
+      attackLost: 'Defeat. Your troops were beaten.',
+      defenseWon: 'Victory. The attack was beaten off.',
+      defenseLost: 'Defeat. The attackers won.',
       scoutsThrough: 'Your scouts got through.',
       scoutsCaught: 'Your scouts were caught. None of them came back.',
-      enemyScoutsThrough: 'Enemy scouts got through. They saw the resources, buildings and troops.',
+      enemyScoutsThrough: 'Enemy scouts in the village. They saw the resources, buildings and troops.',
       enemyScoutsCaught: 'The enemy scouts were caught.',
-      thievesAlone: 'No battle: banner thieves can’t fight, so on their own they turn back.',
-      enemyThievesAlone: 'Enemy banner thieves came alone and turned back without a battle.',
+      thievesAlone: 'No battle. Banner thieves can’t fight, so on their own they turn back.',
+      enemyThievesAlone: 'No battle. Enemy banner thieves came alone and turned back.',
     },
     attacker: 'Attacker',
     defender: 'Defender',
@@ -1959,13 +2217,13 @@ export const en = {
     levelsScouted: 'Your upgraded scouts saw the unit levels: the highest level of each unit is shown.',
     nobodyCameBack: 'None of your troops came back, so you learned nothing about the defenders.',
     /** "×2" */
-    nightBonus: (factor: string) => `Night bonus: the attack arrived at night, the village defended ×${factor}.`,
+    nightBonus: (factor: string) => `Attack at night. The village defended ×${factor}.`,
     /** The attacker's morale, below 100% only, in the send sheet's words (the reader attacked) */
     moraleAttack: (percent: string, owner: string | null) =>
-      `Morale ${percent}: ${owner ?? 'the owner'} has far fewer points than you, so your attack hit with only ${percent} of its strength.`,
+      `Morale ${percent}. Your attack hit weaker, as ${owner ?? 'the owner'} has far fewer points.`,
     /** the same in the defenders' copy */
     moraleDefence: (percent: string, owner: string | null, attacker: string | null) =>
-      `Morale ${percent}: ${owner ?? 'the owner'} has far fewer points than ${attacker ?? 'the attacker'}, so the attack hit with only ${percent} of its strength.`,
+      `Morale ${percent}. The attack hit weaker, as ${owner ?? 'the owner'} has far fewer points than ${attacker ?? 'the attacker'}.`,
     luck: 'Luck',
     catapultTarget: 'Catapults aimed at',
     wall: 'Wall',
@@ -1996,7 +2254,7 @@ export const en = {
     lostInBattle: 'The village was lost to the attacker.',
     /** The CONQUEST / VILLAGE_LOST report. */
     conquestWon: 'The village is yours now.',
-    conquestLost: 'Your village was conquered. Its troops outside it and its build and recruit orders are lost.',
+    conquestLost: 'Your village was conquered. Its troops outside it and all its orders are lost.',
     conquestVillage: 'Village',
     conquestFrom: 'Nobles from',
     newName: 'Its name now',
@@ -2096,7 +2354,7 @@ export const en = {
     sendAnyway: 'Send anyway?',
     /** The night bonus on the map's farm line, for the templates that would arrive in it: "A, C", "2" */
     nightBonusWith: (letters: string, factor: string) =>
-      `With ${letters} the attack arrives during the night bonus: the village defends ×${factor}.`,
+      `With ${letters}: arrives at night. The village defends ×${factor}.`,
     edit: 'Edit',
     editTitle: (target: string) => `Troops for ${target}`,
     save: 'Save',
@@ -2141,7 +2399,7 @@ export const en = {
     sendBannerChancesArmed: 'Really send banner chances?',
     sendBannerChancesHint:
       '“Send banner chances” does the same, but only for the targets without “Banner from …” whose template can win a banner (not scouts alone, and at least 30 population against barbarian villages) and that have no attack of yours on the way yet. A player’s villages share one chance, so only the first of them the troops cover is sent.',
-    sendAllLeavesPlayersOut: 'While your beginner protection lasts, “Send all” leaves players’ villages out.',
+    sendAllLeavesPlayersOut: 'Players’ villages are left out. That holds while your beginner protection lasts.',
     /** A switch under the buttons; one notification when the whole run is home. */
     notifyRun: 'Notify me when this run is back',
     sendAllSent: (count: number) =>
@@ -2154,7 +2412,10 @@ export const en = {
       PROTECTED_TARGET: 'Skipped: under beginner protection when the troops arrive.',
       OWN_VILLAGE: 'Skipped: this is your village now.',
       ENDS_OWN_PROTECTION: 'Skipped: the attack would end your own beginner protection.',
+      FRIENDLY_TARGET: 'Skipped: this village belongs to your guild.',
     },
+    /** The line of a guild mate's or an allied lord's village, for as long as they are friends. */
+    friendly: 'This village belongs to your guild, so the raid list leaves it out.',
     /** Templates: A to E per player, shared by all villages; an entry uses one or its own units. */
     parts: 'Raid list parts',
     partTargets: 'Targets',
@@ -2281,8 +2542,8 @@ export const en = {
     startTogether: 'Whoever is in a guild when the world opens starts next to it.',
     notInGuild: 'You are not in a guild.',
     back: 'Guilds',
-    allGuilds: 'All guilds',
-    noGuilds: 'No guild has been founded yet.',
+    /** The link to the ranking's Guilds view. */
+    allGuilds: 'All guilds in the ranking',
     memberCount: (count: number) => (count === 1 ? '1 member' : `${count} members`),
     membersOf: (count: number, max: number) => `${count} of ${max} members`,
     points: (points: string) => `${points} points`,
@@ -2383,8 +2644,9 @@ export const en = {
         `${perMember} × ${members} ${members === 1 ? 'member' : 'members'}`,
       full: 'The guild banner has reached its highest level.',
       fundFull: 'The fund covers the next level.',
-      locked: (when: string) => `Raising is blocked until ${when}: a member left the guild. Donating goes on.`,
+      locked: (when: string) => `Raising locked until ${when}`,
       donate: 'Donate',
+      lockedWhy: 'A member left the guild. Donating goes on.',
       raise: 'Raise level',
       raiseTitle: (level: number) => `Raise the guild banner to level ${level}?`,
       raiseText: (price: string) =>
@@ -2406,6 +2668,8 @@ export const en = {
   /** 12-solo-and-allies §5 to §7: the court, allies and trust of the NPC lords. */
   diplomacy: {
     title: 'Diplomacy',
+    /** The page's address opened in a world without lord guilds. */
+    notHere: 'There is no diplomacy in this world.',
     explainer:
       'The NPC lords remember what you do to them. Win their trust and invite them into your guild: an ally fights on your side.',
     explainerWorld:
@@ -2458,10 +2722,10 @@ export const en = {
     inviteFor: (name: string) => `Invite ${name} into your guild`,
     invited: 'Invited: an answer by letter in the next round',
     askAgain: (when: string) => `Said no: ask again ${when}`,
-    needGuild: 'Found a guild to invite lords into it.',
+    needGuild: 'You need a guild. Only then can you invite lords.',
     toGuild: 'To the guild',
-    notLeader: 'Only the leader of your guild can invite lords.',
-    guildFull: 'Your guild is full: make room to invite another lord.',
+    notLeader: 'Only the leader invites. Ask the leader of your guild.',
+    guildFull: 'Your guild is full. Make room for another lord.',
     notSolo: 'In this world lords keep to their own guilds: they join a player only in a solo world.',
     /**
      * Help requests of allies (12-solo-and-allies §9): the strip under the sky, the request
@@ -2509,8 +2773,6 @@ export const en = {
     /** Orders to allies (12-solo-and-allies §8): the order sheet and the order on an ally's row. */
     orders: {
       title: 'Order your allies',
-      /** The map panel's button that opens the sheet. */
-      open: 'Order allies',
       kindsLabel: 'Kind of order',
       kinds: { ATTACK: 'Attack', SUPPORT: 'Support', SEND: 'Send', HOLD: 'Hold' } satisfies Record<OrderKind, string>,
       barbarian: 'Barbarian village',
@@ -2563,11 +2825,24 @@ export const en = {
       order: 'Order',
     },
     howTrust:
-      'Trust grows when your support stands in a lord’s village as an attack arrives, when you send it resources and when you beat its enemies. Attacking or scouting it, or attacking its guild mates, costs trust. It drifts back towards 0 by 2 a day. An ally whose trust in your guild’s leader falls below 0 leaves, and one your guild attacks leaves at once.',
+      'Trust grows when your support stands in a lord’s village as an attack arrives, when you send it resources and when you beat its enemies. Attacking or scouting it, or attacking its guild mates, costs trust. It drifts back towards 0 by 2 a game day. An ally whose trust in your guild’s leader falls below 0 leaves, and one your guild attacks leaves at once.',
   },
   ranking: {
     title: 'Ranking',
     count: (total: number) => (total === 1 ? '1 player' : `${total} players`),
+    guildCount: (total: number) => (total === 1 ? '1 guild' : `${total} guilds`),
+    /** The switch above the tabs: every player, or the guilds with the sums of their members. */
+    viewLabel: 'Whose ranking',
+    views: { players: 'Players', guilds: 'Guilds' } satisfies Record<RankingView, string>,
+    noGuilds: 'No guild has been founded yet.',
+    guildSub: (members: number, villages: number) =>
+      `${members === 1 ? '1 member' : `${members} members`} · ${villages === 1 ? '1 village' : `${villages} villages`}`,
+    guildTabHint: {
+      POINTS: 'The points of all members together.',
+      ATTACKER: 'Defenders the members have killed in their attacks, counted by population.',
+      DEFENDER: 'Attackers the members have killed where they defended, counted by population.',
+      PLUNDERER: 'Resources the members have taken in attacks.',
+    } satisfies Record<RankingKind, string>,
     rank: 'Rank',
     player: 'Player',
     points: 'Points',
@@ -2663,8 +2938,8 @@ export const en = {
     youWon: 'You won!',
     guildWon: 'Your guild won!',
     sideWon: (side: string) => `${side} won.`,
-    yourPlaceGuild: (place: number, total: number) => `Your guild: place ${place} of ${total}`,
-    yourPlace: (place: number, total: number) => `You: place ${place} of ${total}`,
+    yourPlaceGuild: (place: number, total: number) => `Your guild: place ${place} of ${total} by points`,
+    yourPlace: (place: number, total: number) => `You: place ${place} of ${total} by points`,
     keepRowNone: 'held by nobody yet',
     toCondition: 'Victory condition',
     // how the winner won, under the headline that names it
@@ -2829,10 +3104,10 @@ export const en = {
       GROWTH: { name: 'Growth', description: 'Reach player points.' },
       LANDLORD: { name: 'Landlord', description: 'Own several villages at the same time.' },
       STANDING_ARMY: { name: 'Standing Army', description: 'Recruit units. Scouts and nobles do not count.' },
-      VICTOR: { name: 'Victor', description: 'Win attacks. Against the same village, one win per day counts.' },
+      VICTOR: { name: 'Victor', description: 'Win attacks. Against the same village, one win per game day counts.' },
       BULWARK: {
         name: 'Bulwark',
-        description: 'Beat attacks on your villages. From the same village, one per day counts.',
+        description: 'Beat attacks on your villages. From the same village, one per game day counts.',
       },
       PLUNDERER: { name: 'Plunderer', description: 'Loot resources in the attacks that count as wins.' },
       MERCHANT_PRINCE: {
@@ -3046,6 +3321,8 @@ export const en = {
       title: 'End of the world',
       hint: 'An end date ends the world at that moment, whatever the mode: the side with the most points wins. An ended world is frozen: nothing moves any more, but everything stays readable and the chat stays open.',
       noDate: 'No end date is set.',
+      noTurnLimit: 'No number of turns is set: the world runs until you end it.',
+      turnLimit: (turns: number) => `The world ends after turn ${turns}.`,
       status: (when: string) => `The world ends ${when}.`,
       at: 'End date',
       clear: 'Remove end date',
@@ -3145,7 +3422,108 @@ export const en = {
       title: 'Audit log',
       hint: 'Every admin action, newest first. “host-cli” is the command line on the server.',
       empty: 'No admin actions yet.',
+      targets: {
+        player: 'player',
+        village: 'village',
+        world: 'world',
+        banner: 'banner',
+        chat: 'chat message',
+        broadcast: 'announcement',
+        event: 'event',
+        server: 'server',
+      } as Record<string, string>,
       target: (type: string, id: number | null) => (id === null ? type : `${type} ${id}`),
+      /** What the host did, by the server's code; one it doesn't know yet shows the code. */
+      actions: {
+        SETUP_CODE: 'Setup link made',
+        SETUP_CLAIM: 'Became the host by the setup link',
+        WORLD_SETUP: 'World setup',
+        WORLD_SETTINGS: 'World settings changed',
+        WORLD_OPENING: 'Opening of the world changed',
+        WORLD_END: 'End of the world changed',
+        WORLD_CLOCK: 'Clock of the world changed',
+        TURN_CONTROL: 'Turns changed',
+        TURN_RUN: 'Turn run',
+        DEBUG_LOGGING: 'Detailed server log',
+        BROADCAST: 'Announcement sent',
+        CHAT_SAY: 'Wrote in the chat',
+        HIDE_CHAT_MESSAGE: 'Chat message hidden',
+        RETRY_EVENT: 'Failed event tried again',
+        SPAWN_BARBARIAN: 'Barbarian village placed',
+        SPAWN_NPC_LORD: 'NPC lord placed',
+        NPC_GUILD: 'Guild of an NPC lord changed',
+        NPC_DIFFICULTY: 'Difficulty of the NPC lords changed',
+        NPC_CUSTOM: 'Custom difficulty changed',
+        GRANT_BANNER: 'Banner given',
+        REVOKE_BANNER: 'Banner taken away',
+        REVOKE_ACHIEVEMENT: 'Achievement taken away',
+        CHANGE_ROLE: 'Role changed',
+        RESET_PASSWORD: 'Password reset',
+        DELETE_PLAYER: 'Player deleted',
+        BAN_PLAYER: 'Player banned',
+        UNBAN_PLAYER: 'Ban lifted',
+        AUTO_LOCK: 'Account locked by the server',
+        CHEAT_RESOURCES: 'Cheat: resources',
+        CHEAT_UNITS: 'Cheat: units',
+        CHEAT_FINISH_ORDERS: 'Cheat: orders finished',
+        CHEAT_FINISH_MOVEMENTS: 'Cheat: movements finished',
+      } as Record<string, string>,
+      /** The names of the details that are no world setting. */
+      details: {
+        name: 'name',
+        from: 'from',
+        to: 'to',
+        until: 'until',
+        reason: 'reason',
+        text: 'text',
+        type: 'banner',
+        tier: 'tier',
+        banner: 'banner no.',
+        achievement: 'achievement',
+        generated: 'password made up',
+        npc: 'NPC lord',
+        villagesConverted: 'villages now barbarian',
+        events: 'suspicious requests',
+        action: 'action',
+        personality: 'personality',
+        template: 'plan',
+        enabled: 'on',
+        finished: 'finished',
+        expiresAt: 'valid until',
+        phase: 'phase',
+        opensAt: 'opening',
+        endedAt: 'ended',
+        seedCode: 'seed code',
+        setupDone: 'setup finished',
+        nightZone: 'time zone',
+        asleepSince: 'asleep since',
+        paused: 'paused',
+        stopped: 'timer stopped',
+        number: 'turn',
+        gameNow: 'game time',
+        running: 'turn runs',
+        deadline: 'turn runs at',
+        timeLeftSeconds: 'time left (s)',
+        zone: 'time zone',
+      } as Record<string, string>,
+      /** Values the server stores as a code. */
+      values: {
+        PLAYER: 'player',
+        ADMIN: 'host',
+        PREGAME: 'before the opening',
+        OPEN: 'open',
+        ENDED: 'ended',
+        STANDARD: 'standard',
+        BLITZ: 'Blitz',
+        TURNS: 'turn mode',
+        EN: 'English',
+        DE: 'German',
+        permanent: 'for good',
+        JOIN: 'joins',
+        LEAVE: 'leaves',
+        FOUND: 'founds one',
+        AUTO: 'chooses on its own',
+      } as Record<string, string>,
     },
     world: {
       fixed: (mapSize: number, spread: string, barbarians: number, lords: number) =>
@@ -3177,6 +3555,8 @@ export const en = {
         'The attack counts with 30% + 3 × the defender’s points / the attacker’s points, at most 100% and at least the lowest morale. Only the attack changes, never the defence. Players and NPC lords alike; barbarian villages and scouts are not affected.',
       villageNameLanguageHint:
         "New villages are called “Ben's village” or “Dorf von Ben”. Saving another language renames every village that still has its default name; names players gave stay.",
+      restHint:
+        'This world is a Blitz and stands still in these hours (German time). The same hour twice switches the nights off.',
       soloHint:
         'For one player and the NPC lords: the world sleeps two minutes after nobody has the game open and picks up where it stopped, and the lords keep no quiet hours. You can pause it and speed it up here.',
       tutorialHint:
@@ -3229,6 +3609,7 @@ export const en = {
       groups: {
         world: 'World',
         pace: 'Pace',
+        turns: 'Turns',
         map: 'Map',
         barbarians: 'Barbarians',
         lords: 'NPC lords',
@@ -3238,7 +3619,10 @@ export const en = {
         economy: 'Economy',
         victory: 'Victory condition',
         end: 'End of the world',
+        seedCode: 'Seed code',
       },
+      seedCodeHint:
+        'Brings back this map, these lords and all settings in another world: enter it on the first page of the world setup. Players see it only after the world has ended.',
       /** The names the save bar uses for its changes; switch rows show them as their label. */
       rows: {
         name: 'World name',
@@ -3246,6 +3630,10 @@ export const en = {
         villageNameLanguage: 'Village names',
         tutorial: 'Tutorial',
         solo: 'Solo world',
+        mode: 'Blitz',
+        turns: 'Turns',
+        rest: 'Rest at night',
+        startLevel: 'Start with',
         speed: 'World speed',
         unitSpeed: 'Unit speed',
         beginnerProtectionHours: 'Beginner protection',
@@ -3340,7 +3728,6 @@ export const en = {
       openNow: 'Open the world now',
       confirmNow: 'Open the world now? Every registered player gets a village at once.',
       confirmYes: 'Yes, open it',
-      cancel: 'Cancel',
       saved: 'Saved.',
       pastHint: 'A time in the past opens the world right away.',
     },
@@ -3463,11 +3850,16 @@ export const en = {
     showMe: 'Show me',
     gotIt: 'Got it',
     /** Under the first attack's steps: the barbarian village "Show me" opens. */
-    target: (coords: string) =>
-      `“Show me” opens the barbarian village at ${coords}: it has no wall, so 5 spearmen win there.`,
+    target: (coords: string, safe: boolean) =>
+      `“Show me” opens the barbarian village at ${coords}: it has no wall, so 5 spearmen ${safe ? '' : 'usually '}win there.`,
+    /** The first attack's text in a world where bad luck alone can beat 5 spearmen. */
+    attackByLuck:
+      'Send your spearmen at a barbarian village without a wall: they usually win there and come back with loot. This world has a lot of luck in its battles, so send a few more to be safe.',
     /** The closing card's link to the beginner guide on bannerfall.de. */
     openGuide: 'Open the guide',
     moreLabel: 'More for the tutorial',
+    /** Unfolds the rest of a hint that shows only its first sentence. */
+    readMore: 'Read more',
     skipStep: 'Skip this step',
     skipLesson: 'Skip this tip',
     skipTutorial: 'Skip tutorial',
@@ -3581,55 +3973,62 @@ export const en = {
     UNAUTHENTICATED: 'Please log in.',
     FORBIDDEN: 'You are not allowed to do that.',
     CSRF_TOKEN_INVALID: 'Your session has expired. Please reload the page.',
-    INTERNAL_ERROR: 'Something went wrong on the server.',
+    INTERNAL_ERROR: 'Something went wrong on the server. Try again in a moment.',
     NOT_FOUND: 'This does not exist (anymore).',
-    BAD_REQUEST: 'The server could not handle this request. Please reload the page.',
+    BAD_REQUEST: 'The server did not understand that. Please reload the page.',
     INVALID_INVITE_CODE: 'The invite code is wrong.',
     USERNAME_TAKEN: 'This username is already taken.',
     BAD_CREDENTIALS: 'Wrong username or password.',
-    TOO_MANY_LOGIN_ATTEMPTS: 'Too many failed attempts. Please wait a while and try again.',
+    TOO_MANY_LOGIN_ATTEMPTS: 'Too many failed attempts. Wait a while and try again.',
     ACCOUNT_NOT_FOUND: 'This account no longer exists.',
     WORLD_FULL: 'The world is full. There is no free spot for a new village.',
     WORLD_NOT_OPEN: 'The world has not opened yet.',
-    WORLD_ALREADY_OPEN: 'The world is open already; this can only be changed before it opens.',
-    SETUP_CODE_INVALID:
-      'This setup link is wrong, used already or older than 30 minutes. Run `bannerfall-admin setup` again for a new one.',
+    WORLD_ALREADY_OPEN: 'The world is open already. This can only be changed before it opens.',
+    SETUP_CODE_INVALID: 'This setup link is no longer valid. Run `bannerfall-admin setup` for a new one.',
+    SEED_CODE_INVALID: 'This is not a complete seed code. It starts with BF; check for missing characters.',
+    SEED_CODE_NEWER: 'This seed code is too new. Update this server to use it.',
     WORLD_ENDED: 'The world has ended. Nothing can change any more.',
     WORLD_NOT_ENDED: 'The world has not ended.',
     WORLD_PAUSED: 'The world is paused. Nothing moves until it runs again.',
+    WORLD_RESTS: 'The world rests for the night. It takes orders again in the morning.',
+    TURN_RUNNING: 'The turn is running already. Nothing was sent; you can plan again in a moment.',
+    NOT_IN_TURNS: 'This world is not played in turns.',
+    TURN_LIMIT_PASSED: 'The world is past this turn already.',
+    TURN_SUMMARY_NOT_FOUND: 'There is no summary of this turn.',
+    END_IN_THE_NIGHT: 'The world rests at that time. Pick an end before or after the night.',
     WORLD_NOT_SOLO: 'Only a solo world can be paused or sped up.',
     SERVER_STARTING: 'The server is starting. Try again in a moment.',
     GUILDS_DISABLED: 'The host has not switched guilds on.',
     GUILD_NOT_FOUND: 'This guild does not exist (anymore).',
-    ALREADY_IN_GUILD: 'Already in a guild: you, or the player you invited.',
+    ALREADY_IN_GUILD: 'Already in a guild. That is you, or the player you invited.',
     NOT_IN_GUILD: 'You are not in a guild.',
     NOT_GUILD_LEADER: 'Only the leader of the guild may do that.',
     GUILD_NAME_TAKEN: 'Another guild has this name already.',
     GUILD_TAG_TAKEN: 'Another guild has this tag already.',
     GUILD_FULL: 'The guild is full.',
-    LEADER_MUST_TRANSFER: 'Hand the lead to a member before you leave.',
+    LEADER_MUST_TRANSFER: 'You are the leader. Hand the lead to a member before you leave.',
     INVITATION_NOT_FOUND: 'This invitation no longer exists. It may have been withdrawn.',
     ALREADY_INVITED: 'This player has been invited already.',
     LORD_NOT_READY: 'This lord said no a short while ago. Ask again later.',
-    LORD_ALLIED: 'This lord is sworn to another guild already.',
-    NOT_AN_ALLY: 'This lord is not your ally, or you gave it no order.',
+    LORD_ALLIED: 'This lord is taken. Another guild has the oath already.',
+    NOT_AN_ALLY: 'This lord is not your ally. Or you gave it no order.',
     ORDER_TARGET_INVALID: 'This village does not take that order.',
     GUILD_MEMBER_NOT_FOUND: 'This player is not a member of your guild.',
     INVITATION_RATE_LIMIT: 'This player was invited a moment ago. Try again in a minute.',
-    ENEMY_NOT_ALLOWED: 'Your own guild, its members and barbarian villages cannot be marked as enemies.',
-    ENEMY_LIMIT: 'The guild has marked as many enemies as it can. Remove a mark first.',
+    ENEMY_NOT_ALLOWED: 'That cannot be an enemy. Your guild, its members and barbarians are left out.',
+    ENEMY_LIMIT: 'The enemy list is full. Remove a mark first.',
     GUILD_BANNERS_DISABLED: 'Guild banners are off in this world.',
     BANNER_MAX_LEVEL: 'The guild banner has reached its highest level.',
-    DONATION_TOO_LARGE: 'The fund needs less than that for the next level. Donate no more than what is missing.',
+    DONATION_TOO_LARGE: 'The fund does not need that much. Donate only what the next level is missing.',
     BANNER_FUND_LOW: 'The fund does not cover the next level yet.',
-    GUILD_BANNER_LOCKED: 'A member left the guild a short while ago. The level can be raised again after 24 hours.',
+    GUILD_BANNER_LOCKED: 'A member left the guild. The level can be raised again after a day.',
     FARM_TARGET_NOT_FOUND: 'This target is not on the list any more.',
     ALREADY_IN_FARM_LIST: 'This village is on the list already.',
     FARM_LIST_FULL: 'The raid list is full. Remove a target first.',
     FARM_TEMPLATE_NOT_FOUND: "That template doesn't exist (any more).",
     OWN_PLAYER: 'You cannot do that to yourself.',
     MESSAGE_RATE_LIMIT: 'You are writing too fast. Wait a second.',
-    INBOX_FULL: 'This player has too many unread messages from you. Wait for an answer.',
+    INBOX_FULL: 'Too many unread messages. Wait until this player answers.',
     PLAYER_BLOCKED: 'You blocked this player. Unblock them to write to them.',
     BLOCK_LIST_FULL: 'Your block list is full.',
     VILLAGE_NOT_FOUND: 'This village does not exist or is not yours.',
@@ -3637,55 +4036,54 @@ export const en = {
     NOT_ENOUGH_POPULATION: 'Not enough free population. Upgrade the farm first.',
     REQUIREMENTS_NOT_MET: 'The requirements are not met yet.',
     MAX_LEVEL_REACHED: 'This building is already at its maximum level.',
-    MIN_LEVEL_REACHED: 'This building can’t be demolished any further.',
-    BUILD_ORDER_CONFLICT: 'A building can’t be upgraded and demolished in the same build queue.',
+    MIN_LEVEL_REACHED: 'This is the lowest level. The building can’t be demolished any further.',
+    BUILD_ORDER_CONFLICT: 'Not both at once. The queue takes either upgrades or demolition of one building.',
     UNIT_LEVELS_DISABLED: 'Unit levels are switched off in this world.',
     PALADIN_SLOTS_FULL: 'All your paladin slots are taken. More villages open more slots.',
     BANNERS_DISABLED: 'Banners are switched off in this world.',
     BANNER_NOT_FOUND: 'This banner does not exist or is not yours.',
     BANNER_NOT_IN_STASH: 'This banner already flies in a village. Take it down first.',
-    BANNER_HALL_REQUIRED: 'This village needs a Banner Hall to fly a banner.',
-    BANNER_LOCKED:
-      'An attack is on its way to this village, or for a standard one with a paladin from it is under way: this cannot be changed until it is over.',
+    BANNER_HALL_REQUIRED: 'This village has no Banner Hall. It needs one to fly a banner.',
+    BANNER_LOCKED: 'Locked: attack under way. You can change it once it has arrived.',
     NO_BANNER_EQUIPPED: 'No banner flies in this village.',
     BANNER_TIERS_DIFFER: 'Only banners of the same tier can be fused.',
-    BANNER_TIER_MAX: 'Tier III is the highest: these banners cannot be fused.',
+    BANNER_TIER_MAX: 'Tier III is the highest. These banners cannot be fused.',
     BANNER_FUSE_TYPE: 'The new banner takes the type of one of the three.',
-    BANNER_FAMILIES_DIFFER: 'Banners fuse only with banners, paladin standards only with standards.',
+    BANNER_FAMILIES_DIFFER: 'These do not go together. Banners fuse only with banners, standards only with standards.',
     PALADIN_DISABLED: 'There are no paladins in this world.',
     ARCHERS_DISABLED: 'There are no archers in this world.',
-    RESEARCH_BUSY: 'This smithy, or this unit, is already being researched. Wait until it is done.',
+    RESEARCH_BUSY: 'Research is under way already. Wait until it is done.',
     RESEARCH_ORDER_NOT_FOUND: 'This research no longer exists. It may be done already.',
     QUEUE_FULL: 'The queue is full.',
     BUILD_ORDER_NOT_FOUND: 'This build order no longer exists. It may have finished already.',
-    ORDER_NOT_MOVABLE: 'Orders that have started cannot be moved, and nothing can go in front of them.',
-    RECRUIT_ORDER_NOT_FOUND: 'This recruitment order no longer exists. Its units may be done already.',
+    ORDER_NOT_MOVABLE: 'This cannot be moved. Orders that have started stay in front.',
+    RECRUIT_ORDER_NOT_FOUND: 'This order no longer exists. Its units may be done already.',
     RECRUIT_TEMPLATE_NOT_FOUND: "This template doesn't exist (any more).",
     BUILD_PLAN_NOT_FOUND: "This build plan doesn't exist (any more).",
     AUTOMATION_LOCKED: 'The automation is not unlocked for you yet.',
     TUTORIAL_STEP_NOT_FOUND: 'This tutorial step does not exist.',
     TUTORIAL_STEP_NOT_OPEN: 'This tutorial step is not up yet.',
     DISMISS_ORDER_NOT_FOUND: 'This dismiss order no longer exists. Its units may be gone already.',
-    DISMISS_LOCKED: 'An attack is on its way, so dismissing cannot be stopped now. Try again once it has arrived.',
+    DISMISS_LOCKED: 'Locked: attack under way. You can stop it once it has arrived.',
     TARGET_NOT_FOUND: 'There is no village on this field.',
     MOVEMENT_NOT_FOUND: 'These troops are no longer on the way. They may have arrived already.',
     STACK_NOT_FOUND: 'These troops are no longer there.',
     NOT_ENOUGH_UNITS: 'Not enough units in the village.',
     EMPTY_COMMAND: 'Choose at least one unit.',
     OWN_VILLAGE: 'You cannot attack your own village.',
-    SAME_VILLAGE: 'The target is the village the troops would leave from.',
-    PROTECTED_TARGET: 'This player is still under beginner protection when the troops arrive.',
+    SAME_VILLAGE: 'Start and target are the same village. Pick another target.',
+    PROTECTED_TARGET: 'This player is protected. The beginner protection still holds on arrival.',
     NOBLE_TOO_FAR: 'Nobles cannot travel that far.',
     NOBLE_ONLY_IN_ATTACK: 'Nobles can only go along on attacks.',
-    CANCEL_WINDOW_OVER: 'Too late – this command can no longer be cancelled.',
+    CANCEL_WINDOW_OVER: 'Too late. This command can no longer be cancelled.',
     REPORT_NOT_FOUND: 'This report does not exist (anymore). It may have been deleted.',
-    REPORT_UNREADABLE: 'This report can’t be shown any more, so it can’t be sent either.',
+    REPORT_UNREADABLE: 'This report can no longer be read. It cannot be sent either.',
     CHAT_RATE_LIMIT: 'You are writing too fast. Wait a second.',
-    FIELD_NOT_FREE: 'There is already a village on that field, or it is off the map.',
-    RESPAWN_NOT_ALLOWED: 'You still have a village, so you cannot start again.',
+    FIELD_NOT_FREE: 'This field is not free. There is a village on it, or it is off the map.',
+    RESPAWN_NOT_ALLOWED: 'You still have a village. You can only start again without one.',
     NOT_ENOUGH_MERCHANTS: 'Not enough free merchants.',
     INVALID_RATIO: 'The exchange rate is too lopsided for this world.',
-    SAME_RESOURCE: 'An offer must ask for a different resource than it gives.',
+    SAME_RESOURCE: 'The same resource twice. Ask for a different one than you give.',
     EXCHANGE_OFF: 'Trading with the market is off in this world.',
     EXCHANGE_LIMIT: 'The market does not give that much of this resource today.',
     WAREHOUSE_FULL: 'The warehouse has no room for that much.',
@@ -3699,15 +4097,14 @@ export const en = {
     MESSAGE_NOT_FOUND: 'This chat message does not exist.',
     EVENT_NOT_FOUND: 'This event does not exist (anymore).',
     EVENT_NOT_FAILED: 'This event has not failed (anymore).',
-    LAST_ADMIN: 'The last admin cannot stop being one. Make someone else an admin first.',
+    LAST_ADMIN: 'This is the last admin. Make someone else an admin first.',
     TOO_MANY_ADMIN_ATTEMPTS: 'Too many wrong host tokens. Wait a minute.',
     WRONG_PASSWORD: 'The current password is wrong.',
     PASSWORD_TOO_COMMON: 'That password is too easy to guess. Choose another one.',
-    LOCAL_LOGIN_OFF: 'On this world you log in through the account server.',
+    LOCAL_LOGIN_OFF: 'This world uses the account server. Log in there.',
     ACCOUNT_LINKED: 'This account logs in through the account server. Change the password there.',
     EXTERNAL_LOGIN_MISSING: 'Your login has expired. Please log in again.',
-    EXTERNAL_NAME_INVALID:
-      'Your name at the account server does not fit the name rules of this world (3–24 letters, digits, _ and -).',
+    EXTERNAL_NAME_INVALID: 'Your name does not fit this world. It takes 3–24 letters, digits, _ and -.',
     LINK_NOT_ALLOWED: 'Linking is not possible right now.',
     PUSH_UNAVAILABLE: 'This world doesn’t send notifications.',
     HELP_REQUEST_CLOSED: 'This request is no longer open.',
@@ -3716,7 +4113,7 @@ export const en = {
     CANNOT_BAN_ADMIN: 'Admins cannot be banned. Remove the admin role first.',
     BODY_TOO_LARGE: 'The request is too large.',
     NETWORK: 'The server is not reachable. Check your connection.',
-    UNKNOWN: 'Something went wrong.',
+    UNKNOWN: 'That did not work. Try again in a moment.',
   },
 };
 

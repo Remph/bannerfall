@@ -31,6 +31,44 @@ public interface GameEventRepository extends JpaRepository<GameEvent, Long> {
             nativeQuery = true)
     List<Long> findDueIds(Instant until, int limit);
 
+    /**
+     * {@link #findDueIds} without the lords' rounds: a turn runs them apart (02-game-rules §35).
+     */
+    @Query(
+            value =
+                    """
+                    select id from game_event
+                    where status = 'PENDING' and due_at <= :until and kind <> 'NPC_THINK'
+                    order by due_at, id
+                    limit :limit
+                    """,
+            nativeQuery = true)
+    List<Long> findDueIdsWithoutRounds(Instant until, int limit);
+
+    /** {@link #findDueIds}, only the lords' rounds. */
+    @Query(
+            value =
+                    """
+                    select id from game_event
+                    where status = 'PENDING' and due_at <= :until and kind = 'NPC_THINK'
+                    order by due_at, id
+                    limit :limit
+                    """,
+            nativeQuery = true)
+    List<Long> findDueRounds(Instant until, int limit);
+
+    /** When the next event of {@link #findDueIdsWithoutRounds} is due; empty if none is. */
+    @Query(
+            value =
+                    """
+                    select due_at from game_event
+                    where status = 'PENDING' and due_at <= :until and kind <> 'NPC_THINK'
+                    order by due_at, id
+                    limit 1
+                    """,
+            nativeQuery = true)
+    Optional<Instant> findNextDueWithoutRounds(Instant until);
+
     /** {@code select ... for update} of one event. Waits if somebody else holds the row. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from GameEvent e where e.id = :id")

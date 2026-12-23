@@ -5,6 +5,7 @@ import de.bannerfall.account.AccountRepository;
 import de.bannerfall.account.Role;
 import de.bannerfall.common.ApiException;
 import de.bannerfall.common.ErrorCode;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.player.Player;
 import de.bannerfall.player.PlayerRepository;
 import de.bannerfall.world.WorldPhase;
@@ -58,7 +59,7 @@ public class SetupCodeService {
             AccountRepository accounts,
             PlayerRepository players,
             AdminAuditService audit,
-            Clock clock) {
+            @RealTime Clock clock) {
         this.world = world;
         this.accounts = accounts;
         this.players = players;

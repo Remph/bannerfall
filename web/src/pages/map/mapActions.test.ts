@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapActions, rankActions } from './mapActions';
+import { mapActions, rankActions, type MapAction, type Stance } from './mapActions';
 
 const keys = (actions: { key: string }[]) => actions.map((action) => action.key);
 
@@ -93,5 +93,37 @@ describe('rankActions', () => {
   it('leads with opening an own village', () => {
     expect(ranked('own')).toEqual({ lead: 'open', second: 'support', quiet: ['sendResources'] });
     expect(ranked('own', 1)).toEqual({ lead: 'open', second: undefined, quiet: [] });
+  });
+
+  const stood = (stance: Stance, order = false) => {
+    const actions: MapAction[] = mapActions({ id: 3, playerId: 9, x: 0, y: 0 }, 'npc', 1);
+    const { lead, second, quiet } = rankActions(order ? [...actions, { key: 'order' }] : actions, stance);
+    return { lead: lead?.key, second: second?.key, quiet: keys(quiet) };
+  };
+
+  it('leads with support at an ally, resources beside it, the attack last', () => {
+    expect(stood('ally')).toEqual({
+      lead: 'support',
+      second: 'sendResources',
+      quiet: ['farm', 'profile', 'attack'],
+    });
+    expect(stood('ally', true).quiet).toEqual(['farm', 'profile', 'order', 'attack']);
+  });
+
+  it('puts the order to the allies beside the attack on an enemy, support otherwise', () => {
+    expect(stood('enemy', true)).toEqual({
+      lead: 'attack',
+      second: 'order',
+      quiet: ['farm', 'support', 'sendResources', 'profile'],
+    });
+    expect(stood('enemy')).toEqual({ lead: 'attack', second: 'support', quiet: ['farm', 'sendResources', 'profile'] });
+  });
+
+  it('keeps the order among the quiet ones at a village that is neither', () => {
+    expect(stood('neutral', true)).toEqual({
+      lead: 'attack',
+      second: 'support',
+      quiet: ['farm', 'sendResources', 'profile', 'order'],
+    });
   });
 });

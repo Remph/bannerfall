@@ -45,6 +45,15 @@ export function isEnemyVillage(
   return village.playerId != null && isEnemyPlayer(enemies, { id: village.playerId, guildId: village.guildId });
 }
 
+/** The ids of the enemies' villages among these. */
+export function enemyVillageIds(
+  list: EnemyList | undefined,
+  villages: readonly { id: number; playerId?: number | null; guildId?: number | null }[],
+): ReadonlySet<number> {
+  const sets = enemySets(list);
+  return new Set(villages.filter((village) => isEnemyVillage(sets, village)).map((village) => village.id));
+}
+
 /**
  * What the viewer can do about a target:
  * - `hidden`: nothing, because guilds are off, the viewer does not lead a guild, or the target is

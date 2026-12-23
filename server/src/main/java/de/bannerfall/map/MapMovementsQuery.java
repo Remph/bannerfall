@@ -1,6 +1,7 @@
 package de.bannerfall.map;
 
 import de.bannerfall.movement.MovementKind;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.village.VillageRefDto;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,6 +35,7 @@ class MapMovementsQuery {
                 union
                 select m.id from movement m join village t on t.id = m.target_village_id
                 where t.player_id = :me and m.kind <> 'RETURN'
+                  and (m.depart_at < :before or m.owner_player_id = :me)
             )
             """;
 
@@ -86,9 +88,11 @@ class MapMovementsQuery {
                     order by m.arrive_at, m.id
                     """;
 
+    private final TurnStore turns;
     private final JdbcClient jdbc;
 
-    MapMovementsQuery(JdbcClient jdbc) {
+    MapMovementsQuery(JdbcClient jdbc, TurnStore turns) {
+        this.turns = turns;
         this.jdbc = jdbc;
     }
 
@@ -99,6 +103,7 @@ class MapMovementsQuery {
     List<MapMovementDto> movementsOf(long me) {
         return jdbc.sql(MOVEMENTS_OF_PLAYER)
                 .param("me", me)
+                .param("before", Timestamp.from(turns.visibleBefore()))
                 .query((rs, rowNum) ->
                         new MapMovementDto(
                                 rs.getLong("id"),
@@ -120,6 +125,7 @@ class MapMovementsQuery {
     List<MapMovementLineDto> linesOf(long me) {
         return jdbc.sql(LINES_OF_PLAYER)
                 .param("me", me)
+                .param("before", Timestamp.from(turns.visibleBefore()))
                 .query((rs, rowNum) ->
                         new MapMovementLineDto(
                                 rs.getLong("id"),

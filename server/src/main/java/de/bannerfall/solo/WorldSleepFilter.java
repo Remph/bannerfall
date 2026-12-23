@@ -11,6 +11,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Clock;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -25,16 +26,20 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * <p>While the host has paused the world, every request that writes is answered {@code 409
  * WORLD_PAUSED}, except what stays open in an ended world ({@link
  * PregameGateFilter#isOpenWhenEnded}): the chat, messages, blocking, push notifications, reports,
- * the account and the admin API. Runs after the authorization and the start-up gate.
+ * the account and the admin API. While a Blitz rests for the night, the same requests are answered
+ * {@code 409 WORLD_RESTS} (02-game-rules §33.2). Runs after the authorization and the start-up
+ * gate.
  */
 public class WorldSleepFilter extends OncePerRequestFilter {
 
     private final WorldSleep sleep;
     private final WorldService worldService;
+    private final Clock clock;
 
-    public WorldSleepFilter(WorldSleep sleep, WorldService worldService) {
+    public WorldSleepFilter(WorldSleep sleep, WorldService worldService, Clock clock) {
         this.sleep = sleep;
         this.worldService = worldService;
+        this.clock = clock;
     }
 
     @Override
@@ -43,11 +48,17 @@ public class WorldSleepFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String path = RequestPaths.of(request);
         if (isGame(path) && isHuman(SecurityContextHolder.getContext().getAuthentication())) {
-            sleep.activity();
-            if (worldService.paused()
+            boolean rests = worldService.settings().blitz();
+            if (!rests) {
+                sleep.activity();
+            }
+            if ((rests ? worldService.resting(clock.instant()) : worldService.paused())
                     && writes(request.getMethod())
                     && !PregameGateFilter.isOpenWhenEnded(path)) {
-                ProblemResponses.write(response, HttpStatus.CONFLICT, ErrorCode.WORLD_PAUSED);
+                ProblemResponses.write(
+                        response,
+                        HttpStatus.CONFLICT,
+                        rests ? ErrorCode.WORLD_RESTS : ErrorCode.WORLD_PAUSED);
                 return;
             }
         }

@@ -16,6 +16,8 @@ import { useShowToast } from '../../components/toasts';
 import { formatCoords, formatDateTimeExact, formatDecimal, formatDuration } from '../../game/format';
 import { orderSeconds, orderWhat, ownerLine, preselected, targetName } from '../../game/orders';
 import { useI18n } from '../../i18n';
+import { LoadError } from '../../components/LoadError';
+import { WindowButtons } from '../../components/WindowButtons';
 import styles from './OrderSheet.module.css';
 
 interface OrderSheetProps {
@@ -45,7 +47,7 @@ function OrderSheetBody({ villageId, onDone }: { villageId: number; onDone: () =
   if (sheet.isError) {
     return (
       <div className={styles.body}>
-        <ErrorMessage>{errorMessage(t, sheet.error)}</ErrorMessage>
+        <LoadError error={sheet.error} onRetry={() => void sheet.refetch()} />
       </div>
     );
   }
@@ -104,6 +106,7 @@ function OrderForm({ sheet, onDone }: { sheet: OrderSheetData; onDone: () => voi
           options={sheet.kinds.map((value) => ({ value, label: labels.kinds[value] }))}
           value={kind}
           onChange={setKind}
+          track
         />
       )}
       {hasAllies ? (
@@ -142,17 +145,18 @@ function OrderForm({ sheet, onDone }: { sheet: OrderSheetData; onDone: () => voi
       {kind === 'HOLD' && hasAllies && <p className={styles.hint}>{labels.holdHint}</p>}
       <p className={styles.decides}>{labels.decides}</p>
       {give.isError && <ErrorMessage>{errorMessage(t, give.error)}</ErrorMessage>}
-      {hasAllies && (
-        <Button
-          type="button"
-          variant={kind === 'ATTACK' ? 'attack' : 'primary'}
-          className={styles.send}
-          disabled={lordIds.length === 0 || give.isPending}
-          onClick={submit}
-        >
-          {lordIds.length === 0 ? labels.sendNone : labels.send(lordIds.length)}
-        </Button>
-      )}
+      <WindowButtons onBack={onDone}>
+        {hasAllies && (
+          <Button
+            type="button"
+            variant={kind === 'ATTACK' ? 'attack' : 'primary'}
+            disabled={lordIds.length === 0 || give.isPending}
+            onClick={submit}
+          >
+            {lordIds.length === 0 ? labels.sendNone : labels.send(lordIds.length)}
+          </Button>
+        )}
+      </WindowButtons>
     </div>
   );
 }

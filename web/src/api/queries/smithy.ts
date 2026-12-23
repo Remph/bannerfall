@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useEffect } from 'react';
 import { refetchDelayMs } from '../../game/buildQueue';
 import { byUnitOrder, type UnitType } from '../../game/gameData';
-import { serverNow } from '../../game/serverTime';
+import { afterGameTime } from '../../game/serverTime';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 import { villageQueryKey } from './villages';
@@ -110,11 +110,7 @@ export function useRefreshWhenResearchEnds(
     if (nextEnd === undefined) {
       return;
     }
-    const timer = setTimeout(
-      () => void refreshResearchState(queryClient, villageId),
-      refetchDelayMs(nextEnd, serverNow()),
-    );
-    return () => clearTimeout(timer);
+    return afterGameTime(nextEnd, refetchDelayMs, () => void refreshResearchState(queryClient, villageId));
   }, [queryClient, villageId, nextEnd, dataUpdatedAt, errorUpdatedAt]);
 }
 

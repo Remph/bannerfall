@@ -5,10 +5,12 @@ import { Button } from '../../components/Button';
 import { Countdown } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Sheet } from '../../components/Sheet';
-import { formatDateTime, formatDuration, formatNumber } from '../../game/format';
+import { WindowButtons } from '../../components/WindowButtons';
+import { formatGameDateTime, formatDuration, formatNumber } from '../../game/format';
 import { helpNeedLine, helpVillageLabel } from '../../game/helpRequests';
 import { letterText } from '../../game/letters';
-import { useGameNow } from '../../game/serverTime';
+import { clockTime, serverNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import type { UnitMap } from '../../game/troops';
 import { useI18n } from '../../i18n';
 import { useFrozenReason } from '../../layout/frozenReason';
@@ -48,7 +50,9 @@ function HelpRequestBody({ request, onDone }: { request: HelpRequest; onDone: ()
       <div className={styles.deadline}>
         <span className={styles.deadlineLabel}>{request.kind === 'SUPPORT' ? texts.landsIn : texts.endsIn}</span>
         <Countdown until={request.deadline} className={styles.countdown} />
-        <span className={styles.deadlineAt}>{texts.at(formatDateTime(Date.parse(request.deadline), language))}</span>
+        <span className={styles.deadlineAt}>
+          {texts.at(formatGameDateTime(clockTime(Date.parse(request.deadline), serverNow()), language))}
+        </span>
       </div>
       <p className={styles.need}>
         {helpNeedLine(t, request, language)}
@@ -128,21 +132,25 @@ export function HelpRequestActions({ request, onDone }: { request: HelpRequest; 
       <p className={styles.worth}>{texts.worth(request.answered, request.declined, request.ignored)}</p>
       {frozen !== null && <p className={styles.frozen}>{frozen}</p>}
       {decline.isError && <ErrorMessage>{errorMessage(t, decline.error)}</ErrorMessage>}
-      <div className={styles.actions}>
-        <Button
-          variant="secondary"
-          onClick={() => decline.mutate(request.id, { onSuccess: () => onDone?.() })}
-          disabled={decline.isPending || frozen !== null}
-        >
-          {texts.decline}
-        </Button>
+      <WindowButtons
+        onBack={onDone}
+        aside={
+          <Button
+            variant="secondary"
+            onClick={() => decline.mutate(request.id, { onSuccess: () => onDone?.() })}
+            disabled={decline.isPending || frozen !== null}
+          >
+            {texts.decline}
+          </Button>
+        }
+      >
         {from !== null && (
           // too late: sending is still allowed, but it is no longer the main action
           <Button variant={late ? 'secondary' : 'primary'} onClick={send} disabled={frozen !== null}>
             {request.kind === 'SUPPORT' ? texts.sendSupport : texts.sendResources}
           </Button>
         )}
-      </div>
+      </WindowButtons>
     </div>
   );
 }

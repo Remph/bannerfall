@@ -126,8 +126,8 @@ class LootTest {
     void aBiggerHidingCapacityLeavesLessToTake() {
         var stock = new ResourceAmounts(500, 150, 80);
 
-        // hiding place level 1 hides 150; with a Treasury banner (+20 %) 180
+        // hiding place level 1 hides 150; with a Treasury banner (+30 %) 195
         assertThat(Loot.availableAbove(stock, 150)).isEqualTo(Loot.available(stock, 1));
-        assertThat(Loot.availableAbove(stock, 180)).isEqualTo(new ResourceAmounts(320, 0, 0));
+        assertThat(Loot.availableAbove(stock, 195)).isEqualTo(new ResourceAmounts(305, 0, 0));
     }
 }

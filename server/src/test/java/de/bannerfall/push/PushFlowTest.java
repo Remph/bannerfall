@@ -16,6 +16,7 @@ import de.bannerfall.TestPushConfiguration;
 import de.bannerfall.common.Coordinates;
 import de.bannerfall.event.EventProcessor;
 import de.bannerfall.gamedata.BuildingType;
+import de.bannerfall.world.WorldService;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -42,6 +43,7 @@ class PushFlowTest {
     @Autowired MutableClock clock;
     @Autowired JdbcClient jdbc;
     @Autowired EventProcessor processor;
+    @Autowired WorldService worldService;
 
     private TestPlayer player;
 
@@ -75,9 +77,10 @@ class PushFlowTest {
                         "WORLD_END",
                         "BUILDS_DONE",
                         "STORAGE_FULL",
-                        "HELP_REQUEST");
+                        "HELP_REQUEST",
+                        "TURN");
         assertThat(JsonPath.<List<Boolean>>read(settings, "$.kinds[*].enabled"))
-                .containsExactly(true, true, true, true, true, true, false, false, true);
+                .containsExactly(true, true, true, true, true, true, false, false, true, true);
     }
 
     @Test
@@ -205,6 +208,32 @@ class PushFlowTest {
         } finally {
             PUSH.release(slow.endpoint);
         }
+    }
+
+    @Test
+    void inABlitzTheAttacksOfOnePauseAreOnePush() throws Exception {
+        PushDevice device = PushDevice.create();
+        subscribe(player, device, "en").andExpect(status().isNoContent());
+        TestPlayer attacker = TestPlayer.register(mockMvc);
+        unprotect(player);
+        setAxemen(attacker, 40);
+        jdbc.sql("update world_settings set mode = 'BLITZ', nights_from = null").update();
+        worldService.reload();
+        try {
+            attack(attacker, player, 10);
+            assertThat(attacks(device, PUSH.await(device.endpoint, 1).get(0))).isEqualTo(1);
+            // the next ones wait for the end of the pause and come as one
+            attack(attacker, player, 10);
+            attack(attacker, player, 10);
+            attack(attacker, player, 10);
+            assertThat(attacks(device, PUSH.await(device.endpoint, 2).get(1))).isEqualTo(4);
+        } finally {
+            jdbc.sql("update world_settings set mode = 'STANDARD'").update();
+            worldService.reload();
+        }
+        player.browser.post("/api/push/test", "").andExpect(status().isOk());
+        String last = device.decrypt(PUSH.await(device.endpoint, 3).get(2).body());
+        assertThat(JsonPath.<Boolean>read(last, "$.test")).isTrue();
     }
 
     @Test
@@ -374,6 +403,10 @@ class PushFlowTest {
             Thread.sleep(20);
         }
         assertThat(devices(player)).isEqualTo(count);
+    }
+
+    private static int attacks(PushDevice device, FakePushService.Received push) throws Exception {
+        return number(device.decrypt(push.body()), "$.attacks").intValue();
     }
 
     private String attack(TestPlayer from, TestPlayer to, int axemen) throws Exception {

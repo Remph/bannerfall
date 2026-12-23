@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { MapMovementLine } from '../../api/queries/map';
 import { Countdown } from '../../components/Countdown';
-import { formatCoords, formatDecimal, formatWhenExact } from '../../game/format';
+import { formatCoords, formatDecimal, formatWhenBeside } from '../../game/format';
 import { lineDistance, lineKind, lineProgress } from '../../game/mapLines';
 import type { Point, Size } from '../../game/mapView';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import type { VillageRef } from '../../api/queries/troops';
 import styles from './MapPage.module.css';
@@ -69,7 +69,7 @@ export function LineBubble({
       </span>
       <span className={styles.lineTime}>
         <Countdown until={line.arriveAt} className={styles.lineCountdown} /> ·{' '}
-        {t.rally.arrivesAt(formatWhenExact(Date.parse(line.arriveAt), now, language))}
+        {t.rally.arrivesAt(formatWhenBeside(Date.parse(line.arriveAt), now, language))}
       </span>
       {progress === undefined ? (
         <span className={styles.muted}>{t.map.lines.positionHidden}</span>

@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * A player's own tags on his villages (02-game-rules §26): at most one per village, read by nobody
@@ -51,12 +52,15 @@ public class VillageTagService {
     }
 
     /**
-     * Writes the tag, or removes it when {@code raw} is blank.
+     * Writes the tag, or removes it when {@code raw} is blank. The colour belongs to the word: all
+     * of the player's villages with this tag take it.
      *
+     * @param chosen the colour; null keeps the tag's, and gives a new tag the first free one
      * @throws NotFoundException {@code VILLAGE_NOT_FOUND} unless the player owns the village
      * @throws ApiException 400 {@code VALIDATION} for an invalid tag
      */
-    public VillageTagDto save(long playerId, long villageId, String raw) {
+    @Transactional
+    public VillageTagDto save(long playerId, long villageId, String raw, VillageTagColor chosen) {
         boolean owned =
                 jdbc.sql(
                                 "select exists (select 1 from village where id = :id and player_id"
@@ -71,34 +75,64 @@ public class VillageTagService {
         String tag = normalise(raw);
         if (tag == null) {
             deleteForVillage(villageId);
-            return new VillageTagDto(villageId, null);
+            return new VillageTagDto(villageId, null, null);
         }
+        VillageTagColor color = chosen == null ? colorFor(playerId, villageId, tag) : chosen;
         jdbc.sql(
                         """
-                        insert into village_tag (village_id, player_id, tag)
-                        values (:village, :player, :tag)
+                        insert into village_tag (village_id, player_id, tag, color)
+                        values (:village, :player, :tag, :color)
                         on conflict (village_id) do update
-                           set player_id = excluded.player_id, tag = excluded.tag
+                           set player_id = excluded.player_id, tag = excluded.tag,
+                               color = excluded.color
                         """)
                 .param("village", villageId)
                 .param("player", playerId)
                 .param("tag", tag)
+                .param("color", color.name())
                 .update();
-        return new VillageTagDto(villageId, tag);
+        jdbc.sql(
+                        """
+                        update village_tag set color = :color
+                        where player_id = :player and tag = :tag and color <> :color
+                        """)
+                .param("player", playerId)
+                .param("tag", tag)
+                .param("color", color.name())
+                .update();
+        return new VillageTagDto(villageId, tag, color);
+    }
+
+    /** The colour the tag has on the player's villages, or the next free one for a new tag. */
+    private VillageTagColor colorFor(long playerId, long villageId, String tag) {
+        Map<String, VillageTagColor> used = new HashMap<>();
+        tagsOf(playerId)
+                .forEach((village, own) -> {
+                    // the village's present tag is about to go, so its colour may be free
+                    if (village != villageId || own.tag().equals(tag)) {
+                        used.put(own.tag(), own.color());
+                    }
+                });
+        VillageTagColor known = used.get(tag);
+        return known != null ? known : VillageTagColor.next(used.values());
     }
 
     /** The player's tags on the villages he owns, by village id; untagged villages are left out. */
-    public Map<Long, String> tagsOf(long playerId) {
-        Map<Long, String> tags = new HashMap<>();
+    public Map<Long, VillageTag> tagsOf(long playerId) {
+        Map<Long, VillageTag> tags = new HashMap<>();
         jdbc.sql(
                         """
-                        select t.village_id, t.tag from village_tag t
+                        select t.village_id, t.tag, t.color from village_tag t
                         join village v on v.id = t.village_id and v.player_id = t.player_id
                         where t.player_id = :player
                         """)
                 .param("player", playerId)
                 .query(rs -> {
-                    tags.put(rs.getLong("village_id"), rs.getString("tag"));
+                    tags.put(
+                            rs.getLong("village_id"),
+                            new VillageTag(
+                                    rs.getString("tag"),
+                                    VillageTagColor.valueOf(rs.getString("color"))));
                 });
         return tags;
     }

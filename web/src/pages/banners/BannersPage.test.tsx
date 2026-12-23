@@ -6,6 +6,7 @@ import { villageQueryKey } from '../../api/queries/villages';
 import { banners, FIXTURE_NOW, village } from '../../testing/fixtures';
 import { renderPage } from '../../testing/renderPage';
 import { BannersPage } from './BannersPage';
+import { saying } from '../../testing/saying';
 
 function open(data = banners, language: 'en' | 'de' = 'en') {
   return renderPage({
@@ -64,9 +65,7 @@ describe('BannersPage', () => {
   it('locks the slot and hides the stash buttons while an attack is on its way', () => {
     open({ ...banners, villages: banners.villages.map((entry) => ({ ...entry, locked: true })) });
 
-    expect(
-      screen.getByText('An attack is on its way: banners cannot be changed here until it has arrived.'),
-    ).toBeTruthy();
+    expect(screen.getByText(saying('Locked: attack under way. You can change it once it has arrived.'))).toBeTruthy();
     expect(within(slotCard()).getByRole('button', { name: 'Take down' })).toHaveProperty('disabled', true);
     expect(screen.queryAllByRole('button', { name: /^Swap in / })).toHaveLength(0);
   });
@@ -78,15 +77,11 @@ describe('BannersPage', () => {
     });
 
     expect(
-      screen.getByText(
-        'An attack is on its way here: neither the banner nor the standard can be changed until it has arrived.',
-      ),
+      screen.getByText(saying('Locked: attack under way. Banner and standard can be changed once it has arrived.')),
     ).toBeTruthy();
     // the cards add nothing to it (a "Locked" chip on each said it twice more)
     expect(screen.queryAllByText('Locked')).toHaveLength(0);
-    expect(
-      screen.queryByText('An attack is on its way: banners cannot be changed here until it has arrived.'),
-    ).toBeNull();
+    expect(screen.queryByText(saying('Locked: attack under way. You can change it once it has arrived.'))).toBeNull();
   });
 
   it('offers the three tier I banners for fusing, but not the single tier III one', () => {
@@ -157,7 +152,7 @@ describe('BannersPage', () => {
   it('locks only the standard while an attack with a paladin from here is under way', () => {
     open(withStandards({ standardLocked: true }));
 
-    expect(within(standardCard()).getByText(/the standard cannot be changed until it is over/)).toBeTruthy();
+    expect(within(standardCard()).getByText('Standard locked')).toBeTruthy();
     expect(within(standardCard()).getByRole('button', { name: 'Take down' })).toHaveProperty('disabled', true);
     expect(within(slotCard()).getByRole('button', { name: 'Take down' })).toHaveProperty('disabled', false);
     // the banners can still be swapped, the standards not

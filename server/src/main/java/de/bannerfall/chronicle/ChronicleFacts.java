@@ -11,7 +11,7 @@ import java.time.Instant;
  * @param village the village it happened at (a conquest, an order, a help request)
  * @param keep the village is a banner keep (a conquest)
  * @param from the village's owner before a conquest; null for a barbarian village
- * @param to the conqueror; for {@code CONQUESTS} the day's busiest one
+ * @param to the conqueror
  * @param eliminated the conquest took the last village of {@code from}
  * @param first set on read: the world's first conquest
  * @param side the guild, the court, the leader, the victory clock's side or the winner
@@ -21,8 +21,7 @@ import java.time.Instant;
  * @param attacked an ally left because the human attacked it
  * @param winsAt when the victory clock's side wins (game time when written)
  * @param reason how the world ended ({@code DOMINATION}, {@code KEEPS}, {@code END_DATE})
- * @param count the conquests of a {@code CONQUESTS} line
- * @param topCount how many of them {@code to} made
+ * @param count how many villages of a {@code CONQUESTS} line {@code to} took from {@code from}
  */
 public record ChronicleFacts(
         @Schema(nullable = true) ChronicleVillage village,
@@ -38,14 +37,12 @@ public record ChronicleFacts(
         @Schema(nullable = true) Boolean attacked,
         @Schema(nullable = true) Instant winsAt,
         @Schema(nullable = true) String reason,
-        @Schema(nullable = true) Integer count,
-        @Schema(nullable = true) Integer topCount) {
+        @Schema(nullable = true) Integer count) {
 
     /** Nothing yet; the {@code with…} methods fill it. */
     public static ChronicleFacts empty() {
         return new ChronicleFacts(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     public ChronicleFacts withConquest(
@@ -68,8 +65,7 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withFirst() {
@@ -87,8 +83,7 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withVillage(ChronicleVillage newVillage) {
@@ -106,8 +101,7 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withSide(ChronicleSide newSide) {
@@ -125,8 +119,7 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withOther(ChronicleSide newOther) {
@@ -144,8 +137,7 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withLord(ChroniclePlayer newLord) {
@@ -163,8 +155,7 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withPlayer(ChroniclePlayer newPlayer) {
@@ -182,8 +173,7 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withAttacked(boolean newAttacked) {
@@ -201,8 +191,7 @@ public record ChronicleFacts(
                 newAttacked,
                 winsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withWinsAt(Instant newWinsAt) {
@@ -220,8 +209,7 @@ public record ChronicleFacts(
                 attacked,
                 newWinsAt,
                 reason,
-                count,
-                topCount);
+                count);
     }
 
     public ChronicleFacts withReason(String newReason) {
@@ -239,16 +227,15 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 newReason,
-                count,
-                topCount);
+                count);
     }
 
-    public ChronicleFacts withCount(ChroniclePlayer busiest, int newCount, int newTopCount) {
+    public ChronicleFacts withCount(ChroniclePlayer newFrom, ChroniclePlayer newTo, int newCount) {
         return new ChronicleFacts(
                 village,
                 keep,
-                from,
-                busiest,
+                newFrom,
+                newTo,
                 eliminated,
                 first,
                 side,
@@ -258,7 +245,6 @@ public record ChronicleFacts(
                 attacked,
                 winsAt,
                 reason,
-                newCount,
-                newTopCount);
+                newCount);
     }
 }

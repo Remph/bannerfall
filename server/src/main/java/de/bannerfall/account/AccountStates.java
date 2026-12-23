@@ -1,5 +1,6 @@
 package de.bannerfall.account;
 
+import de.bannerfall.common.RealTime;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -50,7 +51,7 @@ public class AccountStates {
     private final Clock clock;
     private final Map<Long, Cached> cache = new ConcurrentHashMap<>();
 
-    AccountStates(JdbcClient jdbc, Clock clock) {
+    AccountStates(JdbcClient jdbc, @RealTime Clock clock) {
         this.jdbc = jdbc;
         this.clock = clock;
     }

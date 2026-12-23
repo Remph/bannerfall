@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class BannerCatalogTest {
 
     private static final BannerCatalog.Drops DROPS =
-            new BannerCatalog.Drops(0.10, 0.015, List.of(70, 25, 5), 30, 24, 8);
+            new BannerCatalog.Drops(0.10, 0.015, List.of(70, 25, 5), 30, 24, 8, 4);
     private static final BannerCatalog.Theft THEFT =
             new BannerCatalog.Theft(List.of(0.03, 0.04, 0.05), 0.85, 0.10);
     private static final BannerCatalog.Fusing FUSING = new BannerCatalog.Fusing(3);
@@ -139,7 +139,7 @@ class BannerCatalogTest {
 
     @Test
     void theTierOddsMustAddUpToOneHundred() {
-        var odds = new BannerCatalog.Drops(0.10, 0.015, List.of(70, 25, 6), 30, 24, 8);
+        var odds = new BannerCatalog.Drops(0.10, 0.015, List.of(70, 25, 6), 30, 24, 8, 4);
 
         assertThatThrownBy(() -> new BannerCatalog(effects(), odds, THEFT, FUSING))
                 .hasMessageContaining("tier-odds");

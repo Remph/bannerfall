@@ -35,11 +35,11 @@ class StorageTest {
 
     @Test
     void aTreasuryBannerRaisesBothCapacitiesAndRoundsOnce() {
-        // 1000 × 1.3 and 150 × 1.2 (02-game-rules §21.2)
-        assertThat(Storage.warehouseCapacity(1, 0.30)).isEqualTo(1300);
-        assertThat(Storage.hidingCapacity(1, 0.20)).isEqualTo(180);
+        // 1000 × 1.45 and 150 × 1.3 (02-game-rules §21.2)
+        assertThat(Storage.warehouseCapacity(1, 0.45)).isEqualTo(1450);
+        assertThat(Storage.hidingCapacity(1, 0.30)).isEqualTo(195);
         // no banner: the plain numbers, also for a hiding place that is not built
         assertThat(Storage.warehouseCapacity(5, 0)).isEqualTo(Storage.warehouseCapacity(5));
-        assertThat(Storage.hidingCapacity(0, 0.30)).isZero();
+        assertThat(Storage.hidingCapacity(0, 0.45)).isZero();
     }
 }

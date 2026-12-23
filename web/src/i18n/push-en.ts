@@ -27,11 +27,9 @@ export const enPushTexts = {
     testSent: 'Test sent. It should arrive within a few seconds.',
     devices: (count: number) =>
       count === 1 ? 'Notifications reach 1 of your devices.' : `Notifications reach ${count} of your devices.`,
-    blocked:
-      'Notifications are blocked for this game in your browser. Allow them in the browser’s settings for this site, then try again.',
+    blocked: 'Notifications are blocked. Allow them in the browser’s settings for this site.',
     unsupported: 'This browser can’t show notifications from the game.',
-    iosInstall:
-      'On an iPhone or iPad, notifications only work from the home screen: tap Share, then “Add to Home Screen”, and open the game from there.',
+    iosInstall: 'Open the game from the home screen. Tap Share, then “Add to Home Screen”, to put it there.',
     unavailable: 'This world doesn’t send notifications.',
     failed: 'Notifications could not be turned on on this device.',
     kindsTitle: 'What to notify',
@@ -45,6 +43,7 @@ export const enPushTexts = {
       ATTACK_RETURNED: 'Returning attacks',
       STORAGE_FULL: 'Warehouse full',
       HELP_REQUEST: 'Requests from allies',
+      TURN: 'Turns',
     } satisfies Record<PushKind, string>,
     kindHints: {
       ATTACK: 'As soon as an attack on one of your villages is sent, with its arrival.',
@@ -57,7 +56,13 @@ export const enPushTexts = {
         'When attacks you asked about are home again: one attack, a wave or a raid list run. You choose when you send them, or with the bell.',
       STORAGE_FULL: 'When wood, clay or iron reaches the warehouse limit in a village. Once, until it drops again.',
       HELP_REQUEST: 'When an allied lord asks you for defenders or resources, with how long you have.',
+      TURN: 'When a new turn begins, and when everybody is waiting for you.',
     } satisfies Record<PushKind, string>,
+    /** Name and hint of WORLD_END in a world in turns. */
+    worldEndInTurns: {
+      name: 'End of the world',
+      hint: 'When the world ends. The victory clock is in the summary of each turn.',
+    },
     /** The notifications themselves. */
     testBody: 'Notifications work on this device.',
     attacks: (count: number, target: string, first: string) =>
@@ -72,6 +77,8 @@ export const enPushTexts = {
   /** Live notifications: toasts, the red counter of incoming attacks, the connection. */
   realtime: {
     yourVillage: 'your village',
+    /** The title of an attack's notice in the game; who comes and when stand below it. */
+    attackOn: (village: string) => `Attack on ${village}`,
     incomingAttack: (target: string, from: string, player: string | null, arrival: string) =>
       player === null
         ? `Attack on ${target} from ${from} – arrives ${arrival}`
@@ -90,6 +97,11 @@ export const enPushTexts = {
     notifications: 'Notifications',
     dismiss: 'Dismiss',
     worldOpened: 'The world has opened. Your village is ready!',
+    /** An hour before a Blitz ends. */
+    worldLastHour: (time: string) => `One hour left: the world ends at ${time}.`,
+    /** A world in turns: the turn before `turn` has run. */
+    turnBegins: (turn: number) => `Turn ${turn} begins.`,
+    turnWaiting: 'Everybody is waiting for you.',
     worldEnded: (winner: string | null) =>
       winner === null ? 'The world has ended.' : `The world has ended: ${winner} won!`,
     /** The victory clock started or passed on (`when` is "Sat 17 Oct, 01:49"), or stopped. */
@@ -165,9 +177,11 @@ export const enPushTexts = {
     clay: 'Clay',
     iron: 'Iron',
     population: 'Population',
+    /** The hours of the game a rate is told for: the numbers in front of the words below count this many. */
+    rateHours: 1 as number,
     /** Production, e.g. "+30/h". The amount is already formatted. */
-    perHour: (amount: string) => `+${amount}/h`,
-    perHourLong: (amount: string) => `${amount} per hour`,
+    rate: (amount: string) => `+${amount}/h`,
+    rateLong: (amount: string) => `${amount} per hour`,
     capacity: (amount: string) => `max. ${amount}`,
     full: 'warehouse full',
     populationFull: 'farm full',

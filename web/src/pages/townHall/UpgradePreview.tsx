@@ -59,7 +59,7 @@ export function UpgradePreviewBody({ info, context }: BodyProps) {
       {next.effects.length > 0 && (
         <dl className={styles.effects} aria-label={t.townHall.preview.effectsLabel}>
           {next.effects.map((effect) => {
-            const values = formatEffect(effect, language);
+            const values = formatEffect(effect, language, t.resources.rateHours);
             return (
               <div key={effect.kind} className={styles.effect}>
                 <dt>{t.townHall.preview.effect[effect.kind]}</dt>

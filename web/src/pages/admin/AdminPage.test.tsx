@@ -16,6 +16,7 @@ const status: AdminStatus = {
   villages: 120,
   barbarianVillages: 80,
   npcLords: 4,
+  world: { phase: 'OPEN', mode: 'STANDARD', restsUntil: null, turn: null },
   events: { pending: 12, nextDueAt: '2026-11-10T12:05:00Z', lagSeconds: 0, failed: 1 },
   cheatsEnabled: false,
   abuse: { bannedPlayers: 0, suspiciousAccounts: 0, autoLocks: 0, invariants: null },

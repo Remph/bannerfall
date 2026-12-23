@@ -1,16 +1,14 @@
 import { useState } from 'react';
-import { errorMessage } from '../../api/errors';
 import { useWorldStatistics, type WorldStatistics } from '../../api/queries/statistics';
 import { BackLink } from '../../components/BackLink';
-import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import { LineChart } from '../../components/LineChart';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { formatDateTime, formatNumber, formatShortDay } from '../../game/format';
+import { formatGameDateTime, formatNumber, formatShortDay } from '../../game/format';
 import { useI18n } from '../../i18n';
-import { ActionsStayOn } from '../../layout/ActionsStayOn';
 import { rankingPath } from '../ranking/rankingPaths';
+import { LoadError } from '../../components/LoadError';
+import { PageHead } from '../../components/PageHead';
 import styles from './WorldStatisticsPage.module.css';
 
 type WorldView = 'VILLAGES' | 'BARBARIANS' | 'PLAYERS' | 'POINTS';
@@ -25,23 +23,11 @@ export function WorldStatisticsPage() {
   const statistics = useWorldStatistics();
   return (
     <div className={styles.page}>
-      <BackLink to={rankingPath(0)}>{t.ranking.title}</BackLink>
-      <header className={styles.head}>
-        <h1>{t.statistics.worldTitle}</h1>
+      <PageHead back={<BackLink to={rankingPath(0)}>{t.ranking.title}</BackLink>} title={t.statistics.worldTitle}>
         <p className={styles.meta}>{t.statistics.worldIntro}</p>
-      </header>
+      </PageHead>
       {statistics.isError ? (
-        <>
-          <ErrorMessage>{errorMessage(t, statistics.error)}</ErrorMessage>
-          {/* reading again changes nothing, so it stays on in an ended world */}
-          <ActionsStayOn>
-            <div>
-              <Button type="button" onClick={() => void statistics.refetch()}>
-                {t.common.retry}
-              </Button>
-            </div>
-          </ActionsStayOn>
-        </>
+        <LoadError error={statistics.error} onRetry={() => void statistics.refetch()} />
       ) : statistics.isPending ? (
         <p>{t.common.loading}</p>
       ) : (
@@ -115,7 +101,7 @@ function Charts({ statistics }: { statistics: WorldStatistics }) {
       {/* like a player's chart: on the first day both charts show dots, no lines yet; said once under
           them */}
       {statistics.days.length === 1 && <p className={styles.meta}>{t.statistics.oneDayCharts}</p>}
-      <p className={styles.meta}>{t.statistics.since(formatDateTime(Date.parse(statistics.since), language))}</p>
+      <p className={styles.meta}>{t.statistics.since(formatGameDateTime(Date.parse(statistics.since), language))}</p>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { AdminWorldSettings, WorldSettingsUpdate } from '../../api/queries/admin';
+import { parseTurnTiming, type TurnTiming } from '../turn/turnTiming';
 
 /** The language of the names the game gives villages: "Ben's village" or "Dorf von Ben". */
 export type VillageNameLanguage = AdminWorldSettings['villageNameLanguage'];
@@ -9,6 +10,11 @@ export const villageNameLanguages: readonly VillageNameLanguage[] = ['EN', 'DE']
 export type MapSpread = AdminWorldSettings['mapSpread'];
 
 export const mapSpreads: readonly MapSpread[] = ['CLOSE', 'NORMAL', 'WIDE', 'VAST'];
+
+/** What a new village starts with (02-game-rules §33.4). */
+export type StartLevel = AdminWorldSettings['startLevel'];
+
+export const startLevels: readonly StartLevel[] = ['VILLAGE', 'TOWN'];
 
 /** The factors of the server's `MapSpread`: every placement and NPC radius is multiplied by it. */
 const spreadFactors: Record<MapSpread, number> = { CLOSE: 0.8, NORMAL: 1.0, WIDE: 1.3, VAST: 1.6 };
@@ -28,7 +34,7 @@ export function withSpread<F extends WorldForm>(form: F, mapSpread: MapSpread): 
 }
 
 /** The world settings as the form holds them: numbers as the text in the field. */
-export interface WorldForm {
+export interface WorldForm extends TurnTiming {
   name: string;
   inviteCode: string;
   speed: string;
@@ -62,6 +68,16 @@ export interface WorldForm {
   tutorialEnabled: boolean;
   /** 12-solo-and-allies §1: a world for one human and the lords that sleeps while nobody plays. */
   soloMode: boolean;
+  /**
+   * Pre-game only: a Blitz is a round for one weekend that rests at night (02-game-rules §33), in a world
+   * in turns everybody plans and then a day passes (§35).
+   */
+  mode: AdminWorldSettings['mode'];
+  /** The hours a Blitz rests from and until; the same hour twice = no nights. */
+  restStartHour: string;
+  restEndHour: string;
+  /** Pre-game only. */
+  startLevel: StartLevel;
   /** Lord guilds (09-npc-lords §13): NPC lords form guilds; the most lords one may have. */
   npcGuildsEnabled: boolean;
   npcGuildMaxMembers: string;
@@ -130,6 +146,10 @@ export function worldToForm(settings: AdminWorldSettings): WorldForm {
     guildBannersEnabled: settings.guildBannersEnabled,
     tutorialEnabled: settings.tutorialEnabled,
     soloMode: settings.soloMode,
+    mode: settings.mode,
+    restStartHour: String(settings.restStartHour),
+    restEndHour: String(settings.restEndHour),
+    startLevel: settings.startLevel,
     npcGuildsEnabled: settings.npcGuildsEnabled,
     npcGuildMaxMembers: String(settings.npcGuildMaxMembers),
     unitLevelsEnabled: settings.unitLevelsEnabled,
@@ -152,6 +172,10 @@ export function worldToForm(settings: AdminWorldSettings): WorldForm {
     moraleEnabled: settings.moraleEnabled,
     moraleFloor: String(settings.moraleFloor),
     automationVillages: String(settings.automationVillages),
+    turnPace: settings.turnPace,
+    turnMinutes: String(settings.turnMinutes),
+    turnHours: settings.turnHours.join(', '),
+    turnLimit: String(settings.turnLimit),
   };
 }
 
@@ -177,8 +201,7 @@ function text(value: string): string | null {
  * The request to send, or null while a field is not valid: the same ranges as the server's
  * `WorldSettingsUpdateRequest`, the queue's paid slots must not be fewer than the normal ones and
  * the market's exchange ratio is 0 (off) or at least 1, the night must not start and end at the same
- * hour. Map size,
- * barbarians and NPC lords are only sent (and checked) in the pre-game: later they are fixed.
+ * hour. Map size, barbarians, NPC lords, the mode and what a village starts with are only sent (and checked) in the pre-game: later they are fixed.
  */
 export function worldFromForm(form: WorldForm, pregame = false): WorldSettingsUpdate | null {
   const name = text(form.name);
@@ -209,9 +232,12 @@ export function worldFromForm(form: WorldForm, pregame = false): WorldSettingsUp
   const marketExchangeRatio = number(form.marketExchangeRatio, 0, 10);
   const nightBonusStartHour = number(form.nightBonusStartHour, 0, 23, true);
   const nightBonusEndHour = number(form.nightBonusEndHour, 0, 23, true);
+  const restStartHour = number(form.restStartHour, 0, 23, true);
+  const restEndHour = number(form.restEndHour, 0, 23, true);
   const nightBonusFactor = number(form.nightBonusFactor, 1.1, 3);
   const moraleFloor = number(form.moraleFloor, 30, 100, true);
   const automationVillages = number(form.automationVillages, 0, 100, true);
+  const turns = parseTurnTiming(form);
   if (pregame && (mapSize === null || barbarianInitialCount === null || npcLordCount === null)) {
     return null;
   }
@@ -245,8 +271,11 @@ export function worldFromForm(form: WorldForm, pregame = false): WorldSettingsUp
     nightBonusEndHour === null ||
     nightBonusStartHour === nightBonusEndHour ||
     nightBonusFactor === null ||
+    restStartHour === null ||
+    restEndHour === null ||
     moraleFloor === null ||
-    automationVillages === null
+    automationVillages === null ||
+    turns === null
   ) {
     return null;
   }
@@ -274,6 +303,8 @@ export function worldFromForm(form: WorldForm, pregame = false): WorldSettingsUp
     guildBannersEnabled: form.guildBannersEnabled,
     tutorialEnabled: form.tutorialEnabled,
     soloMode: form.soloMode,
+    restStartHour,
+    restEndHour,
     npcGuildsEnabled: form.npcGuildsEnabled,
     npcGuildMaxMembers,
     unitLevelsEnabled: form.unitLevelsEnabled,
@@ -307,9 +338,18 @@ export function worldFromForm(form: WorldForm, pregame = false): WorldSettingsUp
     victoryHoldHours: null,
     keepCount: null,
     keepPercent: null,
+    // null = keep: once the turns are played, the host changes them at once (HostTurnControls)
+    turnPace: pregame ? turns.turnPace : null,
+    turnMinutes: pregame ? turns.turnMinutes : null,
+    turnHours: pregame ? turns.turnHours : null,
+    turnLimit: pregame ? turns.turnLimit : null,
+    // only the setup wizard takes a code
+    seedCode: null,
     // null = keep: in an open world these are fixed
     mapSize: pregame ? mapSize : null,
     mapSpread: pregame ? form.mapSpread : null,
+    mode: pregame ? form.mode : null,
+    startLevel: pregame ? form.startLevel : null,
     barbarianInitialCount: pregame ? barbarianInitialCount : null,
     npcLordCount: pregame ? npcLordCount : null,
   };

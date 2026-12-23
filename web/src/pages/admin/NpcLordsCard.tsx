@@ -17,7 +17,7 @@ import { MoreMenu } from '../../components/MoreMenu';
 import { Sheet } from '../../components/Sheet';
 import { tierName } from '../../game/banners';
 import { lordVariantKey, lordVariantsOf } from '../../game/lordVariants';
-import { formatDateTime, formatDecimal, formatNumber } from '../../game/format';
+import { formatGameDateTime, formatDecimal, formatNumber } from '../../game/format';
 import { useI18n } from '../../i18n';
 import styles from './AdminPage.module.css';
 import { guildChoices, lordGuilds, type GuildChoice } from './lordGuilds';
@@ -234,7 +234,7 @@ export function NpcLordsCard() {
                     </p>
                     {lord.learning.walls.map((wall) => (
                       <p key={wall.villageId} className={styles.meta}>
-                        {labels.wallGoal(wall.name, wall.level, formatDateTime(Date.parse(wall.until), language))}
+                        {labels.wallGoal(wall.name, wall.level, formatGameDateTime(Date.parse(wall.until), language))}
                       </p>
                     ))}
                   </>
@@ -242,9 +242,9 @@ export function NpcLordsCard() {
                 <p className={styles.meta}>
                   {lord.nextThinkAt == null
                     ? labels.outOfTheGame
-                    : labels.nextRound(formatDateTime(Date.parse(lord.nextThinkAt), language))}
+                    : labels.nextRound(formatGameDateTime(Date.parse(lord.nextThinkAt), language))}
                   {lord.lastThinkAt != null &&
-                    ` · ${labels.lastRound(formatDateTime(Date.parse(lord.lastThinkAt), language))}`}
+                    ` · ${labels.lastRound(formatGameDateTime(Date.parse(lord.lastThinkAt), language))}`}
                 </p>
               </li>
             );

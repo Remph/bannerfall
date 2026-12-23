@@ -23,6 +23,8 @@ public class TestPushConfiguration {
             registry.add("bannerfall.push.private-key", () -> PRIVATE_KEY);
             registry.add("bannerfall.push.services", () -> FakePushService.get().origin());
             registry.add("bannerfall.push.threads", () -> "1");
+            // long enough for a few attacks sent by a test, short enough to wait for
+            registry.add("bannerfall.push.blitz-attack-pause", () -> "2s");
         };
     }
 }

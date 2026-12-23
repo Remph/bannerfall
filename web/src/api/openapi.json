@@ -247,6 +247,62 @@
         }
       }
     },
+    "/api/turn/ready" : {
+      "put" : {
+        "tags" : [ "turn-controller" ],
+        "operationId" : "ready",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TurnReadyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TurnDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/turn/away" : {
+      "put" : {
+        "tags" : [ "turn-controller" ],
+        "operationId" : "away",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TurnAwayRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TurnDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/recruit-templates/{letter}" : {
       "put" : {
         "tags" : [ "recruit-template-controller" ],
@@ -792,6 +848,50 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/WorldClockDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/turn" : {
+      "get" : {
+        "tags" : [ "turn-admin-controller" ],
+        "operationId" : "turn",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TurnDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "turn-admin-controller" ],
+        "operationId" : "control",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TurnControlRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TurnDto"
                 }
               }
             }
@@ -2932,6 +3032,17 @@
         }
       }
     },
+    "/api/admin/turn/run" : {
+      "post" : {
+        "tags" : [ "turn-admin-controller" ],
+        "operationId" : "run",
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
     "/api/admin/setup-code" : {
       "post" : {
         "tags" : [ "world-setup-controller" ],
@@ -2943,6 +3054,34 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SetupCodeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/seed-code/preview" : {
+      "post" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "previewSeedCode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SeedCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeedCodePreviewDto"
                 }
               }
             }
@@ -3829,6 +3968,52 @@
         }
       }
     },
+    "/api/turn" : {
+      "get" : {
+        "tags" : [ "turn-controller" ],
+        "operationId" : "turn_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TurnDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/turn/summary" : {
+      "get" : {
+        "tags" : [ "turn-controller" ],
+        "operationId" : "summary",
+        "parameters" : [ {
+          "name" : "turn",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TurnSummaryDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/statistics/world" : {
       "get" : {
         "tags" : [ "statistics-controller" ],
@@ -4040,6 +4225,55 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RankingPageDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ranking/guilds" : {
+      "get" : {
+        "tags" : [ "ranking-controller" ],
+        "operationId" : "guildRanking",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "by",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "POINTS",
+            "enum" : [ "POINTS", "ATTACKER", "DEFENDER", "PLUNDERER" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuildRankingPageDto"
                 }
               }
             }
@@ -4606,6 +4840,35 @@
         }
       }
     },
+    "/api/chronicle/frames" : {
+      "get" : {
+        "tags" : [ "chronicle-controller" ],
+        "operationId" : "frames",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChronicleFrames"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/chat/messages" : {
       "get" : {
         "tags" : [ "chat-controller" ],
@@ -4830,6 +5093,24 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AdminStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/seed-code" : {
+      "get" : {
+        "tags" : [ "admin-controller" ],
+        "operationId" : "seedCode",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SeedCodeDto"
                 }
               }
             }
@@ -5360,6 +5641,9 @@
             "type" : [ "string", "null" ],
             "enum" : [ "A", "B", "C", "D", "E" ]
           },
+          "friendly" : {
+            "type" : "boolean"
+          },
           "distance" : {
             "type" : "number",
             "format" : "double"
@@ -5402,7 +5686,7 @@
             } ]
           }
         },
-        "required" : [ "bannerChance", "distance", "haulCapacity", "id", "lastRaid", "lastSentAt", "morale", "nextBannerRollAt", "note", "protectedUntil", "target", "template", "travelSeconds", "units" ]
+        "required" : [ "bannerChance", "distance", "friendly", "haulCapacity", "id", "lastRaid", "lastSentAt", "morale", "nextBannerRollAt", "note", "protectedUntil", "target", "template", "travelSeconds", "units" ]
       },
       "VillageRefDto" : {
         "type" : "object",
@@ -5657,9 +5941,13 @@
         "properties" : {
           "tag" : {
             "type" : "string"
+          },
+          "color" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ORANGE", "PURPLE", "BLUE", "PINK", "CYAN", "GREY" ]
           }
         },
-        "required" : [ "tag" ]
+        "required" : [ "color", "tag" ]
       },
       "VillageTagDto" : {
         "type" : "object",
@@ -5670,9 +5958,13 @@
           },
           "tag" : {
             "type" : [ "string", "null" ]
+          },
+          "color" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ORANGE", "PURPLE", "BLUE", "PINK", "CYAN", "GREY" ]
           }
         },
-        "required" : [ "tag", "villageId" ]
+        "required" : [ "color", "tag", "villageId" ]
       },
       "VillageNoteRequest" : {
         "type" : "object",
@@ -5695,6 +5987,110 @@
           }
         },
         "required" : [ "text", "villageId" ]
+      },
+      "TurnReadyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ready" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "ready" ]
+      },
+      "TurnDto" : {
+        "type" : "object",
+        "properties" : {
+          "turn" : {
+            "$ref" : "#/components/schemas/TurnInfoDto"
+          },
+          "me" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "PLANNING", "READY", "AWAY" ]
+          },
+          "players" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TurnPlayer"
+            }
+          }
+        },
+        "required" : [ "me", "players", "turn" ]
+      },
+      "TurnInfoDto" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "limit" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "gameNow" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "running" : {
+            "type" : "boolean"
+          },
+          "deadline" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "timeLeftSeconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "stopped" : {
+            "type" : "boolean"
+          },
+          "pace" : {
+            "type" : "string",
+            "enum" : [ "TABLE", "DAILY" ]
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hours" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "zone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deadline", "gameNow", "hours", "limit", "minutes", "number", "pace", "running", "stopped", "timeLeftSeconds", "zone" ]
+      },
+      "TurnPlayer" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "PLANNING", "READY", "AWAY" ]
+          }
+        },
+        "required" : [ "id", "name", "state" ]
+      },
+      "TurnAwayRequest" : {
+        "type" : "object",
+        "properties" : {
+          "away" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "away" ]
       },
       "RecruitTemplateRequest" : {
         "type" : "object",
@@ -5775,7 +6171,7 @@
         "properties" : {
           "kind" : {
             "type" : "string",
-            "enum" : [ "ATTACK", "VILLAGE_LOST", "ATTACK_RETURNED", "MESSAGE", "GUILD_INVITE", "WORLD_END", "BUILDS_DONE", "STORAGE_FULL", "HELP_REQUEST" ]
+            "enum" : [ "ATTACK", "VILLAGE_LOST", "ATTACK_RETURNED", "MESSAGE", "GUILD_INVITE", "WORLD_END", "BUILDS_DONE", "STORAGE_FULL", "HELP_REQUEST", "TURN" ]
           },
           "enabled" : {
             "type" : "boolean"
@@ -5876,9 +6272,12 @@
           },
           "notifyReturn" : {
             "type" : "boolean"
+          },
+          "dayAdded" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "arriveAt", "cancellableUntil", "catapultTarget", "departAt", "homeVillage", "id", "kind", "loot", "notifyReturn", "sourceVillage", "targetVillage", "units" ]
+        "required" : [ "arriveAt", "cancellableUntil", "catapultTarget", "dayAdded", "departAt", "homeVillage", "id", "kind", "loot", "notifyReturn", "sourceVillage", "targetVillage", "units" ]
       },
       "ResourceAmounts" : {
         "type" : "object",
@@ -6560,9 +6959,61 @@
           "mapSpread" : {
             "type" : [ "string", "null" ],
             "enum" : [ "CLOSE", "NORMAL", "WIDE", "VAST" ]
+          },
+          "mode" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "STANDARD", "BLITZ", "TURNS" ]
+          },
+          "restStartHour" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 23,
+            "minimum" : 0
+          },
+          "restEndHour" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 23,
+            "minimum" : 0
+          },
+          "startLevel" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "VILLAGE", "TOWN" ]
+          },
+          "turnPace" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "TABLE", "DAILY" ]
+          },
+          "turnMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1
+          },
+          "turnHours" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "maximum" : 23,
+              "minimum" : 0
+            },
+            "maxItems" : 4,
+            "minItems" : 1
+          },
+          "turnLimit" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 500,
+            "minimum" : 0
+          },
+          "seedCode" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
           }
         },
-        "required" : [ "archersEnabled", "automationVillages", "bannerDropFactor", "bannersEnabled", "barbarianGrowthEnabled", "barbarianInitialCount", "barbarianWallMaxLevel", "barbarianWallStartDays", "barbarianWallsEnabled", "barbarianWallsRebuild", "barbariansPerNewPlayer", "beginnerProtectionHours", "buildQueueMax", "buildQueueSize", "cancelWindowSeconds", "dominationPercent", "guildBannersEnabled", "guildMaxMembers", "guildStartTogether", "guildsEnabled", "inviteCode", "keepCount", "keepPercent", "loyaltyRegenPerHour", "luckRange", "mapSize", "mapSpread", "marketExchangeRatio", "moraleEnabled", "moraleFloor", "name", "nightBonusEnabled", "nightBonusEndHour", "nightBonusFactor", "nightBonusStartHour", "nobleMaxDistance", "noblePriceStep", "npcBannersEnabled", "npcGuildMaxMembers", "npcGuildsEnabled", "npcLearningEnabled", "npcLordCount", "npcShipmentsEnabled", "npcThinkMinutes", "paladinMaxSlots", "paladinVillagesPerSlot", "recruitQueueSize", "soloMode", "speed", "standardTheftEnabled", "startResources", "tradeMaxRatio", "tutorialEnabled", "unitLevelsEnabled", "unitSpeed", "victoryHoldHours", "victoryMode", "villageNameLanguage" ]
+        "required" : [ "archersEnabled", "automationVillages", "bannerDropFactor", "bannersEnabled", "barbarianGrowthEnabled", "barbarianInitialCount", "barbarianWallMaxLevel", "barbarianWallStartDays", "barbarianWallsEnabled", "barbarianWallsRebuild", "barbariansPerNewPlayer", "beginnerProtectionHours", "buildQueueMax", "buildQueueSize", "cancelWindowSeconds", "dominationPercent", "guildBannersEnabled", "guildMaxMembers", "guildStartTogether", "guildsEnabled", "inviteCode", "keepCount", "keepPercent", "loyaltyRegenPerHour", "luckRange", "mapSize", "mapSpread", "marketExchangeRatio", "mode", "moraleEnabled", "moraleFloor", "name", "nightBonusEnabled", "nightBonusEndHour", "nightBonusFactor", "nightBonusStartHour", "nobleMaxDistance", "noblePriceStep", "npcBannersEnabled", "npcGuildMaxMembers", "npcGuildsEnabled", "npcLearningEnabled", "npcLordCount", "npcShipmentsEnabled", "npcThinkMinutes", "paladinMaxSlots", "paladinVillagesPerSlot", "recruitQueueSize", "restEndHour", "restStartHour", "seedCode", "soloMode", "speed", "standardTheftEnabled", "startLevel", "startResources", "tradeMaxRatio", "turnHours", "turnLimit", "turnMinutes", "turnPace", "tutorialEnabled", "unitLevelsEnabled", "unitSpeed", "victoryHoldHours", "victoryMode", "villageNameLanguage" ]
       },
       "AdminWorldSettingsDto" : {
         "type" : "object",
@@ -6783,6 +7234,44 @@
           "soloMode" : {
             "type" : "boolean"
           },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "BLITZ", "TURNS" ]
+          },
+          "restStartHour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restEndHour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nightZone" : {
+            "type" : "string"
+          },
+          "startLevel" : {
+            "type" : "string",
+            "enum" : [ "VILLAGE", "TOWN" ]
+          },
+          "turnPace" : {
+            "type" : "string",
+            "enum" : [ "TABLE", "DAILY" ]
+          },
+          "turnMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "turnHours" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "turnLimit" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "phase" : {
             "type" : "string",
             "enum" : [ "PREGAME", "OPEN", "ENDED" ]
@@ -6803,7 +7292,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "archersEnabled", "automationVillages", "bannerDropFactor", "bannersEnabled", "barbarianGrowthEnabled", "barbarianInitialCount", "barbarianWallMaxLevel", "barbarianWallStartDays", "barbarianWallsEnabled", "barbarianWallsRebuild", "barbariansPerNewPlayer", "beginnerProtectionHours", "buildQueueMax", "buildQueueSize", "cancelWindowSeconds", "dominationPercent", "endedAt", "endsAt", "guildBannersEnabled", "guildMaxMembers", "guildStartTogether", "guildsEnabled", "inviteCode", "keepCount", "keepPercent", "loyaltyRegenPerHour", "luckRange", "mapSize", "mapSpread", "marketExchangeRatio", "moraleEnabled", "moraleFloor", "name", "nightBonusEnabled", "nightBonusEndHour", "nightBonusFactor", "nightBonusStartHour", "nobleMaxDistance", "noblePriceStep", "npcBannersEnabled", "npcDifficulty", "npcGuildMaxMembers", "npcGuildsEnabled", "npcLearningEnabled", "npcLordCount", "npcShipmentsEnabled", "npcThinkMinutes", "opensAt", "paladinMaxSlots", "paladinVillagesPerSlot", "phase", "recruitQueueSize", "setupDone", "soloMode", "speed", "standardTheftEnabled", "startResources", "tradeMaxRatio", "tutorialEnabled", "unitLevelsEnabled", "unitSpeed", "victoryHoldHours", "victoryMode", "villageNameLanguage" ]
+        "required" : [ "archersEnabled", "automationVillages", "bannerDropFactor", "bannersEnabled", "barbarianGrowthEnabled", "barbarianInitialCount", "barbarianWallMaxLevel", "barbarianWallStartDays", "barbarianWallsEnabled", "barbarianWallsRebuild", "barbariansPerNewPlayer", "beginnerProtectionHours", "buildQueueMax", "buildQueueSize", "cancelWindowSeconds", "dominationPercent", "endedAt", "endsAt", "guildBannersEnabled", "guildMaxMembers", "guildStartTogether", "guildsEnabled", "inviteCode", "keepCount", "keepPercent", "loyaltyRegenPerHour", "luckRange", "mapSize", "mapSpread", "marketExchangeRatio", "mode", "moraleEnabled", "moraleFloor", "name", "nightBonusEnabled", "nightBonusEndHour", "nightBonusFactor", "nightBonusStartHour", "nightZone", "nobleMaxDistance", "noblePriceStep", "npcBannersEnabled", "npcDifficulty", "npcGuildMaxMembers", "npcGuildsEnabled", "npcLearningEnabled", "npcLordCount", "npcShipmentsEnabled", "npcThinkMinutes", "opensAt", "paladinMaxSlots", "paladinVillagesPerSlot", "phase", "recruitQueueSize", "restEndHour", "restStartHour", "setupDone", "soloMode", "speed", "standardTheftEnabled", "startLevel", "startResources", "tradeMaxRatio", "turnHours", "turnLimit", "turnMinutes", "turnPace", "tutorialEnabled", "unitLevelsEnabled", "unitSpeed", "victoryHoldHours", "victoryMode", "villageNameLanguage" ]
       },
       "WorldOpeningRequest" : {
         "type" : "object",
@@ -6857,6 +7346,42 @@
           }
         },
         "required" : [ "asleepSince", "paused", "soloMode", "speed" ]
+      },
+      "TurnControlRequest" : {
+        "type" : "object",
+        "properties" : {
+          "stopped" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "pace" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "TABLE", "DAILY" ]
+          },
+          "minutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1
+          },
+          "hours" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "maximum" : 23,
+              "minimum" : 0
+            },
+            "maxItems" : 4,
+            "minItems" : 1
+          },
+          "limit" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 500,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "hours", "limit", "minutes", "pace", "stopped" ]
       },
       "NpcSettingsDto" : {
         "type" : "object",
@@ -7512,7 +8037,7 @@
           },
           "reason" : {
             "type" : "string",
-            "enum" : [ "NOT_ENOUGH_UNITS", "PROTECTED_TARGET", "OWN_VILLAGE", "ENDS_OWN_PROTECTION" ]
+            "enum" : [ "NOT_ENOUGH_UNITS", "PROTECTED_TARGET", "OWN_VILLAGE", "ENDS_OWN_PROTECTION", "FRIENDLY_TARGET" ]
           }
         },
         "required" : [ "reason", "targetId" ]
@@ -7716,7 +8241,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
+              "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "SEED_CODE_INVALID", "SEED_CODE_NEWER", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "WORLD_RESTS", "END_IN_THE_NIGHT", "TURN_RUNNING", "NOT_IN_TURNS", "TURN_LIMIT_PASSED", "TURN_SUMMARY_NOT_FOUND", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
             }
           }
         },
@@ -7749,9 +8274,12 @@
           "morale" : {
             "type" : [ "number", "null" ],
             "format" : "double"
+          },
+          "dayAdded" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "arriveAt", "attacks", "distance", "morale", "targetVillage", "travelSeconds" ]
+        "required" : [ "arriveAt", "attacks", "dayAdded", "distance", "morale", "targetVillage", "travelSeconds" ]
       },
       "CommandPreviewDto" : {
         "type" : "object",
@@ -7775,15 +8303,18 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
+              "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "SEED_CODE_INVALID", "SEED_CODE_NEWER", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "WORLD_RESTS", "END_IN_THE_NIGHT", "TURN_RUNNING", "NOT_IN_TURNS", "TURN_LIMIT_PASSED", "TURN_SUMMARY_NOT_FOUND", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
             }
           },
           "morale" : {
             "type" : [ "number", "null" ],
             "format" : "double"
+          },
+          "dayAdded" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "arriveAt", "distance", "errors", "morale", "targetVillage", "travelSeconds" ]
+        "required" : [ "arriveAt", "dayAdded", "distance", "errors", "morale", "targetVillage", "travelSeconds" ]
       },
       "BuildOrderMoveRequest" : {
         "type" : "object",
@@ -8540,9 +9071,13 @@
           },
           "tag" : {
             "type" : [ "string", "null" ]
+          },
+          "tagColor" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ORANGE", "PURPLE", "BLUE", "PINK", "CYAN", "GREY" ]
           }
         },
-        "required" : [ "id", "incomingAttacks", "name", "points", "tag", "x", "y" ]
+        "required" : [ "id", "incomingAttacks", "name", "points", "tag", "tagColor", "x", "y" ]
       },
       "ChangePasswordRequest" : {
         "type" : "object",
@@ -9482,6 +10017,36 @@
         },
         "required" : [ "code", "expiresAt" ]
       },
+      "SeedCodeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "SeedCodePreviewDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "sameMap" : {
+            "type" : "boolean"
+          },
+          "blitzMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "settings" : {
+            "$ref" : "#/components/schemas/AdminWorldSettingsDto"
+          }
+        },
+        "required" : [ "blitzMinutes", "code", "sameMap", "settings" ]
+      },
       "AdminPlayerDto" : {
         "type" : "object",
         "properties" : {
@@ -9816,6 +10381,31 @@
         },
         "required" : [ "endHour", "factor", "startHour", "zone" ]
       },
+      "RestDto" : {
+        "type" : "object",
+        "properties" : {
+          "startHour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "endHour" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "zone" : {
+            "type" : "string"
+          },
+          "since" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "until" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "endHour", "since", "startHour", "until", "zone" ]
+      },
       "WorldDto" : {
         "type" : "object",
         "properties" : {
@@ -9942,6 +10532,9 @@
             "type" : "number",
             "format" : "double"
           },
+          "standardTheftEnabled" : {
+            "type" : "boolean"
+          },
           "marketExchangeRatio" : {
             "type" : "number",
             "format" : "double"
@@ -10020,9 +10613,31 @@
           },
           "npcGuildsEnabled" : {
             "type" : "boolean"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "BLITZ", "TURNS" ]
+          },
+          "startLevel" : {
+            "type" : "string",
+            "enum" : [ "VILLAGE", "TOWN" ]
+          },
+          "rest" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RestDto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "turn" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TurnInfoDto"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
-        "required" : [ "archersEnabled", "bannerDropFactor", "bannersEnabled", "barbarianGrowthEnabled", "barbarianWallMaxLevel", "barbarianWallStartDays", "barbarianWallsEnabled", "barbarianWallsRebuild", "beginnerProtectionHours", "buildQueueMax", "buildQueueSize", "cancelWindowSeconds", "clockSpeed", "dominationPercent", "endedAt", "endsAt", "guildBannersEnabled", "guildMaxMembers", "guildStartTogether", "guildsEnabled", "keepCount", "keepPercent", "loyaltyRegenPerHour", "luckRange", "mapSize", "mapSpread", "marketExchangeRatio", "moraleFloor", "name", "nightBonus", "nobleMaxDistance", "noblePriceStep", "npcDifficulty", "npcGuildMaxMembers", "npcGuildsEnabled", "npcLordCount", "opensAt", "paladinMaxSlots", "paladinVillagesPerSlot", "pausedAt", "phase", "recruitQueueSize", "registeredPlayers", "soloMode", "speed", "startResources", "startedAt", "tradeMaxRatio", "unitLevelsEnabled", "unitSpeed", "version", "victoryHoldHours", "victoryMode" ]
+        "required" : [ "archersEnabled", "bannerDropFactor", "bannersEnabled", "barbarianGrowthEnabled", "barbarianWallMaxLevel", "barbarianWallStartDays", "barbarianWallsEnabled", "barbarianWallsRebuild", "beginnerProtectionHours", "buildQueueMax", "buildQueueSize", "cancelWindowSeconds", "clockSpeed", "dominationPercent", "endedAt", "endsAt", "guildBannersEnabled", "guildMaxMembers", "guildStartTogether", "guildsEnabled", "keepCount", "keepPercent", "loyaltyRegenPerHour", "luckRange", "mapSize", "mapSpread", "marketExchangeRatio", "mode", "moraleFloor", "name", "nightBonus", "nobleMaxDistance", "noblePriceStep", "npcDifficulty", "npcGuildMaxMembers", "npcGuildsEnabled", "npcLordCount", "opensAt", "paladinMaxSlots", "paladinVillagesPerSlot", "pausedAt", "phase", "recruitQueueSize", "registeredPlayers", "rest", "soloMode", "speed", "standardTheftEnabled", "startLevel", "startResources", "startedAt", "tradeMaxRatio", "turn", "unitLevelsEnabled", "unitSpeed", "version", "victoryHoldHours", "victoryMode" ]
       },
       "VictoryDto" : {
         "type" : "object",
@@ -10090,9 +10705,12 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "seedCode" : {
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allVillages", "dominationPercent", "endsAt", "holdHours", "keepCount", "keepPercent", "keepsNeeded", "leader", "leaderSince", "mode", "phase", "result", "sides", "winsAt" ]
+        "required" : [ "allVillages", "dominationPercent", "endsAt", "holdHours", "keepCount", "keepPercent", "keepsNeeded", "leader", "leaderSince", "mode", "phase", "result", "seedCode", "sides", "winsAt" ]
       },
       "WorldResultDto" : {
         "type" : "object",
@@ -10145,9 +10763,21 @@
           },
           "version" : {
             "type" : "string"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "BLITZ", "TURNS" ]
+          },
+          "turn" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "turnLimit" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
           }
         },
-        "required" : [ "name", "onlinePlayers", "opensAt", "phase", "registeredPlayers", "version" ]
+        "required" : [ "mode", "name", "onlinePlayers", "opensAt", "phase", "registeredPlayers", "turn", "turnLimit", "version" ]
       },
       "OperatorDto" : {
         "type" : "object",
@@ -10626,7 +11256,7 @@
           },
           "blocker" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
+            "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "SEED_CODE_INVALID", "SEED_CODE_NEWER", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "WORLD_RESTS", "END_IN_THE_NIGHT", "TURN_RUNNING", "NOT_IN_TURNS", "TURN_LIMIT_PASSED", "TURN_SUMMARY_NOT_FOUND", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
           }
         },
         "required" : [ "blocker", "durationSeconds", "level", "locksBuildings", "locksUnits", "points", "pop" ]
@@ -10705,6 +11335,852 @@
           }
         },
         "required" : [ "hallLevel", "running", "theftChancePerThief", "units" ]
+      },
+      "AchievementEarned" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "achievement" : {
+              "type" : "string"
+            },
+            "leveled" : {
+              "type" : "boolean"
+            },
+            "level" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "required" : [ "achievement", "level", "leveled" ]
+        } ]
+      },
+      "AttacksReturned" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "villageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "target" : {
+              "oneOf" : [ {
+                "$ref" : "#/components/schemas/VillageRefDto"
+              }, {
+                "type" : "null"
+              } ]
+            },
+            "attacks" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "lost" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "loot" : {
+              "$ref" : "#/components/schemas/ResourceAmounts"
+            },
+            "farmRun" : {
+              "type" : "boolean"
+            }
+          },
+          "required" : [ "attacks", "farmRun", "loot", "lost", "target", "villageId" ]
+        } ]
+      },
+      "BannerFound" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "bannerType" : {
+              "type" : "string",
+              "enum" : [ "HARVEST", "BUILDERS", "DRILL", "WAR", "BULWARK", "HASTE", "TREASURY", "PLUNDER", "OATH", "SPEAR_STANDARD", "SWORD_STANDARD", "AXE_STANDARD", "LANCE_STANDARD", "KNIGHT_STANDARD", "RAM_STANDARD", "SIEGE_STANDARD" ]
+            },
+            "tier" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "village" : {
+              "$ref" : "#/components/schemas/VillageRefDto"
+            }
+          },
+          "required" : [ "bannerType", "tier", "village" ]
+        } ]
+      },
+      "BannerStolen" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "bannerType" : {
+              "type" : "string",
+              "enum" : [ "HARVEST", "BUILDERS", "DRILL", "WAR", "BULWARK", "HASTE", "TREASURY", "PLUNDER", "OATH", "SPEAR_STANDARD", "SWORD_STANDARD", "AXE_STANDARD", "LANCE_STANDARD", "KNIGHT_STANDARD", "RAM_STANDARD", "SIEGE_STANDARD" ]
+            },
+            "tier" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "village" : {
+              "$ref" : "#/components/schemas/VillageRefDto"
+            },
+            "lost" : {
+              "type" : "boolean"
+            }
+          },
+          "required" : [ "bannerType", "lost", "tier", "village" ]
+        } ]
+      },
+      "BuildComplete" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "villageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "building" : {
+              "type" : "string",
+              "enum" : [ "HEADQUARTERS", "BARRACKS", "STABLE", "WORKSHOP", "ACADEMY", "SMITHY", "RALLY_POINT", "MARKET", "WOODCUTTER", "CLAY_PIT", "IRON_MINE", "FARM", "WAREHOUSE", "HIDING_PLACE", "WALL", "BANNER_HALL" ]
+            },
+            "level" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "demolished" : {
+              "type" : "boolean"
+            }
+          },
+          "required" : [ "building", "demolished", "level", "villageId" ]
+        } ]
+      },
+      "Built" : {
+        "type" : "object",
+        "properties" : {
+          "village" : {
+            "$ref" : "#/components/schemas/Place"
+          },
+          "building" : {
+            "type" : "string",
+            "enum" : [ "HEADQUARTERS", "BARRACKS", "STABLE", "WORKSHOP", "ACADEMY", "SMITHY", "RALLY_POINT", "MARKET", "WOODCUTTER", "CLAY_PIT", "IRON_MINE", "FARM", "WAREHOUSE", "HIDING_PLACE", "WALL", "BANNER_HALL" ]
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "demolished" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "building", "demolished", "level", "village" ]
+      },
+      "Coming" : {
+        "type" : "object",
+        "properties" : {
+          "village" : {
+            "$ref" : "#/components/schemas/Place"
+          },
+          "attacks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "firstAttackAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "supports" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "firstSupportAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "returns" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "firstReturnAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "attacks", "firstAttackAt", "firstReturnAt", "firstSupportAt", "returns", "supports", "village" ]
+      },
+      "CourtChanged" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "court" : {
+              "$ref" : "#/components/schemas/VictorySide"
+            },
+            "previous" : {
+              "oneOf" : [ {
+                "$ref" : "#/components/schemas/VictorySide"
+              }, {
+                "type" : "null"
+              } ]
+            }
+          },
+          "required" : [ "court", "previous" ]
+        } ]
+      },
+      "GameNotification" : {
+        "discriminator" : {
+          "propertyName" : "type",
+          "mapping" : {
+            "VILLAGE_UPDATED" : "#/components/schemas/VillageUpdated",
+            "INCOMING_ATTACK" : "#/components/schemas/IncomingAttack",
+            "REPORT_CREATED" : "#/components/schemas/ReportCreated",
+            "BUILD_COMPLETE" : "#/components/schemas/BuildComplete",
+            "SUPPORT_ARRIVED" : "#/components/schemas/SupportArrived",
+            "VILLAGE_LOST" : "#/components/schemas/VillageLost",
+            "VILLAGE_CONQUERED" : "#/components/schemas/VillageConquered",
+            "WORLD_OPENED" : "#/components/schemas/WorldOpened",
+            "WORLD_ENDED" : "#/components/schemas/WorldEnded",
+            "WORLD_LAST_HOUR" : "#/components/schemas/WorldLastHour",
+            "WORLD_TIME_MOVED" : "#/components/schemas/WorldTimeMoved",
+            "VICTORY_CLOCK" : "#/components/schemas/VictoryClock",
+            "COURT_CHANGED" : "#/components/schemas/CourtChanged",
+            "GUILD_INVITED" : "#/components/schemas/GuildInvited",
+            "GUILD_CHANGED" : "#/components/schemas/GuildChanged",
+            "GUILD_BANNER_RAISED" : "#/components/schemas/GuildBannerRaised",
+            "MESSAGE_RECEIVED" : "#/components/schemas/MessageReceived",
+            "ACHIEVEMENT_EARNED" : "#/components/schemas/AchievementEarned",
+            "BANNER_FOUND" : "#/components/schemas/BannerFound",
+            "BANNER_STOLEN" : "#/components/schemas/BannerStolen",
+            "ATTACKS_RETURNED" : "#/components/schemas/AttacksReturned",
+            "STORAGE_FULL" : "#/components/schemas/StorageFull",
+            "HELP_REQUESTED" : "#/components/schemas/HelpRequested",
+            "HELP_REQUESTS_CHANGED" : "#/components/schemas/HelpRequestsChanged",
+            "TURN_RUNS" : "#/components/schemas/TurnRuns",
+            "TURN_DONE" : "#/components/schemas/TurnDone",
+            "TURN_CHANGED" : "#/components/schemas/TurnChanged",
+            "TURN_WAITING" : "#/components/schemas/TurnWaiting"
+          }
+        },
+        "properties" : {
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "GuildBannerRaised" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "level" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "required" : [ "level" ]
+        } ]
+      },
+      "GuildChanged" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        } ]
+      },
+      "GuildInvited" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "guildId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "guildName" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "guildId", "guildName" ]
+        } ]
+      },
+      "HelpRequested" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "requestId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "lordId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "lordName" : {
+              "type" : "string"
+            },
+            "kind" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "kind", "lordId", "lordName", "requestId" ]
+        } ]
+      },
+      "HelpRequestsChanged" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        } ]
+      },
+      "IncomingAttack" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "targetVillageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "sourceVillage" : {
+              "$ref" : "#/components/schemas/VillageRefDto"
+            },
+            "sourcePlayerName" : {
+              "type" : [ "string", "null" ]
+            },
+            "arriveAt" : {
+              "type" : "string",
+              "format" : "date-time"
+            }
+          },
+          "required" : [ "arriveAt", "sourcePlayerName", "sourceVillage", "targetVillageId" ]
+        } ]
+      },
+      "MessageReceived" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "fromPlayerId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "fromPlayerName" : {
+              "type" : "string"
+            }
+          },
+          "required" : [ "fromPlayerId", "fromPlayerName" ]
+        } ]
+      },
+      "Place" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "x" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "y" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "id", "name", "x", "y" ]
+      },
+      "ReportCreated" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "reportId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "kind" : {
+              "type" : "string",
+              "enum" : [ "ATTACK", "DEFENSE", "SCOUT", "SUPPORT_ARRIVED", "SUPPORT_RETURNED", "CONQUEST", "VILLAGE_LOST", "TRADE_ARRIVED" ]
+            },
+            "sharedBy" : {
+              "type" : [ "string", "null" ]
+            }
+          },
+          "required" : [ "kind", "reportId", "sharedBy" ]
+        } ]
+      },
+      "ReportItemDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "ATTACK", "DEFENSE", "SCOUT", "SUPPORT_ARRIVED", "SUPPORT_RETURNED", "CONQUEST", "VILLAGE_LOST", "TRADE_ARRIVED" ]
+          },
+          "happenedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "read" : {
+            "type" : "boolean"
+          },
+          "summary" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ReportSummary"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "sharedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ReportSharedBy"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "listedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "happenedAt", "id", "kind", "listedAt", "read", "sharedBy", "summary" ]
+      },
+      "ReportSharedBy" : {
+        "type" : "object",
+        "properties" : {
+          "playerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "viewOfPlayerId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "viewOfName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "playerId", "viewOfName", "viewOfPlayerId" ]
+      },
+      "ReportSummary" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "$ref" : "#/components/schemas/VillageRefDto"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/VillageRefDto"
+          },
+          "outcome" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ATTACKER_WON", "DEFENDER_WON", "SCOUTS_ONLY" ]
+          },
+          "bannersGained" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScoutedBanner"
+            }
+          },
+          "loot" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ResourceAmounts"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "losses" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "fullHaul" : {
+            "type" : "boolean"
+          },
+          "nobles" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "bannersGained", "from", "fullHaul", "loot", "losses", "nobles", "outcome", "to" ]
+      },
+      "Researched" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "SPEARMAN", "SWORDSMAN", "AXEMAN", "SCOUT", "LIGHT_CAVALRY", "HEAVY_CAVALRY", "RAM", "CATAPULT", "NOBLE", "PALADIN", "BANNER_THIEF", "ARCHER", "MOUNTED_ARCHER" ]
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "level", "unit" ]
+      },
+      "ScoutedBanner" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "HARVEST", "BUILDERS", "DRILL", "WAR", "BULWARK", "HASTE", "TREASURY", "PLUNDER", "OATH", "SPEAR_STANDARD", "SWORD_STANDARD", "AXE_STANDARD", "LANCE_STANDARD", "KNIGHT_STANDARD", "RAM_STANDARD", "SIEGE_STANDARD" ]
+          },
+          "tier" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "tier", "type" ]
+      },
+      "StorageFull" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "villageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "full" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string",
+                "enum" : [ "WOOD", "CLAY", "IRON" ]
+              }
+            }
+          },
+          "required" : [ "full", "villageId" ]
+        } ]
+      },
+      "SupportArrived" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "villageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "required" : [ "villageId" ]
+        } ]
+      },
+      "Trained" : {
+        "type" : "object",
+        "properties" : {
+          "village" : {
+            "$ref" : "#/components/schemas/Place"
+          },
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "SPEARMAN", "SWORDSMAN", "AXEMAN", "SCOUT", "LIGHT_CAVALRY", "HEAVY_CAVALRY", "RAM", "CATAPULT", "NOBLE", "PALADIN", "BANNER_THIEF", "ARCHER", "MOUNTED_ARCHER" ]
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "count", "unit", "village" ]
+      },
+      "TurnChanged" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        } ]
+      },
+      "TurnDone" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "turn" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "required" : [ "turn" ]
+        } ]
+      },
+      "TurnRuns" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "turn" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "required" : [ "turn" ]
+        } ]
+      },
+      "TurnSummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "turn" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "playedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reports" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportItemDto"
+            }
+          },
+          "builds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Built"
+            }
+          },
+          "trained" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Trained"
+            }
+          },
+          "research" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Researched"
+            }
+          },
+          "coming" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Coming"
+            }
+          },
+          "events" : {
+            "type" : "array",
+            "items" : {
+              "oneOf" : [ {
+                "$ref" : "#/components/schemas/AchievementEarned"
+              }, {
+                "$ref" : "#/components/schemas/AttacksReturned"
+              }, {
+                "$ref" : "#/components/schemas/BannerFound"
+              }, {
+                "$ref" : "#/components/schemas/BannerStolen"
+              }, {
+                "$ref" : "#/components/schemas/BuildComplete"
+              }, {
+                "$ref" : "#/components/schemas/CourtChanged"
+              }, {
+                "$ref" : "#/components/schemas/GuildBannerRaised"
+              }, {
+                "$ref" : "#/components/schemas/GuildChanged"
+              }, {
+                "$ref" : "#/components/schemas/GuildInvited"
+              }, {
+                "$ref" : "#/components/schemas/HelpRequested"
+              }, {
+                "$ref" : "#/components/schemas/HelpRequestsChanged"
+              }, {
+                "$ref" : "#/components/schemas/IncomingAttack"
+              }, {
+                "$ref" : "#/components/schemas/MessageReceived"
+              }, {
+                "$ref" : "#/components/schemas/ReportCreated"
+              }, {
+                "$ref" : "#/components/schemas/StorageFull"
+              }, {
+                "$ref" : "#/components/schemas/SupportArrived"
+              }, {
+                "$ref" : "#/components/schemas/TurnChanged"
+              }, {
+                "$ref" : "#/components/schemas/TurnDone"
+              }, {
+                "$ref" : "#/components/schemas/TurnRuns"
+              }, {
+                "$ref" : "#/components/schemas/TurnWaiting"
+              }, {
+                "$ref" : "#/components/schemas/VictoryClock"
+              }, {
+                "$ref" : "#/components/schemas/VillageConquered"
+              }, {
+                "$ref" : "#/components/schemas/VillageLost"
+              }, {
+                "$ref" : "#/components/schemas/VillageUpdated"
+              }, {
+                "$ref" : "#/components/schemas/WorldEnded"
+              }, {
+                "$ref" : "#/components/schemas/WorldLastHour"
+              }, {
+                "$ref" : "#/components/schemas/WorldOpened"
+              }, {
+                "$ref" : "#/components/schemas/WorldTimeMoved"
+              } ]
+            }
+          }
+        },
+        "required" : [ "builds", "coming", "events", "from", "playedAt", "reports", "research", "to", "trained", "turn" ]
+      },
+      "TurnWaiting" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "turn" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "required" : [ "turn" ]
+        } ]
+      },
+      "VictoryClock" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "leader" : {
+              "oneOf" : [ {
+                "$ref" : "#/components/schemas/VictorySide"
+              }, {
+                "type" : "null"
+              } ]
+            },
+            "winsAt" : {
+              "type" : [ "string", "null" ],
+              "format" : "date-time"
+            },
+            "previous" : {
+              "oneOf" : [ {
+                "$ref" : "#/components/schemas/VictorySide"
+              }, {
+                "type" : "null"
+              } ]
+            },
+            "leaderYours" : {
+              "type" : "boolean"
+            },
+            "previousYours" : {
+              "type" : "boolean"
+            }
+          },
+          "required" : [ "leader", "leaderYours", "previous", "previousYours", "winsAt" ]
+        } ]
+      },
+      "VillageConquered" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "villageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "required" : [ "villageId" ]
+        } ]
+      },
+      "VillageLost" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "villageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "required" : [ "villageId" ]
+        } ]
+      },
+      "VillageUpdated" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "villageId" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          },
+          "required" : [ "villageId" ]
+        } ]
+      },
+      "WorldEnded" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "reason" : {
+              "type" : "string",
+              "enum" : [ "DOMINATION", "KEEPS", "END_DATE" ]
+            },
+            "winnerName" : {
+              "type" : [ "string", "null" ]
+            }
+          },
+          "required" : [ "reason", "winnerName" ]
+        } ]
+      },
+      "WorldLastHour" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        }, {
+          "type" : "object",
+          "properties" : {
+            "endsAt" : {
+              "type" : "string",
+              "format" : "date-time"
+            }
+          },
+          "required" : [ "endsAt" ]
+        } ]
+      },
+      "WorldOpened" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        } ]
+      },
+      "WorldTimeMoved" : {
+        "allOf" : [ {
+          "$ref" : "#/components/schemas/GameNotification"
+        } ]
       },
       "LeaderLine" : {
         "type" : "object",
@@ -10790,45 +12266,6 @@
         },
         "required" : [ "days", "leaders", "since" ]
       },
-      "ReportItemDto" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "kind" : {
-            "type" : "string",
-            "enum" : [ "ATTACK", "DEFENSE", "SCOUT", "SUPPORT_ARRIVED", "SUPPORT_RETURNED", "CONQUEST", "VILLAGE_LOST", "TRADE_ARRIVED" ]
-          },
-          "happenedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "read" : {
-            "type" : "boolean"
-          },
-          "summary" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/ReportSummary"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "sharedBy" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/ReportSharedBy"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "listedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          }
-        },
-        "required" : [ "happenedAt", "id", "kind", "listedAt", "read", "sharedBy", "summary" ]
-      },
       "ReportPageDto" : {
         "type" : "object",
         "properties" : {
@@ -10871,82 +12308,6 @@
           }
         },
         "required" : [ "barbarian", "counts", "items", "newestId", "page", "size", "total", "unread" ]
-      },
-      "ReportSharedBy" : {
-        "type" : "object",
-        "properties" : {
-          "playerId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "viewOfPlayerId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "viewOfName" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "name", "playerId", "viewOfName", "viewOfPlayerId" ]
-      },
-      "ReportSummary" : {
-        "type" : "object",
-        "properties" : {
-          "from" : {
-            "$ref" : "#/components/schemas/VillageRefDto"
-          },
-          "to" : {
-            "$ref" : "#/components/schemas/VillageRefDto"
-          },
-          "outcome" : {
-            "type" : [ "string", "null" ],
-            "enum" : [ "ATTACKER_WON", "DEFENDER_WON", "SCOUTS_ONLY" ]
-          },
-          "bannersGained" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ScoutedBanner"
-            }
-          },
-          "loot" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/ResourceAmounts"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "losses" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "integer",
-              "format" : "int32"
-            }
-          },
-          "fullHaul" : {
-            "type" : "boolean"
-          },
-          "nobles" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "bannersGained", "from", "fullHaul", "loot", "losses", "nobles", "outcome", "to" ]
-      },
-      "ScoutedBanner" : {
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string",
-            "enum" : [ "HARVEST", "BUILDERS", "DRILL", "WAR", "BULWARK", "HASTE", "TREASURY", "PLUNDER", "OATH", "SPEAR_STANDARD", "SWORD_STANDARD", "AXE_STANDARD", "LANCE_STANDARD", "KNIGHT_STANDARD", "RAM_STANDARD", "SIEGE_STANDARD" ]
-          },
-          "tier" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        },
-        "required" : [ "tier", "type" ]
       },
       "BannerReport" : {
         "type" : "object",
@@ -11281,6 +12642,10 @@
               "type" : "null"
             } ]
           },
+          "worstWall" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
           "sharedBy" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/ReportSharedBy"
@@ -11289,7 +12654,7 @@
             } ]
           }
         },
-        "required" : [ "happenedAt", "id", "kind", "payload", "sharedBy" ]
+        "required" : [ "happenedAt", "id", "kind", "payload", "sharedBy", "worstWall" ]
       },
       "ReportPayload" : {
         "discriminator" : {
@@ -11544,6 +12909,66 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/RankingEntryDto"
+            }
+          }
+        },
+        "required" : [ "entries", "page", "size", "total" ]
+      },
+      "GuildRankingEntryDto" : {
+        "type" : "object",
+        "properties" : {
+          "rank" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "guildId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "memberCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "villageCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "points" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "value" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "guildId", "memberCount", "name", "points", "rank", "tag", "value", "villageCount" ]
+      },
+      "GuildRankingPageDto" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GuildRankingEntryDto"
             }
           }
         },
@@ -12238,34 +13663,9 @@
           "count" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
-          },
-          "topCount" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int32"
           }
         },
-        "required" : [ "attacked", "count", "eliminated", "first", "from", "keep", "lord", "other", "player", "reason", "side", "to", "topCount", "village", "winsAt" ]
-      },
-      "ChronicleFrame" : {
-        "type" : "object",
-        "properties" : {
-          "day" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "at" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "changes" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int32"
-            }
-          }
-        },
-        "required" : [ "at", "changes", "day" ]
+        "required" : [ "attacked", "count", "eliminated", "first", "from", "keep", "lord", "other", "player", "reason", "side", "to", "village", "winsAt" ]
       },
       "ChronicleMap" : {
         "type" : "object",
@@ -12286,14 +13686,19 @@
               "$ref" : "#/components/schemas/ChronicleMapSide"
             }
           },
-          "frames" : {
+          "frameDays" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/ChronicleFrame"
+              "type" : "integer",
+              "format" : "int32"
             }
+          },
+          "framesPerPage" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         },
-        "required" : [ "frames", "sides", "size", "villages" ]
+        "required" : [ "frameDays", "framesPerPage", "sides", "size", "villages" ]
       },
       "ChronicleMapSide" : {
         "type" : "object",
@@ -12394,6 +13799,43 @@
           }
         },
         "required" : [ "id", "name", "x", "y" ]
+      },
+      "ChronicleFrame" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "at", "changes", "day" ]
+      },
+      "ChronicleFrames" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "frames" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChronicleFrame"
+            }
+          }
+        },
+        "required" : [ "frames", "page" ]
       },
       "PlanBuildingDto" : {
         "type" : "object",
@@ -12594,6 +14036,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "world" : {
+            "$ref" : "#/components/schemas/WorldStateDto"
+          },
           "events" : {
             "$ref" : "#/components/schemas/EventQueueDto"
           },
@@ -12610,7 +14055,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "abuse", "barbarianVillages", "cheatsEnabled", "databaseOk", "debugLogging", "events", "humanPlayers", "npcLords", "push", "serverTime", "uptimeSeconds", "version", "villages" ]
+        "required" : [ "abuse", "barbarianVillages", "cheatsEnabled", "databaseOk", "debugLogging", "events", "humanPlayers", "npcLords", "push", "serverTime", "uptimeSeconds", "version", "villages", "world" ]
       },
       "EventQueueDto" : {
         "type" : "object",
@@ -12651,6 +14096,40 @@
         },
         "required" : [ "devices", "enabled", "players" ]
       },
+      "WorldStateDto" : {
+        "type" : "object",
+        "properties" : {
+          "phase" : {
+            "type" : "string",
+            "enum" : [ "PREGAME", "OPEN", "ENDED" ]
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "STANDARD", "BLITZ", "TURNS" ]
+          },
+          "restsUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "turn" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TurnInfoDto"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "mode", "phase", "restsUntil", "turn" ]
+      },
+      "SeedCodeDto" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "code" ]
+      },
       "FailedEventDto" : {
         "type" : "object",
         "properties" : {
@@ -12660,7 +14139,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "BUILD_COMPLETE", "MOVEMENT_ARRIVE", "TRADE_ARRIVE", "BARBARIAN_GROWTH", "NPC_THINK", "WORLD_OPEN", "VICTORY_CHECK", "WORLD_END", "AUTOMATION_CHECK", "STORAGE_CHECK", "NPC_ORDER_MARCH", "TEST", "TEST_UNHANDLED" ]
+            "enum" : [ "BUILD_COMPLETE", "MOVEMENT_ARRIVE", "TRADE_ARRIVE", "BARBARIAN_GROWTH", "NPC_THINK", "WORLD_OPEN", "VICTORY_CHECK", "WORLD_END", "WORLD_LAST_HOUR", "AUTOMATION_CHECK", "STORAGE_CHECK", "NPC_ORDER_MARCH", "TEST", "TEST_UNHANDLED" ]
           },
           "refId" : {
             "type" : [ "integer", "null" ],
@@ -12761,458 +14240,12 @@
         },
         "required" : [ "achievements" ]
       },
-      "AchievementEarned" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "achievement" : {
-              "type" : "string"
-            },
-            "leveled" : {
-              "type" : "boolean"
-            },
-            "level" : {
-              "type" : "integer",
-              "format" : "int32"
-            }
-          },
-          "required" : [ "achievement", "level", "leveled" ]
-        } ]
-      },
-      "AttacksReturned" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "villageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "target" : {
-              "oneOf" : [ {
-                "$ref" : "#/components/schemas/VillageRefDto"
-              }, {
-                "type" : "null"
-              } ]
-            },
-            "attacks" : {
-              "type" : "integer",
-              "format" : "int32"
-            },
-            "lost" : {
-              "type" : "integer",
-              "format" : "int32"
-            },
-            "loot" : {
-              "$ref" : "#/components/schemas/ResourceAmounts"
-            },
-            "farmRun" : {
-              "type" : "boolean"
-            }
-          },
-          "required" : [ "attacks", "farmRun", "loot", "lost", "target", "villageId" ]
-        } ]
-      },
-      "BannerFound" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "bannerType" : {
-              "type" : "string",
-              "enum" : [ "HARVEST", "BUILDERS", "DRILL", "WAR", "BULWARK", "HASTE", "TREASURY", "PLUNDER", "OATH", "SPEAR_STANDARD", "SWORD_STANDARD", "AXE_STANDARD", "LANCE_STANDARD", "KNIGHT_STANDARD", "RAM_STANDARD", "SIEGE_STANDARD" ]
-            },
-            "tier" : {
-              "type" : "integer",
-              "format" : "int32"
-            },
-            "village" : {
-              "$ref" : "#/components/schemas/VillageRefDto"
-            }
-          },
-          "required" : [ "bannerType", "tier", "village" ]
-        } ]
-      },
-      "BannerStolen" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "bannerType" : {
-              "type" : "string",
-              "enum" : [ "HARVEST", "BUILDERS", "DRILL", "WAR", "BULWARK", "HASTE", "TREASURY", "PLUNDER", "OATH", "SPEAR_STANDARD", "SWORD_STANDARD", "AXE_STANDARD", "LANCE_STANDARD", "KNIGHT_STANDARD", "RAM_STANDARD", "SIEGE_STANDARD" ]
-            },
-            "tier" : {
-              "type" : "integer",
-              "format" : "int32"
-            },
-            "village" : {
-              "$ref" : "#/components/schemas/VillageRefDto"
-            },
-            "lost" : {
-              "type" : "boolean"
-            }
-          },
-          "required" : [ "bannerType", "lost", "tier", "village" ]
-        } ]
-      },
-      "BuildComplete" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "villageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "building" : {
-              "type" : "string",
-              "enum" : [ "HEADQUARTERS", "BARRACKS", "STABLE", "WORKSHOP", "ACADEMY", "SMITHY", "RALLY_POINT", "MARKET", "WOODCUTTER", "CLAY_PIT", "IRON_MINE", "FARM", "WAREHOUSE", "HIDING_PLACE", "WALL", "BANNER_HALL" ]
-            },
-            "level" : {
-              "type" : "integer",
-              "format" : "int32"
-            },
-            "demolished" : {
-              "type" : "boolean"
-            }
-          },
-          "required" : [ "building", "demolished", "level", "villageId" ]
-        } ]
-      },
-      "CourtChanged" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "court" : {
-              "$ref" : "#/components/schemas/VictorySide"
-            },
-            "previous" : {
-              "oneOf" : [ {
-                "$ref" : "#/components/schemas/VictorySide"
-              }, {
-                "type" : "null"
-              } ]
-            }
-          },
-          "required" : [ "court", "previous" ]
-        } ]
-      },
-      "GameNotification" : {
-        "discriminator" : {
-          "propertyName" : "type",
-          "mapping" : {
-            "VILLAGE_UPDATED" : "#/components/schemas/VillageUpdated",
-            "INCOMING_ATTACK" : "#/components/schemas/IncomingAttack",
-            "REPORT_CREATED" : "#/components/schemas/ReportCreated",
-            "BUILD_COMPLETE" : "#/components/schemas/BuildComplete",
-            "SUPPORT_ARRIVED" : "#/components/schemas/SupportArrived",
-            "VILLAGE_LOST" : "#/components/schemas/VillageLost",
-            "VILLAGE_CONQUERED" : "#/components/schemas/VillageConquered",
-            "WORLD_OPENED" : "#/components/schemas/WorldOpened",
-            "WORLD_ENDED" : "#/components/schemas/WorldEnded",
-            "WORLD_TIME_MOVED" : "#/components/schemas/WorldTimeMoved",
-            "VICTORY_CLOCK" : "#/components/schemas/VictoryClock",
-            "COURT_CHANGED" : "#/components/schemas/CourtChanged",
-            "GUILD_INVITED" : "#/components/schemas/GuildInvited",
-            "GUILD_CHANGED" : "#/components/schemas/GuildChanged",
-            "GUILD_BANNER_RAISED" : "#/components/schemas/GuildBannerRaised",
-            "MESSAGE_RECEIVED" : "#/components/schemas/MessageReceived",
-            "ACHIEVEMENT_EARNED" : "#/components/schemas/AchievementEarned",
-            "BANNER_FOUND" : "#/components/schemas/BannerFound",
-            "BANNER_STOLEN" : "#/components/schemas/BannerStolen",
-            "ATTACKS_RETURNED" : "#/components/schemas/AttacksReturned",
-            "STORAGE_FULL" : "#/components/schemas/StorageFull",
-            "HELP_REQUESTED" : "#/components/schemas/HelpRequested",
-            "HELP_REQUESTS_CHANGED" : "#/components/schemas/HelpRequestsChanged"
-          }
-        },
-        "properties" : {
-          "type" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "type" ]
-      },
-      "GuildBannerRaised" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "level" : {
-              "type" : "integer",
-              "format" : "int32"
-            }
-          },
-          "required" : [ "level" ]
-        } ]
-      },
-      "GuildChanged" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        } ]
-      },
-      "GuildInvited" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "guildId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "guildName" : {
-              "type" : "string"
-            }
-          },
-          "required" : [ "guildId", "guildName" ]
-        } ]
-      },
-      "HelpRequested" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "requestId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "lordId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "lordName" : {
-              "type" : "string"
-            },
-            "kind" : {
-              "type" : "string"
-            }
-          },
-          "required" : [ "kind", "lordId", "lordName", "requestId" ]
-        } ]
-      },
-      "HelpRequestsChanged" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        } ]
-      },
-      "IncomingAttack" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "targetVillageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "sourceVillage" : {
-              "$ref" : "#/components/schemas/VillageRefDto"
-            },
-            "sourcePlayerName" : {
-              "type" : [ "string", "null" ]
-            },
-            "arriveAt" : {
-              "type" : "string",
-              "format" : "date-time"
-            }
-          },
-          "required" : [ "arriveAt", "sourcePlayerName", "sourceVillage", "targetVillageId" ]
-        } ]
-      },
-      "MessageReceived" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "fromPlayerId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "fromPlayerName" : {
-              "type" : "string"
-            }
-          },
-          "required" : [ "fromPlayerId", "fromPlayerName" ]
-        } ]
-      },
-      "ReportCreated" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "reportId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "kind" : {
-              "type" : "string",
-              "enum" : [ "ATTACK", "DEFENSE", "SCOUT", "SUPPORT_ARRIVED", "SUPPORT_RETURNED", "CONQUEST", "VILLAGE_LOST", "TRADE_ARRIVED" ]
-            },
-            "sharedBy" : {
-              "type" : [ "string", "null" ]
-            }
-          },
-          "required" : [ "kind", "reportId", "sharedBy" ]
-        } ]
-      },
-      "StorageFull" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "villageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            },
-            "full" : {
-              "type" : "array",
-              "items" : {
-                "type" : "string",
-                "enum" : [ "WOOD", "CLAY", "IRON" ]
-              }
-            }
-          },
-          "required" : [ "full", "villageId" ]
-        } ]
-      },
-      "SupportArrived" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "villageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          },
-          "required" : [ "villageId" ]
-        } ]
-      },
-      "VictoryClock" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "leader" : {
-              "oneOf" : [ {
-                "$ref" : "#/components/schemas/VictorySide"
-              }, {
-                "type" : "null"
-              } ]
-            },
-            "winsAt" : {
-              "type" : [ "string", "null" ],
-              "format" : "date-time"
-            },
-            "previous" : {
-              "oneOf" : [ {
-                "$ref" : "#/components/schemas/VictorySide"
-              }, {
-                "type" : "null"
-              } ]
-            },
-            "leaderYours" : {
-              "type" : "boolean"
-            },
-            "previousYours" : {
-              "type" : "boolean"
-            }
-          },
-          "required" : [ "leader", "leaderYours", "previous", "previousYours", "winsAt" ]
-        } ]
-      },
-      "VillageConquered" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "villageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          },
-          "required" : [ "villageId" ]
-        } ]
-      },
-      "VillageLost" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "villageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          },
-          "required" : [ "villageId" ]
-        } ]
-      },
-      "VillageUpdated" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "villageId" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          },
-          "required" : [ "villageId" ]
-        } ]
-      },
-      "WorldEnded" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        }, {
-          "type" : "object",
-          "properties" : {
-            "reason" : {
-              "type" : "string",
-              "enum" : [ "DOMINATION", "KEEPS", "END_DATE" ]
-            },
-            "winnerName" : {
-              "type" : [ "string", "null" ]
-            }
-          },
-          "required" : [ "reason", "winnerName" ]
-        } ]
-      },
-      "WorldOpened" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        } ]
-      },
-      "WorldTimeMoved" : {
-        "allOf" : [ {
-          "$ref" : "#/components/schemas/GameNotification"
-        } ]
-      },
       "ChatErrorDto" : {
         "type" : "object",
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
+            "enum" : [ "VALIDATION", "UNAUTHENTICATED", "FORBIDDEN", "CSRF_TOKEN_INVALID", "INTERNAL_ERROR", "NOT_FOUND", "BAD_REQUEST", "INVALID_INVITE_CODE", "USERNAME_TAKEN", "BAD_CREDENTIALS", "TOO_MANY_LOGIN_ATTEMPTS", "ACCOUNT_NOT_FOUND", "WORLD_FULL", "VILLAGE_NOT_FOUND", "NOT_ENOUGH_RESOURCES", "NOT_ENOUGH_POPULATION", "REQUIREMENTS_NOT_MET", "MAX_LEVEL_REACHED", "QUEUE_FULL", "BUILD_ORDER_NOT_FOUND", "ORDER_NOT_MOVABLE", "MIN_LEVEL_REACHED", "BUILD_ORDER_CONFLICT", "RECRUIT_ORDER_NOT_FOUND", "RECRUIT_TEMPLATE_NOT_FOUND", "DISMISS_ORDER_NOT_FOUND", "DISMISS_LOCKED", "TARGET_NOT_FOUND", "MOVEMENT_NOT_FOUND", "STACK_NOT_FOUND", "NOT_ENOUGH_UNITS", "EMPTY_COMMAND", "OWN_VILLAGE", "SAME_VILLAGE", "PROTECTED_TARGET", "NOBLE_TOO_FAR", "NOBLE_ONLY_IN_ATTACK", "CANCEL_WINDOW_OVER", "REPORT_NOT_FOUND", "REPORT_UNREADABLE", "CHAT_RATE_LIMIT", "FIELD_NOT_FREE", "RESPAWN_NOT_ALLOWED", "NOT_ENOUGH_MERCHANTS", "INVALID_RATIO", "SAME_RESOURCE", "EMPTY_TRANSPORT", "OWN_OFFER", "OFFER_EXHAUSTED", "OFFER_NOT_FOUND", "EXCHANGE_OFF", "EXCHANGE_LIMIT", "WAREHOUSE_FULL", "PLAYER_NOT_FOUND", "CANNOT_DELETE_SELF", "MESSAGE_NOT_FOUND", "EVENT_NOT_FOUND", "EVENT_NOT_FAILED", "LAST_ADMIN", "TOO_MANY_ADMIN_ATTEMPTS", "WRONG_PASSWORD", "PASSWORD_TOO_COMMON", "ACCOUNT_BANNED", "TOO_MANY_REQUESTS", "CANNOT_BAN_ADMIN", "BODY_TOO_LARGE", "WORLD_NOT_OPEN", "WORLD_ALREADY_OPEN", "SETUP_CODE_INVALID", "SEED_CODE_INVALID", "SEED_CODE_NEWER", "WORLD_ENDED", "WORLD_NOT_ENDED", "WORLD_PAUSED", "WORLD_NOT_SOLO", "WORLD_RESTS", "END_IN_THE_NIGHT", "TURN_RUNNING", "NOT_IN_TURNS", "TURN_LIMIT_PASSED", "TURN_SUMMARY_NOT_FOUND", "SERVER_STARTING", "GUILDS_DISABLED", "GUILD_NOT_FOUND", "ALREADY_IN_GUILD", "NOT_IN_GUILD", "NOT_GUILD_LEADER", "GUILD_NAME_TAKEN", "GUILD_TAG_TAKEN", "GUILD_FULL", "LEADER_MUST_TRANSFER", "INVITATION_NOT_FOUND", "ALREADY_INVITED", "LORD_NOT_READY", "LORD_ALLIED", "NOT_AN_ALLY", "ORDER_TARGET_INVALID", "HELP_REQUEST_CLOSED", "GUILD_MEMBER_NOT_FOUND", "INVITATION_RATE_LIMIT", "ENEMY_NOT_ALLOWED", "ENEMY_LIMIT", "GUILD_BANNERS_DISABLED", "BANNER_MAX_LEVEL", "DONATION_TOO_LARGE", "BANNER_FUND_LOW", "GUILD_BANNER_LOCKED", "OWN_PLAYER", "MESSAGE_RATE_LIMIT", "INBOX_FULL", "PLAYER_BLOCKED", "BLOCK_LIST_FULL", "ACHIEVEMENT_NOT_FOUND", "FARM_TARGET_NOT_FOUND", "ALREADY_IN_FARM_LIST", "FARM_LIST_FULL", "FARM_TEMPLATE_NOT_FOUND", "BUILD_PLAN_NOT_FOUND", "AUTOMATION_LOCKED", "TUTORIAL_STEP_NOT_FOUND", "TUTORIAL_STEP_NOT_OPEN", "UNIT_LEVELS_DISABLED", "RESEARCH_BUSY", "RESEARCH_ORDER_NOT_FOUND", "PALADIN_SLOTS_FULL", "PALADIN_DISABLED", "ARCHERS_DISABLED", "BANNERS_DISABLED", "BANNER_NOT_FOUND", "BANNER_NOT_IN_STASH", "BANNER_HALL_REQUIRED", "BANNER_LOCKED", "NO_BANNER_EQUIPPED", "BANNER_TIERS_DIFFER", "BANNER_TIER_MAX", "BANNER_FUSE_TYPE", "BANNER_FAMILIES_DIFFER", "LOCAL_LOGIN_OFF", "ACCOUNT_LINKED", "EXTERNAL_LOGIN_MISSING", "EXTERNAL_NAME_INVALID", "LINK_NOT_ALLOWED", "PUSH_UNAVAILABLE" ]
           },
           "detail" : {
             "type" : "string"

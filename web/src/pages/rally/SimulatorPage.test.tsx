@@ -45,6 +45,7 @@ interface Day {
   troops?: Troops;
   /** A battle report the form is filled in from (`?report=`). */
   report?: BattleReport;
+  worstWall?: number;
 }
 
 function recruitUnit(unit: RecruitBuilding['units'][number]['unit'], available: boolean) {
@@ -125,7 +126,12 @@ function open(language: 'en' | 'de' = 'en', day: Day = {}) {
       [[...reportsQueryKey, 'recent', SIMULATOR_REPORT_LOOKBACK], noReports],
       ...(day.report === undefined
         ? []
-        : [[reportQueryKey(7), { id: 7, payload: day.report }] as [readonly unknown[], unknown]]),
+        : [
+            [reportQueryKey(7), { id: 7, payload: day.report, worstWall: day.worstWall ?? null }] as [
+              readonly unknown[],
+              unknown,
+            ],
+          ]),
     ],
     language,
   });
@@ -153,6 +159,18 @@ describe('SimulatorPage', () => {
     expect(screen.getByText('You have no battle reports yet.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Simulate' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Rally Point/ }).getAttribute('href')).toBe(`/v/${village.id}/rally`);
+  });
+
+  it('counts the worst wall the server names for a lost attack on barbarians, and says so', () => {
+    const report = reportWith({
+      outcome: 'DEFENDER_WON',
+      defender: { id: 10, name: null, x: 10, y: 10, playerId: null, playerName: null },
+      defenderSide: null,
+    });
+    open('en', { report, worstWall: 13 });
+
+    expect(count('Wall level')).toBe('13');
+    expect(screen.getByText(/wall 13/)).toBeTruthy();
   });
 
   it('asks for an attacking unit before it simulates', () => {

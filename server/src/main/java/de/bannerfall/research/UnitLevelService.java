@@ -7,6 +7,7 @@ import de.bannerfall.player.Player;
 import de.bannerfall.rules.ResearchRules;
 import de.bannerfall.rules.UnitLevels;
 import de.bannerfall.world.WorldService;
+import de.bannerfall.world.WorldSettings;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.Map;
@@ -31,10 +32,11 @@ public class UnitLevelService {
     }
 
     /**
-     * The levels of the owner of a village or stack. No owner (barbarians) and NPC lords give
-     * {@link UnitLevels#NONE}: everything is level 1; with lord banners on a lord has its
-     * Hall-trained paladin level. With unit levels switched off only the levels trained in the
-     * Banner Hall count (paladin and banner thief, Hall training 1.4).
+     * The levels of the owner of a village or stack. No owner (barbarians) gives {@link
+     * UnitLevels#NONE}: everything is level 1. With unit levels switched off only the levels
+     * trained in the Banner Hall count (paladin and banner thief). A lord has the levels it
+     * researched in its Smithies, and its paladin's only with lord banners on; its thieves stay at
+     * level 1.
      *
      * @param player null for a barbarian village
      */
@@ -43,11 +45,15 @@ public class UnitLevelService {
             return UnitLevels.NONE;
         }
         if (player.isNpc()) {
-            // lords keep no unit levels; with lord banners on they train the paladin in the
-            // Banner Hall (09-npc-lords §14.6), their thieves stay at level 1
-            return worldService.settings().lordBanners()
-                    ? levelsOf(player.getId(), at).only(type -> type == UnitType.PALADIN)
-                    : UnitLevels.NONE;
+            WorldSettings world = worldService.settings();
+            if (!world.lordBanners() && !world.unitLevelsEnabled()) {
+                return UnitLevels.NONE;
+            }
+            return levelsOf(player.getId(), at)
+                    .only(type ->
+                            type == UnitType.PALADIN
+                                    ? world.lordBanners()
+                                    : !hallTrained(type) && world.unitLevelsEnabled());
         }
         UnitLevels levels = levelsOf(player.getId(), at);
         return worldService.settings().unitLevelsEnabled()

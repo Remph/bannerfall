@@ -1,5 +1,6 @@
 package de.bannerfall.chat;
 
+import de.bannerfall.common.RealTime;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,7 +30,7 @@ public class BroadcastService {
     private final Deque<BroadcastDto> kept = new ArrayDeque<>();
     private long lastId;
 
-    BroadcastService(Clock clock, ApplicationEventPublisher events) {
+    BroadcastService(@RealTime Clock clock, ApplicationEventPublisher events) {
         this.clock = clock;
         this.events = events;
     }

@@ -10,6 +10,7 @@ import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.NotFoundException;
 import de.bannerfall.common.RateLimiter;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.guild.GuildMember;
 import de.bannerfall.guild.GuildMemberRepository;
 import de.bannerfall.guild.GuildRole;
@@ -59,7 +60,7 @@ public class ChatService {
             GuildMemberRepository guildMembers,
             WorldService worldService,
             ApplicationEventPublisher events,
-            Clock clock,
+            @RealTime Clock clock,
             AchievementService achievements) {
         this.messages = messages;
         this.players = players;

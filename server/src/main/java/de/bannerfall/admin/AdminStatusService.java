@@ -5,8 +5,13 @@ import de.bannerfall.abuse.InvariantCheck;
 import de.bannerfall.admin.AdminStatusDto.AbuseStatusDto;
 import de.bannerfall.admin.AdminStatusDto.EventQueueDto;
 import de.bannerfall.admin.AdminStatusDto.PushStatusDto;
+import de.bannerfall.admin.AdminStatusDto.WorldStateDto;
 import de.bannerfall.common.AppVersion;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.push.PushSettings;
+import de.bannerfall.turn.TurnService;
+import de.bannerfall.world.WorldDto;
+import de.bannerfall.world.WorldService;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
@@ -26,6 +31,7 @@ class AdminStatusService {
 
     private final JdbcClient jdbc;
     private final Clock clock;
+    private final Clock gameClock;
     private final String version;
     private final boolean cheatsEnabled;
     private final Instant startedAt;
@@ -33,18 +39,24 @@ class AdminStatusService {
     private final InvariantCheck invariants;
     private final PushSettings pushSettings;
     private final DebugLogging debugLogging;
+    private final WorldService worldService;
+    private final TurnService turnService;
 
     AdminStatusService(
             JdbcClient jdbc,
-            Clock clock,
+            @RealTime Clock clock,
+            Clock gameClock,
             AppVersion appVersion,
             @Value("${bannerfall.cheats.enabled:false}") boolean cheatsEnabled,
             AbuseService abuseService,
             InvariantCheck invariants,
             PushSettings pushSettings,
-            DebugLogging debugLogging) {
+            DebugLogging debugLogging,
+            WorldService worldService,
+            TurnService turnService) {
         this.jdbc = jdbc;
         this.clock = clock;
+        this.gameClock = gameClock;
         this.version = appVersion.get();
         this.cheatsEnabled = cheatsEnabled;
         this.startedAt = clock.instant();
@@ -52,6 +64,8 @@ class AdminStatusService {
         this.invariants = invariants;
         this.pushSettings = pushSettings;
         this.debugLogging = debugLogging;
+        this.worldService = worldService;
+        this.turnService = turnService;
     }
 
     /** No transaction: a database that is down must still give an answer (with zeros). */
@@ -71,7 +85,8 @@ class AdminStatusService {
                     count("select count(*) from village"),
                     count("select count(*) from village where player_id is null"),
                     count("select count(*) from player where npc and village_count > 0"),
-                    events(now),
+                    world(),
+                    events(gameClock.instant()),
                     cheatsEnabled,
                     abuse(now),
                     new PushStatusDto(
@@ -90,12 +105,23 @@ class AdminStatusService {
                     0,
                     0,
                     0,
+                    world(),
                     new EventQueueDto(0, null, 0, 0),
                     cheatsEnabled,
                     new AbuseStatusDto(0, 0, 0, invariants.last()),
                     new PushStatusDto(pushSettings.enabled(), 0, 0),
                     debugLogging.enabled());
         }
+    }
+
+    /** From the caches, so it is there without the database too. */
+    private WorldStateDto world() {
+        WorldDto.RestDto rest = worldService.rest();
+        return new WorldStateDto(
+                worldService.phase(),
+                worldService.settings().mode(),
+                rest == null ? null : rest.until(),
+                turnService.info());
     }
 
     private AbuseStatusDto abuse(Instant now) {

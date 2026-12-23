@@ -30,6 +30,7 @@ const victory: Victory = {
   sides: [guild, player],
   leader: null,
   leaderSince: null,
+  seedCode: null,
   winsAt: null,
   result: null,
 };

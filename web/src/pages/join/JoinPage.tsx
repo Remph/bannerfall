@@ -55,7 +55,9 @@ export function JoinPage() {
         {problem !== null && <ErrorMessage>{problem}</ErrorMessage>}
         <p className={styles.hint}>{t.accountServer.joinMissing(server)}</p>
         <p className={styles.switch}>
-          <Link to="/login">{t.auth.toLogin}</Link>
+          <Link viewTransition to="/login">
+            {t.auth.toLogin}
+          </Link>
         </p>
       </div>
     );
@@ -93,16 +95,22 @@ function JoinError({ error, name, server, linking }: { error: Error; name: strin
   if (code === 'EXTERNAL_LOGIN_MISSING') {
     // the login at the account server waited too long (the session ended): once more from there
     return (
-      <ErrorMessage>
-        {errorMessage(t, error)} <a href={ACCOUNT_SERVER_LOGIN}>{t.accountServer.loginButton(server)}</a>
+      <ErrorMessage more={<a href={ACCOUNT_SERVER_LOGIN}>{t.accountServer.loginButton(server)}</a>}>
+        {errorMessage(t, error)}
       </ErrorMessage>
     );
   }
   if (code === 'USERNAME_TAKEN' && linking) {
     // most likely the player's own local account here: linking it is the way in
     return (
-      <ErrorMessage>
-        {t.accountServer.joinNameTaken(name, server)} <Link to="/login">{t.auth.toLogin}</Link>
+      <ErrorMessage
+        more={
+          <Link viewTransition to="/login">
+            {t.auth.toLogin}
+          </Link>
+        }
+      >
+        {t.accountServer.joinNameTaken(name, server)}
       </ErrorMessage>
     );
   }

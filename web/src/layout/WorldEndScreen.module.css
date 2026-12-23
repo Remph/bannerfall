@@ -3,7 +3,6 @@
   display: grid;
   justify-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-3);
   text-align: center;
 }
 
@@ -33,6 +32,7 @@
   margin: 0;
   font-family: var(--font-head);
   font-size: var(--font-size-2xl);
+  font-weight: 700;
   line-height: 1.2;
   color: var(--color-title);
 }
@@ -59,32 +59,28 @@
 }
 
 .numbers h3 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-base);
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-lg);
+  text-align: left;
 }
 
 .numbers dl {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-2);
   margin: 0;
 }
 
 .numbers dl > div {
-  padding: var(--space-2);
-  border-radius: var(--radius);
-  background: var(--color-well);
-}
-
-.numbers dt {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: var(--line) var(--line-style) var(--color-divider);
 }
 
 .numbers dd {
   margin: 0;
-  font-family: var(--font-head);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -129,8 +125,10 @@
   width: 100%;
 }
 
+/* at the left, like the heading over the numbers */
 .replay h3 {
   margin: 0;
+  text-align: left;
   font-size: var(--font-size-lg);
   font-weight: 700;
 }
@@ -144,4 +142,17 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* what "play this world again" unfolds: text to read, so it starts at the left */
+.again {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.again p {
+  margin: 0;
 }

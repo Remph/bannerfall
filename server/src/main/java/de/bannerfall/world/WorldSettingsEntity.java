@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -146,6 +147,30 @@ public class WorldSettingsEntity {
     /** A world for one human and the lords that sleeps while nobody plays (12 §1). */
     private boolean soloMode;
 
+    /** The kind of round (02-game-rules §33); fixed once the world is open. */
+    @Enumerated(EnumType.STRING)
+    private WorldMode mode;
+
+    /** The hours a Blitz rests at night (02-game-rules §33.2). */
+    private int restStartHour;
+
+    private int restEndHour;
+
+    /** How far built new villages start (02-game-rules §33.4); pre-game only. */
+    @Enumerated(EnumType.STRING)
+    private StartLevel startLevel;
+
+    /** When a turn runs by itself and how many there are (02-game-rules §35.2). */
+    @Enumerated(EnumType.STRING)
+    private TurnPace turnPace;
+
+    private int turnMinutes;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    private List<Integer> turnHours;
+
+    private int turnLimit;
+
     /** The CUSTOM difficulty's values; null until the admin first picks CUSTOM. */
     @Convert(converter = NpcDifficultyConverter.class)
     @JdbcTypeCode(SqlTypes.JSON)
@@ -190,6 +215,21 @@ public class WorldSettingsEntity {
 
     /** The host's fast forward: 1, 2 or 4. */
     private short clockSpeed = 1;
+
+    /**
+     * A Blitz never falls asleep or wakes at a moment before this one: when it opened, last woke,
+     * was reopened or got other rest hours. So a night that has already been played stays played.
+     */
+    private Instant nightsFrom;
+
+    /** What the map and the lords are rolled from (02-game-rules §34); null = free dice. */
+    private Long worldSeed;
+
+    /** The seed code of the world as it was created; null before, and without a seed. */
+    private String createdCode;
+
+    /** How many players got their first village. */
+    private int playersPlaced;
 
     protected WorldSettingsEntity() {}
 
@@ -255,6 +295,14 @@ public class WorldSettingsEntity {
                 .automationVillages(automationVillages)
                 .tutorialEnabled(tutorialEnabled)
                 .soloMode(soloMode)
+                .mode(mode)
+                .restStartHour(restStartHour)
+                .restEndHour(restEndHour)
+                .startLevel(startLevel)
+                .turnPace(turnPace)
+                .turnMinutes(turnMinutes)
+                .turnHours(turnHours)
+                .turnLimit(turnLimit)
                 .build();
     }
 
@@ -345,6 +393,56 @@ public class WorldSettingsEntity {
         this.paused = since != null && paused;
     }
 
+    public Instant getNightsFrom() {
+        return nightsFrom;
+    }
+
+    /** Null keeps a value. */
+    void setTurnPace(TurnPace pace, Integer minutes, List<Integer> hours, Integer limit) {
+        if (pace != null) {
+            turnPace = pace;
+        }
+        if (minutes != null) {
+            turnMinutes = minutes;
+        }
+        if (hours != null) {
+            turnHours = hours.stream().distinct().sorted().toList();
+        }
+        if (limit != null) {
+            turnLimit = limit;
+        }
+    }
+
+    /** No limit any more: the host took the end of the last turn back. */
+    void liftTurnLimit() {
+        this.turnLimit = 0;
+    }
+
+    void setNightsFrom(Instant at) {
+        this.nightsFrom = at;
+    }
+
+    Long getWorldSeed() {
+        return worldSeed;
+    }
+
+    void setWorldSeed(long seed) {
+        this.worldSeed = seed;
+    }
+
+    String getCreatedCode() {
+        return createdCode;
+    }
+
+    void setCreatedCode(String code) {
+        this.createdCode = code;
+    }
+
+    /** Counts one more player with a first village; which one it is (1, 2, 3, …). */
+    int placeNextPlayer() {
+        return ++playersPlaced;
+    }
+
     void setClockSpeed(int speed) {
         this.clockSpeed = (short) speed;
     }
@@ -356,7 +454,8 @@ public class WorldSettingsEntity {
      */
     void shiftClocks(Duration by) {
         initializedAt = initializedAt == null ? null : initializedAt.plus(by);
-        endsAt = endsAt == null ? null : endsAt.plus(by);
+        // a Blitz ends when the host said, whatever nights lie before it
+        endsAt = endsAt == null || mode == WorldMode.BLITZ ? endsAt : endsAt.plus(by);
         victoryLeaderSince = victoryLeaderSince == null ? null : victoryLeaderSince.plus(by);
     }
 
@@ -365,7 +464,9 @@ public class WorldSettingsEntity {
             Integer newMapSize,
             MapSpread newMapSpread,
             Integer newBarbarianInitialCount,
-            Integer newNpcLordCount) {
+            Integer newNpcLordCount,
+            WorldMode newMode,
+            StartLevel newStartLevel) {
         if (newMapSize != null) {
             mapSize = newMapSize;
         }
@@ -377,6 +478,12 @@ public class WorldSettingsEntity {
         }
         if (newNpcLordCount != null) {
             npcLordCount = newNpcLordCount;
+        }
+        if (newMode != null) {
+            mode = newMode;
+        }
+        if (newStartLevel != null) {
+            startLevel = newStartLevel;
         }
     }
 
@@ -511,6 +618,13 @@ public class WorldSettingsEntity {
         if (u.soloMode() != null) {
             soloMode = u.soloMode();
         }
+        if (u.restStartHour() != null) {
+            restStartHour = u.restStartHour();
+        }
+        if (u.restEndHour() != null) {
+            restEndHour = u.restEndHour();
+        }
+        setTurnPace(u.turnPace(), u.turnMinutes(), u.turnHours(), u.turnLimit());
     }
 
     public void setNpcDifficulty(NpcDifficulty difficulty) {

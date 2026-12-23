@@ -2,8 +2,10 @@ package de.bannerfall.career;
 
 import de.bannerfall.account.AccountServerSettings;
 import de.bannerfall.achievement.Achievement;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.player.PlayerRepository;
 import de.bannerfall.statistics.Stat;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.world.WorldService;
 import jakarta.annotation.PreDestroy;
 import java.net.URI;
@@ -123,6 +125,7 @@ public class CareerReporter {
         FAILED
     }
 
+    private final TurnStore turns;
     private final AccountServerSettings settings;
     private final JdbcClient jdbc;
     private final PlayerRepository players;
@@ -143,7 +146,9 @@ public class CareerReporter {
             JdbcClient jdbc,
             PlayerRepository players,
             WorldService world,
-            Clock clock) {
+            @RealTime Clock clock,
+            TurnStore turns) {
+        this.turns = turns;
         this.settings = settings;
         this.jdbc = jdbc;
         this.players = players;
@@ -263,7 +268,9 @@ public class CareerReporter {
 
     private World currentWorld() {
         String phase = world.phase().name();
-        return new World(world.settings().name(), world.startedAt(), phase, world.endedAt());
+        // in a world in turns endedAt() is the game's time, and the career is told in real dates
+        Instant endedAt = turns.active() ? turns.current().endedAt() : world.endedAt();
+        return new World(world.settings().name(), world.startedAt(), phase, endedAt);
     }
 
     /** Every player whose account logs in through the configured account server. */

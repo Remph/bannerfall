@@ -5,6 +5,7 @@ import { markVersionSeen } from '../../layout/changelogSeen';
 import { leavePush, refreshPush } from '../../push/pushClient';
 import { ApiError } from '../errors';
 import type { components } from '../schema';
+import { turnQueryKey } from './turn';
 import { fetchPublicWorld, publicWorldQueryKey } from './world';
 
 // Short names for the generated types (from the Java records MeDto, LoginRequest, RegisterRequest).
@@ -211,13 +212,18 @@ export function useLogout() {
 /**
  * POST /api/me/respawn: a player whose last village was conquered (`needsRespawn`) starts again
  * with a new village, next to his guild when `nearGuild` (`respawnNearGuild`). Afterwards
- * /api/me is fetched again (village list, protection).
+ * /api/me is fetched again (village list, protection), and in a world in turns who is planning: the
+ * player counts again and needs the Ready button.
  */
 export function useRespawn() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (nearGuild: boolean) => expectData(api.POST('/api/me/respawn', { body: { nearGuild } })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: meQueryKey }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: meQueryKey }),
+        queryClient.invalidateQueries({ queryKey: turnQueryKey }),
+      ]),
   });
 }
 

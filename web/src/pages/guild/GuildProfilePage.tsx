@@ -1,11 +1,11 @@
 import { Navigate, useParams } from 'react-router';
-import { ApiError, errorMessage } from '../../api/errors';
+import { ApiError } from '../../api/errors';
 import { useCurrentAccount } from '../../api/queries/auth';
 import { useGuild } from '../../api/queries/guilds';
 import { useWorld } from '../../api/queries/world';
 import { BackLink } from '../../components/BackLink';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import { useI18n } from '../../i18n';
+import { LoadError } from '../../components/LoadError';
 import styles from './Guild.module.css';
 import { GuildView } from './GuildView';
 import { OWN_GUILD_PATH, parseGuildId } from './guildPaths';
@@ -26,7 +26,7 @@ function Profile({ guildId }: { guildId: number }) {
   const world = useWorld();
   const guild = useGuild(guildId);
   if (guild.isError) {
-    return <GuildError error={guild.error} />;
+    return <GuildError error={guild.error} onRetry={() => void guild.refetch()} />;
   }
   if (guild.data === undefined || world.data === undefined) {
     return <p>{t.common.loading}</p>;
@@ -38,12 +38,13 @@ function Profile({ guildId }: { guildId: number }) {
   return <GuildView guild={guild.data} ownPlayerId={null} maxMembers={memberLimit(guild.data, world.data)} back />;
 }
 
-function GuildError({ error }: { error: Error }) {
+function GuildError({ error, onRetry }: { error: Error; onRetry?: () => void }) {
   const { t } = useI18n();
+  const gone = error instanceof ApiError && error.code === 'GUILD_NOT_FOUND';
   return (
     <div className={styles.page}>
       <BackLink to={OWN_GUILD_PATH}>{t.guild.back}</BackLink>
-      <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>
+      <LoadError title={t.guild.title} error={error} onRetry={gone ? undefined : onRetry} />
     </div>
   );
 }

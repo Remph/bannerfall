@@ -31,6 +31,18 @@ describe('navigation styles', () => {
   });
 });
 
+describe('the frame during a page change', () => {
+  it('gives the phone’s sky its new size at once: Firefox squashes a header that still grows', () => {
+    expect(appLayoutCss).toMatch(
+      /:root:is\(:active-view-transition, [^{]*\.topBar, \.orb, \.hills\) \{\s*transition: none;/,
+    );
+  });
+
+  it('captures the strips on their own at every width, or they stand there twice under a sky of another height', () => {
+    expect(appLayoutCss).toMatch(/^\.strips \{\s*view-transition-name: strips;/m);
+  });
+});
+
 describe('strips above the page', () => {
   it('move aside for the Now column and stand in the same place on the map, the victory clock (a link) too', () => {
     // with only the asides moved, the clock ran on under the Now column

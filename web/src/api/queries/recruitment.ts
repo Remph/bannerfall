@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { refetchDelayMs } from '../../game/buildQueue';
 import { byUnitOrder, type UnitType } from '../../game/gameData';
 import { nextUnitDueMs } from '../../game/recruitment';
-import { serverNow } from '../../game/serverTime';
+import { afterGameTime } from '../../game/serverTime';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 import { nobleQueryKey } from './noble';
@@ -47,22 +47,6 @@ function refreshRecruitState(queryClient: QueryClient, villageId: number): Promi
     // and the next noble's price his orders
     queryClient.invalidateQueries({ queryKey: nobleQueryKey }),
   ]);
-}
-
-/** POST …/recruit-orders: train `count` units of one kind (in the queue of their building). */
-export function useEnqueueRecruit(villageId: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ unit, count }: { unit: UnitType; count: number }) =>
-      expectData(
-        api.POST('/api/villages/{villageId}/recruit-orders', {
-          params: { path: { villageId } },
-          body: { unit, count },
-        }),
-      ),
-    // also after an error: the screen was probably out of date (e.g. resources spent elsewhere)
-    onSettled: () => refreshRecruitState(queryClient, villageId),
-  });
 }
 
 /**
@@ -150,10 +134,6 @@ export function useRefreshWhenUnitsDone(
     if (nextDue === undefined) {
       return;
     }
-    const timer = setTimeout(
-      () => void refreshRecruitState(queryClient, villageId),
-      refetchDelayMs(nextDue, serverNow()),
-    );
-    return () => clearTimeout(timer);
+    return afterGameTime(nextDue, refetchDelayMs, () => void refreshRecruitState(queryClient, villageId));
   }, [queryClient, villageId, nextDue, dataUpdatedAt, errorUpdatedAt]);
 }

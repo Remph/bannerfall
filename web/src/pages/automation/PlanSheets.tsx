@@ -8,6 +8,7 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { TextField } from '../../components/TextField';
+import { WindowButtons } from '../../components/WindowButtons';
 import {
   MAX_PLAN_LINES,
   MAX_PLAN_NAME,
@@ -220,12 +221,16 @@ export function PlanEditor({ letter, plan, village, buildings, templates, onSave
           </button>
         </div>
         {save.isError && <ErrorMessage>{errorMessage(t, save.error)}</ErrorMessage>}
-        <div className={styles.actions}>
-          {plan !== undefined && (
-            <Button type="button" variant="danger" onClick={() => setDeleting(true)}>
-              {t.automation.delete}
-            </Button>
-          )}
+        <WindowButtons
+          onBack={onClose}
+          aside={
+            plan !== undefined && (
+              <Button type="button" variant="danger" onClick={() => setDeleting(true)}>
+                {t.automation.delete}
+              </Button>
+            )
+          }
+        >
           <Button
             type="button"
             disabled={!isSavable(trimmed, lines, buildings) || save.isPending}
@@ -243,7 +248,7 @@ export function PlanEditor({ letter, plan, village, buildings, templates, onSave
           >
             {t.automation.save}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
       <PlanCodeSheet
         mode={code}

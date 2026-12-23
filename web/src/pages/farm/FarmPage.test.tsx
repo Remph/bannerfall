@@ -16,6 +16,7 @@ const target = (id: number, name: string, over: Partial<FarmTarget> = {}): FarmT
   target: { id: 100 + id, name, x: 60 + id, y: 57, playerId: null, playerName: null },
   units: { SPEARMAN: 10 },
   template: null,
+  friendly: false,
   distance: 2.2,
   travelSeconds: 600,
   protectedUntil: null,

@@ -538,6 +538,15 @@
   }
 }
 
+/* out of view (useRestOutOfView): the loops wait, a moving picture nobody sees costs a phone its battery */
+.scene[data-resting] :is(.wave, .puff1, .puff2, .puff3, .hammer, .cloudA, .cloudB, .birds, .bird) {
+  animation-play-state: paused;
+}
+
+.scene[data-resting] .plateBar {
+  transition: none;
+}
+
 /* a level just rose: the building swells once and flashes */
 .pop {
   animation: pop 0.7s ease-out;

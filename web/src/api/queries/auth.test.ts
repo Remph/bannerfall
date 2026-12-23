@@ -13,7 +13,9 @@ const anna: Me = {
   needsRespawn: false,
   linked: false,
   respawnNearGuild: false,
-  villages: [{ id: 2, name: "anna's village", x: 53, y: 59, points: 39, incomingAttacks: 0, tag: null }],
+  villages: [
+    { id: 2, name: "anna's village", x: 53, y: 59, points: 39, incomingAttacks: 0, tag: null, tagColor: null },
+  ],
 };
 
 describe('switchAccount', () => {

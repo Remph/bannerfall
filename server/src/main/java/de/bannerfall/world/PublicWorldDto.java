@@ -14,6 +14,10 @@ import java.time.Instant;
  *     counts once)
  * @param version the release this server runs, e.g. {@code 1.1.0} (or {@code 0.0.1-SNAPSHOT} for a
  *     development build)
+ * @param mode the kind of round (02-game-rules §33)
+ * @param turn the turn being planned in a world in turns (02-game-rules §35), 0 before it opens;
+ *     null in any other world
+ * @param turnLimit after how many turns that world ends; null = no limit
  */
 public record PublicWorldDto(
         String name,
@@ -21,4 +25,7 @@ public record PublicWorldDto(
         @Schema(nullable = true) Instant opensAt,
         long registeredPlayers,
         int onlinePlayers,
-        String version) {}
+        String version,
+        WorldMode mode,
+        @Schema(nullable = true) Integer turn,
+        @Schema(nullable = true) Integer turnLimit) {}

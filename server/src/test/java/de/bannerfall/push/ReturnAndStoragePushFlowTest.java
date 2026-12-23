@@ -14,7 +14,9 @@ import de.bannerfall.TestPlayer;
 import de.bannerfall.common.Coordinates;
 import de.bannerfall.event.EventProcessor;
 import de.bannerfall.rules.Storage;
+import de.bannerfall.world.WorldService;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -41,6 +43,7 @@ class ReturnAndStoragePushFlowTest {
     @Autowired MutableClock clock;
     @Autowired JdbcClient jdbc;
     @Autowired EventProcessor processor;
+    @Autowired WorldService worldService;
     @Autowired StorageFullCheck storageCheck;
     @Autowired PlatformTransactionManager transactionManager;
 
@@ -285,6 +288,36 @@ class ReturnAndStoragePushFlowTest {
                                 device.decrypt(PUSH.await(device.endpoint, 4).get(3).body()),
                                 "$.test"))
                 .isTrue();
+    }
+
+    @Test
+    void inABlitzAFullWarehouseIsPushedAtMostOnceAnHour() throws Exception {
+        enableStorage(attacker, true);
+        setWarehouseLevel(attacker, 1);
+        int capacity = Storage.warehouseCapacity(1, 0);
+        jdbc.sql("update world_settings set mode = 'BLITZ', nights_from = null").update();
+        worldService.reload();
+        try {
+            setResources(attacker, capacity);
+            check();
+            PUSH.await(device.endpoint, 1);
+            // spent and full again within the hour
+            setResources(attacker, 0);
+            check();
+            setResources(attacker, capacity);
+            check();
+            assertOnlyPushSoFar(1);
+
+            // full since then: told as soon as the hour is over, and only once
+            clock.advance(Duration.ofHours(1));
+            check();
+            check();
+            String full = device.decrypt(PUSH.await(device.endpoint, 3).get(2).body());
+            assertThat(JsonPath.<String>read(full, "$.event.type")).isEqualTo("STORAGE_FULL");
+        } finally {
+            jdbc.sql("update world_settings set mode = 'STANDARD'").update();
+            worldService.reload();
+        }
     }
 
     @Test

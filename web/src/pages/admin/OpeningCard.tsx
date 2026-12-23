@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { TextField } from '../../components/TextField';
+import { WindowButtons } from '../../components/WindowButtons';
 import { formatDateTime } from '../../game/format';
 import { useI18n } from '../../i18n';
 import { fromLocalInput, toLocalInput } from '../pregame/openingTime';
@@ -67,7 +68,13 @@ function OpeningForm({ opensAt }: { opensAt: string | null }) {
       {failure !== null && <ErrorMessage>{errorMessage(t, failure)}</ErrorMessage>}
       {set.isSuccess && <p className={styles.saved}>{labels.saved}</p>}
       <div className={styles.actions}>
-        <Button type="button" disabled={chosen === null || busy} onClick={() => set.mutate(chosen)}>
+        {/* one main button: opening the world, or the time once one stands in the field */}
+        <Button
+          type="button"
+          variant={chosen === null ? 'secondary' : 'primary'}
+          disabled={chosen === null || busy}
+          onClick={() => set.mutate(chosen)}
+        >
           {labels.set}
         </Button>
         <Button
@@ -82,7 +89,12 @@ function OpeningForm({ opensAt }: { opensAt: string | null }) {
           {labels.clear}
         </Button>
         {!confirming && (
-          <Button type="button" variant="danger" disabled={busy} onClick={() => setConfirming(true)}>
+          <Button
+            type="button"
+            variant={chosen === null ? 'primary' : 'secondary'}
+            disabled={busy}
+            onClick={() => setConfirming(true)}
+          >
             {labels.openNow}
           </Button>
         )}
@@ -90,14 +102,11 @@ function OpeningForm({ opensAt }: { opensAt: string | null }) {
       {confirming && (
         <div className={styles.stack} role="alertdialog" aria-label={labels.openNow}>
           <p>{labels.confirmNow}</p>
-          <div className={styles.actions}>
+          <WindowButtons onBack={() => setConfirming(false)}>
             <Button type="button" variant="danger" disabled={busy} onClick={() => openNow.mutate()}>
               {labels.confirmYes}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
-              {labels.cancel}
-            </Button>
-          </div>
+          </WindowButtons>
         </div>
       )}
     </>

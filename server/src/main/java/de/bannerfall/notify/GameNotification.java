@@ -35,6 +35,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = GameNotification.VillageConquered.class, name = "VILLAGE_CONQUERED"),
     @JsonSubTypes.Type(value = GameNotification.WorldOpened.class, name = "WORLD_OPENED"),
     @JsonSubTypes.Type(value = GameNotification.WorldEnded.class, name = "WORLD_ENDED"),
+    @JsonSubTypes.Type(value = GameNotification.WorldLastHour.class, name = "WORLD_LAST_HOUR"),
     @JsonSubTypes.Type(value = GameNotification.WorldTimeMoved.class, name = "WORLD_TIME_MOVED"),
     @JsonSubTypes.Type(value = GameNotification.VictoryClock.class, name = "VICTORY_CLOCK"),
     @JsonSubTypes.Type(value = GameNotification.CourtChanged.class, name = "COURT_CHANGED"),
@@ -54,7 +55,11 @@ import java.util.List;
     @JsonSubTypes.Type(value = GameNotification.HelpRequested.class, name = "HELP_REQUESTED"),
     @JsonSubTypes.Type(
             value = GameNotification.HelpRequestsChanged.class,
-            name = "HELP_REQUESTS_CHANGED")
+            name = "HELP_REQUESTS_CHANGED"),
+    @JsonSubTypes.Type(value = GameNotification.TurnRuns.class, name = "TURN_RUNS"),
+    @JsonSubTypes.Type(value = GameNotification.TurnDone.class, name = "TURN_DONE"),
+    @JsonSubTypes.Type(value = GameNotification.TurnChanged.class, name = "TURN_CHANGED"),
+    @JsonSubTypes.Type(value = GameNotification.TurnWaiting.class, name = "TURN_WAITING")
 })
 // The same names for the OpenAPI description (added by OpenApiConfig: no REST endpoint returns
 // it), so the generated TS types say type: "VILLAGE_UPDATED".
@@ -88,6 +93,9 @@ import java.util.List;
             @DiscriminatorMapping(
                     value = "WORLD_ENDED",
                     schema = GameNotification.WorldEnded.class),
+            @DiscriminatorMapping(
+                    value = "WORLD_LAST_HOUR",
+                    schema = GameNotification.WorldLastHour.class),
             @DiscriminatorMapping(
                     value = "WORLD_TIME_MOVED",
                     schema = GameNotification.WorldTimeMoved.class),
@@ -129,7 +137,15 @@ import java.util.List;
                     schema = GameNotification.HelpRequested.class),
             @DiscriminatorMapping(
                     value = "HELP_REQUESTS_CHANGED",
-                    schema = GameNotification.HelpRequestsChanged.class)
+                    schema = GameNotification.HelpRequestsChanged.class),
+            @DiscriminatorMapping(value = "TURN_RUNS", schema = GameNotification.TurnRuns.class),
+            @DiscriminatorMapping(value = "TURN_DONE", schema = GameNotification.TurnDone.class),
+            @DiscriminatorMapping(
+                    value = "TURN_CHANGED",
+                    schema = GameNotification.TurnChanged.class),
+            @DiscriminatorMapping(
+                    value = "TURN_WAITING",
+                    schema = GameNotification.TurnWaiting.class)
         })
 public sealed interface GameNotification {
 
@@ -190,9 +206,9 @@ public sealed interface GameNotification {
     record WorldOpened() implements GameNotification {}
 
     /**
-     * Every game time moved (12-solo-and-allies §2): a solo world woke up, the host pressed pause
-     * or play, or a fast-forward step brought every clock closer. The client loads everything
-     * again, without a toast.
+     * Every game time moved or stopped (12-solo-and-allies §2): a solo world woke up, the host
+     * pressed pause or play, a fast-forward step brought every clock closer, or a Blitz fell asleep
+     * for the night or woke in the morning. The client loads everything again, without a toast.
      */
     record WorldTimeMoved() implements GameNotification {}
 
@@ -204,6 +220,14 @@ public sealed interface GameNotification {
      */
     record WorldEnded(EndReason reason, @Schema(nullable = true) String winnerName)
             implements GameNotification {}
+
+    /**
+     * The last hour of a Blitz has begun (02-game-rules §33.5); the client shows a toast. Also
+     * pushed, under "World end".
+     *
+     * @param endsAt when the world ends
+     */
+    record WorldLastHour(Instant endsAt) implements GameNotification {}
 
     /**
      * The victory clock started, passed to another side or stopped (02-game-rules §22.2): a side
@@ -329,4 +353,34 @@ public sealed interface GameNotification {
      * delivery, ignored, called off): the client loads the requests again.
      */
     record HelpRequestsChanged() implements GameNotification {}
+
+    /**
+     * The turn begins to run (02-game-rules §35.2): orders are refused until {@link TurnDone}. The
+     * client can't read it anywhere, as every answer waits for the turn's end.
+     *
+     * @param turn the turn that runs
+     */
+    record TurnRuns(int turn) implements GameNotification {}
+
+    /**
+     * A turn is over and the next one is planned (02-game-rules §35): the client loads everything
+     * again and opens the summary. Sent once instead of all that happened in the turn; also pushed.
+     *
+     * @param turn the turn that was run
+     */
+    record TurnDone(int turn) implements GameNotification {}
+
+    /**
+     * Somebody is ready, or not any more, went away or came back, or the host stopped or changed
+     * the timer: the client loads the turn again, without a toast.
+     */
+    record TurnChanged() implements GameNotification {}
+
+    /**
+     * Everybody else is ready: the turn waits for this player alone. The client shows a toast; also
+     * pushed.
+     *
+     * @param turn the turn being planned
+     */
+    record TurnWaiting(int turn) implements GameNotification {}
 }

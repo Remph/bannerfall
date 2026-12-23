@@ -1,11 +1,17 @@
 import { createContext, useContext } from 'react';
+import type { IconName } from './Icon';
 
 export type ToastTone = 'info' | 'success' | 'danger';
 
 /** A short message at the edge of the screen; tapping it opens `to` when there is one. */
 export interface ToastContent {
+  /** The whole message as a sentence; a screen reader always hears this. */
   text: string;
   tone: ToastTone;
+  /** The picture in the round sign; without it the tone's own. */
+  sign?: IconName;
+  /** An attack on the player: shown sorted in two lines instead of the sentence. */
+  attack?: { title: string; attacker: string; arrival: string };
   to?: { pathname: string; hash?: string; search?: string };
 }
 
@@ -29,3 +35,6 @@ export function toastDurationMs(toast: ToastContent): number {
 
 /** At most this many at once; a new one pushes the oldest out. */
 export const MAX_TOASTS = 4;
+
+/** The picture in the round sign of a message that names none. */
+export const TONE_SIGNS: Record<ToastTone, IconName> = { info: 'info', success: 'check', danger: 'alert' };

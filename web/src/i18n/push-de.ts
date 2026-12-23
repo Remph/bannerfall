@@ -20,11 +20,9 @@ export const dePushTexts: PushTexts = {
       count === 1
         ? 'Benachrichtigungen erreichen 1 deiner Geräte.'
         : `Benachrichtigungen erreichen ${count} deiner Geräte.`,
-    blocked:
-      'Benachrichtigungen sind für dieses Spiel in deinem Browser blockiert. Erlaube sie in den Einstellungen des Browsers für diese Seite und versuche es dann noch einmal.',
+    blocked: 'Benachrichtigungen sind blockiert. Erlaube sie in den Einstellungen des Browsers für diese Seite.',
     unsupported: 'Dieser Browser kann keine Benachrichtigungen vom Spiel anzeigen.',
-    iosInstall:
-      'Auf iPhone und iPad gibt es Benachrichtigungen nur vom Home-Bildschirm aus: Tippe auf Teilen, dann auf „Zum Home-Bildschirm“, und öffne das Spiel von dort.',
+    iosInstall: 'Öffne das Spiel vom Home-Bildschirm. Tippe dafür auf Teilen und dann auf „Zum Home-Bildschirm“.',
     unavailable: 'Diese Welt sendet keine Benachrichtigungen.',
     failed: 'Benachrichtigungen ließen sich auf diesem Gerät nicht einschalten.',
     kindsTitle: 'Benachrichtigen bei',
@@ -38,6 +36,7 @@ export const dePushTexts: PushTexts = {
       ATTACK_RETURNED: 'Rückkehr deiner Angriffe',
       STORAGE_FULL: 'Speicher voll',
       HELP_REQUEST: 'Bitten von Verbündeten',
+      TURN: 'Runden',
     },
     kindHints: {
       ATTACK: 'Sobald ein Angriff auf eines deiner Dörfer losgeschickt wird, mit seiner Ankunft.',
@@ -52,6 +51,11 @@ export const dePushTexts: PushTexts = {
         'Wenn Holz, Lehm oder Eisen in einem Dorf die Grenze des Speichers erreicht. Einmal, bis es wieder weniger wird.',
       HELP_REQUEST:
         'Wenn ein verbündeter Fürst dich um Verteidiger oder Rohstoffe bittet, mit der Zeit, die dir bleibt.',
+      TURN: 'Wenn eine neue Runde beginnt, und wenn alle auf dich warten.',
+    },
+    worldEndInTurns: {
+      name: 'Weltende',
+      hint: 'Wenn die Welt endet. Die Siegesuhr steht in der Zusammenfassung jeder Runde.',
     },
     testBody: 'Benachrichtigungen funktionieren auf diesem Gerät.',
     attacks: (count: number, target: string, first: string) =>
@@ -65,6 +69,8 @@ export const dePushTexts: PushTexts = {
   },
   realtime: {
     yourVillage: 'dein Dorf',
+    /** The title of an attack's notice in the game; who comes and when stand below it. */
+    attackOn: (village: string) => `Angriff auf ${village}`,
     incomingAttack: (target: string, from: string, player: string | null, arrival: string) =>
       player === null
         ? `Angriff auf ${target} von ${from} – Ankunft ${arrival}`
@@ -79,6 +85,10 @@ export const dePushTexts: PushTexts = {
       count === 1 ? '1 Angriff auf dem Weg zu deinen Dörfern' : `${count} Angriffe auf dem Weg zu deinen Dörfern`,
     notifications: 'Benachrichtigungen',
     worldOpened: 'Die Welt ist eröffnet. Dein Dorf steht bereit!',
+    /** Eine Stunde vor dem Ende eines Blitz. */
+    worldLastHour: (time: string) => `Noch eine Stunde: Die Welt endet um ${time} Uhr.`,
+    turnBegins: (turn: number) => `Runde ${turn} beginnt.`,
+    turnWaiting: 'Alle warten auf dich.',
     worldEnded: (winner: string | null) =>
       winner === null ? 'Die Welt ist beendet.' : `Die Welt ist beendet: ${winner} hat gewonnen!`,
     victoryClock: (side: string, when: string) =>
@@ -147,8 +157,9 @@ export const dePushTexts: PushTexts = {
     clay: 'Lehm',
     iron: 'Eisen',
     population: 'Bevölkerung',
-    perHour: (amount: string) => `+${amount}/h`,
-    perHourLong: (amount: string) => `${amount} pro Stunde`,
+    rateHours: 1,
+    rate: (amount: string) => `+${amount}/h`,
+    rateLong: (amount: string) => `${amount} pro Stunde`,
     capacity: (amount: string) => `max. ${amount}`,
     full: 'Speicher voll',
     populationFull: 'Bauernhof voll',

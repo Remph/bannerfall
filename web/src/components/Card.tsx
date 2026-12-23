@@ -10,6 +10,8 @@ interface CardProps {
   className?: string;
   /** A control at the right of the title (the village page's picture | list switch). */
   action?: ReactNode;
+  /** The control is one small button ("…"): it stays beside a title of two lines instead of wrapping below. */
+  smallAction?: boolean;
   /**
    * Makes the title a button that folds the card's body away. `summary` stays next to the
    * title while it is folded (a count), so nothing is hidden without a trace.
@@ -19,7 +21,7 @@ interface CardProps {
 }
 
 /** A section of a page with a title (05-frontend §8; it lies on the land). The title also names the section for screen readers. */
-export function Card({ title, id, className, action, collapse, children }: CardProps) {
+export function Card({ title, id, className, action, smallAction, collapse, children }: CardProps) {
   const titleId = useId();
   const bodyId = useId();
   const heading = (
@@ -46,7 +48,7 @@ export function Card({ title, id, className, action, collapse, children }: CardP
       {action === undefined ? (
         heading
       ) : (
-        <div className={styles.header}>
+        <div className={smallAction === true ? `${styles.header} ${styles.oneLine}` : styles.header}>
           {heading}
           <div className={styles.action}>{action}</div>
         </div>

@@ -10,6 +10,7 @@ import de.bannerfall.gamedata.UnitType;
 import de.bannerfall.movement.MovementRepository;
 import de.bannerfall.rules.BuildRules;
 import de.bannerfall.rules.RecruitRules;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.unit.UnitCounts;
 import de.bannerfall.unit.UnitService;
 import de.bannerfall.village.Village;
@@ -34,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DismissService {
 
+    private final TurnStore turns;
     private final DismissOrderRepository orders;
     private final MovementRepository movements;
     private final VillageLocker locker;
@@ -51,7 +53,9 @@ public class DismissService {
             UnitService unitService,
             GameData gameData,
             WorldService worldService,
-            Clock clock) {
+            Clock clock,
+            TurnStore turns) {
+        this.turns = turns;
         this.orders = orders;
         this.movements = movements;
         this.locker = locker;
@@ -132,7 +136,7 @@ public class DismissService {
                                 () -> new NotFoundException(ErrorCode.DISMISS_ORDER_NOT_FOUND));
         // The units of an order can't be hit by an attack; taking them back while one is coming
         // would make the queue a hiding place. They come back once the attack has landed.
-        if (movements.countIncomingAttacks(villageId) > 0) {
+        if (movements.countIncomingAttacks(villageId, turns.visibleBefore()) > 0) {
             throw new GameRuleException(
                     ErrorCode.DISMISS_LOCKED,
                     "Dismiss orders can't be cancelled while an attack is on its way");

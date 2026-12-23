@@ -4,11 +4,17 @@ import { AppLayout } from './layout/AppLayout';
 import { AuthLayout } from './layout/AuthLayout';
 import { GuestOrPlayerLayout, RequireAdmin, RequireGuest, RequireLogin } from './layout/guards';
 import { PageLoading, RouteError } from './layout/RouteStates';
+import { PageChanges } from './layout/PageChanges';
+import { letPressesEndTheFade } from './layout/pressDuringFade';
+import { keepWindowSteps } from './layout/windowSteps';
 import { HomePage } from './pages/home/HomePage';
 import { JoinPage } from './pages/join/JoinPage';
 import { LoginPage } from './pages/login/LoginPage';
 import { RegisterPage } from './pages/register/RegisterPage';
 import { VillagePage } from './pages/village/VillagePage';
+
+keepWindowSteps();
+letPressesEndTheFade();
 
 /**
  * Route table (docs/plan/05-frontend.md §3). Routes without `path` only add a wrapper:
@@ -18,7 +24,9 @@ import { VillagePage } from './pages/village/VillagePage';
  */
 export const router = createBrowserRouter([
   {
-    // around everything: what shows while the first page's code loads, and if a page can't be shown
+    // around everything: what a page change does, what shows while the first page's code loads, and if a
+    // page can't be shown
+    element: <PageChanges />,
     hydrateFallbackElement: <PageLoading />,
     errorElement: <RouteError />,
     children: [

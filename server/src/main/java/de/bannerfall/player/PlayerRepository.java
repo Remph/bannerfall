@@ -102,6 +102,22 @@ public interface PlayerRepository extends JpaRepository<Player, Long> {
     int endProtection(long playerId, Instant now);
 
     /**
+     * The same for everybody who sent an attack at {@code now} that ends it: on a village somebody
+     * plays, or with nobles.
+     */
+    @Modifying
+    @Query(
+            """
+            update Player p set p.protectedUntil = :now
+            where p.protectedUntil > :now
+              and p.id in (select m.ownerPlayerId from Movement m
+                           where m.kind = de.bannerfall.movement.MovementKind.ATTACK
+                             and m.departAt = :now
+                             and (m.targetVillage.player is not null or m.units.noble > 0))
+            """)
+    int endProtectionOfAttackers(Instant now);
+
+    /**
      * A page of the ranking: NPC lords and humans whose account is not deleted, best first; equal
      * points share a rank (two players on rank 2, the next is rank 4).
      */

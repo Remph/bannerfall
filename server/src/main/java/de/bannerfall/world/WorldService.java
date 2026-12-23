@@ -2,11 +2,19 @@ package de.bannerfall.world;
 
 import de.bannerfall.common.ApiException;
 import de.bannerfall.common.ErrorCode;
+import de.bannerfall.common.RandomSource;
+import de.bannerfall.common.WorldDice;
 import de.bannerfall.npc.NpcBalanceSettings;
 import de.bannerfall.npc.NpcDifficulty;
+import de.bannerfall.rules.RestHours;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.village.VillageRepository;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,15 +31,31 @@ public class WorldService {
 
     private static final short ROW_ID = 1;
 
+    private final TurnStore turns;
     private final WorldSettingsRepository repository;
     private final VillageRepository villages;
+    private final Clock clock;
+    private final RandomSource random;
+
+    /** The zone the hours of the night are read in, for the night bonus and the Blitz alike. */
+    private final ZoneId nightZone;
 
     /** Loaded on first use; replaced as a whole on reload, so readers never see half an update. */
     private volatile Snapshot snapshot;
 
-    WorldService(WorldSettingsRepository repository, VillageRepository villages) {
+    WorldService(
+            WorldSettingsRepository repository,
+            VillageRepository villages,
+            Clock clock,
+            RandomSource random,
+            @Value("${bannerfall.night-bonus.zone:Europe/Berlin}") String nightZone,
+            TurnStore turns) {
+        this.turns = turns;
         this.repository = repository;
         this.villages = villages;
+        this.clock = clock;
+        this.random = random;
+        this.nightZone = ZoneId.of(nightZone);
     }
 
     public WorldSettings settings() {
@@ -103,11 +127,73 @@ public class WorldService {
     /**
      * {@code now} in game time: the moment the world ended once it has (§22) or fell asleep, so
      * nothing that is worked out from the time (resources, loyalty, recruiting, dismissing) moves
-     * on in a frozen or sleeping world; otherwise {@code now} itself.
+     * on in a frozen or sleeping world; otherwise {@code now} itself. A Blitz stands still from the
+     * hour its night begins, also before the event worker has put it to sleep (after a stop over
+     * several nights that is not a moment but a whole day of catching up).
      */
     public Instant gameTime(Instant now) {
         Instant frozenAt = frozenAt();
+        if (frozenAt == null) {
+            frozenAt = nextRestChange();
+        }
         return frozenAt != null && frozenAt.isBefore(now) ? frozenAt : now;
+    }
+
+    /** The hours this world rests at night (02-game-rules §33.2); none outside a Blitz. */
+    public RestHours restHours() {
+        return settings().restHours(nightZone);
+    }
+
+    /**
+     * When a Blitz falls asleep next, or wakes if it sleeps; null in every other world, without
+     * nights, and while the world is not open. In the past = {@code WorldNights} has not run yet.
+     */
+    public Instant nextRestChange() {
+        Snapshot s = snapshot();
+        if (s.phase() != WorldPhase.OPEN) {
+            return null;
+        }
+        return nextRestChange(s.settings(), s.asleepSince(), s.nightsFrom());
+    }
+
+    private Instant nextRestChange(WorldSettings world, Instant asleepSince, Instant nightsFrom) {
+        if (!world.blitz() || nightsFrom == null) {
+            return null;
+        }
+        RestHours hours = world.restHours(nightZone);
+        return asleepSince == null
+                ? hours.sleepsAt(nightsFrom).orElse(null)
+                : hours.wakesAt(asleepSince, nightsFrom);
+    }
+
+    /**
+     * Whether a Blitz takes no orders at {@code now}: it sleeps, or the night has begun and the
+     * event worker puts it to sleep within a moment.
+     */
+    public boolean resting(Instant now) {
+        Snapshot s = snapshot();
+        if (!s.settings().blitz() || s.phase() != WorldPhase.OPEN) {
+            return false;
+        }
+        Instant next = nextRestChange();
+        return s.asleepSince() != null || (next != null && !next.isAfter(now));
+    }
+
+    /** The nights as the client shows them; null without any. */
+    public WorldDto.RestDto rest() {
+        Snapshot s = snapshot();
+        RestHours hours = s.settings().restHours(nightZone);
+        boolean asleep =
+                s.settings().blitz() && s.phase() == WorldPhase.OPEN && s.asleepSince() != null;
+        if (hours.isNone() && !asleep) {
+            return null;
+        }
+        return new WorldDto.RestDto(
+                hours.startHour(),
+                hours.endHour(),
+                nightZone.getId(),
+                asleep ? s.asleepSince() : null,
+                asleep ? nextRestChange() : null);
     }
 
     /** Reads the row again. Call after changing it. */
@@ -165,16 +251,23 @@ public class WorldService {
      * Claims the one-time creation of the world's content (initial barbarians, NPC lords): locks
      * the settings row and marks the world initialized, unless it already is. Only the first caller
      * ever gets {@code true}; if its transaction rolls back, the mark goes with it and the next
-     * start tries again. The mark also ends the pre-game.
+     * start tries again. The mark also ends the pre-game. The cached settings are up to date
+     * afterwards: the content is created from them.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean claimInitialization(Instant now) {
         WorldSettingsEntity row =
                 repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
+        // a save this waited for may not have reloaded them yet
+        reload();
         if (row.getInitializedAt() != null) {
             return false;
         }
+        if (row.getWorldSeed() != null) {
+            row.setCreatedCode(codeBeforeCreation(row, now).text());
+        }
         row.markInitialized(now);
+        row.setNightsFrom(now);
         reloadAfterCommit();
         return true;
     }
@@ -197,6 +290,120 @@ public class WorldService {
             reloadAfterCommit();
         }
         return true;
+    }
+
+    /** Gives a world whose content does not exist yet a random seed, unless it has one (§34). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void ensureSeed() {
+        WorldSettingsEntity row =
+                repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
+        if (row.getInitializedAt() == null && row.getWorldSeed() == null) {
+            drawSeed(row);
+        }
+    }
+
+    private void drawSeed(WorldSettingsEntity row) {
+        int half = SeedCode.SEED_BITS / 2;
+        int max = (1 << half) - 1;
+        row.setWorldSeed(((long) random.nextInt(0, max) << half) | random.nextInt(0, max));
+    }
+
+    /**
+     * The dice of the world's seed for one purpose of the creation, e.g. "lord:3" (02-game-rules
+     * §34); the free dice in a world without a seed. Reads the row, not the cache: the seed may
+     * have been drawn in this very transaction.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public RandomSource dice(String purpose) {
+        return dice(repository.findById(ROW_ID).orElseThrow(WorldService::missingRow), purpose);
+    }
+
+    /**
+     * The dice for the first village of the next player and the barbarians around it: the first
+     * player of a seed always gets the same ones, and so on. Counts the player.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public RandomSource nextPlayerDice() {
+        WorldSettingsEntity row =
+                repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
+        return dice(row, "player:" + row.placeNextPlayer());
+    }
+
+    private RandomSource dice(WorldSettingsEntity row, String purpose) {
+        return row.getWorldSeed() == null ? random : WorldDice.of(row.getWorldSeed(), purpose);
+    }
+
+    /** The world's seed code (§34), null for a world without a seed. */
+    @Transactional(readOnly = true)
+    public String seedCode() {
+        WorldSettingsEntity row = repository.findById(ROW_ID).orElseThrow(WorldService::missingRow);
+        if (row.getWorldSeed() == null) {
+            return null;
+        }
+        if (row.getCreatedCode() == null) {
+            return codeBeforeCreation(row, row.getOpensAt()).text();
+        }
+        // The settings as they are now, except what the map was made with and the planned length
+        SeedCode created = SeedCode.parse(row.getCreatedCode());
+        WorldSettings then = created.settings();
+        WorldSettings settings =
+                row.toSettings().toBuilder()
+                        .barbariansPerNewPlayer(then.barbariansPerNewPlayer())
+                        .barbarianWallsEnabled(then.barbarianWallsEnabled())
+                        .victoryMode(then.victoryMode())
+                        .keepCount(then.keepCount())
+                        .build();
+        return new SeedCode(created.version(), created.seed(), settings, created.blitzMinutes())
+                .text();
+    }
+
+    private static SeedCode codeBeforeCreation(WorldSettingsEntity row, Instant opensAt) {
+        WorldSettings settings = row.toSettings();
+        int minutes = 0;
+        if (settings.blitz() && opensAt != null && row.getEndsAt() != null) {
+            // whole five minutes: the opening comes a few seconds after its time
+            long fives = Math.round(Duration.between(opensAt, row.getEndsAt()).toSeconds() / 300.0);
+            minutes = (int) Math.max(0, fives * 5);
+        }
+        return new SeedCode(SeedCode.VERSION, row.getWorldSeed(), settings, minutes);
+    }
+
+    /**
+     * What a pasted seed code would make of this world: its settings with the code's, for the setup
+     * wizard. Changes nothing.
+     *
+     * @throws ApiException {@code 400 SEED_CODE_INVALID} or {@code SEED_CODE_NEWER}
+     */
+    @Transactional(readOnly = true)
+    public SeedCodePreviewDto previewSeedCode(String pasted) {
+        SeedCode code = SeedCode.parse(pasted);
+        WorldSettingsEntity row = repository.findById(ROW_ID).orElseThrow(WorldService::missingRow);
+        WorldSettings settings =
+                code.settings().toBuilder()
+                        .name(row.toSettings().name())
+                        .inviteCode(row.toSettings().inviteCode())
+                        .build();
+        return new SeedCodePreviewDto(
+                code.text(), code.sameMap(), code.blitzMinutes(), adminDto(row, settings));
+    }
+
+    /**
+     * Takes over a seed code's seed and the values of its CUSTOM difficulty, which have no place in
+     * the settings request; {@code null} draws a new seed instead. Only before the opening:
+     * afterwards the map is there.
+     */
+    private void applySeedCode(WorldSettingsEntity row, SeedCode code) {
+        if (phaseOf(row) != WorldPhase.PREGAME) {
+            throw alreadyOpen();
+        }
+        if (code == null) {
+            drawSeed(row);
+            return;
+        }
+        row.setWorldSeed(code.seed());
+        if (code.settings().npcCustom() != null) {
+            row.setNpcCustom(code.settings().npcCustom());
+        }
     }
 
     /**
@@ -271,12 +478,24 @@ public class WorldService {
                 row.toSettings().soloMode(),
                 row.getAsleepSince(),
                 row.isPaused(),
-                row.getClockSpeed());
+                row.getClockSpeed(),
+                phaseOf(row) == WorldPhase.OPEN
+                        ? nextRestChange(
+                                row.toSettings(), row.getAsleepSince(), row.getNightsFrom())
+                        : null);
     }
 
-    /** The sleep state: asleep since (null = awake), paused, the fast-forward speed. */
+    /**
+     * The sleep state: asleep since (null = awake), paused, the fast-forward speed, and when a
+     * Blitz falls asleep or wakes next ({@link WorldService#nextRestChange()}).
+     */
     public record ClockState(
-            WorldPhase phase, boolean soloMode, Instant asleepSince, boolean paused, int speed) {}
+            WorldPhase phase,
+            boolean soloMode,
+            Instant asleepSince,
+            boolean paused,
+            int speed,
+            Instant nextRestChange) {}
 
     /** Asleep since {@code since} (null = awake), paused or not; under the row lock. */
     @Transactional(propagation = Propagation.MANDATORY)
@@ -284,6 +503,19 @@ public class WorldService {
         WorldSettingsEntity row =
                 repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
         row.setAsleep(since, paused);
+        reloadAfterCommit();
+    }
+
+    /**
+     * A Blitz falls asleep ({@code asleep}) or wakes at {@code at}, under the row lock. Nothing
+     * before that moment changes its sleep any more.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void setResting(boolean asleep, Instant at) {
+        WorldSettingsEntity row =
+                repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
+        row.setAsleep(asleep ? at : null, false);
+        row.setNightsFrom(at);
         reloadAfterCommit();
     }
 
@@ -320,7 +552,8 @@ public class WorldService {
      * Sets or clears (null) the end date. Only the row changes here; {@code WorldEndService} keeps
      * the WORLD_END event in step.
      *
-     * @throws ApiException {@code 409 WORLD_ENDED} once the world has ended
+     * @throws ApiException {@code 409 WORLD_ENDED} once the world has ended, {@code 400
+     *     END_IN_THE_NIGHT} if a Blitz rests at that time
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void setEndsAt(Instant endsAt) {
@@ -328,6 +561,9 @@ public class WorldService {
                 repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
         if (row.getEndedAt() != null) {
             throw ended();
+        }
+        if (endsAt != null && endsAt.isAfter(clock.instant())) {
+            requireOutsideTheNight(row.toSettings(), endsAt);
         }
         row.setEndsAt(endsAt);
         reloadAfterCommit();
@@ -347,6 +583,9 @@ public class WorldService {
         }
         row.setEndedAt(at);
         row.setVictoryLeader(null, null);
+        // ended in the night (a Blitz): the end holds the game time now, and a reopened world must
+        // not move its clocks on for the night a second time
+        row.setAsleep(null, false);
         reloadAfterCommit();
         return true;
     }
@@ -358,7 +597,7 @@ public class WorldService {
      * @return false if the world had not ended
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public boolean markReopened() {
+    public boolean markReopened(Instant now) {
         WorldSettingsEntity row =
                 repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
         if (row.getEndedAt() == null) {
@@ -366,6 +605,7 @@ public class WorldService {
         }
         row.setEndedAt(null);
         row.setEndsAt(null);
+        row.setNightsFrom(now);
         row.setVictoryLeader(null, null);
         reloadAfterCommit();
         return true;
@@ -430,7 +670,8 @@ public class WorldService {
      * @return the settings as stored
      * @throws ApiException {@code 400 VALIDATION} if {@code buildQueueMax < buildQueueSize}, {@code
      *     marketExchangeRatio} lies between 0 and 1, or the night bonus would start and end at the
-     *     same hour
+     *     same hour; {@code 400 END_IN_THE_NIGHT} if a Blitz would end inside one of its nights;
+     *     {@code 400 SEED_CODE_INVALID} or {@code SEED_CODE_NEWER}
      */
     @Transactional
     public AdminWorldSettingsDto updateSettings(WorldSettingsUpdateRequest update) {
@@ -448,9 +689,15 @@ public class WorldService {
                     ErrorCode.VALIDATION,
                     "marketExchangeRatio must be 0 (off) or at least 1");
         }
+        boolean seedChanges = update.seedCode() != null;
+        SeedCode seedCode =
+                seedChanges && !update.seedCode().isEmpty()
+                        ? SeedCode.parse(update.seedCode())
+                        : null;
         WorldSettingsEntity row =
                 repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
-        // Map size, spread, barbarians and lords are fixed once the content exists: the same
+        // Map size, spread, barbarians, lords, mode and start level are fixed once the content
+        // exists: the same
         // value is fine (a client sends the whole form), a different one is refused.
         if (phaseOf(row) != WorldPhase.PREGAME
                 && (changes(update.mapSize(), row.toSettings().mapSize())
@@ -459,10 +706,14 @@ public class WorldService {
                         || changes(
                                 update.barbarianInitialCount(),
                                 row.toSettings().barbarianInitialCount())
-                        || changes(update.npcLordCount(), row.toSettings().npcLordCount()))) {
+                        || changes(update.npcLordCount(), row.toSettings().npcLordCount())
+                        || (update.mode() != null && update.mode() != row.toSettings().mode())
+                        || (update.startLevel() != null
+                                && update.startLevel() != row.toSettings().startLevel()))) {
             throw alreadyOpen();
         }
         VillageNameLanguage namesBefore = row.toSettings().villageNameLanguage();
+        RestHours nightsBefore = row.toSettings().restHours(nightZone);
         row.apply(update);
         WorldSettings applied = row.toSettings();
         if (applied.nightBonusStartHour() == applied.nightBonusEndHour()) {
@@ -481,10 +732,92 @@ public class WorldService {
                     update.mapSize(),
                     update.mapSpread(),
                     update.barbarianInitialCount(),
-                    update.npcLordCount());
+                    update.npcLordCount(),
+                    update.mode(),
+                    update.startLevel());
+        }
+        checkBlitz(row);
+        checkTurns(row);
+        if (seedChanges) {
+            applySeedCode(row, seedCode);
+        }
+        if (phaseOf(row) == WorldPhase.OPEN
+                && !row.toSettings().restHours(nightZone).equals(nightsBefore)) {
+            // new hours count from now on: a night already played or slept is not made up
+            row.setNightsFrom(clock.instant());
         }
         reloadAfterCommit();
         return adminDto(row);
+    }
+
+    /** What a Blitz must keep (02-game-rules §33): no solo world, no end inside a night. */
+    private void checkBlitz(WorldSettingsEntity row) {
+        WorldSettings world = row.toSettings();
+        if (world.blitz() && world.soloMode()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.VALIDATION,
+                    "A Blitz can't be a solo world: it has its own nights");
+        }
+        if (row.getEndsAt() != null && row.getEndedAt() == null) {
+            requireOutsideTheNight(world, row.getEndsAt());
+        }
+    }
+
+    /** What a world in turns must keep (02-game-rules §35): no solo world, an end still ahead. */
+    private void checkTurns(WorldSettingsEntity row) {
+        WorldSettings world = row.toSettings();
+        if (!world.turns()) {
+            return;
+        }
+        if (world.soloMode()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.VALIDATION,
+                    "A world in turns can't be a solo world: it stands still anyway");
+        }
+        if (phaseOf(row) == WorldPhase.OPEN
+                && world.turnLimit() > 0
+                && world.turnLimit() < turns.current().number()) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    ErrorCode.TURN_LIMIT_PASSED,
+                    "The world has already played more turns than that");
+        }
+        // a date set before the mode was picked
+        if (row.getEndsAt() != null && row.getEndedAt() == null) {
+            row.setEndsAt(null);
+        }
+    }
+
+    /**
+     * Changes how the turns are timed (the host, while they are played); null keeps a value.
+     *
+     * @throws ApiException {@code 409 TURN_LIMIT_PASSED} for a limit below the turn being planned
+     */
+    @Transactional
+    public void updateTurnPace(TurnPace pace, Integer minutes, List<Integer> hours, Integer limit) {
+        WorldSettingsEntity row =
+                repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
+        row.setTurnPace(pace, minutes, hours, limit);
+        checkTurns(row);
+        reloadAfterCommit();
+    }
+
+    /** The turns go on without an end (an end taken back after the last turn). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void liftTurnLimit() {
+        repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow).liftTurnLimit();
+        reloadAfterCommit();
+    }
+
+    private void requireOutsideTheNight(WorldSettings world, Instant endsAt) {
+        if (world.restHours(nightZone).inside(endsAt)) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.END_IN_THE_NIGHT,
+                    "The world rests at that time; it can't end inside a night");
+        }
     }
 
     /**
@@ -508,9 +841,23 @@ public class WorldService {
         return adminDto(repository.findById(ROW_ID).orElseThrow(WorldService::missingRow));
     }
 
-    private static AdminWorldSettingsDto adminDto(WorldSettingsEntity row) {
+    /**
+     * {@link #adminSettings} under the row lock: what a change starts from. Without the lock the
+     * audit log would show what somebody else changed meanwhile as part of this change.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public AdminWorldSettingsDto lockedAdminSettings() {
+        return adminDto(repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow));
+    }
+
+    private AdminWorldSettingsDto adminDto(WorldSettingsEntity row) {
+        return adminDto(row, row.toSettings());
+    }
+
+    private AdminWorldSettingsDto adminDto(WorldSettingsEntity row, WorldSettings settings) {
         return AdminWorldSettingsDto.of(
-                row.toSettings(),
+                settings,
+                nightZone.getId(),
                 phaseOf(row),
                 row.isSetupDone(),
                 row.getOpensAt(),
@@ -550,7 +897,8 @@ public class WorldService {
                 row.getEndedAt(),
                 row.getAsleepSince(),
                 row.isPaused(),
-                row.getClockSpeed());
+                row.getClockSpeed(),
+                row.getNightsFrom());
     }
 
     private static IllegalStateException missingRow() {
@@ -567,5 +915,6 @@ public class WorldService {
             Instant endedAt,
             Instant asleepSince,
             boolean paused,
-            int clockSpeed) {}
+            int clockSpeed,
+            Instant nightsFrom) {}
 }

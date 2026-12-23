@@ -15,8 +15,3 @@
   padding-top: var(--space-3);
   border-top: var(--line) var(--line-style) var(--color-divider);
 }
-
-.buttons {
-  display: flex;
-  justify-content: flex-end;
-}

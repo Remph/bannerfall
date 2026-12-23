@@ -63,11 +63,12 @@ import {
   type Size,
   type VillageKind,
 } from '../../game/mapView';
-import { enemySets, isEnemyVillage } from '../../game/enemies';
+import { enemyVillageIds } from '../../game/enemies';
 import { gameTime, serverNow } from '../../game/serverTime';
 import { useI18n, useT } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
 import { DESKTOP_QUERY, PANEL_COLUMN_QUERY, useMediaQuery } from '../../layout/useMediaQuery';
+import { useWindowStep } from '../../layout/windowSteps';
 import { useEffectiveTheme, usePalette } from '../../theme/useEffectiveTheme';
 import { mapFocusFromSearch } from '../rally/rallyPaths';
 import { VillageError } from '../village/VillageError';
@@ -126,14 +127,14 @@ function MapScreen({ villageId }: { villageId: number }) {
   if (village.isError) {
     return (
       <div className={styles.message}>
-        <VillageError error={village.error} onRetry={() => void village.refetch()} />
+        <VillageError title={t.map.title} error={village.error} onRetry={() => void village.refetch()} />
       </div>
     );
   }
   if (world.isError) {
     return (
       <div className={styles.message}>
-        <VillageError error={world.error} onRetry={() => void world.refetch()} />
+        <VillageError title={t.map.title} error={world.error} onRetry={() => void world.refetch()} />
       </div>
     );
   }
@@ -212,10 +213,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
   const map = useMapVillages(range === undefined ? [] : chunksFor(range));
   const villages = map.villages;
   // the villages of the guild's enemies: marked, or owned by a marked player or guild
-  const enemyIds = useMemo(() => {
-    const sets = enemySets(enemies);
-    return new Set(villages.filter((entry) => isEnemyVillage(sets, entry)).map((entry) => entry.id));
-  }, [villages, enemies]);
+  const enemyIds = useMemo(() => enemyVillageIds(enemies, villages), [villages, enemies]);
   // the movement markers, on unless switched off on this device
   const [showMovements, setShowMovements] = useState(loadShowMovements);
   // the movement lines, off unless switched on on this device; a tapped line opens its panel
@@ -382,7 +380,12 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
   // the zoom a village link chose isn't the player's own: it is remembered only once changed
   const linkTile = useRef<number | null>(mapFocusFromSearch(searchParams, mapSize) === undefined ? null : camera.tile);
   useEffect(() => {
+    const path = window.location.pathname;
     const timer = window.setTimeout(() => {
+      // the player is on the way to another page, whose address would get the map's place
+      if (window.location.pathname !== path) {
+        return;
+      }
       if (linkTile.current !== camera.tile) {
         linkTile.current = null;
         saveTile(camera.tile);
@@ -472,6 +475,13 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
       canvasRef.current?.focus();
     }
   }
+
+  // A panel that lies on the map is a window: back closes it. Another village or line keeps its step, and
+  // in the side column it covers nothing, so back leaves the page there.
+  useWindowStep(panelOnMap && !showOverviewOnly && (selected !== undefined || pickedLine !== undefined), () => {
+    closePanel();
+    closeLinePanel();
+  });
 
   function zoomBy(steps: number) {
     if (size !== null) {
@@ -607,6 +617,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
       kind={villageKind(selected, me.playerId, ownGuildId)}
       enemy={enemyIds.has(selected.id)}
       friendly={isFriendly(selected, me.playerId, myGuild === undefined ? undefined : ownGuildId)}
+      ally={isFriendly(selected, me.playerId, ownGuildId)}
       currentVillage={village}
       onClose={closePanel}
       docked={!panelOnMap}
@@ -735,7 +746,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
         )}
         {panelOnMap && !showOverviewOnly && (panel || linePanel)}
         {(!desktop || panelOnMap) && !showOverviewOnly && !panel && !linePanel && (
-          <TutorialHint steps={['MAP_BARBARIAN']} className={styles.mapHint} />
+          <TutorialHint steps={['MAP_BARBARIAN']} className={styles.mapHint} overPage />
         )}
         {import.meta.env.DEV && marked !== null && !map.isPending && !showOverviewOnly && (
           <DevBarbarianSpawn key={`${marked.x}|${marked.y}`} field={marked} />
@@ -799,6 +810,9 @@ function MapToolbar({
   const world = useWorld().data;
   // guild mates have a colour of their own, listed for players who have a guild
   const inGuild = useMyGuild().data?.guild != null;
+  // the red of enemies, once the guild has marked somebody
+  const marks = useEnemies().data;
+  const marksEnemies = marks !== undefined && marks.guilds.length + marks.players.length + marks.villages.length > 0;
   // the faded banner only appears while banners can drop (the server sends no used chances otherwise)
   const bannerDrops = world !== undefined && world.bannersEnabled && world.bannerDropFactor > 0;
   const inputId = useId();
@@ -834,6 +848,12 @@ function MapToolbar({
             {t.map.legendKinds[kind]}
           </li>
         ))}
+      {marksEnemies && (
+        <li>
+          <span className={styles.swatch} data-kind="enemy" aria-hidden="true" />
+          {t.map.legendEnemies}
+        </li>
+      )}
       {movements.shown &&
         markerKinds.map((kind) => (
           <li key={kind}>

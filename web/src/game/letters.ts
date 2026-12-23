@@ -1,7 +1,7 @@
 import type { components } from '../api/schema';
 import type { Dictionary } from '../i18n/en';
 import type { Language } from '../i18n/language';
-import { formatCoords, formatDateTime, formatNumber } from './format';
+import { formatCoords, formatGameDateTime, formatNumber } from './format';
 
 export type LordLetter = components['schemas']['LordLetter'];
 
@@ -86,7 +86,7 @@ export function letterParts(t: LetterTexts, letter: LordLetter, language: Langua
           .filter((resource) => resources[resource] > 0)
           .map((resource) => `${t.resources[resource]} ${formatNumber(resources[resource], language)}`)
           .join(', ');
-  const time = (iso: string | null | undefined) => (iso == null ? '' : formatDateTime(Date.parse(iso), language));
+  const time = (iso: string | null | undefined) => (iso == null ? '' : formatGameDateTime(Date.parse(iso), language));
   const guild = letter.guild ?? t.messages.yourGuild;
   return {
     target,

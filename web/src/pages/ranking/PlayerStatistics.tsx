@@ -3,7 +3,7 @@ import { usePlayerHistory, type PlayerStats } from '../../api/queries/ranking';
 import { Card } from '../../components/Card';
 import { LineChart } from '../../components/LineChart';
 import { SegmentedControl } from '../../components/SegmentedControl';
-import { formatDateTime, formatNumber, formatShortDay } from '../../game/format';
+import { formatGameDateTime, formatNumber, formatShortDay } from '../../game/format';
 import { useI18n } from '../../i18n';
 import styles from './PlayerStatistics.module.css';
 
@@ -36,7 +36,7 @@ export function StatisticsCard({ stats }: { stats: PlayerStats }) {
         ))}
       </dl>
       <p className={styles.note}>
-        {t.statistics.since(formatDateTime(Date.parse(stats.since), language))} {t.statistics.populationNote}
+        {t.statistics.since(formatGameDateTime(Date.parse(stats.since), language))} {t.statistics.populationNote}
       </p>
     </Card>
   );

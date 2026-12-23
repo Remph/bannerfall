@@ -30,7 +30,7 @@ export function AddToFarmLink({ village, villageId, sent }: AddToFarmLinkProps) 
   const name = `${villageName(t, village)} ${formatCoords(village.x, village.y)}`;
   if (targets.data?.some((target) => target.target.id === village.id)) {
     return (
-      <Link className={styles.reportAction} to={farmPath(villageId)}>
+      <Link viewTransition className={styles.reportAction} to={farmPath(villageId)}>
         <Icon name="FARM" /> {t.reports.onFarmList(name)}
         <Icon name="chevronRight" className={styles.reportArrow} />
       </Link>
@@ -38,6 +38,7 @@ export function AddToFarmLink({ village, villageId, sent }: AddToFarmLinkProps) 
   }
   return (
     <Link
+      viewTransition
       className={styles.reportAction}
       to={farmPath(villageId, village)}
       state={sent === undefined ? undefined : farmUnitsState(templateOf(sent))}

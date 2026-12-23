@@ -172,6 +172,10 @@ public enum ErrorCode {
     WORLD_ALREADY_OPEN,
     /** Guided setup: a setup code that is wrong, used already or older than 30 minutes (400). */
     SETUP_CODE_INVALID,
+    /** A seed code with a typo or a missing part: its checksum doesn't fit (400). */
+    SEED_CODE_INVALID,
+    /** A seed code with a setting this version of the game doesn't know (400). */
+    SEED_CODE_NEWER,
 
     // World end (02-game-rules §22)
     /**
@@ -190,6 +194,28 @@ public enum ErrorCode {
     WORLD_PAUSED,
     /** Pause, play or fast forward in a world that is not a solo world (409). */
     WORLD_NOT_SOLO,
+
+    // Blitz (02-game-rules §33)
+    /**
+     * A request that would change the game while a Blitz rests for the night (409): only reading,
+     * the chat and the account stay open until it wakes.
+     */
+    WORLD_RESTS,
+    /** An end date inside one of the nights of a Blitz (400). */
+    END_IN_THE_NIGHT,
+
+    // Turns (02-game-rules §35)
+    /**
+     * The turn runs right now: an order (409), or any other request that waited too long for its
+     * end (503). It takes a few seconds.
+     */
+    TURN_RUNNING,
+    /** A request about the turn in a world that is not played in turns, or not open yet (409). */
+    NOT_IN_TURNS,
+    /** The turn limit lies behind the turn being planned (400). */
+    TURN_LIMIT_PASSED,
+    /** The turn has no summary for this player (404). */
+    TURN_SUMMARY_NOT_FOUND,
 
     // Start-up
     /**

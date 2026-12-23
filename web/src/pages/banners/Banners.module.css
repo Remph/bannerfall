@@ -52,22 +52,6 @@
   margin: 0;
 }
 
-/* an attack is on its way: the slot is locked (instead of a red sentence and grey buttons) */
-.lockChip {
-  justify-self: start;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0.35rem 0.75rem;
-  /* not a pill: the sentence wraps on phones */
-  border-radius: var(--radius);
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
 /* the short chip on each card while the header says why both slots are locked */
 /* "Take down" keeps one line beside the banner (it broke in two on the phone) */
 .takeDown {
@@ -117,11 +101,6 @@
   display: grid;
   gap: var(--space-2);
   padding-bottom: var(--space-1);
-}
-
-.lockChip svg {
-  flex: none;
-  align-self: center;
 }
 
 .empty {
@@ -344,10 +323,24 @@ a.villageLink:focus-visible {
   inset: 0;
   z-index: 2;
   display: grid;
-  place-items: center;
+  align-items: center;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--color-surface) 94%, transparent);
   animation: fuse-fade 0.35s ease 2.5s forwards;
+}
+
+/*
+ * In the middle of the card, but never out of the screen: with a full stash the card is far taller
+ * than a phone, and the button that starts this is at its end.
+ */
+.fuseStage {
+  position: sticky;
+  top: max(var(--app-header-height, 0px) + var(--space-2), 25dvh);
+  bottom: 25dvh;
+  width: 100%;
+  height: 12rem;
+  display: grid;
+  place-items: center;
 }
 
 .fuseFrom,

@@ -5,6 +5,7 @@ import de.bannerfall.chat.ChatHiddenDto;
 import de.bannerfall.chat.ChatMessageDto;
 import de.bannerfall.chat.ChatSeenUpdate;
 import de.bannerfall.chat.GuildChatDelivery;
+import de.bannerfall.turn.TurnMail;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,13 +51,20 @@ class NotificationPublisher {
 
     private final SimpUserRegistry users;
 
-    NotificationPublisher(SimpMessageSendingOperations messaging, SimpUserRegistry users) {
+    private final TurnMail turnMail;
+
+    NotificationPublisher(
+            SimpMessageSendingOperations messaging, SimpUserRegistry users, TurnMail turnMail) {
+        this.turnMail = turnMail;
         this.messaging = messaging;
         this.users = users;
     }
 
     @TransactionalEventListener
     void send(PlayerNotification event) {
+        if (turnMail.holds(event.notification())) {
+            return;
+        }
         try {
             sendToPlayer(event.playerId(), EVENTS, event.notification());
         } catch (RuntimeException e) {

@@ -8,9 +8,10 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { UnitCountInput } from '../../components/UnitCountInput';
+import { WindowButtons } from '../../components/WindowButtons';
 import { formatNumber } from '../../game/format';
 import { projectResources, resourceTypes, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { useCurrentVillageId } from '../../layout/useCurrentVillageId';
 import styles from './Guild.module.css';
@@ -117,14 +118,11 @@ function DonateForm({ banner, onClose }: { banner: GuildBanner; onClose: () => v
         })}
       </ul>
       {donate.isError && <ErrorMessage>{errorMessage(t, donate.error)}</ErrorMessage>}
-      <div className={styles.buttons}>
-        <Button type="button" variant="secondary" onClick={onClose}>
-          {t.common.cancel}
-        </Button>
+      <WindowButtons onBack={onClose}>
         <Button type="button" disabled={donate.isPending || total <= 0 || villageId === undefined} onClick={submit}>
           {total > 0 ? labels.total(format(total)) : labels.donate}
         </Button>
-      </div>
+      </WindowButtons>
     </div>
   );
 }

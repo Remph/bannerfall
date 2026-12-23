@@ -87,7 +87,10 @@ export function RegisterPage() {
         {register.isPending ? t.auth.registering : t.auth.registerButton}
       </Button>
       <p className={styles.switch}>
-        {t.auth.haveAccount} <Link to="/login">{t.auth.toLogin}</Link>
+        {t.auth.haveAccount}{' '}
+        <Link viewTransition to="/login">
+          {t.auth.toLogin}
+        </Link>
       </p>
     </form>
   );

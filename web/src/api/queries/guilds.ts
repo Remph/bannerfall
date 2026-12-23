@@ -33,14 +33,6 @@ export function useMyGuild() {
   });
 }
 
-/** GET /api/guilds: every guild, strongest first. */
-export function useGuildList() {
-  return useQuery({
-    queryKey: guildListQueryKey,
-    queryFn: () => expectData(api.GET('/api/guilds')),
-  });
-}
-
 /** GET /api/guilds/{id}: 404 GUILD_NOT_FOUND for a guild that does not exist (any more). */
 export function useGuild(guildId: number) {
   return useQuery({

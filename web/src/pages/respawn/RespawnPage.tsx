@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { useCurrentAccount, useRespawn } from '../../api/queries/auth';
 import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { useT } from '../../i18n';
 import { rememberVillage } from '../../layout/currentVillage';
+import { PageHead } from '../../components/PageHead';
 import styles from './RespawnPage.module.css';
 
 /**
@@ -37,30 +37,32 @@ export function RespawnPage() {
 
   return (
     <div className={styles.page}>
-      <Card title={t.respawn.title}>
-        <div className={styles.body}>
-          <p>{t.respawn.text}</p>
-          {respawnNearGuild && <p>{t.respawn.guildText}</p>}
-          <p className={styles.muted}>
-            {t.respawn.reportsHint} <Link to="/reports">{t.respawn.toReports}</Link>
-          </p>
-          {respawn.isError && <ErrorMessage>{errorMessage(t, respawn.error)}</ErrorMessage>}
-          {respawnNearGuild ? (
-            <div className={styles.choices}>
-              <Button type="button" disabled={respawn.isPending} onClick={() => start(true)}>
-                {label(true, t.respawn.nearGuild)}
-              </Button>
-              <Button type="button" variant="secondary" disabled={respawn.isPending} onClick={() => start(false)}>
-                {label(false, t.respawn.elsewhere)}
-              </Button>
-            </div>
-          ) : (
-            <Button type="button" disabled={respawn.isPending} onClick={() => start(false)}>
-              {label(false, t.respawn.start)}
+      <PageHead title={t.respawn.title} />
+      <div className={styles.body}>
+        <p>{t.respawn.text}</p>
+        {respawnNearGuild && <p>{t.respawn.guildText}</p>}
+        <p className={styles.muted}>
+          {t.respawn.reportsHint}{' '}
+          <Link viewTransition to="/reports">
+            {t.respawn.toReports}
+          </Link>
+        </p>
+        {respawn.isError && <ErrorMessage>{errorMessage(t, respawn.error)}</ErrorMessage>}
+        {respawnNearGuild ? (
+          <div className={styles.choices}>
+            <Button type="button" disabled={respawn.isPending} onClick={() => start(true)}>
+              {label(true, t.respawn.nearGuild)}
             </Button>
-          )}
-        </div>
-      </Card>
+            <Button type="button" variant="secondary" disabled={respawn.isPending} onClick={() => start(false)}>
+              {label(false, t.respawn.elsewhere)}
+            </Button>
+          </div>
+        ) : (
+          <Button type="button" disabled={respawn.isPending} onClick={() => start(false)}>
+            {label(false, t.respawn.start)}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

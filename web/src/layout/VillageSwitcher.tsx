@@ -8,9 +8,11 @@ import { formatCoords, formatNumber } from '../game/format';
 import {
   loadVillageTagFilter,
   saveVillageTagFilter,
+  tagLook,
   tagOfVillage,
   usedVillageTags,
   villagesWithTag,
+  type VillageTagLook,
 } from '../game/villageTags';
 import { useI18n } from '../i18n';
 import { villagePath } from './currentVillage';
@@ -95,11 +97,7 @@ export function VillageSwitcher({ current }: { current: CurrentVillage | undefin
                 {village.id === me.villages[0]?.id && me.villages.length > 1 && (
                   <span className={styles.main}>{t.village.mainVillage}</span>
                 )}
-                {village.tag !== null && (
-                  <span className={styles.rowTag}>
-                    <VillageTag tag={village.tag} />
-                  </span>
-                )}
+                <RowTag look={tagLook(village)} />
               </span>
               <span className={styles.villageMeta}>
                 {formatCoords(village.x, village.y)} · {t.village.points(formatNumber(village.points, language))}
@@ -137,7 +135,7 @@ export function VillageSwitcher({ current }: { current: CurrentVillage | undefin
         ) : (
           <>
             <span className={styles.name}>{current.name}</span>
-            {currentTag !== null && <VillageTag tag={currentTag} onBar />}
+            {currentTag !== null && <VillageTag {...currentTag} />}
             <span className={styles.coords}>{formatCoords(current.x, current.y)}</span>
           </>
         )}
@@ -158,5 +156,14 @@ export function VillageSwitcher({ current }: { current: CurrentVillage | undefin
         </Sheet>
       )}
     </>
+  );
+}
+
+/** The tag of a row; nothing for a village without one. */
+function RowTag({ look }: { look: VillageTagLook | null }) {
+  return look === null ? null : (
+    <span className={styles.rowTag}>
+      <VillageTag {...look} />
+    </span>
   );
 }

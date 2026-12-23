@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useEffect } from 'react';
 import { refetchDelayMs } from '../../game/buildQueue';
 import { nextMarketChangeMs } from '../../game/market';
-import { serverNow } from '../../game/serverTime';
+import { afterGameTime } from '../../game/serverTime';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 import { refreshReports } from './reports';
@@ -138,13 +138,9 @@ export function useRefreshWhenTransportsChange(
     if (next === undefined) {
       return;
     }
-    const timer = setTimeout(
-      () => {
-        void refreshMarket(queryClient, villageId);
-        void refreshReports(queryClient);
-      },
-      refetchDelayMs(next, serverNow()),
-    );
-    return () => clearTimeout(timer);
+    return afterGameTime(next, refetchDelayMs, () => {
+      void refreshMarket(queryClient, villageId);
+      void refreshReports(queryClient);
+    });
   }, [queryClient, villageId, next, dataUpdatedAt, errorUpdatedAt]);
 }

@@ -15,7 +15,7 @@ import { IconButton } from '../../components/IconButton';
 import { formatDecimal, formatNumber, formatShare, formatUpcoming } from '../../game/format';
 import type { UnitType } from '../../game/gameData';
 import { projectResources, whenAffordable, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { researchBlock, statsAt } from '../../game/unitLevels';
 import { useI18n } from '../../i18n';
 import type { Dictionary } from '../../i18n/en';
@@ -154,7 +154,7 @@ export function UnitRow(props: UnitRowProps) {
       {leveled && elsewhere && (
         <p className={styles.research}>
           <span className={styles.hint}>{t.hallTraining.inTheHall}</span>{' '}
-          <Link className={styles.link} to={recruitPath(village.id, 'BANNER_HALL')}>
+          <Link viewTransition className={styles.link} to={recruitPath(village.id, 'BANNER_HALL')}>
             {t.hallTraining.toHall}
           </Link>
         </p>

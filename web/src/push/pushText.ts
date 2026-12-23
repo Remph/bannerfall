@@ -1,4 +1,5 @@
-import { formatCoords, formatDateTime, formatWhenExact } from '../game/format';
+import { formatCoords, formatDateTime, formatTime, formatWhenExact } from '../game/format';
+import { clockTime, setRestHours } from '../game/serverTime';
 import { sideName } from '../game/victory';
 import type { PushTexts } from '../i18n/push-en';
 import type { Language } from '../i18n/language';
@@ -29,6 +30,9 @@ export function pushNotificationContent(
   nowMs: number,
 ): PushNotificationContent | undefined {
   const title = message.world;
+  // the worker has no world of its own: an arrival after the next night of a Blitz is shown at the
+  // time it comes
+  setRestHours(message.rest ?? null);
   if (message.test === true) {
     return { title, body: t.push.testBody, url: '/notifications', tag: 'test' };
   }
@@ -67,8 +71,12 @@ export function pushNotificationContent(
       return { title, body: t.realtime.guildInvited(event.guildName), url: '/guild', tag: `guild-${event.guildId}` };
     case 'WORLD_ENDED':
       return { title, body: t.realtime.worldEnded(event.winnerName), url: rankingPath(0), tag: 'world' };
+    case 'WORLD_LAST_HOUR': {
+      const body = t.realtime.worldLastHour(formatTime(Date.parse(event.endsAt), language));
+      return { title, body, url: rankingPath(0), tag: 'world' };
+    }
     case 'VICTORY_CLOCK': {
-      const body = victoryClockText(event, t, language);
+      const body = victoryClockText(event, t, nowMs, language);
       return body === undefined ? undefined : { title, body, url: rankingPath(0), tag: 'world' };
     }
     case 'BUILD_COMPLETE':
@@ -105,6 +113,11 @@ export function pushNotificationContent(
         url: helpRequestPath(event.requestId),
         tag: `help-${event.lordId}`,
       };
+    // one tag: a new turn takes the place of "everybody is waiting" for the last one
+    case 'TURN_DONE':
+      return { title, body: t.realtime.turnBegins(event.turn + 1), url: '/', tag: 'turn' };
+    case 'TURN_WAITING':
+      return { title, body: t.realtime.turnWaiting, url: '/', tag: 'turn' };
     case undefined:
       return undefined;
   }
@@ -119,11 +132,12 @@ function villageLabel(village: NonNullable<PushMessage['village']>, t: PushTexts
 function victoryClockText(
   event: Extract<NonNullable<PushMessage['event']>, { type: 'VICTORY_CLOCK' }>,
   t: PushTexts,
+  nowMs: number,
   language: Language,
 ): string | undefined {
   const { leader, winsAt, previous } = event;
   if (leader !== null && winsAt !== null) {
-    const when = formatDateTime(Date.parse(winsAt), language);
+    const when = formatDateTime(clockTime(Date.parse(winsAt), nowMs), language);
     if (!event.leaderYours) {
       return t.realtime.victoryClock(sideName(leader, t), when);
     }

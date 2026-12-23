@@ -2,6 +2,7 @@ package de.bannerfall.village;
 
 import de.bannerfall.common.Coordinates;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -78,10 +79,11 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
                 cast((select count(m) from Movement m
                       where m.targetVillage = v
                         and m.kind = de.bannerfall.movement.MovementKind.ATTACK
-                        and m.ownerPlayerId <> :playerId) as Integer))
+                        and m.ownerPlayerId <> :playerId
+                        and m.departAt < :before) as Integer))
             from Village v where v.player.id = :playerId order by v.ownerSince, v.id
             """)
-    List<VillageSummaryDto> findSummariesByPlayerId(long playerId);
+    List<VillageSummaryDto> findSummariesByPlayerId(long playerId, Instant before);
 
     /**
      * Gives every village with a default name of {@code from} the default name of {@code to}

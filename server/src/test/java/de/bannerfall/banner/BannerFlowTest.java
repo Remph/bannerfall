@@ -84,7 +84,7 @@ class BannerFlowTest {
     void theFileHoldsTheRulebookNumbers() {
         assertThat(catalog.effect(BannerType.HARVEST, 3)).isEqualTo(0.15);
         assertThat(catalog.effect(BannerType.WAR, 3)).isEqualTo(0.10);
-        assertThat(catalog.effect(BannerType.TREASURY, 2)).isEqualTo(0.20);
+        assertThat(catalog.effect(BannerType.TREASURY, 2)).isEqualTo(0.30);
         assertThat(catalog.effect(BannerType.OATH, 1)).isEqualTo(0.04);
         assertThat(catalog.drops().tierOdds()).containsExactly(70, 25, 5);
         assertThat(catalog.fusing().bannersNeeded()).isEqualTo(3);
@@ -482,10 +482,10 @@ class BannerFlowTest {
 
         player.browser.put(equipPath(player.villageId, banner), "").andExpect(status().isOk());
 
-        // hall 2: tier II, +20 %
+        // hall 2: tier II, +30 %
         player.village()
-                .andExpect(jsonPath("$.storageCapacity").value(BannerRules.capacity(storage, 0.20)))
-                .andExpect(jsonPath("$.hidingCapacity").value(BannerRules.capacity(hiding, 0.20)));
+                .andExpect(jsonPath("$.storageCapacity").value(BannerRules.capacity(storage, 0.30)))
+                .andExpect(jsonPath("$.hidingCapacity").value(BannerRules.capacity(hiding, 0.30)));
     }
 
     @Test
@@ -493,12 +493,12 @@ class BannerFlowTest {
         setLevel(player.villageId, BuildingType.BANNER_HALL, 3);
         long banner = giveBanner(player, BannerType.TREASURY, 3);
         player.browser.put(equipPath(player.villageId, banner), "").andExpect(status().isOk());
-        setStock(player.villageId, 1250);
+        setStock(player.villageId, 1400);
 
         clock.advance(Duration.ofHours(10));
 
-        // 1000 × 1.3: more than the plain warehouse, less than what ten hours would make
-        player.village().andExpect(jsonPath("$.resources.wood", closeTo(1300, EPSILON)));
+        // 1000 × 1.45: more than the plain warehouse, less than what ten hours would make
+        player.village().andExpect(jsonPath("$.resources.wood", closeTo(1450, EPSILON)));
     }
 
     // ---- helpers ----

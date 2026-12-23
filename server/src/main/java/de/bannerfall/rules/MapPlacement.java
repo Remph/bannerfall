@@ -13,6 +13,9 @@ import java.util.function.Predicate;
  * <p>Every radius is multiplied by the world's spread ({@code MapSpread}): 1.0 is the spread of
  * every world before, 1.6 puts the sides 60 % further apart.
  *
+ * <p>Sine and cosine come from {@link StrictMath}: {@code Math} may differ in the last digit from
+ * machine to machine, and a seed code (§34) must give the same fields everywhere.
+ *
  * <p>An empty result means "no free spot found" (the service turns it into {@code WORLD_FULL}).
  */
 public final class MapPlacement {
@@ -102,8 +105,8 @@ public final class MapPlacement {
             double angle = random.nextDouble(0, 2 * Math.PI);
             var spot =
                     new Coordinates(
-                            (int) Math.round(around.x() + radius * Math.cos(angle)),
-                            (int) Math.round(around.y() + radius * Math.sin(angle)));
+                            (int) Math.round(around.x() + radius * StrictMath.cos(angle)),
+                            (int) Math.round(around.y() + radius * StrictMath.sin(angle)));
             if (insideMap(spot, mapSize) && spacingOk(spot, occupied)) {
                 return Optional.of(spot);
             }

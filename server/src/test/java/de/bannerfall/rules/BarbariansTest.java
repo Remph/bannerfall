@@ -3,7 +3,9 @@ package de.bannerfall.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import de.bannerfall.FixedRandomSource;
+import de.bannerfall.TestGameData;
 import de.bannerfall.gamedata.BuildingType;
+import de.bannerfall.gamedata.GameData;
 import de.bannerfall.world.WorldSettings;
 import java.time.Duration;
 import java.time.Instant;
@@ -157,5 +159,48 @@ class BarbariansTest {
         levels.put(BuildingType.CLAY_PIT, clay);
         levels.put(BuildingType.IRON_MINE, iron);
         return levels;
+    }
+
+    // ---- the worst wall of a village nobody saw ----
+
+    private final GameData data = TestGameData.load();
+
+    @Test
+    void aSpawnedVillageHasAtMostTheSpawnWallOrTheHostsCap() {
+        Map<BuildingType, Integer> grown =
+                Barbarians.startLevels(FixedRandomSource.constant(0.999));
+        Barbarians.MINES.forEach(mine -> grown.put(mine, Barbarians.MAX_MINE_LEVEL));
+        grown.put(BuildingType.WALL, 1);
+
+        assertThat(worst(WorldSettings.defaults(), grown)).isEqualTo(2);
+        assertThat(worst(WorldSettings.defaults().withBarbarianWalls(true, 3, 10, false), grown))
+                .isEqualTo(10);
+        assertThat(worst(WorldSettings.defaults().withBarbarianWalls(true, 3, 1, false), grown))
+                .isEqualTo(2);
+        // catapults brought its warehouse down: still a barbarian village
+        grown.put(BuildingType.WAREHOUSE, 2);
+        assertThat(worst(WorldSettings.defaults(), grown)).isEqualTo(2);
+    }
+
+    @Test
+    void aVillageThatWasAPlayersHasAtMostTheWallItsPointsAllow() {
+        Map<BuildingType, Integer> old = new EnumMap<>(BuildingType.class);
+        old.put(BuildingType.HEADQUARTERS, 1);
+        old.put(BuildingType.FARM, 1);
+        old.put(BuildingType.WAREHOUSE, 1);
+        old.put(BuildingType.BARRACKS, 1);
+        old.put(BuildingType.WALL, 8);
+
+        assertThat(worst(WorldSettings.defaults(), old)).isBetween(8, 9);
+        // never below what barbarians build themselves
+        assertThat(worst(WorldSettings.defaults().withBarbarianWalls(true, 3, 15, false), old))
+                .isEqualTo(15);
+        old.put(BuildingType.HEADQUARTERS, 20);
+        assertThat(worst(WorldSettings.defaults(), old))
+                .isEqualTo(data.building(BuildingType.WALL).maxLevel());
+    }
+
+    private int worst(WorldSettings world, Map<BuildingType, Integer> levels) {
+        return Barbarians.worstWall(data, world, levels, BuildRules.villagePoints(data, levels));
     }
 }

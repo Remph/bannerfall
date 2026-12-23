@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type { CommandRequest, Movement, TrainRequest } from '../../api/queries/troops';
 import type { Village } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
 import { Sheet } from '../../components/Sheet';
@@ -13,7 +12,7 @@ import { TextField } from '../../components/TextField';
 import { isOnMap, parseCoords } from '../../game/coords';
 import { formatWhenExact } from '../../game/format';
 import type { UnitType } from '../../game/gameData';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { UnitSummary } from '../../components/UnitSummary';
 import {
   MAX_TRAIN_ATTACKS,
@@ -57,7 +56,8 @@ type ToConfirm = { type: 'command'; request: CommandRequest } | { type: 'train';
 
 /**
  * Sending troops (05-frontend §3): target field (prefilled from `?x=&y=`, the map's attack and
- * support buttons), how many of each unit, Attack / Support. Both buttons first open a sheet with
+ * support buttons), how many of each unit, Attack / Support. Both buttons are off until there is a
+ * target and a unit, with what is missing above them; they first open a sheet with
  * the server's preview (distance, travel time, arrival, broken rules); only its Confirm sends.
  *
  * Attack train (02-game-rules §6.1): "Add to train" lines up the picked units as an attack and
@@ -66,14 +66,13 @@ type ToConfirm = { type: 'command'; request: CommandRequest } | { type: 'train';
  */
 export function SendCard({ village, home }: SendCardProps) {
   const t = useT();
+  const missingId = useId();
   const [searchParams] = useSearchParams();
   // useState with a function: the URL is only read for the first render
   const [target, setTarget] = useState(() => targetFromSearch(searchParams));
-  const [targetError, setTargetError] = useState<string | undefined>();
   // "Send support" on an ally's help request fills in the units, at most what is at home
   const [counts, setCounts] = useState<UnitMap>(() => capCounts(unitsFromSearch(searchParams), home));
   const templates = useFarmTemplates().data ?? [];
-  const [unitsError, setUnitsError] = useState(false);
   // the confirmation sheet is open while there is a command to confirm
   const [command, setCommand] = useState<ToConfirm | null>(null);
   // the attacks lined up for a train, in the order they land
@@ -92,7 +91,6 @@ export function SendCard({ village, home }: SendCardProps) {
   function changeCount(type: UnitType, count: number) {
     // a new object: React only re-renders when the state is a different object
     setCounts((previous) => ({ ...previous, [type]: count }));
-    setUnitsError(false);
     setSent(null);
   }
 
@@ -103,7 +101,6 @@ export function SendCard({ village, home }: SendCardProps) {
     const lined = [...train, units];
     setTrain(lined);
     setCounts(capCounts(units, leftForTrain(home, lined)));
-    setUnitsError(false);
     setSent(null);
   }
 
@@ -112,39 +109,47 @@ export function SendCard({ village, home }: SendCardProps) {
     setSent(null);
   }
 
+  // with a train lined up, Attack has something to send even when nothing is picked
+  const attacks = trainAttacks(train, units);
+  const offMap = parsed !== undefined && field === undefined && mapSize !== undefined;
+  const hasTarget = parsed !== undefined && !offMap && targetVillage.kind !== 'none';
+  const canAttack = hasTarget && attacks.length > 0;
+  const canSupport = hasTarget && picked && train.length === 0;
+  const missing = canAttack
+    ? null
+    : hasTarget
+      ? t.rally.missing.units
+      : attacks.length > 0
+        ? t.rally.missing.target
+        : t.rally.missing.both;
+
   function open(kind: CommandKind) {
-    setSent(null);
-    const attacks = kind === 'ATTACK' ? trainAttacks(train, units) : [];
-    // with a train lined up, Attack has something to send even when nothing is picked
-    const noUnits = kind === 'ATTACK' ? attacks.length === 0 : !picked;
-    setUnitsError(noUnits);
-    let error: string | undefined;
-    if (parsed === undefined) {
-      error = t.map.invalidCoords;
-    } else if (field === undefined && mapSize !== undefined) {
-      error = t.map.offMap(mapSize - 1);
-    } else if (targetVillage.kind === 'none') {
-      error = t.errors.TARGET_NOT_FOUND;
+    if (parsed === undefined || !(kind === 'ATTACK' ? canAttack : canSupport)) {
+      return;
     }
-    setTargetError(error);
-    if (error === undefined && !noUnits && parsed !== undefined) {
-      // a train that comes down to one attack goes out as a plain attack ("Send 1 attacks?" otherwise)
-      if (kind === 'ATTACK' && attacks.length > 1) {
-        setCommand({
-          type: 'train',
-          request: {
-            target: parsed,
-            attacks: attacks.map((attack) => ({ units: attack, catapultTarget: null })),
-            // asked on the confirm sheet
-            notifyReturn: null,
-          },
-        });
-      } else {
-        setCommand({
-          type: 'command',
-          request: { kind, target: parsed, units: attacks[0] ?? units, catapultTarget: null, notifyReturn: null },
-        });
-      }
+    setSent(null);
+    // a train that comes down to one attack goes out as a plain attack ("Send 1 attacks?" otherwise)
+    if (kind === 'ATTACK' && attacks.length > 1) {
+      setCommand({
+        type: 'train',
+        request: {
+          target: parsed,
+          attacks: attacks.map((attack) => ({ units: attack, catapultTarget: null })),
+          // asked on the confirm sheet
+          notifyReturn: null,
+        },
+      });
+    } else {
+      setCommand({
+        type: 'command',
+        request: {
+          kind,
+          target: parsed,
+          units: (kind === 'ATTACK' ? attacks[0] : undefined) ?? units,
+          catapultTarget: null,
+          notifyReturn: null,
+        },
+      });
     }
   }
 
@@ -189,7 +194,6 @@ export function SendCard({ village, home }: SendCardProps) {
             value={target}
             onChange={(event) => {
               setTarget(event.target.value);
-              setTargetError(undefined);
               setSent(null);
             }}
             // phone number keyboards have no "|"; "48.52" works too (parseCoords)
@@ -198,7 +202,7 @@ export function SendCard({ village, home }: SendCardProps) {
             spellCheck={false}
             placeholder="48|52"
             hint={hint}
-            error={targetError}
+            error={offMap ? t.map.offMap(mapSize - 1) : undefined}
           />
         </div>
         {train.length > 0 && (
@@ -237,7 +241,6 @@ export function SendCard({ village, home }: SendCardProps) {
                   label={t.farm.pickTemplate}
                   onPick={(template) => {
                     setCounts(template.units);
-                    setUnitsError(false);
                     setSent(null);
                   }}
                 />
@@ -250,7 +253,6 @@ export function SendCard({ village, home }: SendCardProps) {
                 size="small"
                 onClick={() => {
                   setCounts(available);
-                  setUnitsError(false);
                   setSent(null);
                 }}
               >
@@ -280,18 +282,36 @@ export function SendCard({ village, home }: SendCardProps) {
             />
           </div>
         )}
-        {unitsError && <ErrorMessage>{t.errors.EMPTY_COMMAND}</ErrorMessage>}
         {/* phones: sticks to the bottom of the screen (above the tab bar) while the unit list scrolls by */}
         <div className={styles.sendFooter}>
+          {/* not right after a send, which empties the form: the message below says what happened */}
+          {missing !== null && sent === null && (
+            <p id={missingId} className={styles.missing}>
+              {missing}
+            </p>
+          )}
           <div className={styles.sendActions}>
             {/* a train holds attacks only */}
-            <Button type="button" variant="secondary" disabled={train.length > 0} onClick={() => open('SUPPORT')}>
+            <Button
+              type="button"
+              variant="secondary"
+              gameAction
+              disabled={!canSupport}
+              aria-describedby={missing === null ? undefined : missingId}
+              onClick={() => open('SUPPORT')}
+            >
               <Icon name="shield" className={styles.buttonIcon} />
               {t.rally.support}
             </Button>
-            <Button type="button" variant="attack" onClick={() => open('ATTACK')}>
+            <Button
+              type="button"
+              variant="attack"
+              disabled={!canAttack}
+              aria-describedby={missing === null ? undefined : missingId}
+              onClick={() => open('ATTACK')}
+            >
               <Icon name="troops" className={styles.buttonIcon} />
-              {train.length > 0 ? t.rally.attackTrain(trainAttacks(train, units).length) : t.rally.attack}
+              {train.length > 0 ? t.rally.attackTrain(attacks.length) : t.rally.attack}
             </Button>
           </div>
           <SentMessage sent={sent} />

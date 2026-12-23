@@ -1,6 +1,7 @@
 import type { SimulatedBattle, Simulation } from '../../api/queries/simulator';
 import { Card } from '../../components/Card';
 import { UnitTable } from '../../components/UnitTable';
+import { Note } from '../../components/Note';
 import { percentPoints } from '../../game/banners';
 import { formatFactor, formatNumber, formatPercent, formatShare } from '../../game/format';
 import { unitRows } from '../../game/reports';
@@ -136,9 +137,12 @@ function Scenario({ scenario, request }: { scenario: SimulatedBattle; request: S
   return (
     <Card title={`${s.luckTitle[title]}${scenario.luck === 0 ? '' : ` (${formatPercent(scenario.luck, language)})`}`}>
       <div className={styles.body}>
-        <p className={[styles.verdict, result && styles[result]].filter(Boolean).join(' ')}>
+        <Note
+          sign={result === 'won' ? 'check' : result === 'lost' ? 'close' : 'info'}
+          tone={result === 'won' ? 'good' : result === 'lost' ? 'war' : 'plain'}
+        >
           {s.verdicts[scenario.outcome]}
-        </p>
+        </Note>
         <dl className={styles.facts}>
           {scenario.attack !== null && scenario.defense !== null && (
             <>
@@ -243,7 +247,11 @@ function Scenario({ scenario, request }: { scenario: SimulatedBattle; request: S
             </div>
           )}
         </dl>
-        {loyalty !== null && <p className={styles.notice}>{s.conquest[loyalty.conquered]}</p>}
+        {loyalty !== null && (
+          <Note sign="NOBLE" small>
+            {s.conquest[loyalty.conquered]}
+          </Note>
+        )}
         {scenario.theft !== null && scenario.theft.chance > 0 && <p className={styles.muted}>{s.theftHint}</p>}
         <h3 className={styles.tableTitle}>{s.attackerTable}</h3>
         <UnitTable

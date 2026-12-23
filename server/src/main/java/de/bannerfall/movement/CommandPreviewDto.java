@@ -18,6 +18,8 @@ import java.util.List;
  * @param morale the attacker's morale if the attack arrived with today's points (1.6, 02-game-rules
  *     §8.2), e.g. {@code 0.48}; null at full strength, for a support and against a barbarian
  *     village. The battle reads the points at the arrival.
+ * @param dayAdded in a world in turns: the attack would land in the turn it is sent, before its
+ *     target can see it, so {@code arriveAt} is a day later (02-game-rules §35.5)
  */
 public record CommandPreviewDto(
         VillageRefDto targetVillage,
@@ -25,4 +27,5 @@ public record CommandPreviewDto(
         @Schema(nullable = true) Long travelSeconds,
         @Schema(nullable = true) Instant arriveAt,
         List<ErrorCode> errors,
-        @Schema(nullable = true) Double morale) {}
+        @Schema(nullable = true) Double morale,
+        boolean dayAdded) {}

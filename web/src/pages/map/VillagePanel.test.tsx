@@ -31,7 +31,7 @@ const base: MapVillage = {
   note: null,
 };
 
-function panel(over: Partial<MapVillage>) {
+function panel(over: Partial<MapVillage>, enemy = false) {
   const village = { ...base, ...over };
   renderPage({
     path: '/',
@@ -41,6 +41,8 @@ function panel(over: Partial<MapVillage>) {
         village={village}
         kind={villageKind(village, me.playerId, GUILD)}
         friendly={isFriendly(village, me.playerId, GUILD)}
+        ally={isFriendly(village, me.playerId, GUILD)}
+        enemy={enemy}
         currentVillage={home}
         onClose={vi.fn()}
         onCover={vi.fn()}
@@ -87,5 +89,43 @@ describe('VillagePanel: the farm line', () => {
       expect(screen.getByRole('link', { name: 'Attack' })).toBeTruthy();
       cleanup();
     }
+  });
+});
+
+describe('VillagePanel: friend or enemy', () => {
+  beforeAll(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(cleanup);
+
+  const links = () => screen.getAllByRole('link').map((link) => link.textContent);
+  const sign = () => document.querySelector('[data-kind]')?.getAttribute('data-kind');
+
+  it('leads with support for a friend and puts the attack last', () => {
+    panel({ guildId: GUILD, guildTag: 'EWR', npc: true });
+    const order = links().filter((name) => name !== 'Hedwig' && name !== '[EWR]');
+    expect(order[0]).toBe('Support');
+    expect(order[1]).toBe('Resources');
+    expect(order.at(-1)).toBe('Attack');
+    expect(sign()).toBe('mate');
+  });
+
+  it('leads with the attack for an enemy, under the red sign', () => {
+    panel({ guildId: 4, guildTag: 'FOE', npc: true }, true);
+    const order = links();
+    expect(order.indexOf('Attack')).toBeLessThan(order.indexOf('Support'));
+    expect(sign()).toBe('enemy');
+  });
+
+  it('keeps the owner’s sign for a lord who is neither', () => {
+    panel({ npc: true });
+    expect(sign()).toBe('npc');
   });
 });

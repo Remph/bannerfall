@@ -2,6 +2,7 @@ import { errorMessage } from '../../api/errors';
 import { useAcceptInvitation, useDeclineInvitation, type GuildInvitation } from '../../api/queries/guilds';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { GuildFlag } from '../../components/GuildFlag';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { bracketTag } from '../../game/guilds';
 import { useI18n } from '../../i18n';
@@ -26,8 +27,9 @@ export function InvitationsCard({ invitations }: { invitations: GuildInvitation[
           {invitations.map((invitation) => (
             <li key={invitation.id} className={styles.row}>
               <span className={styles.rowMain}>
-                <Link to={guildPath(invitation.guildId)} className={styles.rowName}>
-                  {bracketTag(invitation.guildTag)} {invitation.guildName}
+                <Link viewTransition to={guildPath(invitation.guildId)} className={styles.rowName}>
+                  <GuildFlag guildId={invitation.guildId}>{bracketTag(invitation.guildTag)}</GuildFlag>{' '}
+                  {invitation.guildName}
                 </Link>
                 <span className={styles.rowSub}>{t.guild.invitations.by(invitation.invitedByName)}</span>
               </span>

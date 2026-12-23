@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon';
 import { hostileCount, nowSections } from '../../game/now';
 import { badgeText } from '../../game/reports';
 import { useT } from '../../i18n';
+import { useWindowStep } from '../windowSteps';
 import styles from './NowDrawer.module.css';
 import { NowList } from './NowList';
 
@@ -53,6 +54,8 @@ export function NowDrawer({ open, onOpenChange, currentVillageId }: NowDrawerPro
     restoreFocus.current = true;
     onOpenChange(false);
   };
+
+  useWindowStep(open, close);
 
   return (
     <>

@@ -110,7 +110,8 @@ public class NpcLordService {
 
     /**
      * Spawns {@code count} lords, personalities in the order of 09 §2. A lord that finds no room is
-     * skipped with a WARN (the world starts anyway).
+     * skipped with a WARN (the world starts anyway). Each has its own dice of the world's seed, so
+     * another number of lords leaves the ones before it as they were.
      *
      * @return the lords that were created
      */
@@ -118,7 +119,11 @@ public class NpcLordService {
     public List<Player> spawnInitial(int count) {
         List<Player> created = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            Optional<Player> lord = spawn(NpcPersonality.ofNth(brains.count()));
+            Optional<Player> lord =
+                    spawn(
+                            NpcPersonality.ofNth(brains.count()),
+                            null,
+                            worldService.dice("lord:" + (i + 1)));
             if (lord.isEmpty()) {
                 log.warn(
                         "No room for NPC lord {} of {}, the others are spawned anyway",
@@ -135,7 +140,8 @@ public class NpcLordService {
      * Spawns one lord of this personality: a random unused name, the player row with the
      * difficulty's production factor and no beginner protection, a starting village, {@code
      * barbariansPerNewPlayer} barbarian villages around it, the brain, and the first decision round
-     * at a random moment within one interval (so lords don't act in lockstep).
+     * at a random moment within one interval (so lords don't act in lockstep; in a world in turns
+     * they all do).
      *
      * @return empty if the map has no room for another player village
      */
@@ -151,24 +157,29 @@ public class NpcLordService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<Player> spawn(NpcPersonality personality, String variant) {
+        return spawn(personality, variant, random);
+    }
+
+    /** {@code dice}: variant, name, place and the barbarians around it; not when it acts first. */
+    private Optional<Player> spawn(NpcPersonality personality, String variant, RandomSource dice) {
         String template =
                 variant == null
                         ? drawVariant(
                                 personality,
                                 templates.variantsOf(personality),
                                 brains.findAllTemplates(),
-                                random)
+                                dice)
                         : NpcTemplates.PLAIN.equals(variant) ? personality.name() : variant;
         WorldSettings world = worldService.settings();
         Instant now = clock.instant();
         double factor = NpcBalance.productionFactor(balance.difficulty(), NpcMemory.Stance.NONE);
-        Player lord = players.save(Player.npcLord(pickName(), factor, now));
-        Optional<Village> village = spawnService.tryCreateStartingVillage(lord, false);
+        Player lord = players.save(Player.npcLord(pickName(dice), factor, now));
+        Optional<Village> village = spawnService.tryCreateStartingVillage(lord, false, dice);
         if (village.isEmpty()) {
             players.delete(lord);
             return Optional.empty();
         }
-        barbarians.spawnAround(village.get().coordinates(), world.barbariansPerNewPlayer());
+        barbarians.spawnAround(village.get().coordinates(), world.barbariansPerNewPlayer(), dice);
         brains.save(new NpcBrain(lord.getId(), personality, template));
         scheduleFirstRound(lord.getId(), now);
         log.info(
@@ -218,6 +229,10 @@ public class NpcLordService {
 
     private void scheduleFirstRound(long lordId, Instant now) {
         WorldSettings world = worldService.settings();
+        if (world.turns()) {
+            scheduler.schedule(GameEventKind.NPC_THINK, lordId, now); // with the others (§35.2)
+            return;
+        }
         long interval = NpcPlanning.thinkIntervalSeconds(world.npcThinkMinutes(), world.speed());
         long delay = Math.round(random.nextDouble(0, interval));
         scheduler.schedule(GameEventKind.NPC_THINK, lordId, now.plusSeconds(delay));
@@ -227,14 +242,14 @@ public class NpcLordService {
      * A random unused name; when every name is taken the list is used again with " II", " III", …
      * appended (09 §2).
      */
-    private String pickName() {
+    private String pickName(RandomSource dice) {
         Set<String> taken = new HashSet<>(players.findNpcNames());
         for (int round = 1; ; round++) {
             String suffix = round == 1 ? "" : " " + roman(round);
             List<String> free =
                     NAMES.stream().map(n -> n + suffix).filter(n -> !taken.contains(n)).toList();
             if (!free.isEmpty()) {
-                return free.get(random.nextInt(0, free.size() - 1));
+                return free.get(dice.nextInt(0, free.size() - 1));
             }
         }
     }

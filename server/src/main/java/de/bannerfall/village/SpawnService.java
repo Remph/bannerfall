@@ -6,7 +6,6 @@ import de.bannerfall.common.Coordinates;
 import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.RandomSource;
-import de.bannerfall.gamedata.BuildingType;
 import de.bannerfall.gamedata.GameData;
 import de.bannerfall.guild.GuildMemberRepository;
 import de.bannerfall.player.Player;
@@ -38,6 +37,7 @@ public class SpawnService {
     private final Clock clock;
     private final AchievementService achievements;
     private final GuildMemberRepository guildMembers;
+    private final StartVillage startVillage;
 
     SpawnService(
             VillageRepository villages,
@@ -48,7 +48,8 @@ public class SpawnService {
             RandomSource random,
             Clock clock,
             AchievementService achievements,
-            GuildMemberRepository guildMembers) {
+            GuildMemberRepository guildMembers,
+            StartVillage startVillage) {
         this.villages = villages;
         this.stacks = stacks;
         this.players = players;
@@ -58,23 +59,25 @@ public class SpawnService {
         this.clock = clock;
         this.achievements = achievements;
         this.guildMembers = guildMembers;
+        this.startVillage = startVillage;
     }
 
     /**
-     * Creates the first village of a player at a free player spot: start levels from the game data,
-     * {@code startResources} of each resource, full loyalty, an empty home stack. Updates the
-     * player's points and village count, so {@code player} must be managed by the current
-     * transaction.
+     * Creates the first village of a player at a free player spot: start levels and resources of
+     * the world's {@code startLevel} ({@link StartVillage}), full loyalty, an empty home stack.
+     * Updates the player's points and village count, so {@code player} must be managed by the
+     * current transaction.
      *
+     * @param dice what picks the place: {@link WorldService#nextPlayerDice()} for a new player
      * @throws GameRuleException {@code WORLD_FULL} if no free spot is found
      */
     @Transactional
-    public Village createStartingVillage(Player player) {
-        return createStartingVillage(player, false);
+    public Village createStartingVillage(Player player, RandomSource dice) {
+        return createStartingVillage(player, false, dice);
     }
 
-    private Village createStartingVillage(Player player, boolean nearGuild) {
-        return tryCreateStartingVillage(player, nearGuild)
+    private Village createStartingVillage(Player player, boolean nearGuild, RandomSource dice) {
+        return tryCreateStartingVillage(player, nearGuild, dice)
                 .orElseThrow(() ->
                         new GameRuleException(
                                 ErrorCode.WORLD_FULL, "No free spot for a new village"));
@@ -87,9 +90,11 @@ public class SpawnService {
      *
      * @param nearGuild start next to a guild mate's village if {@link #guildMateVillage} names one;
      *     otherwise, or when there is no room around it, at a player spot as always
+     * @param dice what picks the place
      */
     @Transactional
-    public Optional<Village> tryCreateStartingVillage(Player player, boolean nearGuild) {
+    public Optional<Village> tryCreateStartingVillage(
+            Player player, boolean nearGuild, RandomSource dice) {
         worldService.lockMapForPlacement();
         WorldSettings world = worldService.settings();
 
@@ -98,7 +103,7 @@ public class SpawnService {
                 (nearGuild ? guildMateVillage(player.getId()) : Optional.<Coordinates>empty())
                         .flatMap(mate ->
                                 MapPlacement.findSpotNearGuildMate(
-                                        mate, world.mapSize(), occupied::contains, random));
+                                        mate, world.mapSize(), occupied::contains, dice));
         if (found.isEmpty()) {
             int playerVillages = Math.toIntExact(villages.countByPlayerIsNotNull());
             found =
@@ -107,13 +112,13 @@ public class SpawnService {
                             world.mapSpread().factor(),
                             playerVillages,
                             occupied::contains,
-                            random);
+                            dice);
         }
         if (found.isEmpty()) {
             return Optional.empty();
         }
 
-        BuildingLevels buildings = startLevels();
+        BuildingLevels buildings = startVillage.levels();
         int points = BuildRules.villagePoints(gameData, buildings.toMap());
         Village village =
                 villages.save(
@@ -124,7 +129,7 @@ public class SpawnService {
                                         .villageNameLanguage()
                                         .defaultName(player.getName()),
                                 found.get(),
-                                world.startResources(),
+                                startVillage.resources(),
                                 buildings,
                                 points,
                                 clock.instant()));
@@ -172,16 +177,8 @@ public class SpawnService {
         }
         Duration protection = Duration.ofHours(worldService.settings().beginnerProtectionHours());
         player.protectUntil(clock.instant().plus(protection));
-        Village village = createStartingVillage(player, nearGuild);
+        Village village = createStartingVillage(player, nearGuild, random);
         achievements.grant(player, Achievement.PHOENIX);
         return village;
-    }
-
-    private BuildingLevels startLevels() {
-        var levels = new BuildingLevels();
-        for (BuildingType type : BuildingType.values()) {
-            levels.set(type, gameData.building(type).startLevel());
-        }
-        return levels;
     }
 }

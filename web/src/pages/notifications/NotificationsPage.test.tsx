@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pushQueryKey, type PushSettings } from '../../api/queries/push';
 import { renderPage } from '../../testing/renderPage';
 import { NotificationsPage } from './NotificationsPage';
+import { saying } from '../../testing/saying';
 
 // jsdom has no service worker: the test says which browser it is
 const device = vi.hoisted(() => ({ support: 'unsupported' as 'supported' | 'unsupported' | 'ios-install', on: false }));
@@ -54,7 +55,7 @@ describe('NotificationsPage', () => {
 
   it('says when this browser cannot show notifications', () => {
     open();
-    expect(screen.getByText('This browser can’t show notifications from the game.')).toBeTruthy();
+    expect(screen.getByText(saying('This browser can’t show notifications from the game.'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Turn on' })).toBeNull();
   });
 
@@ -86,7 +87,7 @@ describe('NotificationsPage', () => {
 
   it('shows no kinds in a world without notifications', () => {
     open({ available: false, publicKey: null, devices: 0, kinds: [] });
-    expect(screen.getByText('This world doesn’t send notifications.')).toBeTruthy();
+    expect(screen.getByText(saying('This world doesn’t send notifications.'))).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'What to notify' })).toBeNull();
   });
 

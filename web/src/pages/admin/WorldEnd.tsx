@@ -3,6 +3,7 @@ import { errorMessage } from '../../api/errors';
 import { useEndWorldNow, useReopenWorld } from '../../api/queries/admin';
 import { Button } from '../../components/Button';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { WindowButtons } from '../../components/WindowButtons';
 import { formatDateTime } from '../../game/format';
 import { useI18n } from '../../i18n';
 import styles from './AdminPage.module.css';
@@ -28,14 +29,11 @@ export function EndNow() {
       ) : (
         <div className={styles.stack} role="alertdialog" aria-label={labels.endNow}>
           <p>{labels.confirmNow}</p>
-          <div className={styles.actions}>
+          <WindowButtons onBack={() => setConfirming(false)}>
             <Button type="button" variant="danger" disabled={endNow.isPending} onClick={() => endNow.mutate()}>
               {labels.confirmYes}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
-              {t.common.cancel}
-            </Button>
-          </div>
+          </WindowButtons>
         </div>
       )}
     </>
@@ -61,14 +59,11 @@ export function EndedForm({ endedAt }: { endedAt: string | null }) {
       ) : (
         <div className={styles.stack} role="alertdialog" aria-label={labels.reopen}>
           <p>{labels.confirmReopen}</p>
-          <div className={styles.actions}>
+          <WindowButtons onBack={() => setConfirming(false)}>
             <Button type="button" variant="primary" disabled={reopen.isPending} onClick={() => reopen.mutate()}>
               {labels.confirmReopenYes}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
-              {t.common.cancel}
-            </Button>
-          </div>
+          </WindowButtons>
         </div>
       )}
     </>

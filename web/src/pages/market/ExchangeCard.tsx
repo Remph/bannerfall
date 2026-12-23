@@ -8,7 +8,7 @@ import { CostList } from '../../components/CostList';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { UnitCountInput } from '../../components/UnitCountInput';
-import { formatNumber, formatRatio, formatWhen } from '../../game/format';
+import { formatNumber, formatRatio, formatRealWhen } from '../../game/format';
 import {
   exchangeCost,
   MAX_AMOUNT,
@@ -18,7 +18,7 @@ import {
   type OfferResource,
 } from '../../game/market';
 import { projectResources, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow, useTurnClock } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import styles from './MarketPage.module.css';
 
@@ -29,6 +29,7 @@ import styles from './MarketPage.module.css';
 export function ExchangeCard({ village, exchange }: { village: Village; exchange: Exchange }) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  const turn = useTurnClock();
   const trade = useExchange(village.id);
   const [give, setGive] = useState<OfferResource>('WOOD');
   const [receive, setReceive] = useState<OfferResource>('IRON');
@@ -99,7 +100,7 @@ export function ExchangeCard({ village, exchange }: { village: Village; exchange
           </div>
           <div>
             <dt>{t.market.exchangeResets}</dt>
-            <dd>{formatWhen(Date.parse(exchange.resetsAt), now, language)}</dd>
+            <dd>{turn === null ? formatRealWhen(Date.parse(exchange.resetsAt), now, language) : t.turn.everyTurn}</dd>
           </div>
         </dl>
         {trade.isError && <ErrorMessage>{errorMessage(t, trade.error)}</ErrorMessage>}

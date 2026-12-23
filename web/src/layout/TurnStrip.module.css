@@ -1,0 +1,198 @@
+/* The turn under the sky: a shade of the land like the other strips, the time left the biggest thing
+   in it, Ready at its right end */
+.wrap {
+  width: calc(100% - 2 * var(--space-3));
+  max-width: var(--content-width);
+  margin: var(--space-2) auto 0;
+}
+
+.strip {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border-radius: var(--radius);
+  background: var(--color-well);
+  color: var(--color-text);
+}
+
+.open {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 0 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.title {
+  white-space: nowrap;
+}
+
+.phone,
+.wide {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.wide {
+  display: none;
+}
+
+.time {
+  flex: none;
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* the last half minute; the words beside it say the same */
+.time[data-almost-up] {
+  color: var(--color-danger);
+}
+
+.stopped {
+  flex: none;
+  /* one word a line: beside it the turn needs the room */
+  width: min-content;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: right;
+}
+
+/* by the day: the hour the turn runs at, its words small above it */
+.at {
+  flex: none;
+  display: grid;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+  text-align: right;
+}
+
+.at strong {
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.running {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--color-text-muted);
+  animation: running 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes running {
+  to {
+    transform: rotate(40deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .running {
+    animation: none;
+  }
+}
+
+.ready {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 0.9rem;
+}
+
+/* the smallest phones: everything a step smaller, so turn, time and Ready stay on two lines */
+@media (max-width: 359px) {
+  .open {
+    padding-left: var(--space-2);
+  }
+
+  .title {
+    font-size: 0.95rem;
+  }
+
+  .time {
+    font-size: var(--font-size-lg);
+  }
+
+  .ready {
+    padding: 0 0.6rem;
+  }
+}
+
+/* room for the tick, so the time beside it stays where it is; the smallest phones have none to spare */
+@media (min-width: 360px) {
+  .ready {
+    min-width: 6.25rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .ready {
+    min-width: 7.25rem;
+  }
+}
+
+.check {
+  width: 1rem;
+  height: 1rem;
+}
+
+.held {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.held svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .phone {
+    display: none;
+  }
+
+  .wide {
+    display: inline;
+  }
+
+  .ready {
+    padding: 0 1.25rem;
+  }
+}

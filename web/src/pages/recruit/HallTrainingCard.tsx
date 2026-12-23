@@ -1,12 +1,11 @@
-import { errorMessage } from '../../api/errors';
 import { useHallTraining, useRefreshWhenResearchEnds, useStartResearch } from '../../api/queries/smithy';
 import type { Village } from '../../api/queries/villages';
 import { Card } from '../../components/Card';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import type { UnitType } from '../../game/gameData';
 import { useT } from '../../i18n';
 import { ResearchCard, UnitRow } from '../smithy/ResearchParts';
 import smithyStyles from '../smithy/Smithy.module.css';
+import { LoadError } from '../../components/LoadError';
 import styles from './RecruitPage.module.css';
 
 /**
@@ -22,14 +21,14 @@ export function HallTrainingCard({ village }: { village: Village }) {
   if (hall.isError) {
     return (
       <Card title={s.title}>
-        <ErrorMessage>{errorMessage(t, hall.error)}</ErrorMessage>
+        <LoadError error={hall.error} onRetry={() => void hall.refetch()} />
       </Card>
     );
   }
   if (hall.isPending) {
     return (
       <Card title={s.title}>
-        <p className={styles.notice}>{t.common.loading}</p>
+        <p className={styles.loading}>{t.common.loading}</p>
       </Card>
     );
   }

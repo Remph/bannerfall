@@ -4,18 +4,21 @@ import { useCurrentAccount } from '../../api/queries/auth';
 import { useCommandPreview, useSendCommand, type CommandRequest, type Movement } from '../../api/queries/troops';
 import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
+import { ArrivalTime, TravelTime } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
-import { Icon } from '../../components/Icon';
 import { SwitchRow } from '../../components/SwitchRow';
 import { UnitSummary } from '../../components/UnitSummary';
-import { formatDecimal, formatDuration, formatFactor, formatWhenExact } from '../../game/format';
+import { WindowButtons } from '../../components/WindowButtons';
+import { Note } from '../../components/Note';
+import { formatDecimal, formatFactor } from '../../game/format';
 import { buildingTypes, type BuildingType } from '../../game/gameData';
 import { formatMorale } from '../../game/morale';
 import { nightBonusAt } from '../../game/nightBonus';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow, useTurnClock } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { useOffersReturnPush, useRememberedChoice } from '../../push/returnChoice';
 import styles from './RallyPage.module.css';
+import { TurnWarning } from './TurnWarning';
 import { VillageRefText } from './VillageRefText';
 
 interface CommandConfirmProps {
@@ -34,6 +37,7 @@ interface CommandConfirmProps {
 export function CommandConfirm({ villageId, command, onSent, onBack }: CommandConfirmProps) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  const turn = useTurnClock();
   const me = useCurrentAccount();
   const selectId = useId();
   const [catapultTarget, setCatapultTarget] = useState<BuildingType>('HEADQUARTERS');
@@ -54,11 +58,7 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
     return (
       <div className={styles.confirm}>
         <ErrorMessage>{errorMessage(t, preview.error)}</ErrorMessage>
-        <div className={styles.confirmActions}>
-          <Button type="button" variant="secondary" onClick={onBack}>
-            {t.rally.back}
-          </Button>
-        </div>
+        <WindowButtons onBack={onBack}></WindowButtons>
       </div>
     );
   }
@@ -68,10 +68,18 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
   // nobles (02 §6).
   const endsProtection =
     Date.parse(me.protectedUntil) > now && (targetVillage.playerName !== null || (command.units.NOBLE ?? 0) > 0);
+  // If it were sent now, it ticks with the clock while the sheet is open. In a world in turns nothing
+  // ticks, and the server may have added a day (02-game-rules §35.5).
+  const arriveMs =
+    turn !== null && preview.data.arriveAt !== null
+      ? Date.parse(preview.data.arriveAt)
+      : travelSeconds === null
+        ? null
+        : now + travelSeconds * 1000;
   // the night bonus at the arrival if it were sent now; barbarian villages never have it
   const night =
-    attack && travelSeconds !== null
-      ? nightBonusAt(world.data?.nightBonus, now + travelSeconds * 1000, targetVillage.playerId !== null)
+    attack && arriveMs !== null
+      ? nightBonusAt(world.data?.nightBonus, arriveMs, targetVillage.playerId !== null)
       : null;
   return (
     <div className={styles.confirm}>
@@ -88,19 +96,22 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
           <>
             <div>
               <dt>{t.rally.travelTime}</dt>
-              <dd>{formatDuration(travelSeconds)}</dd>
+              <dd>
+                <TravelTime seconds={travelSeconds} />
+              </dd>
             </div>
             <div>
-              {/* if it were sent now: ticks with the clock while the sheet is open */}
               <dt>{t.rally.arrival}</dt>
-              <dd>{formatWhenExact(now + travelSeconds * 1000, now, language)}</dd>
+              <dd>
+                <ArrivalTime ms={arriveMs ?? now} />
+              </dd>
             </div>
           </>
         )}
       </dl>
       <UnitSummary units={command.units} />
       {command.kind === 'SUPPORT' && (command.units.PALADIN ?? 0) > 0 && (
-        <p className={styles.notice}>{t.rally.paladinLeads}</p>
+        <Note sign="PALADIN">{t.rally.paladinLeads}</Note>
       )}
       {withCatapults && (
         <div className={styles.select}>
@@ -121,32 +132,28 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
           </select>
         </div>
       )}
-      {attack && endsProtection && <p className={styles.notice}>{t.rally.endsProtection}</p>}
-      {night !== null && (
-        <p className={`${styles.notice} ${styles.nightNotice}`}>
-          <Icon name="moon" /> {t.rally.nightBonus(formatFactor(night, language))}
-        </p>
+      {attack && arriveMs !== null && (
+        <TurnWarning
+          arriveMs={arriveMs}
+          dayAdded={preview.data.dayAdded}
+          barbarians={targetVillage.playerId === null}
+        />
       )}
+      {attack && endsProtection && <Note sign="shield">{t.rally.endsProtection}</Note>}
+      {night !== null && <Note sign="moon">{t.rally.nightBonus(formatFactor(night, language))}</Note>}
       {/* morale with today's points, only below full strength (the battle reads them at the arrival) */}
       {preview.data.morale != null && (
-        <p className={styles.notice}>{t.rally.morale(formatMorale(preview.data.morale, language))}</p>
+        <Note sign="troops">{t.rally.morale(formatMorale(preview.data.morale, language))}</Note>
       )}
-      {errors.length > 0 && (
-        <ul className={styles.errors} role="alert">
-          {errors.map((code) => (
-            <li key={code}>{t.errors[code]}</li>
-          ))}
-        </ul>
-      )}
+      {errors.map((code) => (
+        <ErrorMessage key={code}>{t.errors[code]}</ErrorMessage>
+      ))}
       {attack && offersReturnPush && (
         <SwitchRow label={t.rally.notifyReturn} checked={notifyReturn} onChange={setNotifyReturn} />
       )}
       {/* a failed send reloads the preview; its errors say why, so the send error only shows without them */}
       {send.isError && errors.length === 0 && <ErrorMessage>{errorMessage(t, send.error)}</ErrorMessage>}
-      <div className={styles.confirmActions}>
-        <Button type="button" variant="secondary" onClick={onBack}>
-          {t.rally.back}
-        </Button>
+      <WindowButtons onBack={onBack}>
         <Button
           type="button"
           variant={attack ? 'attack' : 'primary'}
@@ -164,7 +171,7 @@ export function CommandConfirm({ villageId, command, onSent, onBack }: CommandCo
         >
           {send.isPending ? t.rally.sending : t.rally.confirm[command.kind]}
         </Button>
-      </div>
+      </WindowButtons>
     </div>
   );
 }

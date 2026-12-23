@@ -9,6 +9,7 @@ import de.bannerfall.gamedata.BuildingType;
 import de.bannerfall.gamedata.ResourceAmounts;
 import de.bannerfall.gamedata.ResourceType;
 import de.bannerfall.rules.MarketExchange;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageLocker;
 import de.bannerfall.village.VillageStateService;
@@ -17,6 +18,7 @@ import de.bannerfall.world.WorldSettings;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.EnumMap;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MarketExchangeService {
 
+    private final TurnStore turns;
     private final MarketExchangeRepository exchanges;
     private final VillageLocker locker;
     private final VillageStateService stateService;
@@ -49,7 +52,9 @@ public class MarketExchangeService {
             WorldService worldService,
             AchievementService achievements,
             Clock clock,
-            @Value("${bannerfall.market.day-zone:Europe/Berlin}") String dayZone) {
+            @Value("${bannerfall.market.day-zone:Europe/Berlin}") String dayZone,
+            TurnStore turns) {
+        this.turns = turns;
         this.exchanges = exchanges;
         this.locker = locker;
         this.stateService = stateService;
@@ -81,7 +86,7 @@ public class MarketExchangeService {
                     ErrorCode.SAME_RESOURCE, "The market trades one resource for another");
         }
         Instant now = clock.instant();
-        Instant dayStart = MarketExchange.dayStart(now, dayZone);
+        Instant dayStart = MarketExchange.dayStart(now, dayZone());
         exchanges.deleteOlderThan(villageId, dayStart);
         int amount = request.amount();
         int left = dailyCap(village, world) - received(villageId, dayStart).get(request.receive());
@@ -115,7 +120,7 @@ public class MarketExchangeService {
     ExchangeDto status(Village village, Instant now) {
         WorldSettings world = worldService.settings();
         Map<ResourceType, Integer> received =
-                received(village.getId(), MarketExchange.dayStart(now, dayZone));
+                received(village.getId(), MarketExchange.dayStart(now, dayZone()));
         return new ExchangeDto(
                 world.marketExchangeRatio(),
                 dailyCap(village, world),
@@ -123,7 +128,7 @@ public class MarketExchangeService {
                         received.get(ResourceType.WOOD),
                         received.get(ResourceType.CLAY),
                         received.get(ResourceType.IRON)),
-                MarketExchange.nextReset(now, dayZone));
+                MarketExchange.nextReset(now, dayZone()));
     }
 
     /**
@@ -134,7 +139,7 @@ public class MarketExchangeService {
         WorldSettings world = worldService.settings();
         int cap = world.marketExchangeRatio() == 0 ? 0 : dailyCap(village, world);
         Map<ResourceType, Integer> received =
-                received(village.getId(), MarketExchange.dayStart(clock.instant(), dayZone));
+                received(village.getId(), MarketExchange.dayStart(clock.instant(), dayZone()));
         Map<ResourceType, Integer> left = new EnumMap<>(ResourceType.class);
         received.forEach((type, amount) -> left.put(type, Math.max(0, cap - amount)));
         return left;
@@ -163,5 +168,13 @@ public class MarketExchangeService {
             case CLAY -> new ResourceAmounts(0, amount, 0);
             case IRON -> new ResourceAmounts(0, 0, amount);
         };
+    }
+
+    /**
+     * Where the day begins. A turn is exactly 24 hours (02-game-rules §35), so with a zone without
+     * a clock change every turn has its own day of stock.
+     */
+    private ZoneId dayZone() {
+        return turns.active() ? ZoneOffset.UTC : dayZone;
     }
 }

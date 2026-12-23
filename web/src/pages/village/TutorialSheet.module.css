@@ -3,7 +3,7 @@
   font-size: var(--font-size-base);
 }
 
-.heading:first-child {
+section:first-child > .heading {
   margin-top: 0;
 }
 
@@ -38,6 +38,8 @@
 }
 
 .row[data-current='true'] .status {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }

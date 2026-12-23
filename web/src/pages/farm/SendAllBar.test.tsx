@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SendAllResult } from '../../game/farm';
+import { WorldEndContext } from '../../layout/worldEnd';
 import { renderPage } from '../../testing/renderPage';
 import { SendAllBar } from './SendAllBar';
 
@@ -103,6 +104,31 @@ describe('SendAllBar', () => {
 
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.queryByText('No banner chance open')).toBeNull();
+  });
+
+  it('has both buttons off while the world stands still', () => {
+    renderPage({
+      path: '/',
+      url: '/',
+      element: (
+        <WorldEndContext value={{ ended: false, frozen: true, paused: true }}>
+          <SendAllBar
+            leavesPlayersOut={false}
+            bannerChances={OPEN_CHANCES}
+            pending={false}
+            result={undefined}
+            error={null}
+            onSend={vi.fn()}
+            preview={{ all: { attacks: 30, haul: 22_200 }, bannerChances: { attacks: 1, haul: 800 } }}
+          />
+        </WorldEndContext>
+      ),
+      data: [],
+    });
+
+    for (const name of [/^Send all/, /^Send banner chances/]) {
+      expect(screen.getByRole('button', { name }).hasAttribute('disabled')).toBe(true);
+    }
   });
 
   it('sums the run up next to the buttons', () => {

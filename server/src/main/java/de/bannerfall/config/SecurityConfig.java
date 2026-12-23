@@ -15,15 +15,20 @@ import de.bannerfall.admin.AdminToken;
 import de.bannerfall.admin.AdminTokenFilter;
 import de.bannerfall.admin.AdminTokenLimiter;
 import de.bannerfall.common.ErrorCode;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.event.StartupGate;
 import de.bannerfall.event.StartupGateFilter;
 import de.bannerfall.solo.WorldSleep;
 import de.bannerfall.solo.WorldSleepFilter;
+import de.bannerfall.turn.TurnFilter;
+import de.bannerfall.turn.TurnLock;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.world.PregameGateFilter;
 import de.bannerfall.world.WorldService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -85,6 +90,12 @@ class SecurityConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
+    /** Most turns take a few seconds; a request waits this long for one. */
+    private static final Duration TURN_PATIENCE = Duration.ofSeconds(10);
+
+    /** The API's bodies are a few hundred bytes: long enough for the worst mobile line. */
+    private static final Duration BODY_PATIENCE = Duration.ofSeconds(15);
+
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -100,10 +111,12 @@ class SecurityConfig {
             StartupGate startupGate,
             WorldSleep worldSleep,
             CorsConfigurationSource corsConfigurationSource,
-            Clock clock,
+            @RealTime Clock clock,
             AccountServerSettings accountServer,
             AccountServerClient accountServerClient,
-            ExternalLoginService externalLogins)
+            ExternalLoginService externalLogins,
+            TurnStore turnStore,
+            TurnLock turnLock)
             throws Exception {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .authorizeHttpRequests(auth ->
@@ -147,16 +160,22 @@ class SecurityConfig {
                         new AccountGuardFilter(
                                 accountStates, writeRateLimiter, authAddressLimiter, abuse, clock),
                         SecurityContextHolderFilter.class)
+                // A world in turns: nothing gets in while a turn runs. Before the gates below, or a
+                // request could pass one of them, wait, and find the world ended.
+                .addFilterAfter(
+                        new TurnFilter(turnStore, turnLock, TURN_PATIENCE, BODY_PATIENCE),
+                        AuthorizationFilter.class)
                 // The pre-game has no map: game requests are refused. After the
                 // authorization,
                 // so a visitor without login still gets 401.
-                .addFilterAfter(new PregameGateFilter(worldService), AuthorizationFilter.class)
+                .addFilterAfter(new PregameGateFilter(worldService), TurnFilter.class)
                 // After a restart, game requests wait until the worker has caught up.
                 .addFilterAfter(new StartupGateFilter(startupGate), PregameGateFilter.class)
                 // A human's game request wakes a sleeping solo world before it reads the game;
                 // a paused one refuses writes.
                 .addFilterAfter(
-                        new WorldSleepFilter(worldSleep, worldService), StartupGateFilter.class)
+                        new WorldSleepFilter(worldSleep, worldService, clock),
+                        StartupGateFilter.class)
                 .exceptionHandling(ex ->
                         ex.authenticationEntryPoint((request, response, e) ->
                                         ProblemResponses.write(

@@ -20,6 +20,8 @@ import de.bannerfall.report.ReportKind;
 import de.bannerfall.report.ReportService;
 import de.bannerfall.report.SupportReport;
 import de.bannerfall.rules.Travel;
+import de.bannerfall.rules.Turns;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.unit.StackVillages;
 import de.bannerfall.unit.UnitCounts;
 import de.bannerfall.unit.UnitService;
@@ -57,6 +59,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CommandService {
 
+    private final CancelWindows cancelWindows;
+    private final TurnStore turns;
     private final MovementRepository movements;
     private final UnitStackRepository stacks;
     private final VillageRepository villages;
@@ -90,7 +94,11 @@ public class CommandService {
             Clock clock,
             VillageBanners villageBanners,
             FarmTargetRepository farmTargets,
-            ReturnWatchService returnWatches) {
+            ReturnWatchService returnWatches,
+            TurnStore turns,
+            CancelWindows cancelWindows) {
+        this.cancelWindows = cancelWindows;
+        this.turns = turns;
         this.movements = movements;
         this.stacks = stacks;
         this.villages = villages;
@@ -116,6 +124,7 @@ public class CommandService {
      * @param banner what the command takes along from the source's banner (02-game-rules §21.2)
      * @param travelSeconds null if the command has no units
      * @param arriveAt null if the command has no units
+     * @param dayAdded a day was added to {@code arriveAt} ({@link #landsUnseen})
      * @param errors every rule it breaks, see {@link CommandRules#check}
      */
     private record Plan(
@@ -126,6 +135,7 @@ public class CommandService {
             double distance,
             Long travelSeconds,
             Instant arriveAt,
+            boolean dayAdded,
             List<ErrorCode> errors) {}
 
     /**
@@ -146,7 +156,8 @@ public class CommandService {
                 plan.travelSeconds(),
                 plan.arriveAt(),
                 plan.errors(),
-                request.kind() == CommandKind.ATTACK ? morale(source, plan.target()) : null);
+                request.kind() == CommandKind.ATTACK ? morale(source, plan.target()) : null,
+                plan.dayAdded());
     }
 
     /**
@@ -206,15 +217,15 @@ public class CommandService {
                         CommandRules.catapultTarget(kind, units, request.catapultTarget()),
                         plan.banner(),
                         now,
-                        plan.arriveAt());
+                        plan.arriveAt(),
+                        plan.dayAdded());
         if (kind == MovementKind.ATTACK) {
             attacked(source, plan.target(), playerId, units.get(UnitType.NOBLE) > 0, movement, now);
             if (request.wantsReturnPush()) {
                 returnWatches.watch(playerId, source, plan.target(), false, List.of(movement), now);
             }
         }
-        return new SendAttempt(
-                MovementDto.of(movement, worldService.settings().cancelWindowSeconds()), List.of());
+        return new SendAttempt(MovementDto.of(movement, cancelWindows.current()), List.of());
     }
 
     /**
@@ -235,7 +246,8 @@ public class CommandService {
                 plan.travelSeconds(),
                 plan.arriveAt(),
                 plan.errors().stream().map(TrainPreviewDto.TrainAttackPreviewDto::new).toList(),
-                morale(source, plan.target()));
+                morale(source, plan.target()),
+                plan.dayAdded());
     }
 
     /**
@@ -300,14 +312,15 @@ public class CommandService {
                                     request.attacks().get(i).catapultTarget()),
                             plan.banner(),
                             now,
-                            plan.arriveAt()));
+                            plan.arriveAt(),
+                            plan.dayAdded()));
         }
         // one notification for the whole train: they all arrive at the same moment
         attacked(source, plan.target(), playerId, nobles, sent.getFirst(), now);
         if (Boolean.TRUE.equals(request.notifyReturn())) {
             returnWatches.watch(playerId, source, plan.target(), false, sent, now);
         }
-        int window = worldService.settings().cancelWindowSeconds();
+        CancelWindow window = cancelWindows.current();
         return sent.stream().map(movement -> MovementDto.of(movement, window)).toList();
     }
 
@@ -334,6 +347,9 @@ public class CommandService {
                         .findById(movementId)
                         .orElseThrow(() -> new NotFoundException(ErrorCode.MOVEMENT_NOT_FOUND));
         Instant now = clock.instant();
+        if (turns.active()) {
+            return takeBack(movement, now);
+        }
         int window = worldService.settings().cancelWindowSeconds();
         if (!movement.isCancellableAt(now, window)) {
             throw new GameRuleException(
@@ -354,7 +370,33 @@ public class CommandService {
         movement.cancel(now, window);
         PlayerNotification.toOwnerOf(
                 target, new GameNotification.VillageUpdated(target.getId()), events);
-        return MovementDto.of(movement, window);
+        return MovementDto.of(movement, cancelWindows.current());
+    }
+
+    /**
+     * Cancels a command of the turn being planned (02-game-rules §35.3): the units are home at
+     * once. As a RETURN they would only arrive with the turn and be missing while their owner still
+     * plans. Nobody else has seen the command, so nobody is told. The home village is locked.
+     *
+     * @return the way home, over already
+     * @throws GameRuleException {@code CANCEL_WINDOW_OVER} for a command of an earlier turn or a
+     *     RETURN
+     */
+    private MovementDto takeBack(Movement movement, Instant now) {
+        long id = movement.getId();
+        if (!movement.plannedAt(now)) {
+            throw new GameRuleException(
+                    ErrorCode.CANCEL_WINDOW_OVER, "Movement " + id + " can't be cancelled");
+        }
+        stateService.catchUp(movement.getHomeVillage(), now);
+        scheduler.cancel(GameEventKind.MOVEMENT_ARRIVE, id);
+        returnWatches.dropped(movement);
+        UnitCounts home = unitService.homeUnits(movement.getHomeVillage().getId());
+        movement.getUnits().forEach(home::add);
+        movement.turnedBackAtOnce(now);
+        MovementDto back = MovementDto.of(movement, cancelWindows.current());
+        movements.delete(movement);
+        return back;
     }
 
     /**
@@ -435,7 +477,7 @@ public class CommandService {
                             VillageRefDto.of(home), VillageRefDto.of(location), units.toMap()),
                     other.getId());
         }
-        return MovementDto.of(movement, world.cancelWindowSeconds());
+        return MovementDto.of(movement, cancelWindows.current());
     }
 
     /** The source is locked and caught up. */
@@ -478,6 +520,10 @@ public class CommandService {
                             banner.haste());
             arriveAt = now.plusSeconds(travelSeconds);
         }
+        boolean dayAdded = kind == MovementKind.ATTACK && landsUnseen(target, now, arriveAt);
+        if (dayAdded) {
+            arriveAt = arriveAt.plus(Turns.LENGTH);
+        }
         Player owner = target.getPlayer();
         UnitCounts home = unitService.homeUnits(source.getId());
         List<ErrorCode> errors =
@@ -491,7 +537,17 @@ public class CommandService {
                         owner == null ? null : owner.getProtectedUntil(),
                         arriveAt,
                         world.nobleMaxDistance());
-        return new Plan(target, units, home, banner, distance, travelSeconds, arriveAt, errors);
+        return new Plan(
+                target, units, home, banner, distance, travelSeconds, arriveAt, dayAdded, errors);
+    }
+
+    /**
+     * Whether an attack needs a day more to give its target a turn of warning (02-game-rules
+     * §35.5): only in a world in turns, and only at a village somebody plays. The owner at sending
+     * decides, like for the beginner protection.
+     */
+    private boolean landsUnseen(Village target, Instant now, Instant arriveAt) {
+        return target.getPlayer() != null && arriveAt != null && turns.landsUnseen(now, arriveAt);
     }
 
     /**
@@ -509,7 +565,8 @@ public class CommandService {
             BuildingType catapultTarget,
             CommandBanner banner,
             Instant now,
-            Instant arriveAt) {
+            Instant arriveAt,
+            boolean dayAdded) {
         units.forEach((type, count) -> home.add(type, -count));
         Movement movement =
                 movements.save(
@@ -523,6 +580,9 @@ public class CommandService {
                                 banner,
                                 now,
                                 arriveAt));
+        if (dayAdded) {
+            movement.markDayAdded();
+        }
         scheduler.schedule(GameEventKind.MOVEMENT_ARRIVE, movement.getId(), movement.getArriveAt());
         return movement;
     }
@@ -546,11 +606,19 @@ public class CommandService {
         // Nobles still end it: a conquered barbarian village would otherwise belong to a
         // protected player while attacks sent at it as a barbarian village are on the way
         // (PROTECTED_TARGET is checked at send time only).
-        if (target.getPlayer() != null || nobles) {
+        // While a turn is planned it stays until the turn starts: ended now, it would tell others
+        // of
+        // the hidden attack, and it would be gone after the attack was taken back.
+        boolean planned = turns.active() && !turns.current().running();
+        if ((target.getPlayer() != null || nobles) && !planned) {
             playerService.endProtection(playerId, now);
         }
         // the farm list's "last sent" counts every attack, also from the map or the rally point
         farmTargets.markSent(source.getId(), target.getId(), now);
+        // hidden until the turn runs (§35.3); then the turn's summary tells it
+        if (turns.active()) {
+            return;
+        }
         VillageRefDto sourceRef = VillageRefDto.of(source);
         PlayerNotification.toOwnerOf(
                 target,
@@ -566,6 +634,7 @@ public class CommandService {
      * @param home the live units at home (send takes the units from it)
      * @param travelSeconds of the whole train; null if no attack has units
      * @param arriveAt of every attack; null like {@code travelSeconds}
+     * @param dayAdded a day was added to {@code arriveAt} ({@link #landsUnseen})
      * @param errors per attack, see {@link CommandRules#check}
      */
     private record TrainPlan(
@@ -576,6 +645,7 @@ public class CommandService {
             double distance,
             Long travelSeconds,
             Instant arriveAt,
+            boolean dayAdded,
             List<List<ErrorCode>> errors) {}
 
     /** The source is locked and caught up. */
@@ -611,6 +681,10 @@ public class CommandService {
                             banner.haste());
             arriveAt = now.plusSeconds(travelSeconds);
         }
+        boolean dayAdded = landsUnseen(target, now, arriveAt);
+        if (dayAdded) {
+            arriveAt = arriveAt.plus(Turns.LENGTH);
+        }
 
         Player owner = target.getPlayer();
         UnitCounts home = unitService.homeUnits(source.getId());
@@ -634,7 +708,7 @@ public class CommandService {
             }
         }
         return new TrainPlan(
-                target, armies, home, banner, distance, travelSeconds, arriveAt, errors);
+                target, armies, home, banner, distance, travelSeconds, arriveAt, dayAdded, errors);
     }
 
     /** False for barbarian villages. Reading the id doesn't load the player. */

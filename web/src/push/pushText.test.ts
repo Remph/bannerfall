@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatWhenExact } from '../game/format';
+import { formatTime, formatWhenExact } from '../game/format';
 import { de } from '../i18n/de';
 import { en } from '../i18n/en';
 import { parsePushMessage, type PushMessage } from './pushMessage';
@@ -38,6 +38,26 @@ describe('pushNotificationContent', () => {
       url: '/v/7/rally#incoming',
       tag: 'attack-7',
     });
+  });
+
+  it('names the time an attack really comes when the night of a Blitz lies before it', () => {
+    const late = Date.parse('2026-10-19T20:50:00Z');
+    const event = { ...attack, arriveAt: '2026-10-19T21:05:00Z' };
+    // 23:00 to 8:00 in Berlin, two hours ahead of UTC then
+    const rest = { startHour: 23, endHour: 8, zone: 'Europe/Berlin', since: null, until: null };
+    const body = (fields: Partial<PushMessage>) =>
+      pushNotificationContent(message({ event, village: hilltop, attacks: 1, ...fields }), en, 'en', late)?.body;
+    const inTheMorning = formatWhenExact(Date.parse('2026-10-20T06:05:00Z'), late, 'en');
+    expect(body({ rest })).toContain(inTheMorning);
+    expect(body({})).not.toContain(inTheMorning);
+  });
+
+  it('announces the last hour of a Blitz', () => {
+    const event = { type: 'WORLD_LAST_HOUR' as const, endsAt: '2026-10-19T13:00:00Z' };
+    const time = formatTime(Date.parse(event.endsAt), 'en');
+    expect(pushNotificationContent(message({ event }), en, 'en', now)?.body).toBe(
+      `One hour left: the world ends at ${time}.`,
+    );
   });
 
   it('counts the attacks on a village in one notification', () => {
@@ -229,6 +249,15 @@ describe('pushNotificationContent (2.1 S4)', () => {
       url: '/diplomacy?help=12',
       tag: 'help-4',
     });
+  });
+});
+
+describe('pushNotificationContent in a world in turns', () => {
+  it('says that a turn begins or that everybody waits, one in place of the other', () => {
+    const begins = pushNotificationContent(message({ event: { type: 'TURN_DONE', turn: 14 } }), de, 'de', now);
+    const waiting = pushNotificationContent(message({ event: { type: 'TURN_WAITING', turn: 15 } }), en, 'en', now);
+    expect(begins).toEqual({ title: 'Realm Two', body: 'Runde 15 beginnt.', url: '/', tag: 'turn' });
+    expect(waiting).toEqual({ title: 'Realm Two', body: 'Everybody is waiting for you.', url: '/', tag: 'turn' });
   });
 });
 

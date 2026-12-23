@@ -11,18 +11,20 @@ import {
 import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { Countdown } from '../../components/Countdown';
+import { CancelTimeLeft, Countdown } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon, type IconName } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
 import { Sheet } from '../../components/Sheet';
 import { UnitSummary } from '../../components/UnitSummary';
-import { formatFactor, formatWhenExact } from '../../game/format';
+import { WindowButtons } from '../../components/WindowButtons';
+import { formatFactor, formatWhenBeside, formatWhenExact } from '../../game/format';
 import { nightBonusAt } from '../../game/nightBonus';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow, useTurnClock } from '../../game/useServerTime';
 import { canCancel, travelProgress, type MovementKind, type UnitMap } from '../../game/troops';
 import { useI18n, useT } from '../../i18n';
 import { useOffersReturnPush } from '../../push/returnChoice';
+import { useWorldEnded } from '../../layout/worldEnd';
 import styles from './RallyPage.module.css';
 import { mapPath } from './rallyPaths';
 import { villageLabel } from './villageLabel';
@@ -130,8 +132,8 @@ export function OutgoingCard({
                         <span className="sr-only">
                           {' '}
                           ({t.rally.outgoing[movement.kind]} {villageLabel(t, movement.targetVillage)})
-                        </span>{' '}
-                        <Countdown until={movement.cancellableUntil} />
+                        </span>
+                        <CancelTimeLeft until={movement.cancellableUntil} />
                       </Button>
                     )}
                   </>
@@ -206,6 +208,7 @@ interface CancelConfirmProps {
 export function CancelConfirm({ movement, pending, onKeep, onConfirm }: CancelConfirmProps) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  const turn = useTurnClock(); // they have not left yet there: nothing walks before the turn runs
   // they walk back as long as they have been on the way (02-game-rules §6)
   const backAt = now + Math.max(0, now - Date.parse(movement.departAt));
   return (
@@ -214,20 +217,17 @@ export function CancelConfirm({ movement, pending, onKeep, onConfirm }: CancelCo
         {t.rally.outgoing[movement.kind]} {villageLabel(t, movement.targetVillage)}
       </p>
       <UnitSummary units={movement.units} />
-      <p>{t.rally.cancelReturn(formatWhenExact(backAt, now, language))}</p>
-      {movement.cancellableUntil !== null && (
+      <p>{turn === null ? t.rally.cancelReturn(formatWhenExact(backAt, now, language)) : t.turn.takeBack}</p>
+      {movement.cancellableUntil !== null && turn === null && (
         <p className={styles.muted}>
           {t.rally.cancelLeft} <Countdown until={movement.cancellableUntil} className={styles.countdown} />
         </p>
       )}
-      <div className={styles.confirmActions}>
-        <Button type="button" variant="secondary" onClick={onKeep}>
-          {t.buildQueue.keep}
-        </Button>
-        <Button type="button" disabled={pending} onClick={onConfirm}>
+      <WindowButtons onBack={onKeep}>
+        <Button type="button" variant="danger" disabled={pending} onClick={onConfirm}>
           {t.rally.confirmCancel}
         </Button>
-      </div>
+      </WindowButtons>
     </div>
   );
 }
@@ -254,6 +254,9 @@ export function IncomingCard({
   const hidden = (movement: IncomingMovement) => movement.kind === 'ATTACK' && movement.units === null;
   const night = useWorld().data?.nightBonus;
   const attacks = incoming.filter(hidden).length;
+  const clock = useTurnClock();
+  const ended = useWorldEnded();
+  const inTurns = clock !== null && !ended;
   return (
     <Card
       title={t.rally.incomingTitle}
@@ -270,6 +273,7 @@ export function IncomingCard({
         ),
       }}
     >
+      {inTurns && <p className={styles.incomingNote}>{t.turn.hiddenOrders}</p>}
       {incoming.some(hidden) && <p className={styles.incomingNote}>{t.rally.attacksHidden}</p>}
       {incoming.length === 0 ? (
         <p className={styles.empty}>{t.rally.noIncoming}</p>
@@ -346,7 +350,7 @@ function MovementLine(props: MovementLineProps) {
         <span className={styles.moveTime}>
           <Countdown until={arriveAt} className={styles.countdown} />
           {' · '}
-          {t.rally.arrivesAt(formatWhenExact(Date.parse(arriveAt), now, language))}
+          {t.rally.arrivesAt(formatWhenBeside(Date.parse(arriveAt), now, language))}
           {night !== null && (
             <>
               {' · '}
@@ -365,9 +369,9 @@ function MovementLine(props: MovementLineProps) {
           </span>
         )}
         {units === null ? (
-          <Link className={styles.onMap} to={mapPath(currentVillageId, village)}>
+          <Link viewTransition className={styles.onMap} to={mapPath(currentVillageId, village)}>
             {t.rally.onMap} <span className="sr-only">({villageLabel(t, village)})</span>
-            <span aria-hidden="true"> ›</span>
+            <Icon name="chevronRight" />
           </Link>
         ) : (
           <UnitSummary units={units} className={styles.moveUnits} />

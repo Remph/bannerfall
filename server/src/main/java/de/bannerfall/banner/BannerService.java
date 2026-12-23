@@ -17,6 +17,7 @@ import de.bannerfall.report.ConquestReport;
 import de.bannerfall.research.UnitLevelService;
 import de.bannerfall.rules.BannerEffect;
 import de.bannerfall.rules.BannerRules;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageLocker;
 import de.bannerfall.village.VillageRepository;
@@ -52,6 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BannerService {
 
+    private final TurnStore turns;
     private final BannerRepository banners;
     private final BannerEventRepository events;
     private final VillageRepository villages;
@@ -81,7 +83,9 @@ public class BannerService {
             WorldService worldService,
             AchievementService achievements,
             UnitLevelService unitLevels,
-            Clock clock) {
+            Clock clock,
+            TurnStore turns) {
+        this.turns = turns;
         this.banners = banners;
         this.events = events;
         this.villages = villages;
@@ -178,7 +182,7 @@ public class BannerService {
      * turn doesn't throw (09-npc-lords §14.3). The caller holds the village's lock.
      */
     public boolean slotLocked(long villageId, boolean standard) {
-        if (movements.countIncomingAttacks(villageId) > 0) {
+        if (movements.countIncomingAttacks(villageId, turns.visibleBefore()) > 0) {
             return true;
         }
         return standard
@@ -466,7 +470,7 @@ public class BannerService {
                         .filter(b -> b.isEquipped() && b.isStandard())
                         .collect(Collectors.toMap(Banner::getEquippedVillageId, b -> b));
         Map<Long, VillageSummaryDto> summaries =
-                villages.findSummariesByPlayerId(playerId).stream()
+                villages.findSummariesByPlayerId(playerId, turns.visibleBefore()).stream()
                         .collect(Collectors.toMap(VillageSummaryDto::id, s -> s));
         WorldSettings world = worldService.settings();
         boolean enabled = world.bannersEnabled();
@@ -526,7 +530,7 @@ public class BannerService {
     }
 
     private void requireNoIncomingAttack(long villageId) {
-        if (movements.countIncomingAttacks(villageId) > 0) {
+        if (movements.countIncomingAttacks(villageId, turns.visibleBefore()) > 0) {
             throw new GameRuleException(
                     ErrorCode.BANNER_LOCKED,
                     "The banner can't be changed while an attack is on its way");

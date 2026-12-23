@@ -2,7 +2,8 @@ package de.bannerfall.common;
 
 /**
  * Every random number in game logic comes from here (never {@code Math.random()} or {@code new
- * Random()}), so tests can fix the dice with {@code FixedRandomSource}.
+ * Random()}), so tests can fix the dice with {@code FixedRandomSource}. {@link WorldDice} is the
+ * one exception: the dice a new world is created with, which a seed code must be able to repeat.
  */
 public interface RandomSource {
 

@@ -171,6 +171,19 @@
 
 .levels tbody th {
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* phones: the heads break at their soft hyphens and the columns move closer, so four values fit 320 px */
+@media (max-width: 639.98px) {
+  .levels th,
+  .levels td {
+    padding-inline: 0.3rem;
+  }
+
+  .levels thead th {
+    hyphens: manual;
+  }
 }
 
 /* "Defence against" over its columns, with a line that says which ones it covers */

@@ -5,6 +5,7 @@ import type { PlanBuilding, PlanLine } from '../../game/buildPlans';
 import fixture from '../../game/buildPlans.fixture.json';
 import { renderPage } from '../../testing/renderPage';
 import { PlanCodeSheet, type CodeMode } from './PlanCodeSheet';
+import { saying } from '../../testing/saying';
 
 const buildings = fixture.buildings as PlanBuilding[];
 const lines: PlanLine[] = [
@@ -65,7 +66,7 @@ describe('PlanCodeSheet', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Plan code' }), { target: { value: 'BFP1|Mine|TOWER:5' } });
     fireEvent.click(apply);
 
-    expect(screen.getByText('The code names a building this game does not have.')).toBeTruthy();
+    expect(screen.getByText(saying('The code names a building this game does not have.'))).toBeTruthy();
     expect(onApply).not.toHaveBeenCalled();
   });
 });

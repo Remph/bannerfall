@@ -9,7 +9,7 @@ banners:
     WAR: [0.03, 0.06, 0.10]        # attack strength of attacks sent from the village +
     BULWARK: [0.03, 0.06, 0.10]    # defence of the village +
     HASTE: [0.05, 0.10, 0.15]      # travel time of attacks and supports sent from the village -
-    TREASURY: [0.10, 0.20, 0.30]   # warehouse and hiding place capacity +
+    TREASURY: [0.15, 0.30, 0.45]   # warehouse and hiding place capacity +
     PLUNDER: [0.10, 0.20, 0.30]    # carry capacity of units sent from the village +
     OATH: [0.04, 0.08, 0.12]       # loyalty each enemy noble takes off the village -
     # Paladin standards (§21.18): only for the units of an army or stack with a paladin in it.
@@ -30,6 +30,7 @@ banners:
     min-loser-pop: 30              # the losing side fought with at least this much population
     pair-hours: 24                 # one roll per winner and loser pair in this many real hours
     max-per-day: 8                 # drops per player in 24 real hours
+    blitz-hours: 4                 # both windows in a Blitz (§33.3)
   # Theft with banner thieves (§21.6.2).
   theft:
     chance-per-thief: [0.03, 0.04, 0.05]   # per surviving thief at thief level 1 / 2 / 3 (Hall training)

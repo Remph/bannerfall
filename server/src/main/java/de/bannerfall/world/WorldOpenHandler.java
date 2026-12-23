@@ -1,5 +1,6 @@
 package de.bannerfall.world;
 
+import de.bannerfall.common.RealTime;
 import de.bannerfall.event.GameEvent;
 import de.bannerfall.event.GameEventHandler;
 import de.bannerfall.event.GameEventKind;
@@ -23,7 +24,8 @@ class WorldOpenHandler implements GameEventHandler {
     private final WorldInitializer initializer;
     private final Clock clock;
 
-    WorldOpenHandler(WorldService worldService, WorldInitializer initializer, Clock clock) {
+    WorldOpenHandler(
+            WorldService worldService, WorldInitializer initializer, @RealTime Clock clock) {
         this.worldService = worldService;
         this.initializer = initializer;
         this.clock = clock;

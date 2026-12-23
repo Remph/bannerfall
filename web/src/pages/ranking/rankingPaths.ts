@@ -3,12 +3,19 @@ import type { RankingKind } from '../../api/queries/ranking';
 /** The ranking tabs in their order, and their name in the URL. */
 export const RANKING_KINDS: readonly RankingKind[] = ['POINTS', 'ATTACKER', 'DEFENDER', 'PLUNDERER'];
 
+/** Whose ranking: every player, or the guilds with the sums of their members. */
+export const RANKING_VIEWS = ['players', 'guilds'] as const;
+export type RankingView = (typeof RANKING_VIEWS)[number];
+
 /**
  * `/ranking`, `/ranking?page=2`, `/ranking?by=attacker&page=2`: pages are 1-based in the URL,
- * 0-based for the server; the points tab has no `by`.
+ * 0-based for the server; the points tab has no `by`, the guilds have `?view=guilds`.
  */
-export function rankingPath(page: number, by: RankingKind = 'POINTS'): string {
+export function rankingPath(page: number, by: RankingKind = 'POINTS', view: RankingView = 'players'): string {
   const params = new URLSearchParams();
+  if (view !== 'players') {
+    params.set('view', view);
+  }
   if (by !== 'POINTS') {
     params.set('by', by.toLowerCase());
   }
@@ -23,6 +30,11 @@ export function rankingPath(page: number, by: RankingKind = 'POINTS'): string {
 export function rankingKindFromSearch(params: URLSearchParams): RankingKind {
   const by = params.get('by')?.toUpperCase();
   return RANKING_KINDS.find((kind) => kind === by) ?? 'POINTS';
+}
+
+/** Whose ranking `?view=` asks for (the players' for anything unknown). */
+export function rankingViewFromSearch(params: URLSearchParams): RankingView {
+  return params.get('view') === 'guilds' ? 'guilds' : 'players';
 }
 
 /** `/players/12`: a player's profile. */

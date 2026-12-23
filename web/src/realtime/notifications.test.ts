@@ -24,7 +24,7 @@ function me(villages: { id: number; name: string; incomingAttacks: number }[]): 
     needsRespawn: false,
     linked: false,
     respawnNearGuild: false,
-    villages: villages.map((village) => ({ ...village, x: 50, y: 50, points: 100, tag: null })),
+    villages: villages.map((village) => ({ ...village, x: 50, y: 50, points: 100, tag: null, tagColor: null })),
   };
 }
 
@@ -156,6 +156,7 @@ describe('staleQueries', () => {
     expect(notificationToast(asked, en, me([]), 0, 'en')).toEqual({
       text: 'Aldric asks you for defenders.',
       tone: 'danger',
+      sign: 'bell',
       to: { pathname: '/diplomacy', search: '?help=12' },
     });
   });
@@ -167,6 +168,18 @@ describe('staleQueries', () => {
 
   it('knows the help notifications', () => {
     expect(parseNotification({ type: 'HELP_REQUESTS_CHANGED' })).toEqual({ type: 'HELP_REQUESTS_CHANGED' });
+  });
+
+  it('reloads everything when a turn has run, and only the turn when somebody is ready', () => {
+    expect(staleQueries({ type: 'TURN_DONE', turn: 14 })).toEqual([[]]);
+    // the strip and the summary say that a new turn begins
+    expect(notificationToast({ type: 'TURN_DONE', turn: 14 }, en, me([]), 0, 'en')).toBeUndefined();
+    expect(staleQueries({ type: 'TURN_RUNS', turn: 14 })).toEqual([]);
+    expect(notificationToast({ type: 'TURN_RUNS', turn: 14 }, en, me([]), 0, 'en')).toBeUndefined();
+    expect(staleQueries({ type: 'TURN_CHANGED' })).toEqual([['turn'], ['world']]);
+    expect(notificationToast({ type: 'TURN_CHANGED' }, en, me([]), 0, 'en')).toBeUndefined();
+    // the strip says it, on top of the button that answers it
+    expect(notificationToast({ type: 'TURN_WAITING', turn: 15 }, en, me([]), 0, 'en')).toBeUndefined();
   });
 
   it('refreshes the invitations when a guild invites the player', () => {
@@ -245,11 +258,13 @@ describe('banner notifications (M32b)', () => {
     expect(notificationToast(found, en, ben, now, 'en')).toEqual({
       text: 'Banner found at Tomburg (40\u2060|\u206041): War banner, tier II',
       tone: 'success',
+      sign: 'banner',
       to: { pathname: '/v/1/banners' },
     });
     expect(notificationToast(lost, en, ben, now, 'en')).toEqual({
       text: 'Banner stolen from Hilltop (50\u2060|\u206052): Oath banner, tier I',
       tone: 'danger',
+      sign: 'banner',
       to: { pathname: '/v/2/banners' },
     });
     expect(notificationToast(stolen, de, ben, now, 'de')?.text).toBe(
@@ -399,11 +414,17 @@ describe('notificationToast', () => {
     ).toEqual({
       text: 'New report: Defence',
       tone: 'info',
+      sign: 'reports',
       to: { pathname: '/reports/5' },
     });
     expect(
       notificationToast({ type: 'REPORT_CREATED', reportId: 6, kind: 'ATTACK', sharedBy: 'Anna' }, en, ben, now, 'en'),
-    ).toEqual({ text: 'Anna sent you a report: Attack', tone: 'info', to: { pathname: '/reports/6' } });
+    ).toEqual({
+      text: 'Anna sent you a report: Attack',
+      tone: 'info',
+      sign: 'reports',
+      to: { pathname: '/reports/6' },
+    });
     expect(
       notificationToast(
         { type: 'BUILD_COMPLETE', villageId: 1, building: 'BARRACKS', level: 3, demolished: false },
@@ -427,13 +448,19 @@ describe('notificationToast', () => {
   it('toasts an invitation to a guild and links to the guild page', () => {
     expect(
       notificationToast({ type: 'GUILD_INVITED', guildId: 3, guildName: 'Iron Wolves' }, en, ben, now, 'en'),
-    ).toEqual({ text: 'Iron Wolves invited you to join their guild', tone: 'info', to: { pathname: '/guild' } });
+    ).toEqual({
+      text: 'Iron Wolves invited you to join their guild',
+      tone: 'info',
+      sign: 'guild',
+      to: { pathname: '/guild' },
+    });
   });
 
   it('toasts the guild banner level and links to the guild page', () => {
     expect(notificationToast({ type: 'GUILD_BANNER_RAISED', level: 2 }, en, ben, now, 'en')).toEqual({
       text: 'Your guild raised its banner to level 2',
       tone: 'success',
+      sign: 'banner',
       to: { pathname: '/guild' },
     });
   });
@@ -441,7 +468,7 @@ describe('notificationToast', () => {
   it('toasts a private message and links to the conversation', () => {
     expect(
       notificationToast({ type: 'MESSAGE_RECEIVED', fromPlayerId: 7, fromPlayerName: 'Anna' }, en, ben, now, 'en'),
-    ).toEqual({ text: 'New message from Anna', tone: 'info', to: { pathname: '/messages/7' } });
+    ).toEqual({ text: 'New message from Anna', tone: 'info', sign: 'mail', to: { pathname: '/messages/7' } });
   });
 
   it('toasts an earned achievement with its level, or without one for a one-time achievement', () => {
@@ -453,7 +480,12 @@ describe('notificationToast', () => {
         now,
         'en',
       ),
-    ).toEqual({ text: 'Achievement earned: Victor (Silver)', tone: 'success', to: { pathname: '/achievements' } });
+    ).toEqual({
+      text: 'Achievement earned: Victor (Silver)',
+      tone: 'success',
+      sign: 'medal',
+      to: { pathname: '/achievements' },
+    });
     expect(
       notificationToast(
         { type: 'ACHIEVEMENT_EARNED', achievement: 'FIRST_BLOOD', leveled: false, level: 1 },
@@ -508,6 +540,8 @@ describe('every query key and the events', () => {
     { type: 'ACHIEVEMENT_EARNED', achievement: 'VICTOR', leveled: true, level: 1 },
     { type: 'BANNER_FOUND', bannerType: 'WAR', tier: 2, village: tomburg },
     { type: 'BANNER_STOLEN', bannerType: 'WAR', tier: 2, village: tomburg, lost: true },
+    { type: 'TURN_CHANGED' },
+    { type: 'TURN_RUNS', turn: 14 },
   ];
 
   /**
@@ -597,6 +631,7 @@ describe('returning attacks and full warehouses (1.6)', () => {
     expect(notificationToast(back, en, ben, now, 'en')).toEqual({
       text: 'Your troops from Barbarian village (40\u2060|\u206041) are back in Benhausen with 1,240 resources.',
       tone: 'success',
+      sign: 'returning',
       to: { pathname: '/reports' },
     });
     expect(notificationToast({ ...back, loot: { wood: 0, clay: 0, iron: 0 } }, de, ben, now, 'de')?.text).toBe(
@@ -608,6 +643,7 @@ describe('returning attacks and full warehouses (1.6)', () => {
     expect(notificationToast({ ...back, lost: 1 }, en, ben, now, 'en')).toEqual({
       text: 'Nobody came back from Barbarian village (40\u2060|\u206041).',
       tone: 'danger',
+      sign: 'returning',
       to: { pathname: '/reports' },
     });
   });
@@ -633,6 +669,11 @@ describe('returning attacks and full warehouses (1.6)', () => {
   it('name the full resources and lead to the warehouse', () => {
     expect(
       notificationToast({ type: 'STORAGE_FULL', villageId: 2, full: ['WOOD', 'IRON'] }, en, ben, now, 'en'),
-    ).toEqual({ text: 'Warehouse full in Hilltop: Wood, Iron.', tone: 'danger', to: { pathname: '/v/2/warehouse' } });
+    ).toEqual({
+      text: 'Warehouse full in Hilltop: Wood, Iron.',
+      tone: 'danger',
+      sign: 'WAREHOUSE',
+      to: { pathname: '/v/2/warehouse' },
+    });
   });
 });

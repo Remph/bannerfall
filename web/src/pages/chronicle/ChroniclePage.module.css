@@ -7,11 +7,6 @@
   --card-inset: 0;
 }
 
-.head {
-  display: grid;
-  gap: var(--space-1);
-}
-
 .meta,
 .hint {
   margin: 0;
@@ -58,7 +53,7 @@
 
 .entry {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
   width: 100%;
   min-height: var(--touch-target);
@@ -123,7 +118,6 @@
 
 .time {
   flex: none;
-  padding-top: 0.15rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: lining-nums tabular-nums;

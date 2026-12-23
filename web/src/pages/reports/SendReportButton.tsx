@@ -9,6 +9,7 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { TextField } from '../../components/TextField';
+import { WindowButtons } from '../../components/WindowButtons';
 import { addShareName, MAX_SHARE_RECIPIENTS, shareNames, sharePicks } from '../../game/reports';
 import { useT } from '../../i18n';
 import styles from './ReportsPage.module.css';
@@ -54,6 +55,7 @@ export function SendReportButton({ reportId, title, onSent }: SendReportButtonPr
               onSent(names);
               setOpen(false);
             }}
+            onBack={() => setOpen(false)}
           />
         )}
       </Sheet>
@@ -61,7 +63,15 @@ export function SendReportButton({ reportId, title, onSent }: SendReportButtonPr
   );
 }
 
-function SendForm({ reportId, onSent }: { reportId: number; onSent: (names: string[]) => void }) {
+function SendForm({
+  reportId,
+  onSent,
+  onBack,
+}: {
+  reportId: number;
+  onSent: (names: string[]) => void;
+  onBack: () => void;
+}) {
   const t = useT();
   const [input, setInput] = useState('');
   const share = useShareReport(reportId);
@@ -136,11 +146,11 @@ function SendForm({ reportId, onSent }: { reportId: number; onSent: (names: stri
       />
       {share.isError && <ErrorMessage>{sendError(t, share.error)}</ErrorMessage>}
       {shareWithGuild.isError && <ErrorMessage>{errorMessage(t, shareWithGuild.error)}</ErrorMessage>}
-      <div className={styles.sendButtons}>
+      <WindowButtons onBack={onBack}>
         <Button type="submit" disabled={names.length === 0 || tooMany || pending}>
           <Icon name="send" /> {t.reports.send}
         </Button>
-      </div>
+      </WindowButtons>
     </form>
   );
 }

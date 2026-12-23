@@ -3,6 +3,7 @@ package de.bannerfall.world;
 import de.bannerfall.npc.NpcDifficulty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * {@code GET /api/admin/world-settings}: every setting of 02-game-rules §1 including the invite
@@ -10,6 +11,8 @@ import java.time.Instant;
  * the world is created, so they change only in the pre-game ({@link WorldSettingsUpdateRequest});
  * {@code npcDifficulty} has its own endpoint.
  *
+ * @param nightZone the IANA time zone the hours of the nights are read in, e.g. {@code
+ *     Europe/Berlin}
  * @param phase PREGAME, OPEN or ENDED (02-game-rules §22)
  * @param setupDone the host finished or skipped the guided setup; the pre-game page offers it until
  *     then
@@ -77,6 +80,15 @@ public record AdminWorldSettingsDto(
         int automationVillages,
         boolean tutorialEnabled,
         boolean soloMode,
+        WorldMode mode,
+        int restStartHour,
+        int restEndHour,
+        String nightZone,
+        StartLevel startLevel,
+        TurnPace turnPace,
+        int turnMinutes,
+        List<Integer> turnHours,
+        int turnLimit,
         WorldPhase phase,
         boolean setupDone,
         @Schema(nullable = true) Instant opensAt,
@@ -85,6 +97,7 @@ public record AdminWorldSettingsDto(
 
     static AdminWorldSettingsDto of(
             WorldSettings s,
+            String nightZone,
             WorldPhase phase,
             boolean setupDone,
             Instant opensAt,
@@ -150,6 +163,15 @@ public record AdminWorldSettingsDto(
                 s.automationVillages(),
                 s.tutorialEnabled(),
                 s.soloMode(),
+                s.mode(),
+                s.restStartHour(),
+                s.restEndHour(),
+                nightZone,
+                s.startLevel(),
+                s.turnPace(),
+                s.turnMinutes(),
+                s.turnHours(),
+                s.turnLimit(),
                 phase,
                 setupDone,
                 phase == WorldPhase.PREGAME ? opensAt : null,

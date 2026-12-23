@@ -1,5 +1,6 @@
 package de.bannerfall.push;
 
+import de.bannerfall.common.RealTime;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -55,7 +56,8 @@ class PushSender {
     private final PushSubscriptionService subscriptions;
     private final Clock clock;
 
-    PushSender(PushSettings settings, PushSubscriptionService subscriptions, Clock clock) {
+    PushSender(
+            PushSettings settings, PushSubscriptionService subscriptions, @RealTime Clock clock) {
         this.settings = settings;
         this.subscriptions = subscriptions;
         this.clock = clock;

@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { worldSettingsKey } from '../../api/queries/admin';
 import { meQueryKey, type Me } from '../../api/queries/auth';
@@ -7,6 +9,7 @@ import { pregameWorldSettings } from '../../testing/fixtures';
 import { renderPage } from '../../testing/renderPage';
 import { SetupPage } from './SetupPage';
 import { nextStepIndex, setupPresets, setupSteps } from './setupPresets';
+import { saying } from '../../testing/saying';
 
 const host: Me = {
   accountId: 1,
@@ -29,14 +32,14 @@ function checkedPresets(): (string | null)[] {
     .map((radio) => radio.nextElementSibling?.textContent ?? null);
 }
 
-function openStart(setupDone: boolean, step = 'start') {
+function openStart(setupDone: boolean, step = 'start', stored: Partial<typeof pregameWorldSettings> = {}) {
   renderPage({
     path: '/setup',
     url: `/setup?step=${step}`,
     element: <SetupPage />,
     data: [
       [meQueryKey, host],
-      [worldSettingsKey, { ...pregameWorldSettings, setupDone }],
+      [worldSettingsKey, { ...pregameWorldSettings, ...stored, setupDone }],
     ],
   });
 }
@@ -52,6 +55,58 @@ describe('SetupPage: the starting point (1.6)', () => {
   it('running it again picks nothing, so Next keeps the stored world', () => {
     openStart(true);
     expect(checkedPresets()).toEqual([]);
+  });
+});
+
+describe('SetupPage: the address', () => {
+  afterEach(cleanup);
+
+  /** Opens the page and lists every address it goes to, the first one included. */
+  function openAt(url: string): string[] {
+    const addresses: string[] = [];
+    let lastKey: string | null = null;
+    function Watch() {
+      const { key, search } = useLocation();
+      useEffect(() => {
+        if (key !== lastKey) {
+          lastKey = key;
+          addresses.push(search);
+        }
+      }, [key, search]);
+      return null;
+    }
+    renderPage({
+      path: '/setup',
+      url,
+      element: (
+        <>
+          <SetupPage />
+          <Watch />
+        </>
+      ),
+      data: [
+        [meQueryKey, host],
+        [worldSettingsKey, { ...pregameWorldSettings, setupDone: true }],
+      ],
+    });
+    return addresses;
+  }
+
+  /** Lets everything a tap set off come to its end. */
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+
+  it('is written once per step: a second write would undo a tap made in between', async () => {
+    const addresses = openAt('/setup?step=basics');
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await settle();
+    expect(addresses).toEqual(['?step=basics', '?step=pace']);
+  });
+
+  it('loses the setup code and keeps the rest', async () => {
+    const addresses = openAt('/setup?code=abc&step=basics');
+    await settle();
+    expect(addresses).toEqual(['?code=abc&step=basics', '?step=basics']);
   });
 });
 
@@ -129,5 +184,71 @@ describe('SetupPage: the Solo starting point goes straight to the summary', () =
   it('the summary after another starting point keeps its usual intro', () => {
     openStart(false, 'opening&preset=friends');
     expect(screen.queryByText(/The Solo starting point has filled in every step/)).toBeNull();
+  });
+});
+
+describe('SetupPage: the Blitz', () => {
+  afterEach(cleanup);
+
+  it('shows both ends of the weekend and the played hours on the last step', () => {
+    renderPage({
+      path: '/setup',
+      url: '/setup?step=opening&preset=blitz',
+      element: <SetupPage />,
+      data: [
+        [meQueryKey, host],
+        [
+          worldSettingsKey,
+          {
+            ...pregameWorldSettings,
+            mode: 'BLITZ',
+            opensAt: '2026-11-06T17:00:00Z',
+            endsAt: '2026-11-08T21:00:00Z',
+          },
+        ],
+      ],
+    });
+    expect(screen.getByText(saying('34 hours of play. The nights (23:00–08:00) do not count.'))).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Opening time/), { target: { value: '' } });
+    expect(screen.getByText(/Set the opening and an end after it/)).toBeTruthy();
+  });
+
+  it('turn mode, a Blitz and a solo world exclude each other', () => {
+    openStart(true, 'basics');
+    const on = (name: RegExp) => screen.queryByRole<HTMLInputElement>('switch', { name })?.checked;
+    const modes = () => [on(/^Turn mode/), on(/^Blitz/), on(/^Solo world/)];
+    fireEvent.click(screen.getByRole('switch', { name: /^Turn mode/ }));
+    expect(modes()).toEqual([true, false, false]);
+    expect(screen.getByLabelText('Minutes per turn')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'By the day' }));
+    expect(screen.queryByLabelText('Minutes per turn')).toBeNull();
+    expect(screen.getByLabelText('Turns run at')).toBeTruthy();
+    fireEvent.click(screen.getByRole('switch', { name: /^Blitz/ }));
+    expect(modes()).toEqual([false, true, false]);
+    fireEvent.click(screen.getByRole('switch', { name: /^Turn mode/ }));
+    fireEvent.click(screen.getByRole('switch', { name: /^Solo world/ }));
+    expect(modes()).toEqual([false, false, true]);
+  });
+
+  it('turn mode asks for turns where other worlds ask for hours and a date', () => {
+    openStart(true, 'pace', { mode: 'TURNS' });
+    expect(screen.getByLabelText('Beginner protection (turns)')).toBeTruthy();
+    expect(screen.queryByLabelText('Beginner protection (hours)')).toBeNull();
+    cleanup();
+    openStart(true, 'victory', { mode: 'TURNS' });
+    expect(screen.queryByLabelText(/^End/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Number of turns'), { target: { value: '501' } });
+    expect(screen.getByText('Between 0 and 500 turns.')).toBeTruthy();
+  });
+
+  it('a Blitz and a solo world exclude each other', () => {
+    openStart(true, 'basics');
+    const blitz = () => screen.getByRole<HTMLInputElement>('switch', { name: /^Blitz/ });
+    const solo = () => screen.getByRole<HTMLInputElement>('switch', { name: /^Solo world/ });
+    fireEvent.click(blitz());
+    expect([blitz().checked, solo().checked]).toEqual([true, false]);
+    expect(screen.getByLabelText('Rests from (hour)')).toBeTruthy();
+    fireEvent.click(solo());
+    expect([blitz().checked, solo().checked]).toEqual([false, true]);
   });
 });

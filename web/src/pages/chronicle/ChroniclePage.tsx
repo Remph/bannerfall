@@ -1,17 +1,18 @@
+import { ApiError } from '../../api/errors';
 import { useCallback, useRef, useState } from 'react';
-import { errorMessage } from '../../api/errors';
 import { type Chronicle, type ChronicleEntry, useChronicle } from '../../api/queries/chronicle';
+import { useWorld } from '../../api/queries/world';
 import { BackLink } from '../../components/BackLink';
-import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
-import { entriesByDay, entryIcon, entryText, entryVillageIndex, frameForDay } from '../../game/chronicle';
+import { entriesByDay, entryIcon, entryText, entryVillageIndex, frameForDay, gameDayText } from '../../game/chronicle';
 import { formatDateTime, formatTime } from '../../game/format';
 import { prefersReducedMotion } from '../../game/motion';
+import { useTurnClock } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
-import { ActionsStayOn } from '../../layout/ActionsStayOn';
 import { rankingPath } from '../ranking/rankingPaths';
+import { LoadError } from '../../components/LoadError';
+import { PageHead } from '../../components/PageHead';
 import styles from './ChroniclePage.module.css';
 import { ReplayMap } from './ReplayMap';
 
@@ -25,22 +26,15 @@ export function ChroniclePage() {
   const chronicle = useChronicle();
   return (
     <div className={styles.page}>
-      <BackLink to={rankingPath(0)}>{t.ranking.title}</BackLink>
-      <header className={styles.head}>
-        <h1>{t.chronicle.title}</h1>
+      <PageHead back={<BackLink to={rankingPath(0)}>{t.ranking.title}</BackLink>} title={t.chronicle.title}>
         {chronicle.data !== undefined && <Intro chronicle={chronicle.data} />}
-      </header>
+      </PageHead>
       {chronicle.isError ? (
-        <>
-          <ErrorMessage>{errorMessage(t, chronicle.error)}</ErrorMessage>
-          <ActionsStayOn>
-            <div>
-              <Button type="button" onClick={() => void chronicle.refetch()}>
-                {t.common.retry}
-              </Button>
-            </div>
-          </ActionsStayOn>
-        </>
+        chronicle.error instanceof ApiError && chronicle.error.code === 'WORLD_NOT_ENDED' ? (
+          <p>{t.chronicle.notYet}</p>
+        ) : (
+          <LoadError error={chronicle.error} onRetry={() => void chronicle.refetch()} />
+        )
       ) : chronicle.isPending ? (
         <p>{t.common.loading}</p>
       ) : (
@@ -52,9 +46,12 @@ export function ChroniclePage() {
 
 function Intro({ chronicle }: { chronicle: Chronicle }) {
   const { t, language } = useI18n();
+  const speed = useWorld().data?.speed;
+  const turn = useTurnClock();
   return (
     <p className={styles.meta}>
       {t.chronicle.intro(chronicle.days, formatDateTime(Date.parse(chronicle.endedAt), language))}
+      {speed !== undefined && speed !== 1 && turn === null && ` ${gameDayText(t, speed, language)}`}
     </p>
   );
 }
@@ -62,7 +59,7 @@ function Intro({ chronicle }: { chronicle: Chronicle }) {
 /** The replay and the timeline; picking a moment shows its day (and its village) on the map. */
 export function Story({ chronicle }: { chronicle: Chronicle }) {
   const { t } = useI18n();
-  const [frame, setFrame] = useState(() => Math.max(0, chronicle.map.frames.length - 1));
+  const [frame, setFrame] = useState(() => Math.max(0, chronicle.map.frameDays.length - 1));
   const [picked, setPicked] = useState<ChronicleEntry | null>(null);
   const onFrame = useCallback((next: number) => {
     setFrame(next);
@@ -129,6 +126,7 @@ interface TimelineProps {
 /** The turning points under a heading per day; each one is a button that shows its day on the map. */
 export function Timeline({ entries, picked, onPick }: TimelineProps) {
   const { t, language } = useI18n();
+  const turn = useTurnClock(); // the heading says the turn, and its order the rest
   return (
     <ol className={styles.days}>
       {entriesByDay(entries).map(({ day, entries: ofDay }) => (
@@ -165,9 +163,11 @@ export function Timeline({ entries, picked, onPick }: TimelineProps) {
                         </span>
                       ))}
                     </span>
-                    <time className={styles.time} dateTime={entry.at}>
-                      {formatTime(Date.parse(entry.at), language)}
-                    </time>
+                    {turn === null && (
+                      <time className={styles.time} dateTime={entry.at}>
+                        {formatTime(Date.parse(entry.at), language)}
+                      </time>
+                    )}
                   </button>
                 </li>
               );

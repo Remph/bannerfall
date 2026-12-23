@@ -12,17 +12,19 @@ import { Button } from '../../components/Button';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
+import { WindowButtons } from '../../components/WindowButtons';
 import { farmSendEndsProtection, fitsHome, hasUnits } from '../../game/farm';
 import { unitsOfChoice, type FarmTemplate, type TemplateLetter } from '../../game/farmTemplates';
 import { formatCoords, formatFactor, formatWhenExact } from '../../game/format';
 import { formatMorale } from '../../game/morale';
 import { nightBonusAt } from '../../game/nightBonus';
-import { serverNow } from '../../game/serverTime';
+import { gameNow } from '../../game/serverTime';
 import type { UnitMap } from '../../game/troops';
 import { useI18n, useT } from '../../i18n';
 import { TemplateButtons, TemplateLetterBadge } from '../farm/TemplateButtons';
 import { TemplateChoice } from '../farm/TemplateChoice';
 import { farmPath } from '../farm/farmPaths';
+import { Note } from '../../components/Note';
 import styles from './MapPage.module.css';
 
 /** How long a template button waits for the second tap (like the farm list's Send). */
@@ -50,7 +52,7 @@ export function FarmLine({ village, currentVillage }: { village: MapVillage; cur
   // keyed by the village: mounted when the panel opens for it
   const openedAt = useRef<number>(undefined);
   const listed = targets?.find((target) => target.target.id === village.id);
-  const endsProtection = farmSendEndsProtection(Date.parse(me.protectedUntil), village.playerId, serverNow());
+  const endsProtection = farmSendEndsProtection(Date.parse(me.protectedUntil), village.playerId, gameNow());
   const home = currentVillage.unitsHome;
   const short = templates.filter((template) => !fitsHome(template.units, home));
   // the night bonus (02 §8.1): which templates would arrive in it, sent now; the server's travel
@@ -68,7 +70,7 @@ export function FarmLine({ village, currentVillage }: { village: MapVillage; cur
   const nightLetters = sendable
     .filter((_, index) => {
       const travelSeconds = previews[index]?.data?.travelSeconds;
-      return travelSeconds != null && nightBonusAt(night, serverNow() + travelSeconds * 1000, true) !== null;
+      return travelSeconds != null && nightBonusAt(night, gameNow() + travelSeconds * 1000, true) !== null;
     })
     .map((template) => template.letter);
 
@@ -115,17 +117,25 @@ export function FarmLine({ village, currentVillage }: { village: MapVillage; cur
           onPick={onPick}
         />
       )}
-      {endsProtection && <p className={styles.farmLineNote}>{t.rally.endsProtection}</p>}
-      {night != null && nightLetters.length > 0 && (
-        <p className={`${styles.farmLineNote} ${styles.farmLineNight}`}>
-          <Icon name="moon" /> {t.farm.nightBonusWith(nightLetters.join(', '), formatFactor(night.factor, language))}
-        </p>
+      {endsProtection && (
+        <Note sign="shield" small>
+          {t.rally.endsProtection}
+        </Note>
       )}
-      {morale != null && <p className={styles.farmLineNote}>{t.rally.morale(formatMorale(morale, language))}</p>}
+      {night != null && nightLetters.length > 0 && (
+        <Note sign="moon" small>
+          {t.farm.nightBonusWith(nightLetters.join(', '), formatFactor(night.factor, language))}
+        </Note>
+      )}
+      {morale != null && (
+        <Note sign="troops" small>
+          {t.rally.morale(formatMorale(morale, language))}
+        </Note>
+      )}
       {short.length > 0 && !send.isSuccess && <p className={styles.farmLineNote}>{t.farm.templatesShort}</p>}
       {send.isSuccess && (
         <p className={styles.farmLineSent} role="status">
-          <Icon name="check" /> {t.farm.sent(formatWhenExact(Date.parse(send.data.arriveAt), serverNow(), language))}
+          <Icon name="check" /> {t.farm.sent(formatWhenExact(Date.parse(send.data.arriveAt), gameNow(), language))}
         </p>
       )}
       {send.isError && <ErrorMessage>{errorMessage(t, send.error)}</ErrorMessage>}
@@ -196,10 +206,7 @@ function AddToFarmSheet({ open, village, currentVillage, templates, onClose }: A
           home={currentVillage.unitsHome}
         />
         {add.isError && <ErrorMessage>{errorMessage(t, add.error)}</ErrorMessage>}
-        <div className={styles.farmSheetActions}>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={onClose}>
           <Button
             type="button"
             disabled={!hasUnits(units) || add.isPending}
@@ -212,7 +219,7 @@ function AddToFarmSheet({ open, village, currentVillage, templates, onClose }: A
           >
             {t.farm.add}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );

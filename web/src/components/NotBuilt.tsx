@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useBuildings } from '../api/queries/buildings';
 import type { BuildingType } from '../game/gameData';
 import { useT } from '../i18n';
-import styles from './NotBuilt.module.css';
+import { Message } from './Message';
 
 interface NotBuiltProps {
   villageId: number;
@@ -31,12 +31,14 @@ export function NotBuilt({ villageId, building, why }: NotBuiltProps) {
           )
         : t.notBuilt.ready;
   return (
-    <p className={styles.block}>
-      <strong>{t.notBuilt.title(t.buildings[building])}</strong>
-      {(needs !== null || why !== undefined) && <span>{[needs, why].filter(Boolean).join(' ')}</span>}
-      <Link className={styles.link} to={{ pathname: `/v/${villageId}/hq`, hash: building }}>
+    <Message
+      sign="hammer"
+      title={t.notBuilt.title(t.buildings[building])}
+      text={[needs, why].filter(Boolean).join(' ')}
+    >
+      <Link viewTransition to={{ pathname: `/v/${villageId}/hq`, hash: building }}>
         {missing.length > 0 ? t.notBuilt.see : t.notBuilt.build}
       </Link>
-    </p>
+    </Message>
   );
 }

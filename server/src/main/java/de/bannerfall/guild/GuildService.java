@@ -12,6 +12,7 @@ import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.NotFoundException;
 import de.bannerfall.common.RateLimiter;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.notify.GameNotification;
 import de.bannerfall.notify.PlayerNotification;
 import de.bannerfall.player.Player;
@@ -50,6 +51,7 @@ public class GuildService {
     private final WorldService worldService;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final Clock realClock;
     private final AchievementService achievements;
     private final Chronicle chronicle;
     private final GuildBannerService banner;
@@ -72,6 +74,7 @@ public class GuildService {
             WorldService worldService,
             ApplicationEventPublisher events,
             Clock clock,
+            @RealTime Clock realClock,
             AchievementService achievements,
             GuildBannerService banner,
             Chronicle chronicle) {
@@ -84,6 +87,7 @@ public class GuildService {
         this.worldService = worldService;
         this.events = events;
         this.clock = clock;
+        this.realClock = realClock;
         this.achievements = achievements;
         this.banner = banner;
     }
@@ -675,7 +679,7 @@ public class GuildService {
     private void requireInviteSlot(long playerId) {
         lastInvited.take(
                 playerId,
-                clock.instant(),
+                realClock.instant(),
                 inviteInterval,
                 () ->
                         new ApiException(

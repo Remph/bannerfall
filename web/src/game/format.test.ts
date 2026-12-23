@@ -9,6 +9,7 @@ import {
   formatDay,
   formatDecimal,
   formatRatio,
+  formatCountdown,
   formatDuration,
   formatNumber,
   formatPercent,
@@ -214,5 +215,15 @@ describe('formatTime', () => {
   it('is the clock time without seconds', () => {
     expect(formatTime(Date.parse('2026-10-16T07:05:09Z'), 'en', 'UTC')).toBe('07:05');
     expect(formatTime(Date.parse('2026-10-16T21:14:59Z'), 'de', 'UTC')).toBe('21:14');
+  });
+});
+
+describe('formatCountdown', () => {
+  it('leaves the hour out below one hour', () => {
+    expect(formatCountdown(552)).toBe('9:12');
+    expect(formatCountdown(59)).toBe('0:59');
+    expect(formatCountdown(3599.9)).toBe('59:59');
+    expect(formatCountdown(3600)).toBe('1:00:00');
+    expect(formatCountdown(-3)).toBe('0:00');
   });
 });

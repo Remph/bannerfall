@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon';
 import { Link } from 'react-router';
 import type { MapVillage } from '../../api/queries/map';
 import { useVictory } from '../../api/queries/world';
@@ -32,8 +33,8 @@ export function KeepRow({ village }: { village: MapVillage }) {
       <dt>{t.map.keep}</dt>
       <dd>
         {text}{' '}
-        <Link to={rankingPath(0)} className={styles.keepLink}>
-          {t.victory.toCondition} ›
+        <Link viewTransition to={rankingPath(0)} className={styles.keepLink}>
+          {t.victory.toCondition} <Icon name="chevronRight" />
         </Link>
       </dd>
     </div>

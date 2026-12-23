@@ -6,6 +6,9 @@ import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
+import { WindowButtons } from '../../components/WindowButtons';
+import { Note } from '../../components/Note';
+import { Message } from '../../components/Message';
 import { formatDuration } from '../../game/format';
 import { useT } from '../../i18n';
 import type { Dictionary } from '../../i18n/en';
@@ -39,8 +42,12 @@ export function DemolishCard({ villageId, buildings, queueFull }: DemolishCardPr
 
   return (
     <Card title={t.townHall.demolish.title}>
-      <p className={styles.notice}>{t.townHall.demolish.intro}</p>
-      {queueFull && <p className={styles.notice}>{t.townHall.queueFull}</p>}
+      <p className={styles.intro}>{t.townHall.demolish.intro}</p>
+      {queueFull && (
+        <Note sign="lock" className={styles.notice}>
+          {t.townHall.queueFull}
+        </Note>
+      )}
       <ul className={styles.list}>
         {shown.map((info) => (
           <li key={info.building} id={info.building} className={`${styles.row} ${styles.demolishRow}`}>
@@ -73,20 +80,16 @@ export function DemolishCard({ villageId, buildings, queueFull }: DemolishCardPr
         {confirming !== null && confirming.demolish !== null && (
           <DemolishConfirm info={confirming} demolition={confirming.demolish}>
             {demolish.isError && <ErrorMessage>{errorMessage(t, demolish.error)}</ErrorMessage>}
-            <div className={styles.confirmActions}>
-              <Button type="button" variant="secondary" onClick={close}>
-                {t.townHall.demolish.keep}
-              </Button>
-              {/* solid red: the one irreversible step here; `danger` only turns red on hover */}
+            <WindowButtons onBack={close}>
               <Button
                 type="button"
-                variant="attack"
+                variant="danger"
                 disabled={demolish.isPending}
                 onClick={() => demolish.mutate(confirming.building, { onSuccess: close })}
               >
                 {demolish.isPending ? t.townHall.demolish.queueing : t.townHall.demolish.confirm}
               </Button>
-            </div>
+            </WindowButtons>
           </DemolishConfirm>
         )}
       </Sheet>
@@ -176,16 +179,19 @@ function DemolishConfirm({
         {demolition.pop > 0 && t.townHall.demolish.confirmFrees(demolition.pop)}
         {demolition.points > 0 && t.townHall.demolish.confirmPoints(demolition.points)}
       </p>
-      {info.building === 'WAREHOUSE' && <p className={styles.notice}>{t.townHall.demolish.warehouse}</p>}
+      {info.building === 'WAREHOUSE' && <Note sign="WAREHOUSE">{t.townHall.demolish.warehouse}</Note>}
       {locks.length > 0 && (
-        <div className={styles.notice}>
-          <strong>{t.townHall.demolish.locksTitle}</strong>
-          <ul className={styles.demolishLocks}>
-            {locks.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
+        <Message
+          sign="lock"
+          title={t.townHall.demolish.locksTitle}
+          text={
+            <ul className={styles.demolishLocks}>
+              {locks.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          }
+        />
       )}
       {children}
     </div>

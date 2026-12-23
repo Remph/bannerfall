@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useT } from '../i18n';
+import { useWindowStep } from '../layout/windowSteps';
 import { Icon } from './Icon';
 import styles from './Sheet.module.css';
+import { useSeenArea } from './useSeenArea';
 
 interface SheetProps {
   open: boolean;
@@ -15,8 +17,9 @@ interface SheetProps {
 /**
  * A modal panel: slides up from the bottom on phones, centred on wider screens. Built on the native
  * <dialog> element, which brings the dimmed backdrop, Escape to close and keeps keyboard focus inside.
- * Closing mirrors opening: it slides down (fades on wider screens) with what it showed, then
- * the dialog closes.
+ * Closing mirrors opening, by every way there is (the X, the ground beside it, Escape, back): it slides
+ * down (fades on wider screens) with what it showed, then the dialog closes. An open sheet takes one
+ * step in the browser's history (`windowSteps`).
  */
 export function Sheet({ open, onClose, title, fullScreen = false, children }: SheetProps) {
   const t = useT();
@@ -30,6 +33,10 @@ export function Sheet({ open, onClose, title, fullScreen = false, children }: Sh
     setShown({ title, children });
   }
 
+  useWindowStep(open, onClose);
+  // also while it closes: the keyboard may go first
+  useSeenArea(ref, fullScreen && shown !== null);
+
   // showModal()/close() can't be expressed as JSX, so an effect keeps the dialog in sync with `open`.
   useEffect(() => {
     const dialog = ref.current;
@@ -37,7 +44,8 @@ export function Sheet({ open, onClose, title, fullScreen = false, children }: Sh
       return;
     }
     if (open) {
-      // opened again while closing: stay
+      // opened again while closing: it turns round where it stands
+      keepPlace(dialog);
       dialog.classList.remove(closingClass);
       if (!dialog.open) {
         dialog.showModal();
@@ -52,7 +60,17 @@ export function Sheet({ open, onClose, title, fullScreen = false, children }: Sh
       ref={ref}
       className={fullScreen ? `${styles.sheet} ${styles.full}` : styles.sheet}
       aria-labelledby={titleId}
-      // fires for Escape and dialog.close() alike; the closed sheet lets its content go. React
+      // Escape (and the back key where the browser makes it one) would close the dialog at once: it takes
+      // the way of the X instead. A `cancel` of something inside (a file field, a sheet in the sheet) is not ours.
+      onCancel={(event) => {
+        if (event.target === event.currentTarget) {
+          event.preventDefault();
+          if (open) {
+            onClose();
+          }
+        }
+      }}
+      // fires for dialog.close(), and for a second Escape that the browser no longer lets us hold back; the closed sheet lets its content go. React
       // passes a `close` up the component tree although the DOM event doesn't bubble: a sheet
       // inside a sheet (the code sheet in the plan editor) must not close the sheet around it.
       onClose={(event) => {
@@ -88,10 +106,28 @@ export function Sheet({ open, onClose, title, fullScreen = false, children }: Sh
 const closingClass = styles.closing ?? '';
 
 /**
+ * Before a movement turns round halfway: the place and the strength of the sheet and of the ground behind
+ * it, for the first frame of the next movement (Sheet.module.css). At rest there is nothing to keep.
+ */
+function keepPlace(dialog: HTMLDialogElement): void {
+  const moving =
+    dialog.open &&
+    typeof dialog.getAnimations === 'function' &&
+    dialog.getAnimations().some((animation) => animation.playState === 'running');
+  const sheet = moving ? getComputedStyle(dialog) : null;
+  const ground = moving ? getComputedStyle(dialog, '::backdrop').opacity : '';
+  // an empty value takes the property away
+  dialog.style.setProperty('--sheet-at', sheet?.transform ?? '');
+  dialog.style.setProperty('--sheet-seen', sheet?.opacity ?? '');
+  dialog.style.setProperty('--sheet-ground', ground);
+}
+
+/**
  * Plays the closing animation, then closes the dialog. Without one (reduced motion, a browser or test
  * environment without the Web Animations API) it closes at once; opened again meanwhile, it stays.
  */
 function closeAnimated(dialog: HTMLDialogElement): void {
+  keepPlace(dialog);
   dialog.classList.add(closingClass);
   const running = typeof dialog.getAnimations === 'function' ? dialog.getAnimations() : [];
   if (running.length === 0) {

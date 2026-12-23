@@ -15,6 +15,7 @@ import { useI18n } from '../../i18n';
 import { DESKTOP_QUERY, useMediaQuery } from '../../layout/useMediaQuery';
 import { playerPath } from '../ranking/rankingPaths';
 import { conversationPath, parseConversationPlayerId } from './messagePaths';
+import { LoadError } from '../../components/LoadError';
 import styles from './Messages.module.css';
 
 /**
@@ -66,7 +67,7 @@ function Inbox({ openId }: { openId: number | undefined }) {
     <Card title={t.messages.conversationsTitle}>
       {conversations.isError ? (
         <div className={styles.body}>
-          <ErrorMessage>{errorMessage(t, conversations.error)}</ErrorMessage>
+          <LoadError error={conversations.error} onRetry={() => void conversations.refetch()} />
         </div>
       ) : conversations.isPending ? (
         <div className={styles.body}>
@@ -92,8 +93,11 @@ function Inbox({ openId }: { openId: number | undefined }) {
 function ConversationLine({ conversation, open }: { conversation: Conversation; open: boolean }) {
   const { t, language } = useI18n();
   const unread = conversation.unread;
+  // next to the inbox on a PC the letter only changes its column
+  const pageTransition = !useMediaQuery(DESKTOP_QUERY);
   return (
     <Link
+      viewTransition={pageTransition}
       to={conversationPath(conversation.playerId)}
       className={[styles.line, unread > 0 && styles.unreadLine, open && styles.openLine].filter(Boolean).join(' ')}
       aria-current={open ? 'page' : undefined}
@@ -139,7 +143,9 @@ function BlockedPlayers() {
         <ul className={styles.list}>
           {blocks.data.map((blocked) => (
             <li key={blocked.playerId} className={styles.row}>
-              <Link to={playerPath(blocked.playerId)}>{blocked.name}</Link>
+              <Link viewTransition to={playerPath(blocked.playerId)}>
+                {blocked.name}
+              </Link>
               <Button
                 type="button"
                 variant="secondary"

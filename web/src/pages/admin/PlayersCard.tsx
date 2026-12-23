@@ -12,8 +12,10 @@ import {
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { SegmentedControl } from '../../components/SegmentedControl';
 import { Sheet } from '../../components/Sheet';
 import { TextField } from '../../components/TextField';
+import { WindowButtons } from '../../components/WindowButtons';
 import { formatDateTime, formatNumber } from '../../game/format';
 import { useI18n, useT } from '../../i18n';
 import { playerPath } from '../ranking/rankingPaths';
@@ -45,7 +47,9 @@ export function PlayersCard() {
                   {player.role === 'ADMIN' && <span className={styles.tag}>{labels.adminTag}</span>}
                   {player.deleted && <span className={styles.tag}>{labels.deletedTag}</span>}
                 </strong>
-                <Link to={playerPath(player.playerId)}>{labels.profile}</Link>
+                <Link viewTransition to={playerPath(player.playerId)}>
+                  {labels.profile}
+                </Link>
               </div>
               <p className={styles.meta}>
                 {labels.points(formatNumber(player.points, language))} · {labels.villages(player.villageCount)} ·{' '}
@@ -149,20 +153,13 @@ function BanSheet({ player, onClose }: { player: AdminPlayer; onClose: () => voi
         }}
       >
         <p className={styles.hint}>{labels.banHint}</p>
-        <div role="radiogroup" aria-label={labels.banLength} className={styles.actions}>
-          {BAN_DAYS.map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="small"
-              variant={value === length ? 'primary' : 'secondary'}
-              aria-pressed={value === length}
-              onClick={() => setLength(value)}
-            >
-              {labels.banLengths[value]}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={labels.banLength}
+          options={BAN_DAYS.map((value) => ({ value, label: labels.banLengths[value] }))}
+          value={length}
+          onChange={setLength}
+          track
+        />
         <TextField
           label={labels.banReason}
           value={reason}
@@ -170,14 +167,11 @@ function BanSheet({ player, onClose }: { player: AdminPlayer; onClose: () => voi
           onChange={(event) => setReason(event.target.value)}
         />
         {ban.isError && <ErrorMessage>{errorMessage(t, ban.error)}</ErrorMessage>}
-        <div className={styles.actions}>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={onClose}>
           <Button type="submit" variant="danger" disabled={missing || ban.isPending}>
             {labels.banConfirm}
           </Button>
-        </div>
+        </WindowButtons>
       </form>
     </Sheet>
   );
@@ -193,10 +187,7 @@ function RoleSheet({ player, onClose }: { player: AdminPlayer; onClose: () => vo
       <div className={styles.confirm}>
         <p>{labels.roleText(player.name, toAdmin)}</p>
         {change.isError && <ErrorMessage>{errorMessage(t, change.error)}</ErrorMessage>}
-        <div className={styles.actions}>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={onClose}>
           <Button
             type="button"
             disabled={change.isPending}
@@ -206,13 +197,13 @@ function RoleSheet({ player, onClose }: { player: AdminPlayer; onClose: () => vo
           >
             {labels.roleConfirm}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );
 }
 
-/** The new password: typed by the host, or generated and shown once (then the sheet only offers Close). */
+/** The new password: typed by the host, or generated and shown once (then the sheet only offers the way out). */
 function ResetSheet({ player, onClose }: { player: AdminPlayer; onClose: () => void }) {
   const t = useT();
   const labels = t.admin.reset;
@@ -232,11 +223,7 @@ function ResetSheet({ player, onClose }: { player: AdminPlayer; onClose: () => v
               <p className={styles.password}>{reset.data.generatedPassword}</p>
             </>
           )}
-          <div className={styles.actions}>
-            <Button type="button" onClick={onClose}>
-              {t.common.close}
-            </Button>
-          </div>
+          <WindowButtons onBack={onClose} />
         </div>
       ) : (
         <form
@@ -259,14 +246,11 @@ function ResetSheet({ player, onClose }: { player: AdminPlayer; onClose: () => v
             onChange={(event) => setPassword(event.target.value)}
           />
           {reset.isError && <ErrorMessage>{errorMessage(t, reset.error)}</ErrorMessage>}
-          <div className={styles.actions}>
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t.common.cancel}
-            </Button>
+          <WindowButtons onBack={onClose}>
             <Button type="submit" variant="danger" disabled={tooShort || reset.isPending}>
               {labels.confirm}
             </Button>
-          </div>
+          </WindowButtons>
         </form>
       )}
     </Sheet>

@@ -132,3 +132,10 @@
     white-space: nowrap;
   }
 }
+
+/* a Blitz at night: no button beside it, so the sentence has the room on a phone too */
+.restingText {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}

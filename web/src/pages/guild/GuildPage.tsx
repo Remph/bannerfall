@@ -1,16 +1,13 @@
-import { errorMessage } from '../../api/errors';
 import { useCurrentAccount } from '../../api/queries/auth';
 import { useMyGuild } from '../../api/queries/guilds';
 import { useWorld } from '../../api/queries/world';
-import { ActionsStayOn } from '../../layout/ActionsStayOn';
-import { Button } from '../../components/Button';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import { TutorialHint } from '../../components/TutorialHint';
 import { useI18n } from '../../i18n';
 import { CreateGuildCard } from './CreateGuildCard';
 import { InvitationsCard } from './InvitationsCard';
+import { LoadError } from '../../components/LoadError';
 import styles from './Guild.module.css';
-import { GuildListCard } from './GuildListCard';
+import { GuildRankingLink } from './GuildRankingLink';
 import { GuildView } from './GuildView';
 
 /**
@@ -26,21 +23,14 @@ export function GuildPage() {
   if (mine.isError || world.isError) {
     return (
       <div className={styles.page}>
-        <ErrorMessage>{errorMessage(t, mine.error ?? world.error)}</ErrorMessage>
-        {/* reading again changes nothing, so it stays on in an ended world */}
-        <ActionsStayOn>
-          <div>
-            <Button
-              type="button"
-              onClick={() => {
-                void mine.refetch();
-                void world.refetch();
-              }}
-            >
-              {t.common.retry}
-            </Button>
-          </div>
-        </ActionsStayOn>
+        <LoadError
+          title={t.guild.title}
+          error={mine.error ?? world.error}
+          onRetry={() => {
+            void mine.refetch();
+            void world.refetch();
+          }}
+        />
       </div>
     );
   }
@@ -52,7 +42,7 @@ export function GuildPage() {
   if (guild !== null && guild !== undefined) {
     return (
       <GuildView guild={guild} ownPlayerId={me.playerId} maxMembers={world.data.guildMaxMembers}>
-        <GuildListCard />
+        <GuildRankingLink />
       </GuildView>
     );
   }
@@ -75,7 +65,7 @@ export function GuildPage() {
       </header>
       {world.data.guildsEnabled && <InvitationsCard invitations={invitations} />}
       {world.data.guildsEnabled && <CreateGuildCard />}
-      <GuildListCard />
+      <GuildRankingLink />
     </div>
   );
 }

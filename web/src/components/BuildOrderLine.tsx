@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { BuildOrder } from '../api/queries/buildings';
 import { hasStarted, progress } from '../game/buildQueue';
-import { formatWhen } from '../game/format';
-import { useGameNow } from '../game/serverTime';
+import { formatWhen, formatWhenBeside } from '../game/format';
+import { useGameNow } from '../game/useServerTime';
 import { useI18n, useT } from '../i18n';
+import { useWorldEnded } from '../layout/worldEnd';
 import styles from './BuildOrderLine.module.css';
 import { Countdown } from './Countdown';
 import { Icon } from './Icon';
@@ -31,6 +32,8 @@ export function BuildOrderLine({
 }) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  // an ended world never gets there: no time then
+  const ended = useWorldEnded();
   const started = hasStarted(order, now);
   if (finished) {
     return (
@@ -51,13 +54,23 @@ export function BuildOrderLine({
           {order.automated && <AutomatedMark />}
         </span>
         <span className={styles.time}>
-          {started && (
+          {ended ? (
+            t.worldEnd.paused
+          ) : (
             <>
-              <Countdown until={order.endAt} className={styles.countdown} />
-              {' · '}
+              {started && (
+                <>
+                  <Countdown until={order.endAt} className={styles.countdown} />
+                  {' · '}
+                </>
+              )}
+              {t.buildQueue.readyAt(
+                started
+                  ? formatWhenBeside(Date.parse(order.endAt), now, language, false)
+                  : formatWhen(Date.parse(order.endAt), now, language),
+              )}
             </>
           )}
-          {t.buildQueue.readyAt(formatWhen(Date.parse(order.endAt), now, language))}
         </span>
         {started && (
           <span className={styles.bar} aria-hidden="true">

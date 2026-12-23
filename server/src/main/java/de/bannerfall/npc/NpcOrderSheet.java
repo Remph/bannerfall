@@ -7,6 +7,7 @@ import de.bannerfall.movement.MovementKind;
 import de.bannerfall.movement.MovementRepository;
 import de.bannerfall.rules.Merchants;
 import de.bannerfall.rules.Travel;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.unit.UnitService;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageRepository;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class NpcOrderSheet {
 
+    private final TurnStore turns;
     private final VillageRepository villages;
     private final UnitService unitService;
     private final NpcBrainRepository brains;
@@ -38,7 +40,9 @@ public class NpcOrderSheet {
             NpcBrainRepository brains,
             NpcTemplates templates,
             GameData gameData,
-            MovementRepository movements) {
+            MovementRepository movements,
+            TurnStore turns) {
+        this.turns = turns;
         this.villages = villages;
         this.unitService = unitService;
         this.brains = brains;
@@ -52,7 +56,7 @@ public class NpcOrderSheet {
      * don't count): what "land together" times the allies' march to; null without one.
      */
     public Instant ownAttackArrival(long playerId, long villageId, Instant now) {
-        return movements.findByTargetVillageIdOrderByArriveAtAscIdAsc(villageId).stream()
+        return movements.findIncoming(villageId, turns.visibleBefore()).stream()
                 .filter(m -> m.getKind() == MovementKind.ATTACK)
                 .filter(m -> m.getOwnerPlayerId() == playerId)
                 .filter(m -> m.getArriveAt().isAfter(now))

@@ -1,5 +1,6 @@
 package de.bannerfall.movement;
 
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.unit.UnitService;
 import de.bannerfall.unit.UnitStack;
 import de.bannerfall.unit.UnitStackRepository;
@@ -21,6 +22,8 @@ public class TroopsService {
     /** Stacks in a stable order, so the lists don't jump around. */
     private static final Comparator<UnitStack> BY_ID = Comparator.comparing(UnitStack::getId);
 
+    private final CancelWindows cancelWindows;
+    private final TurnStore turns;
     private final MovementRepository movements;
     private final UnitStackRepository stacks;
     private final VillageLocker locker;
@@ -36,7 +39,11 @@ public class TroopsService {
             VillageStateService stateService,
             UnitService unitService,
             WorldService worldService,
-            Clock clock) {
+            Clock clock,
+            TurnStore turns,
+            CancelWindows cancelWindows) {
+        this.cancelWindows = cancelWindows;
+        this.turns = turns;
         this.movements = movements;
         this.stacks = stacks;
         this.locker = locker;
@@ -54,7 +61,7 @@ public class TroopsService {
     public TroopsDto troops(long villageId, long playerId) {
         Village village = locker.lockOwned(villageId, playerId);
         stateService.catchUp(village, clock.instant());
-        int cancelWindow = worldService.settings().cancelWindowSeconds();
+        CancelWindow cancelWindow = cancelWindows.current();
 
         List<TroopsDto.SupportHereDto> supportsHere =
                 stacks.findByLocationVillageId(villageId).stream()
@@ -83,7 +90,7 @@ public class TroopsService {
                 movements.findOutgoing(villageId).stream()
                         .map(movement -> MovementDto.of(movement, cancelWindow))
                         .toList(),
-                movements.findByTargetVillageIdOrderByArriveAtAscIdAsc(villageId).stream()
+                movements.findIncoming(villageId, turns.visibleBefore()).stream()
                         .map(IncomingDto::of)
                         .toList());
     }

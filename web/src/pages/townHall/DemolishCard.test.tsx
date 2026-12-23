@@ -95,6 +95,8 @@ describe('DemolishCard', () => {
     expect(await screen.findByText('Lv 5 → 4')).toBeTruthy();
     expect(screen.getByText('Stable: no further upgrades')).toBeTruthy();
     expect(screen.getByText('Axeman: no recruiting')).toBeTruthy();
+    // part of the message's words, so that its sign is level with title and list together
+    expect(screen.getByText('Locked afterwards').parentElement?.querySelectorAll('li')).toHaveLength(2);
     expect(post).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Demolish' }));

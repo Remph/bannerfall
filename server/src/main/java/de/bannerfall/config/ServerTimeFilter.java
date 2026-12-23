@@ -1,6 +1,7 @@
 package de.bannerfall.config;
 
 import de.bannerfall.common.AppVersion;
+import de.bannerfall.common.RealTime;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +34,7 @@ class ServerTimeFilter extends OncePerRequestFilter {
 
     private final AppVersion version;
 
-    ServerTimeFilter(Clock clock, AppVersion version) {
+    ServerTimeFilter(@RealTime Clock clock, AppVersion version) {
         this.clock = clock;
         this.version = version;
     }

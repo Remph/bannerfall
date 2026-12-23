@@ -1,12 +1,16 @@
 package de.bannerfall.event;
 
+import de.bannerfall.blitz.WorldNights;
 import de.bannerfall.solo.WorldSleep;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.world.WorldService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,8 +32,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>A world that has ended is frozen (02-game-rules §22): only events due at the end or before
  * still run, everything later stays pending (and runs if the host takes the end back). A solo world
- * that sleeps (12-solo-and-allies §2) is cut off the same way at the moment it fell asleep; the
- * wake moves the pending events on by the time asleep.
+ * that sleeps (12-solo-and-allies §2) and a Blitz at night (02-game-rules §33.2) are cut off the
+ * same way at the moment they fell asleep; the wake moves the pending events on by the time asleep.
+ *
+ * <p>In a world in turns (02-game-rules §35) nothing runs by itself: {@code TurnEngine} calls
+ * {@link #processRounds} and {@link #processDue} while it runs a turn.
  */
 @Component
 public class EventProcessor {
@@ -40,7 +47,7 @@ public class EventProcessor {
     static final int BATCH_SIZE = 50;
 
     /** After this many failed attempts an event is given up (FAILED). */
-    static final int MAX_ATTEMPTS = 3;
+    public static final int MAX_ATTEMPTS = 3;
 
     /** A tick that takes longer than this is written to the log (WARN). */
     static final Duration SLOW_TICK = Duration.ofSeconds(5);
@@ -51,11 +58,32 @@ public class EventProcessor {
     /** The MDC key for the event being handled; logback-spring.xml prints it. */
     static final String MDC_KEY = "event";
 
+    /**
+     * The kinds whose handler acts at the clock's time, not at the due time. While a Blitz still
+     * catches up with the time before a night, the clock is past that night: what they start or
+     * plan from it would be moved on by the night once more, and the lords would stand still for
+     * hours after it. So they wait for the first moment after the night.
+     */
+    private static final Set<GameEventKind> ACT_NOW =
+            EnumSet.of(
+                    GameEventKind.NPC_THINK,
+                    GameEventKind.NPC_ORDER_MARCH,
+                    GameEventKind.AUTOMATION_CHECK,
+                    GameEventKind.STORAGE_CHECK);
+
     private enum Outcome {
         DONE,
         /** Not pending or not due any more when we got to it: cancelled, handled or moved. */
         SKIPPED,
         FAILED
+    }
+
+    /** Which events a run takes. */
+    private enum Part {
+        ALL,
+        /** A turn (02-game-rules §35.2): everything but the lords' rounds. */
+        WITHOUT_ROUNDS,
+        ROUNDS
     }
 
     /** What one run of {@link #processDue} saw, for the lag line of {@link #tick()}. */
@@ -69,12 +97,14 @@ public class EventProcessor {
         }
     }
 
+    private final TurnStore turns;
     private final GameEventRepository events;
     private final EventHandlerRegistry handlers;
     private final Clock clock;
     private final StartupGate startupGate;
     private final WorldService worldService;
     private final WorldSleep worldSleep;
+    private final WorldNights nights;
 
     /** REQUIRES_NEW: every event gets its own transaction, even if the caller has one open. */
     private final TransactionTemplate transaction;
@@ -86,8 +116,12 @@ public class EventProcessor {
             PlatformTransactionManager transactionManager,
             StartupGate startupGate,
             WorldService worldService,
-            WorldSleep worldSleep) {
+            WorldSleep worldSleep,
+            WorldNights nights,
+            TurnStore turns) {
+        this.turns = turns;
         this.events = events;
+        this.nights = nights;
         this.worldSleep = worldSleep;
         this.worldService = worldService;
         this.handlers = handlers;
@@ -106,13 +140,16 @@ public class EventProcessor {
      */
     @Scheduled(fixedDelay = 200)
     public void tick() {
+        if (turns.active()) {
+            return;
+        }
         try {
             // a solo world falls asleep at its heartbeat after a stop or suspend first
             worldSleep.beforeEvents();
             Instant now = clock.instant();
             long started = System.nanoTime();
             Run run = new Run();
-            int processed = processDue(now, run);
+            int processed = processRound(now, run);
             if (!startupGate.isOpen()) {
                 startupGate.open();
                 log.info(
@@ -131,15 +168,47 @@ public class EventProcessor {
     }
 
     /**
+     * One round at {@code now}: a Blitz falls asleep or wakes first if it is time (02-game-rules
+     * §33.2). After a stop over a night both happen here, with the events that were due before the
+     * night in between.
+     */
+    public int processRound(Instant now) {
+        return processRound(now, new Run());
+    }
+
+    private int processRound(Instant now, Run run) {
+        int processed = 0;
+        boolean changed;
+        do {
+            changed = nights.step();
+            processed += processDue(now, run, Part.ALL);
+        } while (changed);
+        return processed;
+    }
+
+    /**
      * Handles all PENDING events due at {@code until} or earlier, oldest first, including events
      * that handlers schedule meanwhile and that are due as well. Tests call this directly.
      *
      * <p>An event that fails is tried at most once per call; its next attempt is the next call's.
      *
+     * <p>In a world in turns the lords' rounds are left out: a round due at the end of a turn
+     * belongs to the next one ({@link #processRounds}).
+     *
      * @return how many events were handled successfully
      */
     public int processDue(Instant until) {
-        return processDue(until, new Run());
+        return processDue(until, new Run(), turns.active() ? Part.WITHOUT_ROUNDS : Part.ALL);
+    }
+
+    /** {@link #processDue} for the lords' rounds of a world in turns: the first thing of a turn. */
+    public int processRounds(Instant until) {
+        return processDue(until, new Run(), Part.ROUNDS);
+    }
+
+    /** When the next event of a turn is due, at {@code until} or earlier; empty if none is. */
+    public Optional<Instant> nextDue(Instant until) {
+        return events.findNextDueWithoutRounds(until);
     }
 
     /** The events that came due during a downtime are not late, so the first tick skips this. */
@@ -154,24 +223,35 @@ public class EventProcessor {
         }
     }
 
-    private int processDue(Instant until, Run run) {
+    private int processDue(Instant until, Run run, Part part) {
         int processed = 0;
         // Failed in this call but still PENDING (attempts left): they would be fetched again and
         // again, so they are skipped until the next call.
         Set<Long> failed = new HashSet<>();
         while (true) {
+            if (part == Part.ALL && turns.active()) {
+                // an event of this call opened a world in turns: it stands still from here on
+                return processed;
+            }
             // Ended (§22) or asleep (12-solo-and-allies §2): nothing after that moment runs. Read
             // again for every batch: an event of this call can end the world, and the later ones,
             // which handleLocked leaves PENDING, would be fetched forever.
             Instant limit = notAfterTheFreeze(until);
-            List<Long> ids =
-                    events.findDueIds(limit, BATCH_SIZE + failed.size()).stream()
-                            .filter(id -> !failed.contains(id))
-                            .toList();
+            int batch = BATCH_SIZE + failed.size();
+            List<Long> due =
+                    switch (part) {
+                        case ALL -> events.findDueIds(limit, batch);
+                        case WITHOUT_ROUNDS -> events.findDueIdsWithoutRounds(limit, batch);
+                        case ROUNDS -> events.findDueRounds(limit, batch);
+                    };
+            List<Long> ids = due.stream().filter(id -> !failed.contains(id)).toList();
             if (ids.isEmpty()) {
                 return processed;
             }
             for (long id : ids) {
+                if (part == Part.ALL && turns.active()) {
+                    return processed;
+                }
                 switch (processOne(id, limit, run)) {
                     case DONE -> processed++;
                     case FAILED -> failed.add(id);
@@ -182,8 +262,8 @@ public class EventProcessor {
     }
 
     private Instant notAfterTheFreeze(Instant until) {
-        Instant frozenAt = worldService.frozenAt();
-        return frozenAt != null && frozenAt.isBefore(until) ? frozenAt : until;
+        // a Blitz that was off for longer than a day falls asleep again in this very round
+        return worldService.gameTime(until);
     }
 
     private Outcome processOne(long id, Instant until, Run run) {
@@ -221,6 +301,11 @@ public class EventProcessor {
         // meanwhile: later ones wait.
         Instant frozenAt = worldService.frozenAt();
         if (frozenAt != null && event.getDueAt().isAfter(frozenAt)) {
+            return false;
+        }
+        Instant now = clock.instant();
+        if (ACT_NOW.contains(event.getKind()) && worldService.resting(now)) {
+            event.reschedule(worldService.gameTime(now).plusMillis(1));
             return false;
         }
         long started = System.nanoTime();

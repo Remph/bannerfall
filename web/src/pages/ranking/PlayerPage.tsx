@@ -13,13 +13,14 @@ import { BackLink } from '../../components/BackLink';
 import { Icon } from '../../components/Icon';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { GuildFlag } from '../../components/GuildFlag';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Sheet } from '../../components/Sheet';
 import { sortEarned } from '../../game/achievements';
 import { enemySets, isEnemyPlayer } from '../../game/enemies';
 import { inviteBlock, lordState, signedTrust } from '../../game/diplomacy';
 import { formatCoords, formatDateTime, formatNumber, formatWhen } from '../../game/format';
-import { useServerNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { bracketTag, profileInvite } from '../../game/guilds';
 import { isFemaleLordName, lordVariantKey } from '../../game/lordVariants';
 import { useI18n } from '../../i18n';
@@ -34,6 +35,10 @@ import { EnemyPill } from '../guild/EnemyPill';
 import { guildPath } from '../guild/guildPaths';
 import { HistoryCard, StatisticsCard } from './PlayerStatistics';
 import { parsePlayerId, rankingPath } from './rankingPaths';
+import { BreakableName } from '../../components/BreakableName';
+import { LoadError } from '../../components/LoadError';
+import { WindowButtons } from '../../components/WindowButtons';
+import { PageHead } from '../../components/PageHead';
 import styles from './PlayerPage.module.css';
 
 /**
@@ -52,7 +57,7 @@ function Profile({ playerId }: { playerId: number }) {
   const { t } = useI18n();
   const profile = usePlayerProfile(playerId);
   if (profile.isError) {
-    return <ProfileError error={profile.error} />;
+    return <ProfileError error={profile.error} onRetry={() => void profile.refetch()} />;
   }
   if (profile.isPending) {
     return <p>{t.common.loading}</p>;
@@ -60,12 +65,14 @@ function Profile({ playerId }: { playerId: number }) {
   return <ProfileView profile={profile.data} />;
 }
 
-function ProfileError({ error }: { error: Error }) {
+function ProfileError({ error, onRetry }: { error: Error; onRetry?: () => void }) {
   const { t } = useI18n();
+  // asking again finds no player who isn't there
+  const gone = error instanceof ApiError && error.code === 'PLAYER_NOT_FOUND';
   return (
     <div className={styles.page}>
       <ToRanking />
-      <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>
+      <LoadError title={t.map.actions.profile} error={error} onRetry={gone ? undefined : onRetry} />
     </div>
   );
 }
@@ -109,22 +116,25 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
 
   return (
     <div className={styles.page}>
-      <ToRanking />
-      <header className={styles.head}>
-        <h1>
-          {profile.name}
-          {isMe && <NameNote className={styles.tag}>{t.map.youTag}</NameNote>}
-          {profile.npc && <NameNote className={styles.tag}>{t.map.npcTag}</NameNote>}
-          {isEnemy && <EnemyPill inText />}
-        </h1>
+      <PageHead
+        back={<ToRanking />}
+        title={
+          <>
+            <BreakableName>{profile.name}</BreakableName>
+            {isMe && <NameNote className={styles.tag}>{t.map.youTag}</NameNote>}
+            {profile.npc && <NameNote className={styles.tag}>{t.map.npcTag}</NameNote>}
+            {isEnemy && <EnemyPill inText />}
+          </>
+        }
+      >
         <p className={styles.facts}>
           {t.profile.rank(profile.rank)} · {t.profile.points(formatNumber(profile.points, language))}
         </p>
         {profile.guild != null && (
           <p className={styles.facts}>
             {t.profile.guild}:{' '}
-            <Link to={guildPath(profile.guild.id)} className={styles.guildLink}>
-              {bracketTag(profile.guild.tag)} {profile.guild.name}
+            <Link viewTransition to={guildPath(profile.guild.id)} className={styles.guildLink}>
+              <GuildFlag guildId={profile.guild.id}>{bracketTag(profile.guild.tag)}</GuildFlag> {profile.guild.name}
             </Link>
           </p>
         )}
@@ -145,7 +155,10 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
               <>
                 {/* messages stay open in an ended world */}
                 <ActionsStayOn>
-                  <Button type="button" onClick={() => void navigate(conversationPath(profile.id))}>
+                  <Button
+                    type="button"
+                    onClick={() => void navigate(conversationPath(profile.id), { viewTransition: true })}
+                  >
                     {t.messages.write}
                   </Button>
                 </ActionsStayOn>
@@ -164,7 +177,7 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
             </span>
           </div>
         )}
-      </header>
+      </PageHead>
       <Card title={t.profile.villages}>
         {profile.villages.length === 0 ? (
           <p className={styles.empty}>{t.profile.noVillages}</p>
@@ -178,6 +191,7 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
                     formatCoords(village.x, village.y)
                   ) : (
                     <Link
+                      viewTransition
                       to={mapPath(currentVillageId, village)}
                       aria-label={`${t.profile.onMap}: ${formatCoords(village.x, village.y)}`}
                     >
@@ -249,7 +263,7 @@ function InviteLord({ lordId, name }: { lordId: number; name: string }) {
   const page = useDiplomacy(world?.guildsEnabled === true && world.npcGuildsEnabled);
   const inGuild = useMyGuild().data?.guild != null;
   const invite = useInviteLord();
-  const now = useServerNow();
+  const now = useGameNow();
   // a paused or ended world takes no invite: the link instead
   const still = useWorldStill();
   const lord = [...(page.data?.allies ?? []), ...(page.data?.lords ?? [])].find((one) => one.playerId === lordId);
@@ -278,7 +292,7 @@ function InviteLord({ lordId, name }: { lordId: number; name: string }) {
           {labels.invite}
         </Button>
       ) : (
-        <Link to="/diplomacy" className={styles.pageLink}>
+        <Link viewTransition to="/diplomacy" className={styles.pageLink}>
           {labels.title}
           <Icon name="chevronRight" />
         </Link>
@@ -321,7 +335,9 @@ function EarnedAchievements({ profile, isMe }: { profile: PlayerProfile; isMe: b
       )}
       {isMe && (
         <p className={styles.more}>
-          <Link to="/achievements">{t.achievements.viewAll}</Link>
+          <Link viewTransition to="/achievements">
+            {t.achievements.viewAll}
+          </Link>
         </p>
       )}
     </Card>
@@ -347,10 +363,7 @@ function DeletePlayer({ profile }: { profile: PlayerProfile }) {
         <div className={styles.confirm}>
           <p>{t.profile.admin.text(profile.name)}</p>
           {remove.isError && <ErrorMessage>{errorMessage(t, remove.error)}</ErrorMessage>}
-          <div className={styles.confirmButtons}>
-            <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-              {t.common.cancel}
-            </Button>
+          <WindowButtons onBack={() => setOpen(false)}>
             <Button
               type="button"
               variant="danger"
@@ -366,7 +379,7 @@ function DeletePlayer({ profile }: { profile: PlayerProfile }) {
             >
               {t.profile.admin.confirm}
             </Button>
-          </div>
+          </WindowButtons>
         </div>
       </Sheet>
     </ActionsStayOn>

@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router';
 import { useVictory, useWorld, type Victory, type VictorySide } from '../api/queries/world';
 import { Icon } from '../components/Icon';
 import { useI18n } from '../i18n';
-import { OpeningCountdown } from '../pages/pregame/OpeningCountdown';
+import { WinCountdown } from '../pages/pregame/OpeningCountdown';
 import { rankingPath } from '../pages/ranking/rankingPaths';
 import { stateText, useMySide } from '../pages/ranking/victoryState';
 import styles from './VictoryStrips.module.css';
@@ -27,12 +27,12 @@ function ClockStrip({ victory, leader, winsAt }: { victory: Victory; leader: Vic
   const { t, language } = useI18n();
   const mine = useMySide()(leader);
   return (
-    <Link to={rankingPath(0)} className={mine ? `${styles.clock} ${styles.clockMine}` : styles.clock}>
+    <Link viewTransition to={rankingPath(0)} className={mine ? `${styles.clock} ${styles.clockMine}` : styles.clock}>
       <Icon name="keep" className={styles.icon} />
       <span className={styles.text}>
         <strong>{stateText(t, victory, leader, mine, language)}</strong>
         <span className={styles.time}>
-          {t.victory.winsIn} <OpeningCountdown opensAt={winsAt} />
+          {t.victory.winsIn} <WinCountdown winsAt={winsAt} />
         </span>
       </span>
       <Icon name="chevronRight" className={styles.chevron} />

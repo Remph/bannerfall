@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Link, type To } from 'react-router';
 import type { BuildOrder } from '../../../api/queries/buildings';
 import { hasStarted, progress } from '../../../game/buildQueue';
-import { useGameNow } from '../../../game/serverTime';
+import { useGameNow } from '../../../game/useServerTime';
 import {
   estimateLevelWidth,
   estimateTextWidth,

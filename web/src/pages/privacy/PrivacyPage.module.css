@@ -7,10 +7,6 @@
   --card-inset: 0;
 }
 
-.title {
-  margin: 0;
-}
-
 .section {
   display: grid;
   gap: var(--space-1);
@@ -24,14 +20,6 @@
 
 .text {
   margin: 0;
-}
-
-/* The host's name and contact stand out a little: it is what a player looks for first. */
-.operator {
-  /* a shade of the land, no outline */
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
 }
 
 .address {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MoreMenu } from './MoreMenu';
 
@@ -160,5 +160,22 @@ describe('MoreMenu', () => {
     expect(item('Edit')).not.toBeNull();
     fireEvent.scroll(window);
     expect(item('Edit')).toBeNull();
+  });
+
+  it('stays for its movement out, but takes no more taps', async () => {
+    let end = () => {};
+    const finished = new Promise<void>((resolve) => (end = resolve));
+    HTMLElement.prototype.getAnimations = () => [{ finished } as unknown as Animation];
+    try {
+      const { button } = setup();
+      fireEvent.click(button);
+      fireEvent.click(button);
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(item('Edit')!.closest('[inert]')).not.toBeNull();
+      await act(async () => end());
+      expect(item('Edit')).toBeNull();
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    }
   });
 });

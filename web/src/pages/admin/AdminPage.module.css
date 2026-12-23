@@ -5,7 +5,8 @@
   /* the game's 72 rem frame: the World tab puts its sections and two columns of cards side by side */
   max-width: var(--content-width);
   /* rows on the land, lined up with the page title */
-  --card-inset: 0;
+  /* with its unit: a bare 0 in a calc() drops the whole declaration */
+  --card-inset: 0px;
 }
 
 .stack {
@@ -276,11 +277,11 @@
 
 .select select {
   min-height: var(--touch-target);
-  padding: 0 var(--space-2);
+  padding: 0 var(--select-arrow-room) 0 var(--space-2);
   /* outlined like the text fields (the list itself keeps a plate) */
   border: var(--line) solid var(--color-border);
   border-radius: var(--radius);
-  background: transparent;
+  background-color: transparent;
   color: var(--color-text);
   font: inherit;
   /* 16px or more stops iOS Safari from zooming into the field */
@@ -297,6 +298,19 @@
   flex-wrap: wrap;
   align-items: end;
   gap: var(--space-2);
+}
+
+/* a thumb's height for the fold and for the link beside a player's name */
+.lord summary {
+  width: fit-content;
+  padding-block: var(--tap-pad);
+  margin-block: calc(-1 * var(--tap-pad));
+}
+
+.lordHead > a {
+  display: inline-block;
+  padding-block: var(--tap-pad);
+  margin-block: calc(-1 * var(--tap-pad));
 }
 
 .details {

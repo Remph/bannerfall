@@ -8,9 +8,11 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon, type IconName } from '../../components/Icon';
 import { percentPoints } from '../../game/banners';
 import { formatNumber, formatShare, formatWhen } from '../../game/format';
-import { useServerNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { GuildBannerDonate } from './GuildBannerDonate';
+import { LoadError } from '../../components/LoadError';
+import { Message } from '../../components/Message';
 import styles from './Guild.module.css';
 
 const effectIcons: Record<GuildBanner['effects'][number]['kind'], IconName> = {
@@ -29,7 +31,7 @@ export function GuildBannerCard() {
   const labels = t.guild.banner;
   const query = useGuildBanner(true);
   const raise = useRaiseBanner();
-  const now = useServerNow();
+  const now = useGameNow();
   const [donating, setDonating] = useState(false);
   const [raising, setRaising] = useState(false);
 
@@ -37,7 +39,7 @@ export function GuildBannerCard() {
     return (
       <Card title={labels.title}>
         <div className={styles.body}>
-          <ErrorMessage>{errorMessage(t, query.error)}</ErrorMessage>
+          <LoadError error={query.error} onRetry={() => void query.refetch()} />
         </div>
       </Card>
     );
@@ -119,7 +121,9 @@ export function GuildBannerCard() {
             </p>
           </div>
         )}
-        {locked && <p className={styles.lockNote}>{labels.locked(formatWhen(lockedUntil, now, language))}</p>}
+        {locked && (
+          <Message sign="lock" title={labels.locked(formatWhen(lockedUntil, now, language))} text={labels.lockedWhy} />
+        )}
         {raise.isError && !raising && <ErrorMessage>{errorMessage(t, raise.error)}</ErrorMessage>}
         {!top && (
           <div className={styles.buttons}>

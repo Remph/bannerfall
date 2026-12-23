@@ -6,6 +6,9 @@ import de.bannerfall.report.ReportsCreated;
 import de.bannerfall.report.SupportReport;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -125,5 +128,25 @@ public class NpcContacts {
                 .flatMap(brain ->
                         since(viewerId, lordId)
                                 .map(at -> new LordVariantDto(templates.variantKey(brain), at)));
+    }
+
+    /** {@link #variantFor} for many lords at once: the variants of those the viewer has met. */
+    public Map<Long, LordVariantDto> variantsFor(long viewerId, Collection<NpcBrain> lords) {
+        Map<Long, Instant> met = new HashMap<>();
+        jdbc.sql("select lord_id, since from npc_contact where player_id = :player")
+                .param("player", viewerId)
+                .query(rs -> {
+                    met.put(rs.getLong("lord_id"), rs.getTimestamp("since").toInstant());
+                });
+        Map<Long, LordVariantDto> out = new HashMap<>();
+        for (NpcBrain brain : lords) {
+            Instant since = met.get(brain.getPlayerId());
+            if (since != null) {
+                out.put(
+                        brain.getPlayerId(),
+                        new LordVariantDto(templates.variantKey(brain), since));
+            }
+        }
+        return out;
     }
 }

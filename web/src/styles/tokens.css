@@ -180,7 +180,17 @@
   --map-badge-ink-noble: #2a231b;
   --map-banner-used: #8f8672; /* the faded banner on a village whose banner chance is used */
   --map-note: #fffaf0; /* the sheet of paper on a village with the player's own note */
-  --map-enemy: #c22f24; /* the ring on an enemy village of the player's guild */
+  --map-enemy: #c22f24; /* an enemy village of the player's guild: its field and its ring */
+
+  /* the player's own village tags: filled pills with dark text, the same by day and at night */
+  --tag-ink: #1b2921;
+  --tag-orange: #eb9a4e;
+  --tag-purple: #c9a5f2;
+  --tag-blue: #82b4f0;
+  --tag-pink: #f2a0c6;
+  --tag-cyan: #74d3d8;
+  --tag-grey: #c4cac3;
+
   /* the landscape under the villages */
   --map-tree: #7f9b5b;
   --map-tree-shade: #4b6237;

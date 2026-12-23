@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router';
-import { errorMessage } from '../../api/errors';
+import { useFirstTry } from '../../api/useFirstTry';
 import { useCurrentAccount } from '../../api/queries/auth';
 import { useFarmTargets, useSendAllFarm } from '../../api/queries/farm';
+import { useFarmTemplates } from '../../api/queries/farmTemplates';
 import { useVillage } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
 import { Card } from '../../components/Card';
 import { MoreMenu } from '../../components/MoreMenu';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { VillagePlace } from '../../components/VillagePlace';
 import { TutorialHint } from '../../components/TutorialHint';
@@ -19,7 +19,7 @@ import {
   runPreview,
   sendAllNotes,
 } from '../../game/farm';
-import { serverNow } from '../../game/serverTime';
+import { gameNow } from '../../game/serverTime';
 import { useT } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
 import { useOffersReturnPush, useRememberedChoice } from '../../push/returnChoice';
@@ -29,6 +29,7 @@ import { AddTargetCard } from './AddTargetCard';
 import { CopyListSheet } from './CopyListSheet';
 import { SendAllBar } from './SendAllBar';
 import { unitsFromState } from './farmPaths';
+import { LoadError } from '../../components/LoadError';
 import styles from './Farm.module.css';
 import { TargetRow } from './TargetRow';
 import { TemplatesCard } from './TemplatesCard';
@@ -68,7 +69,7 @@ function Farm({ villageId }: { villageId: number }) {
         ? undefined
         : nextBannerRollBackIn(
             targetList.map((target) => target.nextBannerRollAt),
-            serverNow(),
+            gameNow(),
           );
     if (backIn === undefined) {
       return;
@@ -78,6 +79,7 @@ function Farm({ villageId }: { villageId: number }) {
   }, [targetList, refetchTargets]);
   // one object per note and run: a row hides its note once it has sent by itself since (TargetRow)
   const notes = useMemo(() => (sendAll.data === undefined ? undefined : sendAllNotes(sendAll.data)), [sendAll.data]);
+  const templatesLoading = useFirstTry(useFarmTemplates());
   const [params] = useSearchParams();
   const initialTarget = targetFromSearch(params);
   // from an attack report's "Add to farm list": the units it sent
@@ -88,17 +90,18 @@ function Farm({ villageId }: { villageId: number }) {
   );
 
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.farm.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
-  if (village.isPending) {
+  // together with the templates: the form grows by their row
+  if (village.isPending || templatesLoading) {
     return <p>{t.common.loading}</p>;
   }
   const home = village.data.unitsHome;
-  // serverNow(), not ticking: like the rows, the line is read on a tap
+  // gameNow(), not ticking: like the rows, the line is read on a tap
   const previewOptions = {
     playerId: me.playerId,
     senderProtectedUntilMs: Date.parse(me.protectedUntil),
-    nowMs: serverNow(),
+    nowMs: gameNow(),
   };
   const add = (
     <AddTargetCard villageId={villageId} home={home} initialTarget={initialTarget} initialUnits={initialUnits} />
@@ -143,7 +146,7 @@ function Farm({ villageId }: { villageId: number }) {
           >
             {targets.isError ? (
               <div className={styles.body}>
-                <ErrorMessage>{errorMessage(t, targets.error)}</ErrorMessage>
+                <LoadError error={targets.error} onRetry={() => void targets.refetch()} />
               </div>
             ) : targets.isPending ? (
               <div className={styles.body}>
@@ -156,9 +159,11 @@ function Farm({ villageId }: { villageId: number }) {
             ) : (
               <>
                 <SendAllBar
-                  // serverNow(), not ticking: as for the rows, a protection ending days later
-                  leavesPlayersOut={targets.data.some((target) =>
-                    farmSendEndsProtection(Date.parse(me.protectedUntil), target.target.playerId, serverNow()),
+                  // gameNow(), not ticking: as for the rows, a protection ending days later
+                  leavesPlayersOut={targets.data.some(
+                    (target) =>
+                      !target.friendly &&
+                      farmSendEndsProtection(Date.parse(me.protectedUntil), target.target.playerId, gameNow()),
                   )}
                   bannerChances={bannerDrops ? targets.data.filter((target) => target.bannerChance).length : undefined}
                   pending={sendAll.isPending}
@@ -191,7 +196,7 @@ function Farm({ villageId }: { villageId: number }) {
                     {t.farm.count(targets.data.length, FARM_LIST_MAX)} · {t.farm.rowsHint}
                   </p>
                   {targets.data.some(
-                    (target) => bannerRollBackAt(target.nextBannerRollAt, serverNow()) !== undefined,
+                    (target) => bannerRollBackAt(target.nextBannerRollAt, gameNow()) !== undefined,
                   ) && <p className={styles.hint}>{t.farm.bannerRollHint}</p>}
                 </div>
               </>

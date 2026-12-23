@@ -28,6 +28,7 @@ import de.bannerfall.player.Player;
 import de.bannerfall.player.PlayerRepository;
 import de.bannerfall.report.BattleOutcome;
 import de.bannerfall.report.BattleReport.ScoutedBanner;
+import de.bannerfall.research.UnitLevelService;
 import de.bannerfall.rules.BannerEffect;
 import de.bannerfall.rules.BuildRules;
 import de.bannerfall.unit.UnitStack;
@@ -79,6 +80,7 @@ class NpcBannersFlowTest {
     @Autowired WorldInitializer initializer;
     @Autowired NpcBrainRepository brains;
     @Autowired PlayerRepository players;
+    @Autowired UnitLevelService unitLevels;
     @Autowired VillageRepository villages;
     @Autowired UnitStackRepository stacks;
     @Autowired GameData gameData;
@@ -111,6 +113,8 @@ class NpcBannersFlowTest {
     @AfterEach
     void cleanUp() {
         random.reset();
+        jdbc.sql("update world_settings set unit_levels_enabled = false").update();
+        worldService.reload();
         jdbc.sql("delete from game_event").update();
         String scene = "select id from village where x >= 2000";
         jdbc.sql(
@@ -407,6 +411,60 @@ class NpcBannersFlowTest {
                                 .query(Integer.class)
                                 .single())
                 .isEqualTo(10);
+    }
+
+    @Test
+    void aLordResearchesItsUnitsInTheLastStageAndFightsWithTheirLevels() {
+        jdbc.sql("update world_settings set unit_levels_enabled = true").update();
+        worldService.reload();
+        long lord = lord(NpcPersonality.OFFENSIVE);
+        long village = villageOf(lord);
+        buildings(
+                village,
+                Map.of(
+                        BuildingType.HEADQUARTERS, 15,
+                        BuildingType.BARRACKS, 10,
+                        BuildingType.SMITHY, 10,
+                        BuildingType.WAREHOUSE, 25,
+                        BuildingType.FARM, 25));
+        richRound(lord, village, 3000);
+        assertThat(smithyResearches(lord)).isEmpty(); // the middle stage buys units instead
+
+        clock.advance(Duration.ofMinutes(20));
+        richRound(lord, village, 5000);
+        assertThat(smithyResearches(lord)).containsExactly("AXEMAN 2");
+
+        Player owner = players.findById(lord).orElseThrow();
+        assertThat(unitLevels.levelsOf(owner, clock.instant()).get(UnitType.AXEMAN)).isEqualTo(1);
+        Instant done = clock.instant().plus(Duration.ofDays(1));
+        assertThat(unitLevels.levelsOf(owner, done).get(UnitType.AXEMAN)).isEqualTo(2);
+        // the host switches unit levels off again
+        jdbc.sql("update world_settings set unit_levels_enabled = false").update();
+        worldService.reload();
+        assertThat(unitLevels.levelsOf(owner, done).get(UnitType.AXEMAN)).isEqualTo(1);
+    }
+
+    /** A round of a village with these points, a full warehouse and far too few troops. */
+    private void richRound(long lord, long village, int points) {
+        // a finished building would set the points to what the buildings are worth
+        jdbc.sql("delete from game_event").update();
+        jdbc.sql("delete from recruit_order where village_id = ?").param(village).update();
+        jdbc.sql(
+                        "update village set wood = 100000, clay = 100000, iron = 100000, points = ?"
+                                + " where id = ?")
+                .params(points, village)
+                .update();
+        remember(lord, m -> m.ledger.put(village, new NpcMemory.Ledger(1_000_000, 0)));
+        round(lord);
+    }
+
+    private List<String> smithyResearches(long lord) {
+        return jdbc.sql(
+                        "select unit || ' ' || level from research_order where player_id = ? and"
+                                + " unit <> 'PALADIN' order by id")
+                .param(lord)
+                .query(String.class)
+                .list();
     }
 
     // ---- helpers: scene ----

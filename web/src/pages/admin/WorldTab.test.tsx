@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { worldSettingsKey, type AdminWorldSettings } from '../../api/queries/admin';
+import { seedCodeKey, worldSettingsKey, type AdminWorldSettings } from '../../api/queries/admin';
+import { turnPlayersQueryKey } from '../../api/queries/turn';
+import { worldQueryKey } from '../../api/queries/world';
 import { ToastProvider } from '../../components/ToastProvider';
-import { pregameWorldSettings } from '../../testing/fixtures';
+import { pregameWorldSettings, turnInfo, turnWorld, world } from '../../testing/fixtures';
 import { renderPage } from '../../testing/renderPage';
 import { WorldTab } from './WorldTab';
 
@@ -18,7 +20,7 @@ vi.mock('../../api/queries/admin', async (importOriginal) => ({
 
 const open: AdminWorldSettings = { ...pregameWorldSettings, phase: 'OPEN', setupDone: true };
 
-function openTab(section: string, settings: AdminWorldSettings = open) {
+function openTab(section: string, settings: AdminWorldSettings = open, seedCode: string | null = null) {
   renderPage({
     path: '/admin',
     url: `/admin?tab=world&section=${section}`,
@@ -27,7 +29,12 @@ function openTab(section: string, settings: AdminWorldSettings = open) {
         <WorldTab opening={null} />
       </ToastProvider>
     ),
-    data: [[worldSettingsKey, settings]],
+    data: [
+      [worldSettingsKey, settings],
+      [seedCodeKey, { code: seedCode }],
+      [worldQueryKey, settings.mode === 'TURNS' ? turnWorld : world],
+      [turnPlayersQueryKey, { turn: turnInfo, me: null, players: [] }],
+    ],
   });
 }
 
@@ -131,5 +138,66 @@ describe('WorldTab: one save bar for every section (1.6)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(saveEnd).toHaveBeenCalledWith(null));
     expect(saveSettings).not.toHaveBeenCalled();
+  });
+});
+
+describe('WorldTab: a world in turns', () => {
+  beforeEach(() => {
+    saveSettings.mockReset();
+    saveEnd.mockReset();
+  });
+  afterEach(cleanup);
+
+  const pregame: AdminWorldSettings = { ...open, phase: 'PREGAME' };
+
+  it('is switched on and timed before the opening, through the save bar', async () => {
+    saveSettings.mockResolvedValue(undefined);
+    openTab('basics', pregame);
+    fireEvent.click(screen.getByRole('switch', { name: /^Turn mode/ }));
+    expect(bar()).toContain('Basics: Turn mode');
+    expect(screen.queryByRole('switch', { name: /^Solo world/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Pace/ }));
+    fireEvent.change(screen.getByLabelText('Minutes per turn'), { target: { value: '6' } });
+    fireEvent.change(screen.getByLabelText('Beginner protection (turns)'), { target: { value: '5' } });
+    expect(bar()).toContain('Turns');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(bar()).toBeNull());
+    expect(saveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: 'TURNS', turnMinutes: 6, turnLimit: 40, beginnerProtectionHours: 120 }),
+    );
+    expect(saveEnd).not.toHaveBeenCalled();
+  });
+
+  it('names wrong turn settings and keeps Save off', () => {
+    openTab('pace', { ...pregame, mode: 'TURNS' });
+    fireEvent.change(screen.getByLabelText('Minutes per turn'), { target: { value: '90' } });
+    expect(bar()).toContain('Check: Turns');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+  });
+
+  it('gives the host the timer once it runs, and the end a number of turns instead of a date', () => {
+    openTab('pace', { ...open, mode: 'TURNS' });
+    expect(screen.getByRole('button', { name: 'Stop the timer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Run the turn now' })).toBeTruthy();
+    expect(screen.queryByLabelText('Cancel window (seconds)')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Victory/ }));
+    expect(screen.queryByLabelText('End date')).toBeNull();
+    expect(screen.getByText(/The world ends after turn 40\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'End now' })).toBeTruthy();
+  });
+});
+
+describe('WorldTab: the seed code', () => {
+  afterEach(cleanup);
+
+  it('stands under the basics, for the host only while the world runs', () => {
+    openTab('basics', open, 'BF1-7X53-HSSX-3QCG-T9TD-GN');
+    expect(screen.getByLabelText('Seed code: BF1-7X53-HSSX-3QCG-T9TD-GN')).toBeTruthy();
+    expect(screen.getByText(/Players see it only after the world has ended/)).toBeTruthy();
+  });
+
+  it('is left out in a world without one', () => {
+    openTab('basics');
+    expect(screen.queryByText('Seed code')).toBeNull();
   });
 });

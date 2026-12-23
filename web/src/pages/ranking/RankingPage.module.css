@@ -116,7 +116,6 @@
 }
 
 .guildTag {
-  margin-right: var(--space-1);
   color: var(--color-text-muted);
   font-weight: 400;
 }
@@ -156,12 +155,7 @@
 
 .leader {
   display: grid;
-  gap: var(--space-1);
-  /* like the rows: its text lines up with the title, the shade reaches --space-2 past it */
-  margin-inline: calc(-1 * var(--space-2));
-  padding: var(--space-2);
-  border-radius: var(--radius);
-  background: var(--color-well);
+  gap: var(--space-2);
 }
 
 .winsIn {
@@ -226,25 +220,6 @@
   font-weight: 700;
 }
 
-/* The victory card: the state first, the race at a glance, the rules folded */
-.stateLine {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: var(--font-size-xl);
-  line-height: 1.25;
-  color: var(--color-title);
-}
-
-.leaderMine {
-  background: color-mix(in srgb, var(--badge-gold) 12%, var(--color-well));
-}
-
-/* soft text falls under 4.5:1 on the gold tint (every theme at night, three by day) */
-.leaderMine .meta,
-.leaderMine .winsInLabel {
-  color: var(--color-text);
-}
-
 .pips {
   display: flex;
   gap: 0.35rem;
@@ -283,8 +258,7 @@
   display: block;
   height: 0.6rem;
   border-radius: var(--radius-pill);
-  /* it lies in the leader's shade of the land, so the track is a step darker */
-  background: var(--color-divider);
+  background: var(--color-track);
 }
 
 .shareFill {
@@ -401,6 +375,9 @@
 }
 
 .statisticsLink {
+  display: inline-block;
+  padding-block: var(--tap-pad);
+  margin-block: calc(-1 * var(--tap-pad));
   color: var(--color-accent);
   font-weight: 600;
 }

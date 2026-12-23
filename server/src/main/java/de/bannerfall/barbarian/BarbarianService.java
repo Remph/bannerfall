@@ -86,39 +86,43 @@ public class BarbarianService {
      * The initial barbarian villages around the map center (02-game-rules §2, {@code r = random(4,
      * 30)}). Stops early if the map has no more room; the world starts anyway.
      *
+     * @param dice what picks the places and the start levels
      * @return the new villages
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public List<Village> spawnInitial(int count) {
+    public List<Village> spawnInitial(int count, RandomSource dice) {
         WorldSettings world = worldService.settings();
         return spawn(
                 count,
+                dice,
                 occupied ->
                         MapPlacement.findInitialBarbarianSpot(
                                 world.mapSize(),
                                 world.mapSpread().factor(),
                                 occupied::contains,
-                                random));
+                                dice));
     }
 
     /**
      * Barbarian villages near a point, e.g. a new player's village ({@code r = random(3, 8)}).
      * Fewer if the area has no more room: a registration never fails because of them.
      *
+     * @param dice what picks the places and the start levels
      * @return the new villages
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public List<Village> spawnAround(Coordinates center, int count) {
+    public List<Village> spawnAround(Coordinates center, int count, RandomSource dice) {
         WorldSettings world = worldService.settings();
         return spawn(
                 count,
+                dice,
                 occupied ->
                         MapPlacement.findBarbarianSpotNear(
                                 center,
                                 world.mapSize(),
                                 world.mapSpread().factor(),
                                 occupied::contains,
-                                random));
+                                dice));
     }
 
     /**
@@ -136,7 +140,7 @@ public class BarbarianService {
             throw new GameRuleException(
                     ErrorCode.FIELD_NOT_FREE, "No room for a village on " + spot);
         }
-        return create(spot);
+        return create(spot, random);
     }
 
     /**
@@ -194,7 +198,9 @@ public class BarbarianService {
     }
 
     private List<Village> spawn(
-            int count, Function<Set<Coordinates>, Optional<Coordinates>> finder) {
+            int count,
+            RandomSource dice,
+            Function<Set<Coordinates>, Optional<Coordinates>> finder) {
         if (count <= 0) {
             return List.of();
         }
@@ -208,7 +214,7 @@ public class BarbarianService {
                 break;
             }
             occupied.add(spot.get());
-            created.add(create(spot.get()));
+            created.add(create(spot.get(), dice));
         }
         return created;
     }
@@ -217,9 +223,9 @@ public class BarbarianService {
      * 02-game-rules §11: random mines and wall (no wall with "barbarians build walls"), half-full
      * warehouse, no units, full loyalty.
      */
-    private Village create(Coordinates spot) {
+    private Village create(Coordinates spot, RandomSource dice) {
         Map<BuildingType, Integer> start =
-                Barbarians.startLevels(random, worldService.settings().barbarianWallsEnabled());
+                Barbarians.startLevels(dice, worldService.settings().barbarianWallsEnabled());
         var levels = new BuildingLevels();
         start.forEach(levels::set);
         Village village =

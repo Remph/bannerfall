@@ -83,6 +83,9 @@ public class Movement {
     private Instant arriveAt;
     private Instant createdAt;
 
+    /** The way was made a day longer, so the target sees the attack for a turn (§35.5). */
+    private boolean dayAdded;
+
     /**
      * The {@link ReturnWatch} that pushes when the units are home; null if the owner doesn't want
      * to hear about it. An attack hands it on to its RETURN.
@@ -274,6 +277,23 @@ public class Movement {
     }
 
     /**
+     * Whether the command belongs to the turn being planned at {@code now} (§35.3): until the turn
+     * runs it has not really left.
+     */
+    public boolean plannedAt(Instant now) {
+        return kind != MovementKind.RETURN && departAt.equals(now);
+    }
+
+    /** The way is a day longer than the units need (§35.5). */
+    void markDayAdded() {
+        dayAdded = true;
+    }
+
+    public boolean isDayAdded() {
+        return dayAdded;
+    }
+
+    /**
      * Cancels the command at {@code now} (02-game-rules §6): it turns around and becomes a RETURN
      * from its old target to its home that departs now and arrives at {@link
      * #returnArrivalIfCancelledAt}. The caller moves the event.
@@ -284,7 +304,15 @@ public class Movement {
         if (!isCancellableAt(now, cancelWindowSeconds)) {
             throw new IllegalStateException("Movement " + id + " can't be cancelled at " + now);
         }
-        Instant returnAt = returnArrivalIfCancelledAt(now);
+        turnAround(now, returnArrivalIfCancelledAt(now));
+    }
+
+    /** Cancelled before it left ({@link #plannedAt}): a RETURN that is home at {@code now}. */
+    void turnedBackAtOnce(Instant now) {
+        turnAround(now, now);
+    }
+
+    private void turnAround(Instant now, Instant returnAt) {
         kind = MovementKind.RETURN;
         sourceVillage = targetVillage;
         targetVillage = homeVillage;

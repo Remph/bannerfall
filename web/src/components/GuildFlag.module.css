@@ -1,0 +1,19 @@
+/* flag and tag are one word */
+.together {
+  white-space: nowrap;
+}
+
+/* as high as the capitals beside it; the outline keeps a pale colour visible on the land by day */
+.flag {
+  width: 0.65em;
+  height: 0.9em;
+  margin-right: 0.3em;
+  flex: none;
+  vertical-align: -0.08em;
+}
+
+.flag path {
+  stroke: var(--map-outline);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}

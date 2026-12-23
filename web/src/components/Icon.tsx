@@ -377,6 +377,10 @@ const icons = {
     </>,
   ],
   info: [24, <path d="M12 11 V17 M12 7 V7.5 M3 12 A9 9 0 1 0 21 12 A9 9 0 1 0 3 12" {...stroke} strokeWidth={2} />],
+  // a warning: something went wrong or needs a look
+  alert: [24, <path d="M12 4 V14 M12 19 V19.5" {...stroke} strokeWidth={3} />],
+  // a building that is not there yet
+  hammer: [24, <path d="M5 20 L13 11 M10 5 L18.5 13.5 M9 8 L13 4 L20 11 L16 15 Z" {...stroke} strokeWidth={2} />],
   lock: [
     24,
     <>

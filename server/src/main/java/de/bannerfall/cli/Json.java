@@ -3,6 +3,7 @@ package de.bannerfall.cli;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.StringJoiner;
 import tools.jackson.databind.JsonNode;
 
 /** Small readers for the API's JSON. */
@@ -16,7 +17,17 @@ final class Json {
     /** The field as text; null when it is missing or null. */
     static String text(JsonNode node, String field) {
         JsonNode value = node == null ? null : node.get(field);
-        return value == null || value.isNull() || value.isMissingNode() ? null : value.asString();
+        return value == null || value.isNull() || value.isMissingNode() ? null : plain(value);
+    }
+
+    /** The value as text, a list as "12,20". */
+    static String plain(JsonNode value) {
+        if (!value.isArray()) {
+            return value.asString();
+        }
+        StringJoiner parts = new StringJoiner(",");
+        value.forEach(part -> parts.add(part.asString()));
+        return parts.toString();
     }
 
     /** The field as text; "–" when it is missing or null. */

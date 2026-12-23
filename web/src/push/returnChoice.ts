@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { usePushSettings } from '../api/queries/push';
+import { useWorldInTurns } from '../api/queries/turn';
 
 /** Which "Notify me when they're back" switch: a manual attack (or train), or a farm list run. */
 export type ReturnChoice = 'attack' | 'farmRun';
@@ -44,9 +45,11 @@ export function useRememberedChoice(choice: ReturnChoice): [boolean, (on: boolea
 
 /**
  * Whether to offer "Notify me when they're back" at all: only to a player who gets push on at
- * least one device in a world that sends it (the toast alone is no reason for the switch).
+ * least one device in a world that sends it (the toast alone is no reason for the switch). Not in a
+ * world in turns: everything comes back with a turn, and that has its own notification.
  */
 export function useOffersReturnPush(): boolean {
   const settings = usePushSettings();
-  return settings.data !== undefined && settings.data.available && settings.data.devices > 0;
+  const inTurns = useWorldInTurns();
+  return !inTurns && settings.data !== undefined && settings.data.available && settings.data.devices > 0;
 }

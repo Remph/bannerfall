@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.bannerfall.Browser;
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.TestPlayer;
+import de.bannerfall.turn.TurnWorld;
 import de.bannerfall.world.AdminWorldSettingsDto;
 import de.bannerfall.world.MapSpread;
 import de.bannerfall.world.WorldService;
@@ -20,6 +21,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -34,6 +36,7 @@ class AdminCliEndToEndTest {
     @Autowired MockMvc mockMvc;
     @Autowired JdbcClient jdbc;
     @Autowired WorldService worldService;
+    @Autowired ApplicationContext spring;
 
     private StringWriter out;
     private StringWriter err;
@@ -86,7 +89,7 @@ class AdminCliEndToEndTest {
         assertThat(cli("status")).isZero();
         assertThat(out.toString())
                 .startsWith("Bannerfall ")
-                .contains("database ok", "CHEATS OFF", "Players ", "Events: ");
+                .contains("database ok", "CHEATS OFF", "Players ", "World: open", "Events: ");
 
         assertThat(cli("--json", "status")).isZero();
         assertThat(out.toString()).contains("\"databaseOk\" : true");
@@ -95,6 +98,37 @@ class AdminCliEndToEndTest {
         assertThat(out.toString()).contains("\"databaseOk\" : true");
         assertThat(cli("npc", "difficulty", "--json")).isZero();
         assertThat(out.toString()).contains("\"difficulty\" : ");
+    }
+
+    @Test
+    void theTurnIsShownAndSteeredInAWorldInTurnsOnly() throws Exception {
+        assertThat(cli("world", "turn")).isEqualTo(AdminCli.EXIT_REFUSED);
+        assertThat(err.toString()).contains("NOT_IN_TURNS");
+
+        TestPlayer player = TestPlayer.register(mockMvc);
+        TurnWorld.open(spring);
+        try {
+            jdbc.sql("update player set turn_away = false, turn_ready = true where id = ?")
+                    .param(player.playerId)
+                    .update();
+            assertThat(cli("world", "turn")).isZero();
+            assertThat(out.toString())
+                    .startsWith("Turn 1 of 40, the timer waits until somebody is there.")
+                    .contains(name(player) + ": ready");
+            assertThat(cli("status")).isZero();
+            assertThat(out.toString())
+                    .contains(
+                            "World: open. Turn 1 of 40, the timer waits until somebody is there.");
+            assertThat(cli("world", "turn", "stop")).isZero();
+            assertThat(out.toString()).contains("the timer is stopped");
+            assertThat(cli("world", "turn", "go")).isZero();
+            assertThat(out.toString()).doesNotContain("stopped");
+            assertThat(cli("world", "turn", "run")).isZero();
+            assertThat(cli("world", "set", "turn-hours", "9,21")).isZero();
+            assertThat(worldService.settings().turnHours()).containsExactly(9, 21);
+        } finally {
+            TurnWorld.close(spring);
+        }
     }
 
     @Test
@@ -486,6 +520,15 @@ class AdminCliEndToEndTest {
                 s.automationVillages(),
                 s.tutorialEnabled(),
                 s.soloMode(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
                 null);
     }
 }

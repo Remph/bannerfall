@@ -9,7 +9,8 @@ function effectiveTheme(): 'light' | 'dark' {
   if (chosen === 'light' || chosen === 'dark') {
     return chosen;
   }
-  return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';
+  // no matchMedia (the tests' jsdom): the light theme
+  return typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -18,11 +19,11 @@ function subscribe(onChange: () => void): () => void {
     attributes: true,
     attributeFilter: ['data-theme', 'data-black', 'data-palette'],
   });
-  const media = window.matchMedia(DARK_QUERY);
-  media.addEventListener('change', onChange);
+  const media = typeof window.matchMedia === 'function' ? window.matchMedia(DARK_QUERY) : undefined;
+  media?.addEventListener('change', onChange);
   return () => {
     observer.disconnect();
-    media.removeEventListener('change', onChange);
+    media?.removeEventListener('change', onChange);
   };
 }
 

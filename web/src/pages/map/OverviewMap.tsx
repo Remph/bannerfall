@@ -2,18 +2,20 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
 import { Link } from 'react-router';
-import { useMyGuild } from '../../api/queries/guilds';
+import { useEnemies, useMyGuild } from '../../api/queries/guilds';
 import { useMapVillages } from '../../api/queries/map';
 import { useWorld } from '../../api/queries/world';
 import { IconButton } from '../../components/IconButton';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import type { Coords } from '../../game/coords';
+import { enemyVillageIds } from '../../game/enemies';
 import {
   chunksFor,
   moveOverview,
@@ -97,6 +99,8 @@ export function OverviewMap(props: OverviewMapProps) {
   const overview = size === null ? null : overviewView(centre, size, mapSize);
   const range = overview === null || size === null ? undefined : visibleFields(overview, size, mapSize);
   const map = useMapVillages(range === undefined ? [] : chunksFor(range));
+  const enemies = useEnemies().data;
+  const enemyIds = useMemo(() => enemyVillageIds(enemies, map.villages), [enemies, map.villages]);
   const view =
     overview === null || size === null || cameraSize === null ? null : viewRect(camera, cameraSize, overview, size);
 
@@ -135,6 +139,7 @@ export function OverviewMap(props: OverviewMapProps) {
       villages: map.villages,
       ownPlayerId,
       ownGuildId,
+      enemyIds,
       currentVillage,
       view,
       colors: readMapColors(canvas),
@@ -149,6 +154,7 @@ export function OverviewMap(props: OverviewMapProps) {
     map.villages,
     ownPlayerId,
     ownGuildId,
+    enemyIds,
     currentVillage,
     view,
     theme,
@@ -332,7 +338,7 @@ export function OverviewMap(props: OverviewMapProps) {
         <ul className={styles.guildLegend} aria-label={t.map.layer.legend}>
           {guilds.map((guild) => (
             <li key={guild.guildId}>
-              <Link to={guildPath(guild.guildId)} className={styles.guildChip}>
+              <Link viewTransition to={guildPath(guild.guildId)} className={styles.guildChip}>
                 <span
                   className={styles.guildDot}
                   style={{ background: guildColor(guild.guildId, theme) }}

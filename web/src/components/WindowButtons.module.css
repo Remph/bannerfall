@@ -1,0 +1,22 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  /* a window asks about one thing: what cannot be undone is red before it is pointed at (Button.module.css) */
+  --danger-text: var(--color-danger);
+  --danger-line: var(--color-danger);
+}
+
+/* on a narrow phone the quiet action moves to a line of its own; "Back" stays beside the answer */
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.aside {
+  margin-right: auto;
+}

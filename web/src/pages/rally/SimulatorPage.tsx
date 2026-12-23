@@ -31,7 +31,7 @@ import {
   type UnitType,
 } from '../../game/gameData';
 import { formatNightHours } from '../../game/nightBonus';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { levelChoices, ownLevels, type UnitLevelMap } from '../../game/unitLevels';
 import {
   MAX_BANNER_LEVEL,
@@ -54,7 +54,6 @@ import {
   toRequest,
   toUnitMap,
   unknownBarbarian,
-  worstBarbarianWall,
   withBannerTier,
   withCatapultTarget,
   type BannerTierField,
@@ -65,6 +64,9 @@ import type { UnitMap } from '../../game/troops';
 import { useI18n } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
 import { parseReportId } from '../reports/reportPaths';
+import { LoadError } from '../../components/LoadError';
+import { Note } from '../../components/Note';
+import { PageHead } from '../../components/PageHead';
 import styles from './Simulator.module.css';
 import { rallyPath } from './rallyPaths';
 import { SimulatorResult } from './SimulatorResult';
@@ -100,25 +102,24 @@ function WithReport({ villageId, reportId }: { villageId: number; reportId: numb
     return <p>{t.simulator.reportLoading}</p>;
   }
   const payload = report.data?.payload;
-  const barbarianWall = world.data === undefined ? undefined : worstBarbarianWall(world.data);
   return (
     <Simulator
       villageId={villageId}
-      initial={payload?.type === 'BATTLE' ? reportToForm(payload, banners.data?.effects, barbarianWall) : {}}
-      initialNote={payload?.type === 'BATTLE' ? noteFor(payload) : null}
+      initial={payload?.type === 'BATTLE' ? reportToForm(payload, banners.data?.effects, report.data?.worstWall) : {}}
+      initialNote={payload?.type === 'BATTLE' ? noteFor(payload, report.data?.worstWall) : null}
     />
   );
 }
 
-type ReportNote = 'taken' | 'spy' | 'partly' | 'barbarian';
+type ReportNote = 'taken' | 'spy' | 'partly' | { barbarianWall: number };
 
 /** What to tell the player after a report was taken. */
-function noteFor(battle: Parameters<typeof reportToForm>[0]): ReportNote {
+function noteFor(battle: Parameters<typeof reportToForm>[0], worstWall: number | null | undefined): ReportNote {
   if (battle.outcome === 'SCOUTS_ONLY') {
     return 'spy';
   }
-  if (unknownBarbarian(battle)) {
-    return 'barbarian';
+  if (unknownBarbarian(battle) && worstWall != null) {
+    return { barbarianWall: worstWall };
   }
   return battle.defenderSide === null ? 'partly' : 'taken';
 }
@@ -224,14 +225,10 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
     fetchReport(queryClient, reportId).then(
       (report) => {
         if (report.payload?.type === 'BATTLE') {
-          const filled = reportToForm(
-            report.payload,
-            banners.data?.effects,
-            world === undefined ? undefined : worstBarbarianWall(world),
-          );
+          const filled = reportToForm(report.payload, banners.data?.effects, report.worstWall);
           patch(filled);
           setShown({ attacker: filledTypes(filled.attacker), defender: filledTypes(filled.defender) });
-          setNote(noteFor(report.payload));
+          setNote(noteFor(report.payload, report.worstWall));
           setMissingUnits(false);
         }
       },
@@ -408,9 +405,7 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.head}>
-        <BackLink to={rallyPath(villageId)}>{s.back}</BackLink>
-        <h1>{s.title}</h1>
+      <PageHead back={<BackLink to={rallyPath(villageId)}>{s.back}</BackLink>} title={s.title}>
         <p className={styles.intro}>{s.intro}</p>
         <TutorialHint steps={['SIMULATOR']} />
         {levelsOn && <p className={styles.intro}>{s.levelsHint}</p>}
@@ -418,20 +413,20 @@ function Simulator({ villageId, initial, initialNote = null }: SimulatorProps) {
         {!levelsOn && hasHall && Object.keys(maxLevels).length > 0 && (
           <p className={styles.intro}>{s.hallLevelsHint}</p>
         )}
-      </header>
+      </PageHead>
       <Card title={s.reportTitle}>
         <div className={styles.body}>
           <ReportPicker onPick={takeReport} />
           {note !== null && (
-            <p className={styles.notice}>
+            <Note sign="reports" small>
               {note === 'taken'
                 ? s.reportTaken
                 : note === 'spy'
                   ? s.reportTakenSpy
-                  : note === 'barbarian'
-                    ? s.reportTakenBarbarian(world === undefined ? 2 : worstBarbarianWall(world))
-                    : s.reportTakenPartly}
-            </p>
+                  : note === 'partly'
+                    ? s.reportTakenPartly
+                    : s.reportTakenBarbarian(note.barbarianWall)}
+            </Note>
           )}
           {reportError !== null && <ErrorMessage>{errorMessage(t, reportError)}</ErrorMessage>}
         </div>
@@ -972,7 +967,7 @@ function ReportPicker({ onPick }: { onPick: (reportId: number) => void }) {
     return <p className={styles.muted}>{t.simulator.reportsLoading}</p>;
   }
   if (reports.isError) {
-    return <ErrorMessage>{errorMessage(t, reports.error)}</ErrorMessage>;
+    return <LoadError error={reports.error} onRetry={() => void reports.refetch()} />;
   }
   if (items.length === 0) {
     return <p className={styles.muted}>{t.simulator.noReports}</p>;

@@ -4,6 +4,7 @@ import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
+import de.bannerfall.common.RealTime;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.time.Clock;
@@ -57,7 +58,7 @@ public class AccountServerClient implements ClientRegistrationRepository {
     private volatile JwtDecoder logoutTokenDecoder;
     private Instant failedAt;
 
-    AccountServerClient(AccountServerSettings settings, Clock clock) {
+    AccountServerClient(AccountServerSettings settings, @RealTime Clock clock) {
         this.settings = settings;
         this.clock = clock;
     }

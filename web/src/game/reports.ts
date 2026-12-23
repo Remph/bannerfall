@@ -1,5 +1,6 @@
 import { buildingTypes, unitTypes, type BuildingType, type UnitType } from './gameData';
 import { calendarDay } from './format';
+import { turnAt, turnClock } from './serverTime';
 import { presentUnits, withoutZeros, type UnitMap } from './troops';
 
 /**
@@ -31,9 +32,15 @@ export type ReportFilter = (typeof reportFilters)[number];
 
 /** One day of the list: its reports in list order, under one heading. */
 export interface ReportDay<T> {
-  /** "2026-10-16", the day in the device's (or the given) time zone. */
+  /** "2026-10-16", the day in the device's (or the given) time zone; in a world in turns "turn-14". */
   day: string;
   items: T[];
+}
+
+/** The group a moment belongs to: its day, in a world in turns its turn. */
+export function reportDay(ms: number, timeZone?: string): string {
+  const turn = turnClock();
+  return turn === null ? calendarDay(ms, timeZone) : `turn-${turnAt(ms, turn)}`;
 }
 
 /**
@@ -43,7 +50,7 @@ export interface ReportDay<T> {
 export function groupByDay<T extends { listedAt: string }>(items: readonly T[], timeZone?: string): ReportDay<T>[] {
   const days: ReportDay<T>[] = [];
   for (const item of items) {
-    const day = calendarDay(Date.parse(item.listedAt), timeZone);
+    const day = reportDay(Date.parse(item.listedAt), timeZone);
     const last = days.at(-1);
     if (last !== undefined && last.day === day) {
       last.items.push(item);

@@ -5,6 +5,10 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.MutableClock;
 import de.bannerfall.TestFields;
@@ -37,10 +41,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -268,6 +275,74 @@ class NpcOrdersFlowTest {
         clock.advance(Duration.ofMinutes(20));
         round(lord);
         assertThat(letters(human, lord)).containsExactly("ORDER_ATTACK");
+    }
+
+    @Test
+    void theDiplomacyPageAsksTheDatabaseNoMoreForManyLordsThanForTwo() throws Exception {
+        List<Long> few = lords(2, NpcPersonality.BALANCED);
+        TestPlayer human = human(5, 0);
+        TestPlayer enemy = human(10, 0);
+        TestPlayer other = human(15, 0);
+        guildOf(human);
+        ally(few.getFirst(), human, 60);
+        give(human, "ATTACK", enemy.villageId, few.getFirst());
+        int statements = statementsOf(() -> diplomacyRows(human, 1, 1));
+
+        List<Long> many = lords(8, NpcPersonality.BALANCED);
+        List<Long> joining = many.stream().filter(id -> !few.contains(id)).limit(3).toList();
+        for (long lord : joining) {
+            ally(lord, human, 60);
+        }
+        give(human, "ATTACK", other.villageId, joining.get(0), joining.get(1));
+        give(human, "ATTACK", human(20, 0).villageId, joining.get(2));
+
+        assertThat(statementsOf(() -> diplomacyRows(human, 4, many.size() - 4)))
+                .isEqualTo(statements)
+                .isPositive();
+    }
+
+    private void diplomacyRows(TestPlayer human, int allies, int lords) throws Exception {
+        human.browser
+                .get("/api/diplomacy")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allies.length()").value(allies))
+                .andExpect(jsonPath("$.allies[%d].order.target".formatted(allies - 1)).exists())
+                .andExpect(jsonPath("$.allies[0].home.id").isNumber())
+                .andExpect(jsonPath("$.lords.length()").value(lords));
+    }
+
+    private interface Request {
+        void run() throws Exception;
+    }
+
+    /** How many SQL statements the request sends, through JPA and through the JDBC client. */
+    private static int statementsOf(Request request) throws Exception {
+        ListAppender<ILoggingEvent> log = new ListAppender<>();
+        log.start();
+        List<Logger> loggers =
+                Stream.of("org.hibernate.SQL", JdbcTemplate.class.getName())
+                        .map(name -> (Logger) LoggerFactory.getLogger(name))
+                        .toList();
+        List<Level> levels = loggers.stream().map(Logger::getEffectiveLevel).toList();
+        loggers.forEach(logger -> {
+            logger.setLevel(Level.DEBUG);
+            logger.addAppender(log);
+        });
+        try {
+            request.run();
+        } finally {
+            for (int i = 0; i < loggers.size(); i++) {
+                loggers.get(i).detachAppender(log);
+                loggers.get(i).setLevel(levels.get(i));
+            }
+        }
+        return (int)
+                log.list.stream()
+                        .map(ILoggingEvent::getFormattedMessage)
+                        .filter(line ->
+                                line.startsWith("Executing prepared SQL statement")
+                                        || line.strip().startsWith("select"))
+                        .count();
     }
 
     @Test

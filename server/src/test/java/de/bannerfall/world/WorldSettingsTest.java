@@ -7,6 +7,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.RecordComponent;
 import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** The defaults are the table of 02-game-rules §1. */
@@ -137,6 +138,9 @@ class WorldSettingsTest {
     private static Object unusual(Class<?> type, int index) throws Exception {
         if (type == int.class) {
             return 1000 + index;
+        }
+        if (type == List.class) {
+            return List.of(index);
         }
         if (type == double.class) {
             return 1000.5 + index;

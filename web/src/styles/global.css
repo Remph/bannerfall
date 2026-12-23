@@ -46,6 +46,50 @@ h3 {
   color: var(--color-accent);
 }
 
+/* Example texts in fields: Safari's own grey is too pale on the land */
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* One look in every browser: Safari draws a select as its own white button and cuts its text. The arrow is two
+   triangles in the text's colour, so it follows the theme; a field sets `background-color` and keeps
+   `--select-arrow-room` free at the right. */
+select {
+  --select-arrow-room: 1.75rem;
+
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.95rem) 50%,
+    calc(100% - 0.65rem) 50%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+/* In the game's frames the page's scroll bar keeps its room when a window takes the bar away, or when the
+   page is shorter than the window: the stocks and the gear would hop to the side by its width. Browsers
+   paint only the root's background colour there, so the ground behind a window darkens it with that
+   (half of the backdrop's colour in Sheet.module.css over the land). */
+html:has([data-scroll-bar-room]) {
+  scrollbar-gutter: stable;
+  background-color: var(--color-bg);
+}
+
+/* ... and above the tab bar (the top: useBarHeights in AppLayout) */
+@media (max-width: 1023.98px) {
+  html:has([data-scroll-bar-room]) {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html:has([data-scroll-bar-room]):has(dialog[open]) {
+  background-color: color-mix(in srgb, rgb(12, 22, 16) 50%, var(--color-bg));
+}
+
 /* While a sheet (modal <dialog>) is open, the page behind it stays put – iOS would scroll it otherwise. */
 body:has(dialog[open]) {
   overflow: hidden;
@@ -67,7 +111,8 @@ body:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
@@ -89,6 +134,20 @@ body:has(dialog[open]) {
   }
 }
 
+/* while the page returns to where it was scrolled to (layout/scrollPlaces.ts), only we move it */
+:root[data-returning] {
+  overflow-anchor: none;
+}
+
+/* What keeps its place (the tab bar, the chat) is done with the page: the browser's own quarter of a second
+   would hold the window, and with it every tap, longer than anything moves. */
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.15s;
+}
+
 /* PC: a short fade in place. Only the time is set: the browser's own fade adds the two pictures up, so
    the land behind them keeps its colour */
 @media (min-width: 1024px) {
@@ -99,21 +158,24 @@ body:has(dialog[open]) {
 }
 
 /* The frame around the page is never two pictures at once: the old one goes at once and the new one is
-   the live element. The phone's sky changes its height by its own transition then (AppLayout.module.css);
+   the live element. The phone's sky has its new height at once then (AppLayout.module.css);
    faded over each other, the big and the small sun looked like an egg and the stocks stood there twice.
    The place is not animated either: strips that had scrolled away would slide in from above. */
 ::view-transition-group(header),
 ::view-transition-group(rail),
 ::view-transition-group(strips),
+::view-transition-group(toasts),
 ::view-transition-new(header),
 ::view-transition-new(rail),
-::view-transition-new(strips) {
+::view-transition-new(strips),
+::view-transition-new(toasts) {
   animation: none;
 }
 
 ::view-transition-old(header),
 ::view-transition-old(rail),
-::view-transition-old(strips) {
+::view-transition-old(strips),
+::view-transition-old(toasts) {
   display: none;
 }
 

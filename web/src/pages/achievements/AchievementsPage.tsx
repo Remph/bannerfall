@@ -1,12 +1,11 @@
-import { errorMessage } from '../../api/errors';
 import { useAchievements, type Achievement } from '../../api/queries/achievements';
 import { AchievementBadge } from '../../components/AchievementBadge';
 import { Card } from '../../components/Card';
-import { ErrorMessage } from '../../components/ErrorMessage';
 import { achievementCategories, nextThreshold, progressPercent } from '../../game/achievements';
 import { formatDateTime, formatNumber } from '../../game/format';
 import { useI18n } from '../../i18n';
 import { achievementDescription, achievementName, levelName } from './achievementText';
+import { LoadError } from '../../components/LoadError';
 import styles from './AchievementsPage.module.css';
 
 /** /achievements – all achievements with the player's own progress (02-game-rules §19). */
@@ -14,7 +13,9 @@ export function AchievementsPage() {
   const { t } = useI18n();
   const achievements = useAchievements();
   if (achievements.isError) {
-    return <ErrorMessage>{errorMessage(t, achievements.error)}</ErrorMessage>;
+    return (
+      <LoadError title={t.achievements.title} error={achievements.error} onRetry={() => void achievements.refetch()} />
+    );
   }
   if (achievements.isPending) {
     return <p>{t.common.loading}</p>;

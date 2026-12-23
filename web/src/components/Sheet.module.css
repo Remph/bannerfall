@@ -1,7 +1,9 @@
 /* Phone first: a sheet at the bottom of the screen. */
 .sheet {
-  /* a sheet floats: sections inside it keep their own inset, whatever the page under it uses */
-  --card-inset: var(--space-3);
+  /* the body's padding is the one margin of a window: sections inside it add none of their own */
+  --card-inset: 0px;
+  --message-sign: 2rem;
+  --message-title: var(--font-size-lg);
   width: 100%;
   max-width: 100%;
   max-height: 85dvh;
@@ -24,13 +26,17 @@
   background: rgba(12, 22, 16, 0.5);
 }
 
+.sheet[open]::backdrop {
+  animation: ground-in 0.18s ease-out;
+}
+
 /* closing mirrors opening (Sheet.tsx waits for it, then closes the dialog) */
 .sheet.closing {
   animation: slide-down 0.17s ease-in forwards;
 }
 
 .sheet.closing::backdrop {
-  animation: fade-out 0.17s ease-in forwards;
+  animation: ground-out 0.17s ease-in forwards;
 }
 
 .content {
@@ -98,10 +104,14 @@
   }
 }
 
-/* Full screen (the chat): the body is a column whose content scrolls by itself. */
+/* Full screen (the chat): the body is a column whose content scrolls by itself. It fills what is seen above the
+   phone's keyboard (useSeenArea.ts). */
 .full {
-  height: 100dvh;
-  max-height: 100dvh;
+  --full-height: var(--seen-height, 100dvh);
+  inset-block: var(--seen-top, 0px) auto;
+  height: var(--full-height);
+  max-height: none;
+  margin-block: 0;
   border-radius: 0;
 }
 
@@ -122,31 +132,59 @@
 @media (min-width: 640px) {
   .full {
     width: min(36rem, 100% - 2rem);
-    height: min(46rem, 100dvh - 2rem);
+    height: min(46rem, var(--full-height) - 2rem);
+    margin-block: calc((var(--full-height) - min(46rem, var(--full-height) - 2rem)) / 2);
     border-radius: var(--radius);
   }
 }
 
+/* `--sheet-…`: where a movement that is turned round halfway stood (Sheet.tsx) */
 @keyframes slide-up {
   from {
-    transform: translateY(100%);
+    transform: var(--sheet-at, translateY(100%));
   }
 }
 
 @keyframes fade-in {
   from {
-    opacity: 0;
-    transform: translateY(0.5rem);
+    opacity: var(--sheet-seen, 0);
+    transform: var(--sheet-at, translateY(0.5rem));
   }
 }
 
 @keyframes slide-down {
+  from {
+    transform: var(--sheet-at, none);
+  }
+
   to {
     transform: translateY(100%);
   }
 }
 
 @keyframes fade-out {
+  from {
+    opacity: var(--sheet-seen, 1);
+    transform: var(--sheet-at, none);
+  }
+
+  to {
+    opacity: 0;
+    transform: var(--sheet-at, none);
+  }
+}
+
+@keyframes ground-in {
+  from {
+    opacity: var(--sheet-ground, 0);
+  }
+}
+
+@keyframes ground-out {
+  from {
+    opacity: var(--sheet-ground, 1);
+  }
+
   to {
     opacity: 0;
   }

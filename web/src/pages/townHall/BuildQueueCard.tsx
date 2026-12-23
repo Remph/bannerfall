@@ -10,11 +10,13 @@ import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
 import { Sheet } from '../../components/Sheet';
 import { useFinishedOrders } from '../../components/useFinishedOrders';
+import { WindowButtons } from '../../components/WindowButtons';
 import { hasStarted, isPaidSlot, moveOptions } from '../../game/buildQueue';
 import { formatWhen } from '../../game/format';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import type { Dictionary } from '../../i18n/en';
+import { useWorldEnded } from '../../layout/worldEnd';
 import styles from './TownHallPage.module.css';
 
 interface BuildQueueCardProps {
@@ -34,6 +36,8 @@ interface BuildQueueCardProps {
 export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardProps) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  // an ended world never gets there: no time then
+  const ended = useWorldEnded();
   const [reordering, setReordering] = useState(false);
   const cancel = useCancelBuild(village.id);
   const move = useMoveBuild(village.id);
@@ -119,16 +123,32 @@ export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardP
                   <span className={styles.waitingIcon}>
                     <Icon name={order.building} />
                   </span>
-                  <span className={styles.waitingName}>
-                    {t.buildings[order.building]}{' '}
-                    <span className={styles.waitingLevel}>{t.village.level(order.targetLevel)}</span>
-                    {order.automated && <AutomatedMark />}
+                  <span className={styles.waitingText}>
+                    <span className={styles.waitingName}>
+                      {t.buildings[order.building]}{' '}
+                      <span className={styles.waitingLevel}>
+                        {t.village.level(order.targetLevel)}
+                        {order.automated && <AutomatedMark />}
+                      </span>
+                    </span>
+                    {(order.demolish || paid) && (
+                      <span className={styles.waitingMarks}>
+                        {order.demolish && <span className={styles.demolishChip}>{t.buildQueue.demolition}</span>}
+                        {paid && <span className={styles.paidSlot}>{t.buildQueue.paidSlot}</span>}
+                      </span>
+                    )}
                   </span>
-                  {order.demolish && <span className={styles.demolishChip}>{t.buildQueue.demolition}</span>}
-                  {paid && <span className={styles.paidSlot}>{t.buildQueue.paidSlot}</span>}
                   <span className={styles.waitingTime}>
-                    <span className="sr-only">{t.buildQueue.readyAt('')}</span>
-                    {formatWhen(Date.parse(order.endAt), now, language)}
+                    {ended ? (
+                      t.worldEnd.paused
+                    ) : (
+                      <>
+                        <span className="sr-only">
+                          {t.buildQueue.readyAt(formatWhen(Date.parse(order.endAt), now, language))}
+                        </span>
+                        <span aria-hidden="true">{formatWhen(Date.parse(order.endAt), now, language)}</span>
+                      </>
+                    )}
                   </span>
                   <IconButton
                     icon="close"
@@ -218,14 +238,16 @@ export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardP
                 </>
               )}
             </p>
-            <div className={styles.confirmActions}>
-              <Button type="button" variant="secondary" onClick={() => setConfirming(null)}>
-                {t.buildQueue.keep}
-              </Button>
-              <Button type="button" disabled={cancel.isPending} onClick={() => cancelOrder(confirming)}>
+            <WindowButtons onBack={() => setConfirming(null)}>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={cancel.isPending}
+                onClick={() => cancelOrder(confirming)}
+              >
                 {t.buildQueue.confirmCancel}
               </Button>
-            </div>
+            </WindowButtons>
           </div>
         )}
       </Sheet>

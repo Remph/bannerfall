@@ -16,6 +16,7 @@ import de.bannerfall.npc.NpcPlanning.Next;
 import de.bannerfall.paladin.PaladinService;
 import de.bannerfall.recruit.RecruitOrder;
 import de.bannerfall.recruit.RecruitService;
+import de.bannerfall.research.ResearchOrder;
 import de.bannerfall.research.ResearchOrderRepository;
 import de.bannerfall.research.ResearchService;
 import de.bannerfall.rules.BuildRules;
@@ -485,6 +486,9 @@ class NpcEconomy {
             double training = trainPaladin(s, reserve, budgetLeft);
             troops += training;
             budgetLeft -= training;
+            double research = researchUnit(snap(), mix, reserve, budgetLeft);
+            troops += research;
+            budgetLeft -= research;
             if (recruitPaladin(snap(), reserve, popReserve, budgetLeft)) {
                 double paladinCost = gameData.unit(UnitType.PALADIN).cost().total();
                 troops += paladinCost;
@@ -592,6 +596,37 @@ class NpcEconomy {
                 return 0;
             }
             researchService.start(village.getId(), playerId, UnitType.PALADIN);
+            changed();
+            return cost.total();
+        }
+
+        /**
+         * §5.3: in a world with unit levels, from the template's last stage on, the village's
+         * Smithy researches the next level of a unit it recruits, as far as the stock above the
+         * reserve and the troop budget pay it. Not earlier: before, the same resources are worth
+         * more as units.
+         *
+         * @return its cost (the caller books it as troops), 0 if nothing started
+         */
+        double researchUnit(
+                Snap s, Map<UnitType, Integer> mix, ResourceAmounts reserve, double budgetLeft) {
+            if (!world.unitLevelsEnabled() || !stage.equals(template.stages().getLast())) {
+                return 0;
+            }
+            List<ResearchOrder> known = researches.findByPlayerId(playerId);
+            UnitType type =
+                    NpcPlanning.unitToResearch(
+                            gameData, mix, s.current, village.getId(), known, now);
+            if (type == null) {
+                return 0;
+            }
+            int level = NpcPlanning.levelOf(known, type, now) + 1;
+            ResourceAmounts cost = gameData.unit(type).levelDef(level).cost();
+            if (cost.total() > budgetLeft
+                    || !cost.fitsInto(NpcPlanning.minusReserve(s.stock, reserve))) {
+                return 0;
+            }
+            researchService.start(village.getId(), playerId, type);
             changed();
             return cost.total();
         }

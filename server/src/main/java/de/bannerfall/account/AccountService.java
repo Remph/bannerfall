@@ -7,6 +7,8 @@ import de.bannerfall.common.ApiException;
 import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.NotFoundException;
+import de.bannerfall.common.RandomSource;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.player.Player;
 import de.bannerfall.player.PlayerService;
 import de.bannerfall.tutorial.TutorialService;
@@ -58,7 +60,7 @@ public class AccountService implements UserDetailsService {
     AccountService(
             AccountRepository accounts,
             PasswordEncoder passwordEncoder,
-            Clock clock,
+            @RealTime Clock clock,
             WorldService worldService,
             PlayerService playerService,
             SpawnService spawnService,
@@ -148,9 +150,10 @@ public class AccountService implements UserDetailsService {
             achievements.grant(player, Achievement.PIONEER);
             return account;
         }
-        Village village = spawnService.createStartingVillage(player);
+        RandomSource dice = worldService.nextPlayerDice();
+        Village village = spawnService.createStartingVillage(player, dice);
         barbarianService.spawnAround(
-                village.coordinates(), worldService.settings().barbariansPerNewPlayer());
+                village.coordinates(), worldService.settings().barbariansPerNewPlayer(), dice);
         return account;
     }
 

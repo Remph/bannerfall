@@ -26,12 +26,14 @@ import { MoreMenu } from '../../components/MoreMenu';
 import { CHAT_LENGTH_HINT_FROM, CHAT_MAX_LENGTH, chatLength, clampChatText } from '../../game/chat';
 import { formatRecent } from '../../game/format';
 import { newestIncomingId, olderMessagesBefore } from '../../game/messages';
-import { serverNow, useGameNow } from '../../game/serverTime';
+import { serverNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { letterText } from '../../game/letters';
 import { HelpRequestActions } from '../diplomacy/HelpRequestSheet';
 import { useI18n } from '../../i18n';
 import { playerPath } from '../ranking/rankingPaths';
 import { MESSAGES_PATH, parseConversationPlayerId } from './messagePaths';
+import { LoadError } from '../../components/LoadError';
 import styles from './Messages.module.css';
 
 /**
@@ -54,12 +56,19 @@ function ToMessages() {
   return inListDetail ? null : <BackLink to={MESSAGES_PATH}>{t.messages.back}</BackLink>;
 }
 
-function ConversationError({ error }: { error: Error }) {
+function ConversationError({ error, onRetry }: { error: Error; onRetry?: () => void }) {
   const { t } = useI18n();
+  const gone = error instanceof ApiError && error.code === 'PLAYER_NOT_FOUND';
+  // next to the inbox its title is right there
+  const inListDetail = useInListDetail();
   return (
     <div className={styles.page}>
       <ToMessages />
-      <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>
+      <LoadError
+        title={inListDetail ? undefined : t.messages.title}
+        error={error}
+        onRetry={gone ? undefined : onRetry}
+      />
     </div>
   );
 }
@@ -68,7 +77,7 @@ function Conversation({ playerId }: { playerId: number }) {
   const { t } = useI18n();
   const profile = usePlayerProfile(playerId);
   if (profile.isError) {
-    return <ConversationError error={profile.error} />;
+    return <ConversationError error={profile.error} onRetry={() => void profile.refetch()} />;
   }
   if (profile.isPending) {
     return <p>{t.common.loading}</p>;
@@ -107,7 +116,7 @@ function Thread({ playerId, name, npc }: { playerId: number; name: string; npc: 
       <header className={styles.head}>
         <h1>{t.messages.withPlayer(name)}</h1>
         <div className={styles.tools}>
-          <Link to={playerPath(playerId)}>
+          <Link viewTransition to={playerPath(playerId)}>
             {t.messages.profile}
             <Icon name="chevronRight" />
           </Link>
@@ -318,7 +327,10 @@ function LordNote() {
           t.messages.lordLettersEnded
         ) : (
           <>
-            {t.messages.lordLetters} <Link to="/diplomacy">{t.messages.toDiplomacy}</Link>
+            {t.messages.lordLetters}{' '}
+            <Link viewTransition to="/diplomacy">
+              {t.messages.toDiplomacy}
+            </Link>
           </>
         )}
       </p>

@@ -14,8 +14,16 @@
 .nameRow {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0 var(--space-1);
+  /* a long name has the line to itself, the pencil and the tag stand under it */
+  flex-wrap: wrap;
   min-width: 0;
+}
+
+.nameTools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .name {
@@ -49,48 +57,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.protection {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: var(--space-1) 0 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-  font-size: var(--font-size-sm);
-}
-
-.protectionIcon {
-  flex: none;
-  margin-top: 0.2rem;
-  color: var(--color-title);
-}
-
 .attacks {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  /* the whole notice is a tap target: on one line it was only 38 px high */
   min-height: var(--touch-target);
-  box-sizing: border-box;
-  margin: var(--space-1) 0 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-danger-bg);
-  box-shadow: inset 3px 0 0 var(--color-danger);
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-}
-
-.attacksIcon {
-  flex: none;
 }
 
 .attacksLink {
   color: inherit;
   font-weight: 700;
-  white-space: nowrap;
 }
 
 /* the whole notice is the link's target (the line alone was 17 px high) */
@@ -105,12 +79,6 @@
   display: grid;
   gap: var(--space-2);
   max-width: 28rem;
-}
-
-.renameActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 /* ---------- columns: buildings over troops | training, and queue + facts at the side ---------- */
@@ -301,7 +269,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-  min-height: 2.5rem;
+  /* a thumb's height in a row that stays lower */
+  min-height: var(--touch-target);
+  margin-block: calc((2.5rem - var(--touch-target)) / 2);
   color: inherit;
   text-decoration: none;
 }

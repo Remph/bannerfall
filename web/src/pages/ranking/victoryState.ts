@@ -48,18 +48,19 @@ export function endHeadline(t: Dictionary, winner: VictorySide | null, mine: boo
 }
 
 /**
- * The player's place in the final standings when his side didn't win: "Your guild: place 2 of 7";
- * null when it won or isn't in the standings (no village at the end).
+ * The player's place in the final standings when his side didn't win: "Your guild: place 2 of 7 by
+ * points". Sides with as many points share a place, like the ranks beside it on the end screen.
+ * Null when it won or isn't in the standings (no village at the end).
  */
 export function placeText(t: Dictionary, result: WorldResult, mine: (side: VictorySide) => boolean): string | null {
   if (result.winner !== null && mine(result.winner)) {
     return null;
   }
-  const index = result.sides.findIndex(mine);
-  const own = result.sides[index];
+  const own = result.sides.find(mine);
   if (own === undefined) {
     return null;
   }
+  const place = result.sides.filter((side) => side.points > own.points).length + 1;
   const total = result.sides.length;
-  return own.kind === 'GUILD' ? t.victory.yourPlaceGuild(index + 1, total) : t.victory.yourPlace(index + 1, total);
+  return own.kind === 'GUILD' ? t.victory.yourPlaceGuild(place, total) : t.victory.yourPlace(place, total);
 }

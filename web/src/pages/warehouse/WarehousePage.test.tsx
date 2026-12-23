@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { villageQueryKey, type Village } from '../../api/queries/villages';
+import { setTurnClock } from '../../game/serverTime';
+import { showHours } from '../../game/turnTime';
+import { en } from '../../i18n/en';
 import { FIXTURE_NOW, village } from '../../testing/fixtures';
 import { renderPage } from '../../testing/renderPage';
 import { WarehousePage } from './WarehousePage';
@@ -25,6 +28,10 @@ describe('WarehousePage', () => {
 
   afterEach(() => {
     cleanup();
+    setTurnClock(null);
+    showHours(false);
+    en.resources.rateHours = 1;
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -47,6 +54,29 @@ describe('WarehousePage', () => {
     expect(screen.getByRole('link', { name: 'Upgrade the warehouse in the Town Hall' }).getAttribute('href')).toBe(
       `/v/${village.id}/hq#WAREHOUSE`,
     );
+  });
+
+  it('names the turn it is full in, not the hours, in a world in turns', () => {
+    const nowMs = Date.parse(FIXTURE_NOW);
+    setTurnClock({ number: 15, startMs: nowMs, nowMs });
+    vi.spyOn(en.warehouse, 'fullAt').mockImplementation((when) => `Full ${when}`);
+    open();
+    expect(screen.queryByText(/^Full in \d+:/)).toBeNull();
+    const full = screen.getAllByRole('button', { name: /^Full in turn \d+$/ });
+    expect(full).toHaveLength(3);
+    fireEvent.click(full[0]!);
+    expect(full.map((time) => time.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true']);
+  });
+
+  it('tells the production for as many hours as its words say', () => {
+    const hourly = { ...village, production: { ...village.production, wood: 804.5 } };
+    open(hourly);
+    expect(screen.getByText('804 per hour')).toBeTruthy();
+    cleanup();
+    en.resources.rateHours = 24;
+    vi.spyOn(en.resources, 'rateLong').mockImplementation((amount) => `${amount} per turn`);
+    open(hourly);
+    expect(screen.getByText('19,308 per turn')).toBeTruthy();
   });
 
   it('says that a full resource loses its production and that nothing is produced without a rate', () => {

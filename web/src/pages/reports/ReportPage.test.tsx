@@ -21,7 +21,14 @@ const me: Me = {
 };
 
 // a report whose payload can't be read any more: the page shows its title, the way back and Delete
-const report: Report = { id: 3, kind: 'ATTACK', happenedAt: '2026-10-16T09:12:00Z', payload: null, sharedBy: null };
+const report: Report = {
+  id: 3,
+  kind: 'ATTACK',
+  happenedAt: '2026-10-16T09:12:00Z',
+  payload: null,
+  worstWall: null,
+  sharedBy: null,
+};
 
 function open(url: string, inListDetail = false) {
   return renderPage({

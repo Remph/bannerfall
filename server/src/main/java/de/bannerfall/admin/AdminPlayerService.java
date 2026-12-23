@@ -12,6 +12,7 @@ import de.bannerfall.common.ApiException;
 import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.NotFoundException;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.guild.GuildService;
 import de.bannerfall.note.VillageNoteService;
 import de.bannerfall.player.Player;
@@ -72,7 +73,7 @@ public class AdminPlayerService {
             VillageTagService villageTags,
             AdminAuditService audit,
             JdbcClient jdbc,
-            Clock clock) {
+            @RealTime Clock clock) {
         this.players = players;
         this.accounts = accounts;
         this.accountService = accountService;

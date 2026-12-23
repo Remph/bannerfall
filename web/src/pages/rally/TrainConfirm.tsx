@@ -4,18 +4,21 @@ import { useCurrentAccount } from '../../api/queries/auth';
 import { useSendTrain, useTrainPreview, type Movement, type TrainRequest } from '../../api/queries/troops';
 import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
+import { ArrivalTime, TravelTime } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
-import { Icon } from '../../components/Icon';
 import { SwitchRow } from '../../components/SwitchRow';
 import { UnitSummary } from '../../components/UnitSummary';
-import { formatDecimal, formatDuration, formatFactor, formatWhenExact } from '../../game/format';
+import { WindowButtons } from '../../components/WindowButtons';
+import { Note } from '../../components/Note';
+import { formatDecimal, formatFactor } from '../../game/format';
 import { buildingTypes, type BuildingType } from '../../game/gameData';
 import { formatMorale } from '../../game/morale';
 import { nightBonusAt } from '../../game/nightBonus';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow, useTurnClock } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { useOffersReturnPush, useRememberedChoice } from '../../push/returnChoice';
 import styles from './RallyPage.module.css';
+import { TurnWarning } from './TurnWarning';
 import { VillageRefText } from './VillageRefText';
 
 interface TrainConfirmProps {
@@ -36,6 +39,7 @@ interface TrainConfirmProps {
 export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmProps) {
   const { t, language } = useI18n();
   const now = useGameNow();
+  const turn = useTurnClock();
   const me = useCurrentAccount();
   const selectId = useId();
   const [catapultTargets, setCatapultTargets] = useState<BuildingType[]>(() => train.attacks.map(() => 'HEADQUARTERS'));
@@ -54,11 +58,7 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
     return (
       <div className={styles.confirm}>
         <ErrorMessage>{errorMessage(t, preview.error)}</ErrorMessage>
-        <div className={styles.confirmActions}>
-          <Button type="button" variant="secondary" onClick={onBack}>
-            {t.rally.back}
-          </Button>
-        </div>
+        <WindowButtons onBack={onBack}></WindowButtons>
       </div>
     );
   }
@@ -68,11 +68,16 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
   const nobles = train.attacks.some((attack) => (attack.units.NOBLE ?? 0) > 0);
   // as for a single attack (02 §6): barbarian villages only end the protection with nobles
   const endsProtection = Date.parse(me.protectedUntil) > now && (targetVillage.playerName !== null || nobles);
+  // as for a single attack: a world in turns may add a day (02-game-rules §35.5)
+  const arriveMs =
+    turn !== null && preview.data.arriveAt !== null
+      ? Date.parse(preview.data.arriveAt)
+      : travelSeconds === null
+        ? null
+        : now + travelSeconds * 1000;
   // the night bonus at the train's one arrival if it were sent now
   const night =
-    travelSeconds !== null
-      ? nightBonusAt(world.data?.nightBonus, now + travelSeconds * 1000, targetVillage.playerId !== null)
-      : null;
+    arriveMs !== null ? nightBonusAt(world.data?.nightBonus, arriveMs, targetVillage.playerId !== null) : null;
 
   function confirm() {
     send.mutate(
@@ -103,16 +108,20 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
           <>
             <div>
               <dt>{t.rally.travelTime}</dt>
-              <dd>{formatDuration(travelSeconds)}</dd>
+              <dd>
+                <TravelTime seconds={travelSeconds} />
+              </dd>
             </div>
             <div>
               <dt>{t.rally.arrival}</dt>
-              <dd>{formatWhenExact(now + travelSeconds * 1000, now, language)}</dd>
+              <dd>
+                <ArrivalTime ms={arriveMs ?? now} />
+              </dd>
             </div>
           </>
         )}
       </dl>
-      <p className={styles.notice}>{t.rally.trainPace}</p>
+      <Note sign="clock">{t.rally.trainPace}</Note>
       <ol className={styles.trainConfirmList}>
         {train.attacks.map((attack, index) => {
           const errors = attacks[index]?.errors ?? [];
@@ -141,33 +150,29 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
                   </select>
                 </div>
               )}
-              {errors.length > 0 && (
-                <ul className={styles.errors} role="alert">
-                  {errors.map((code) => (
-                    <li key={code}>{t.errors[code]}</li>
-                  ))}
-                </ul>
-              )}
+              {errors.map((code) => (
+                <ErrorMessage key={code}>{t.errors[code]}</ErrorMessage>
+              ))}
             </li>
           );
         })}
       </ol>
-      {endsProtection && <p className={styles.notice}>{t.rally.endsProtection}</p>}
-      {night !== null && (
-        <p className={`${styles.notice} ${styles.nightNotice}`}>
-          <Icon name="moon" /> {t.rally.nightBonus(formatFactor(night, language))}
-        </p>
+      {arriveMs !== null && (
+        <TurnWarning
+          arriveMs={arriveMs}
+          dayAdded={preview.data.dayAdded}
+          barbarians={targetVillage.playerId === null}
+        />
       )}
+      {endsProtection && <Note sign="shield">{t.rally.endsProtection}</Note>}
+      {night !== null && <Note sign="moon">{t.rally.nightBonus(formatFactor(night, language))}</Note>}
       {/* morale with today's points, only below full strength (the battle reads them at the arrival) */}
       {preview.data.morale != null && (
-        <p className={styles.notice}>{t.rally.morale(formatMorale(preview.data.morale, language))}</p>
+        <Note sign="troops">{t.rally.morale(formatMorale(preview.data.morale, language))}</Note>
       )}
       {offersReturnPush && <SwitchRow label={t.rally.notifyReturn} checked={notifyReturn} onChange={setNotifyReturn} />}
       {send.isError && !broken && <ErrorMessage>{errorMessage(t, send.error)}</ErrorMessage>}
-      <div className={styles.confirmActions}>
-        <Button type="button" variant="secondary" onClick={onBack}>
-          {t.rally.back}
-        </Button>
+      <WindowButtons onBack={onBack}>
         <Button
           type="button"
           variant="attack"
@@ -176,7 +181,7 @@ export function TrainConfirm({ villageId, train, onSent, onBack }: TrainConfirmP
         >
           {send.isPending ? t.rally.sending : t.rally.confirmTrain(train.attacks.length)}
         </Button>
-      </div>
+      </WindowButtons>
     </div>
   );
 }

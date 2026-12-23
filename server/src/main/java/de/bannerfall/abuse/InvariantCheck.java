@@ -1,5 +1,6 @@
 package de.bannerfall.abuse;
 
+import de.bannerfall.common.RealTime;
 import de.bannerfall.event.GameEventKind;
 import de.bannerfall.event.GameEventRepository;
 import de.bannerfall.farm.FarmService;
@@ -56,7 +57,7 @@ public class InvariantCheck {
     InvariantCheck(
             JdbcClient jdbc,
             GameData gameData,
-            Clock clock,
+            @RealTime Clock clock,
             WorldService worldService,
             GameEventRepository events,
             PlayerRepository players) {
@@ -236,8 +237,11 @@ public class InvariantCheck {
         }
         WorldSettings world = worldService.settings();
         List<GameEventKind> kinds = new ArrayList<>();
-        kinds.add(GameEventKind.VICTORY_CHECK);
-        kinds.add(GameEventKind.STORAGE_CHECK);
+        // a world in turns makes both checks at the end of each turn
+        if (!world.turns()) {
+            kinds.add(GameEventKind.VICTORY_CHECK);
+            kinds.add(GameEventKind.STORAGE_CHECK);
+        }
         // the growth round builds the barbarian walls too
         if (world.barbarianGrowthEnabled() || world.barbarianWallsEnabled()) {
             kinds.add(GameEventKind.BARBARIAN_GROWTH);

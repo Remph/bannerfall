@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enemyAction, enemySets, isEnemyPlayer, isEnemyVillage, NO_ENEMIES } from './enemies';
+import { enemyAction, enemySets, enemyVillageIds, isEnemyPlayer, isEnemyVillage, NO_ENEMIES } from './enemies';
 
 const list = {
   guilds: [{ id: 4 }],
@@ -29,6 +29,20 @@ describe('enemy marks (1.7)', () => {
     expect(isEnemyVillage(enemies, { id: 303, playerId: 21, guildId: 5 })).toBe(false);
     // a barbarian village is an enemy only when it is marked itself (the server refuses it anyway)
     expect(isEnemyVillage(enemies, { id: 304, playerId: null, guildId: null })).toBe(false);
+  });
+});
+
+describe('enemyVillageIds', () => {
+  it('finds the enemies among the villages on the map, whether village, player or guild is marked', () => {
+    const villages = [
+      { id: 300, playerId: 99, guildId: null },
+      { id: 301, playerId: 20, guildId: null },
+      { id: 302, playerId: 21, guildId: 4 },
+      { id: 303, playerId: 21, guildId: 5 },
+      { id: 304, playerId: null, guildId: null },
+    ];
+    expect([...enemyVillageIds(list, villages)]).toEqual([300, 301, 302]);
+    expect(enemyVillageIds(undefined, villages).size).toBe(0);
   });
 });
 

@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Sheet } from '../../components/Sheet';
+import { WindowButtons } from '../../components/WindowButtons';
 import type { PlanBuilding, PlanLine } from '../../game/buildPlans';
 import { decodePlan, encodePlan } from '../../game/planCode';
 import { useT } from '../../i18n';
@@ -34,13 +35,13 @@ export function PlanCodeSheet({ mode, name, lines, buildings, onApply, onClose }
       onClose={onClose}
       title={mode === 'import' ? t.automation.code.importTitle : t.automation.code.shareTitle}
     >
-      {mode === 'share' && <ShareBody name={name} lines={lines} />}
-      {mode === 'import' && <ImportBody buildings={buildings} onApply={onApply} />}
+      {mode === 'share' && <ShareBody name={name} lines={lines} onClose={onClose} />}
+      {mode === 'import' && <ImportBody buildings={buildings} onApply={onApply} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function ShareBody({ name, lines }: { name: string; lines: readonly PlanLine[] }) {
+function ShareBody({ name, lines, onClose }: { name: string; lines: readonly PlanLine[]; onClose: () => void }) {
   const t = useT();
   const fieldId = useId();
   const [copied, setCopied] = useState<'yes' | 'failed' | undefined>();
@@ -67,11 +68,13 @@ function ShareBody({ name, lines }: { name: string; lines: readonly PlanLine[] }
         value={code}
         onFocus={(event) => event.currentTarget.select()}
       />
-      <Button type="button" onClick={() => void copy()}>
-        {t.automation.code.copy}
-      </Button>
       {copied === 'yes' && <p role="status">{t.automation.code.copied}</p>}
       {copied === 'failed' && <ErrorMessage>{t.automation.code.copyFailed}</ErrorMessage>}
+      <WindowButtons onBack={onClose}>
+        <Button type="button" onClick={() => void copy()}>
+          {t.automation.code.copy}
+        </Button>
+      </WindowButtons>
     </div>
   );
 }
@@ -79,9 +82,11 @@ function ShareBody({ name, lines }: { name: string; lines: readonly PlanLine[] }
 function ImportBody({
   buildings,
   onApply,
+  onClose,
 }: {
   buildings: readonly PlanBuilding[];
   onApply: (name: string, lines: readonly PlanLine[]) => void;
+  onClose: () => void;
 }) {
   const t = useT();
   const fieldId = useId();
@@ -116,9 +121,11 @@ function ImportBody({
         }}
       />
       {error !== undefined && <ErrorMessage>{error}</ErrorMessage>}
-      <Button type="button" disabled={text.trim() === ''} onClick={apply}>
-        {t.automation.code.apply}
-      </Button>
+      <WindowButtons onBack={onClose}>
+        <Button type="button" disabled={text.trim() === ''} onClick={apply}>
+          {t.automation.code.apply}
+        </Button>
+      </WindowButtons>
     </div>
   );
 }

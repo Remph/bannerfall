@@ -27,7 +27,9 @@ export function AuthLayout() {
         <PregameNotice />
         {!onPrivacy && (
           <p className={styles.legal}>
-            <Link to="/privacy">{t.privacy.link}</Link>
+            <Link viewTransition to="/privacy">
+              {t.privacy.link}
+            </Link>
           </p>
         )}
       </main>

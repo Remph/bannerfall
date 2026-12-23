@@ -1,7 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useWindowStep } from '../layout/windowSteps';
 import { Icon, type IconName } from './Icon';
 import { IconButton } from './IconButton';
 import styles from './MoreMenu.module.css';
+import { useClosing } from './useClosing';
 
 export interface MoreMenuItem {
   label: string;
@@ -31,9 +33,22 @@ const GAP_PX = 4;
 /** The least room the list keeps to the window's edge. */
 const EDGE_PX = 8;
 
+/** The most items a list shows at once; more scroll, and the half one at its end says so. */
+const MOST_ITEMS = 8.5;
+
 /** The height and scrolling of a list that has only `room` px (gap included) on its side. */
 function fitTo(room: number): CSSProperties {
-  return { maxHeight: Math.max(ITEM_PX + FRAME_PX, room - GAP_PX - EDGE_PX), overflowY: 'auto' };
+  return {
+    maxHeight: Math.max(ITEM_PX + FRAME_PX, room - GAP_PX - EDGE_PX),
+    overflow: 'hidden auto',
+    // the scroll bar takes its room beside the longest entry, not from it
+    scrollbarGutter: 'stable',
+  };
+}
+
+/** Where the free part of the window starts: the bar at the top stays readable above an open list. */
+function headerBottom(): number {
+  return document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
 }
 
 /**
@@ -49,6 +64,8 @@ export function MoreMenu({ label, items, align }: MoreMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const open = place !== null;
+  const { shown, closing } = useClosing(place, menuRef);
+  useWindowStep(open, () => setPlace(null));
 
   useEffect(() => {
     if (!open) {
@@ -118,20 +135,20 @@ export function MoreMenu({ label, items, align }: MoreMenuProps) {
     // cut off by the window's edge
     const opensLeft = align === undefined ? (rect.left + rect.right) / 2 > viewport.clientWidth / 2 : align === 'right';
     const side: CSSProperties = opensLeft ? { right: viewport.clientWidth - rect.right } : { left: rect.left };
-    const room = items.length * ITEM_PX + FRAME_PX + GAP_PX;
+    const wanted = items.length > MOST_ITEMS ? MOST_ITEMS : items.length;
+    const room = wanted * ITEM_PX + FRAME_PX + GAP_PX;
     const below = viewport.clientHeight - rect.bottom;
-    const above = rect.top;
-    if (below >= room || above < room) {
-      // a list taller than the room on either side (a dozen items on a phone) gets the larger side
-      // and scrolls there
-      if (below >= room || below >= above) {
-        setPlace({ top: rect.bottom + GAP_PX, ...side, ...(below >= room ? {} : fitTo(below)) });
-        return;
-      }
-      setPlace({ bottom: viewport.clientHeight - rect.top + GAP_PX, ...side, ...fitTo(above) });
-      return;
-    }
-    setPlace({ bottom: viewport.clientHeight - rect.top + GAP_PX, ...side });
+    const above = rect.top - Math.max(0, headerBottom());
+    // under the button where it fits, else on the side with more room
+    const under = below >= room || (above < room && below >= above);
+    const space = under ? below : above;
+    // a dozen items, or a low window: the list scrolls in what it gets
+    const scrolls = space < room || wanted < items.length ? fitTo(Math.min(space, room + EDGE_PX)) : {};
+    setPlace({
+      ...(under ? { top: rect.bottom + GAP_PX } : { bottom: viewport.clientHeight - rect.top + GAP_PX }),
+      ...side,
+      ...scrolls,
+    });
   }
 
   return (
@@ -154,8 +171,14 @@ export function MoreMenu({ label, items, align }: MoreMenuProps) {
         aria-controls={open ? listId : undefined}
         onClick={(event) => toggle(event.currentTarget)}
       />
-      {open && (
-        <div id={listId} ref={menuRef} className={styles.menu} style={place}>
+      {shown !== null && (
+        <div
+          id={listId}
+          ref={menuRef}
+          className={closing ? `${styles.menu} ${styles.closing}` : styles.menu}
+          style={shown}
+          inert={closing}
+        >
           {items.map((item) => (
             <button
               key={item.label}

@@ -21,6 +21,8 @@ import java.util.List;
  * @param leaderSince since when it meets it without a break
  * @param winsAt when it wins if it keeps holding
  * @param result how the world ended; null while it runs
+ * @param seedCode what recreates this world (§34); null while it runs, because it would tell where
+ *     every lord sits and which variant it plays, and in a world without a seed
  */
 public record VictoryDto(
         VictoryMode mode,
@@ -36,4 +38,5 @@ public record VictoryDto(
         @Schema(nullable = true) VictorySide leader,
         @Schema(nullable = true) Instant leaderSince,
         @Schema(nullable = true) Instant winsAt,
-        @Schema(nullable = true) WorldResultDto result) {}
+        @Schema(nullable = true) WorldResultDto result,
+        @Schema(nullable = true) String seedCode) {}

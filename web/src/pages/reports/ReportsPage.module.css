@@ -44,23 +44,6 @@
   color: var(--color-text-muted);
 }
 
-/* the morale line under the attacker's table, like the send sheet's hint */
-.notice {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-  font-size: var(--font-size-sm);
-}
-
-/* the night bonus line in the defenders' card */
-.night {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-}
-
 /* ---------- the list ---------- */
 .listHead {
   display: flex;
@@ -82,6 +65,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* keeps the room of what is still loading: neither seen, tapped nor read out */
+.room {
+  visibility: hidden;
+  /* the row of filters scrolls inside the page and must not make it wider */
+  min-width: 0;
 }
 
 /* the list lies on the land, no panel (the page's h1 names the list) */
@@ -350,24 +340,6 @@
 .detailTitle {
   font-size: var(--font-size-2xl);
   overflow-wrap: anywhere;
-}
-
-.verdict {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-  font-weight: 700;
-}
-
-.verdict.won {
-  background: var(--color-success-bg);
-  color: var(--color-success);
-}
-
-.verdict.lost {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
 }
 
 /* The stamp starts at 1.6 times its width: the box cuts it at the page's edge, so the page never gets wider
@@ -744,27 +716,6 @@
   border-color: var(--color-accent);
 }
 
-.sendButtons {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* a copy someone sent: who, and whose view it shows */
-.shared {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--color-well);
-}
-
-.shared p {
-  margin: 0;
-}
-
-.sharedFrom {
-  font-weight: 600;
-}
-
 /* "from Anna" on a copy's line in the list */
 /* a plain word, no pill */
 .sharedPill {
@@ -846,13 +797,32 @@
   gap: var(--space-1);
 }
 
+/* a world in turns: the turn, and what it brought at the other end of the line */
+.turnHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.turnSummary {
+  position: relative;
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.turnSummary::after {
+  content: '';
+  position: absolute;
+  inset: -0.8rem -0.5rem;
+}
+
 .dayTitle {
   margin: 0;
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 

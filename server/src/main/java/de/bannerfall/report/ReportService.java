@@ -2,13 +2,22 @@ package de.bannerfall.report;
 
 import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.NotFoundException;
+import de.bannerfall.gamedata.GameData;
 import de.bannerfall.notify.GameNotification;
 import de.bannerfall.notify.PlayerNotification;
+import de.bannerfall.rules.Barbarians;
+import de.bannerfall.village.Village;
+import de.bannerfall.village.VillageRepository;
+import de.bannerfall.world.WorldService;
+import de.bannerfall.world.WorldSettings;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -25,10 +34,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class ReportService {
 
     private final ReportRepository reports;
+    private final VillageRepository villages;
+    private final WorldService worldService;
+    private final GameData gameData;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    ReportService(ReportRepository reports, ApplicationEventPublisher events, Clock clock) {
+    ReportService(
+            ReportRepository reports,
+            VillageRepository villages,
+            WorldService worldService,
+            GameData gameData,
+            ApplicationEventPublisher events,
+            Clock clock) {
+        this.villages = villages;
+        this.worldService = worldService;
+        this.gameData = gameData;
         this.reports = reports;
         this.events = events;
         this.clock = clock;
@@ -64,6 +85,16 @@ public class ReportService {
             events.publishEvent(
                     new ReportsCreated(kind, happenedAt, payload, Set.copyOf(playerIds)));
         }
+    }
+
+    /** The list lines of those of these reports the player still has, newest first. */
+    @Transactional(readOnly = true)
+    public List<ReportItemDto> items(long playerId, Collection<Long> reportIds) {
+        return reports
+                .findByPlayerIdAndIdInOrderByHappenedAtDescIdDesc(playerId, reportIds)
+                .stream()
+                .map(ReportItemDto::of)
+                .toList();
     }
 
     /**
@@ -122,7 +153,27 @@ public class ReportService {
                 reports.findByIdAndPlayerId(reportId, playerId)
                         .orElseThrow(() -> new NotFoundException(ErrorCode.REPORT_NOT_FOUND));
         reports.markRead(reportId);
-        return ReportDto.of(report);
+        return ReportDto.of(report, worstWall(report.getPayload()));
+    }
+
+    /** See {@link ReportDto#worstWall}. */
+    private Integer worstWall(ReportPayload payload) {
+        if (!(payload instanceof BattleReport battle)
+                || battle.outcome() == BattleOutcome.SCOUTS_ONLY
+                || battle.defenderSide() != null
+                || battle.defender().playerId() != null) {
+            return null;
+        }
+        WorldSettings world = worldService.settings();
+        // conquered since: what its new owner built says nothing about the battle
+        Optional<Village> stillBarbarian =
+                villages.findById(battle.defender().id())
+                        .filter(village -> village.getPlayer() == null);
+        return Barbarians.worstWall(
+                gameData,
+                world,
+                stillBarbarian.map(village -> village.getBuildings().toMap()).orElse(Map.of()),
+                stillBarbarian.map(Village::getPoints).orElse(0));
     }
 
     /**

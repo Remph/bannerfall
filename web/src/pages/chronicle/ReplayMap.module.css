@@ -6,7 +6,21 @@
   min-width: 0;
 }
 
+/* the note over the picture while a day is still loading */
+.wait {
+  position: absolute;
+  inset: auto 0 var(--space-2);
+  margin: 0;
+  width: fit-content;
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
 .box {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   max-width: var(--replay-max, 34rem);
@@ -77,6 +91,17 @@
 
   .day {
     font-size: var(--font-size-base);
+  }
+}
+
+/* the end screen's small replay on a 320 px phone, in a world of 100 days and more */
+@container replay (max-width: 16.5rem) {
+  .controls {
+    gap: 2px;
+  }
+
+  .day {
+    font-size: var(--font-size-sm);
   }
 }
 

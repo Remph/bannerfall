@@ -4,6 +4,8 @@ import type { components, operations } from '../schema';
 
 export type RankingPage = components['schemas']['RankingPageDto'];
 export type RankingEntry = components['schemas']['RankingEntryDto'];
+export type GuildRankingEntry = components['schemas']['GuildRankingEntryDto'];
+export type GuildRankingPage = components['schemas']['GuildRankingPageDto'];
 export type PlayerProfile = components['schemas']['PlayerProfileDto'];
 export type PlayerStats = components['schemas']['PlayerStatsDto'];
 export type PlayerHistory = components['schemas']['PlayerHistoryDto'];
@@ -20,11 +22,23 @@ export const playerQueryKey = ['player'] as const;
  * GET /api/ranking: one page (0-based) of one tab; the old page stays on screen while the next
  * loads.
  */
-export function useRanking(page: number, by: RankingKind = 'POINTS') {
+export function useRanking(page: number, by: RankingKind = 'POINTS', enabled = true) {
   return useQuery({
     queryKey: [...rankingQueryKey, by, page],
     queryFn: () => expectData(api.GET('/api/ranking', { params: { query: { page, size: RANKING_PAGE_SIZE, by } } })),
     placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+/** GET /api/ranking/guilds: the same pages and tabs for the guilds, sums over their members. */
+export function useGuildRanking(page: number, by: RankingKind = 'POINTS', enabled = true) {
+  return useQuery({
+    queryKey: [...rankingQueryKey, 'guilds', by, page],
+    queryFn: () =>
+      expectData(api.GET('/api/ranking/guilds', { params: { query: { page, size: RANKING_PAGE_SIZE, by } } })),
+    placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

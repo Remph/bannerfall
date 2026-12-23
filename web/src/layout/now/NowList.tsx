@@ -7,17 +7,17 @@ import { useCancelMovement, useSetReturnPush, type Movement } from '../../api/qu
 import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { CostList } from '../../components/CostList';
-import { Countdown } from '../../components/Countdown';
+import { CancelTimeLeft, Countdown } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon, type IconName } from '../../components/Icon';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { Sheet } from '../../components/Sheet';
 import { UnitSummary } from '../../components/UnitSummary';
-import { formatFactor, formatNumber, formatWhen, formatWhenExact } from '../../game/format';
+import { formatFactor, formatNumber, formatWhenBeside } from '../../game/format';
 import { nowSections, orderProgress, type NowRow, type NowScope } from '../../game/now';
 import { nightBonusAt } from '../../game/nightBonus';
 import { unitsDone } from '../../game/recruitment';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow, useTurnClock } from '../../game/useServerTime';
 import { canCancel, travelProgress, type MovementKind } from '../../game/troops';
 import { useI18n, useT } from '../../i18n';
 import { useOffersReturnPush } from '../../push/returnChoice';
@@ -25,6 +25,7 @@ import { CancelConfirm, ReturnBell } from '../../pages/rally/MovementCards';
 import { mapPath } from '../../pages/rally/rallyPaths';
 import { villageLabel } from '../../pages/rally/villageLabel';
 import { useWorldEnded } from '../worldEnd';
+import { LoadError } from '../../components/LoadError';
 import styles from './NowList.module.css';
 import { loadNowScope, saveNowScope } from './nowScope';
 
@@ -57,6 +58,7 @@ export function NowList({ currentVillageId, onNavigate, headingRef, headingActio
   const nowMs = useGameNow();
   const me = useCurrentAccount();
   const ended = useWorldEnded();
+  const inTurns = useTurnClock() !== null && !ended;
   const protectedUntil = Date.parse(me.protectedUntil);
   const protectedNow = !ended && protectedUntil > nowMs;
 
@@ -99,7 +101,7 @@ export function NowList({ currentVillageId, onNavigate, headingRef, headingActio
             </span>
             <span className={styles.text}>
               <b>{t.now.protection}</b>
-              <span>{t.now.protectionEnds(formatWhenExact(protectedUntil, nowMs, language))}</span>
+              <span>{t.now.protectionEnds(formatWhenBeside(protectedUntil, nowMs, language))}</span>
             </span>
             <Countdown until={me.protectedUntil} className={styles.time} />
           </li>
@@ -107,7 +109,7 @@ export function NowList({ currentVillageId, onNavigate, headingRef, headingActio
       )}
       {now.isError && sections === undefined && (
         <div className={styles.error}>
-          <ErrorMessage>{errorMessage(t, now.error)}</ErrorMessage>
+          <LoadError error={now.error} onRetry={() => void now.refetch()} />
         </div>
       )}
       {now.isPending && <p className={styles.empty}>{t.common.loading}</p>}
@@ -143,6 +145,7 @@ export function NowList({ currentVillageId, onNavigate, headingRef, headingActio
             tagged={tagged}
             {...{ currentVillageId, onNavigate }}
           />
+          {inTurns && <p className={styles.empty}>{t.turn.hiddenOrders}</p>}
         </>
       )}
     </div>
@@ -271,7 +274,11 @@ function RowItem({
               {order.demolish && <> · {t.buildQueue.demolition}</>}
             </>
           }
-          sub={started ? t.buildQueue.readyAt(formatWhen(Date.parse(order.endAt), now, language)) : t.now.waits}
+          sub={
+            started
+              ? t.buildQueue.readyAt(formatWhenBeside(Date.parse(order.endAt), now, language, false))
+              : t.now.waits
+          }
           time={started ? <Countdown until={order.endAt} /> : undefined}
           bar={started ? orderProgress(order, now) : undefined}
         />
@@ -342,7 +349,7 @@ function RowItem({
           sub={
             <>
               {movement.sourcePlayerName !== null && <>{movement.sourcePlayerName} · </>}
-              {t.rally.arrivesAt(formatWhenExact(Date.parse(movement.arriveAt), now, language))}
+              {t.rally.arrivesAt(formatWhenBeside(Date.parse(movement.arriveAt), now, language))}
               {hit !== null && (
                 <>
                   {' · '}
@@ -351,12 +358,13 @@ function RowItem({
               )}
               {' · '}
               <Link
+                viewTransition={onNavigate === undefined}
                 className={styles.onMap}
                 to={mapPath(currentVillageId ?? row.village.id, movement.sourceVillage)}
                 onClick={onNavigate}
               >
                 {t.rally.onMap} <span className="sr-only">({villageLabel(t, movement.sourceVillage)})</span>
-                <span aria-hidden="true">›</span>
+                <Icon name="chevronRight" />
               </Link>
             </>
           }
@@ -371,7 +379,7 @@ function RowItem({
           icon={movementIcons[movement.kind]}
           tag={tag}
           title={`${t.rally.incoming[movement.kind]} ${villageLabel(t, movement.sourceVillage)}`}
-          sub={t.rally.arrivesAt(formatWhenExact(Date.parse(movement.arriveAt), now, language))}
+          sub={t.rally.arrivesAt(formatWhenBeside(Date.parse(movement.arriveAt), now, language))}
           time={<Countdown until={movement.arriveAt} />}
           march={movement.kind}
           bar={
@@ -391,7 +399,7 @@ function RowItem({
           icon={movementIcons[movement.kind]}
           tag={tag}
           title={`${t.rally.outgoing[movement.kind]} ${villageLabel(t, movement.targetVillage)}`}
-          sub={t.rally.arrivesAt(formatWhenExact(Date.parse(movement.arriveAt), now, language))}
+          sub={t.rally.arrivesAt(formatWhenBeside(Date.parse(movement.arriveAt), now, language))}
           time={<Countdown until={movement.arriveAt} />}
           bar={travelProgress(movement, now)}
           march={movement.kind}
@@ -413,7 +421,7 @@ function RowItem({
               ? t.now.merchantsHome(villageLabel(t, transport.targetVillage))
               : t.now.merchantsTo(villageLabel(t, transport.targetVillage))
           }
-          sub={`${t.now.merchantsCount(transport.merchants)} · ${t.rally.arrivesAt(formatWhenExact(Date.parse(until), now, language))}`}
+          sub={`${t.now.merchantsCount(transport.merchants)} · ${t.rally.arrivesAt(formatWhenBeside(Date.parse(until), now, language))}`}
           time={<Countdown until={until} />}
           bar={travelProgress(
             { departAt: transport.arrived ? transport.arriveAt : transport.departAt, arriveAt: until },
@@ -433,7 +441,7 @@ function RowItem({
           sub={
             <>
               {sender !== null && <>{sender} · </>}
-              {t.rally.arrivesAt(formatWhenExact(Date.parse(transport.arriveAt), now, language))}
+              {t.rally.arrivesAt(formatWhenBeside(Date.parse(transport.arriveAt), now, language))}
             </>
           }
           time={<Countdown until={transport.arriveAt} />}
@@ -488,8 +496,8 @@ function OutgoingActions({ movement }: { movement: Movement }) {
           <span className="sr-only">
             {' '}
             ({t.rally.outgoing[movement.kind]} {villageLabel(t, movement.targetVillage)})
-          </span>{' '}
-          <Countdown until={movement.cancellableUntil} />
+          </span>
+          <CancelTimeLeft until={movement.cancellableUntil} />
         </Button>
       )}
       {error !== null && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}

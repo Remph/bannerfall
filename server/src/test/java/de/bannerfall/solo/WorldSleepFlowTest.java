@@ -25,6 +25,8 @@ import de.bannerfall.world.WorldService;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -75,6 +77,7 @@ class WorldSleepFlowTest {
 
     @AfterEach
     void putTheWorldBack() {
+        testEvents.reset();
         jdbc.sql(
                         """
                         update world_settings set solo_mode = false, asleep_since = null,
@@ -405,7 +408,84 @@ class WorldSleepFlowTest {
         assertThat(worldService.asleepSince()).isNull();
     }
 
+    @Test
+    void aRoundOfEventsLongerThanTheGapCostsNoGameTime() throws Exception {
+        Instant t0 = clock.instant();
+        sleep.step();
+        tx(() -> {
+            for (long ref = 6001; ref <= 6006; ref++) {
+                scheduler.schedule(GameEventKind.TEST, ref, t0);
+            }
+            scheduler.schedule(GameEventKind.TEST, 6007L, t0.plus(Duration.ofMinutes(10)));
+        });
+        // every event keeps the worker busy for ten seconds; the heartbeat goes on beside it
+        testEvents.beforeHandling(event -> {
+            clock.advance(Duration.ofSeconds(10));
+            CompletableFuture.runAsync(sleep::heartbeat).join();
+        });
+        processor.processDue(t0);
+        assertThat(testEvents.handledRefs())
+                .containsExactly(6001L, 6002L, 6003L, 6004L, 6005L, 6006L);
+        assertThat(clock.instant()).isEqualTo(t0.plusSeconds(60));
+
+        sleep.beforeEvents();
+        sleep.step();
+        assertThat(worldService.asleepSince()).isNull();
+        assertThat(testDue(6007L)).isEqualTo(t0.plus(Duration.ofMinutes(10)));
+    }
+
+    @Test
+    void anEventThatHoldsTheSettingsRowForLongCostsNoGameTimeEither() throws Exception {
+        Instant t0 = clock.instant();
+        sleep.step();
+        tx(() -> scheduler.schedule(GameEventKind.TEST, 6101L, t0));
+        AtomicReference<CompletableFuture<Void>> beat = new AtomicReference<>();
+        testEvents.beforeHandling(event -> {
+            worldService.lockedClockState();
+            clock.advance(Duration.ofSeconds(10));
+            beat.set(CompletableFuture.runAsync(sleep::heartbeat));
+            awaitALockWait();
+            clock.advance(Duration.ofSeconds(50));
+        });
+        processor.processDue(t0);
+        beat.get().join();
+        assertThat(testEvents.handledRefs()).containsExactly(6101L);
+        // the heartbeat waited for the row and then wrote the time after the wait
+        assertThat(heartbeat()).isEqualTo(t0.plusSeconds(60));
+        sleep.beforeEvents();
+        assertThat(worldService.asleepSince()).isNull();
+    }
+
+    @Test
+    void theHeartbeatAfterASuspendFallsAsleepInsteadOfHidingIt() throws Exception {
+        Instant t0 = clock.instant();
+        sleep.heartbeat();
+        assertThat(heartbeat()).isEqualTo(t0);
+
+        clock.set(t0.plus(Duration.ofHours(1)));
+        sleep.heartbeat();
+        assertThat(worldService.asleepSince()).isEqualTo(t0);
+        assertThat(heartbeat()).isNull();
+        // and it writes none while the world sleeps
+        sleep.heartbeat();
+        assertThat(heartbeat()).isNull();
+    }
+
     // ---- helpers ----
+
+    /** Waits until another connection waits for a row lock. */
+    private void awaitALockWait() {
+        long until = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (jdbc.sql(
+                                "select count(*) from pg_stat_activity where wait_event_type ="
+                                        + " 'Lock' and datname = current_database()")
+                        .query(Integer.class)
+                        .single()
+                == 0) {
+            assertThat(System.nanoTime()).as("the heartbeat waits for the row").isLessThan(until);
+            Thread.onSpinWait();
+        }
+    }
 
     private Instant heartbeat() {
         Timestamp beat =

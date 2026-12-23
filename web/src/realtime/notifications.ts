@@ -17,13 +17,15 @@ import { recruitmentQueryKey } from '../api/queries/recruitment';
 import { reportsQueryKey } from '../api/queries/reports';
 import { hallTrainingQueryKey, smithyQueryKey } from '../api/queries/smithy';
 import { myGuildQueryKey, guildsQueryKey } from '../api/queries/guilds';
+import { turnQueryKey } from '../api/queries/turn';
 import { troopsQueryKey } from '../api/queries/troops';
 import { villageQueryKey } from '../api/queries/villages';
 import { victoryQueryKey, worldQueryKey } from '../api/queries/world';
 import { diplomacyQueryKey, helpRequestsQueryKey } from '../api/queries/diplomacy';
 import type { components } from '../api/schema';
 import type { ToastContent } from '../components/toasts';
-import { formatCoords, formatDateTime, formatWhenExact } from '../game/format';
+import { formatCoords, formatGameDateTime, formatTime, formatWhenExact } from '../game/format';
+import { clockTime } from '../game/serverTime';
 import { sideName } from '../game/victory';
 import type { Dictionary } from '../i18n/en';
 import { achievementName, levelName } from '../pages/achievements/achievementText';
@@ -51,6 +53,7 @@ export type GameNotification =
   | Schemas['VillageConquered']
   | Schemas['WorldOpened']
   | Schemas['WorldEnded']
+  | Schemas['WorldLastHour']
   | Schemas['WorldTimeMoved']
   | Schemas['VictoryClock']
   | Schemas['GuildInvited']
@@ -64,7 +67,11 @@ export type GameNotification =
   | Schemas['StorageFull']
   | Schemas['CourtChanged']
   | Schemas['HelpRequested']
-  | Schemas['HelpRequestsChanged'];
+  | Schemas['HelpRequestsChanged']
+  | Schemas['TurnRuns']
+  | Schemas['TurnDone']
+  | Schemas['TurnChanged']
+  | Schemas['TurnWaiting'];
 
 const knownTypes: ReadonlySet<string> = new Set<GameNotification['type']>([
   'VILLAGE_UPDATED',
@@ -76,6 +83,7 @@ const knownTypes: ReadonlySet<string> = new Set<GameNotification['type']>([
   'VILLAGE_CONQUERED',
   'WORLD_OPENED',
   'WORLD_ENDED',
+  'WORLD_LAST_HOUR',
   'WORLD_TIME_MOVED',
   'VICTORY_CLOCK',
   'COURT_CHANGED',
@@ -90,6 +98,10 @@ const knownTypes: ReadonlySet<string> = new Set<GameNotification['type']>([
   'STORAGE_FULL',
   'HELP_REQUESTED',
   'HELP_REQUESTS_CHANGED',
+  'TURN_RUNS',
+  'TURN_DONE',
+  'TURN_CHANGED',
+  'TURN_WAITING',
 ]);
 
 /**
@@ -181,8 +193,15 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
       // host took the end of the world back and every time in the game moved on: everything
       return [allQueries];
     case 'WORLD_TIME_MOVED':
-      // a solo world woke up, was paused or played, or fast forward moved every game time: everything
+      // a solo world woke up, was paused or played, or fast forward moved every game time; a Blitz
+      // fell asleep for the night or woke: everything
       return [allQueries];
+    case 'TURN_DONE':
+      // a day of the game has passed at once: everything
+      return [allQueries];
+    case 'TURN_CHANGED':
+      // who is ready, or the timer (also in /api/world)
+      return [turnQueryKey, worldQueryKey];
     case 'WORLD_ENDED':
       // the phase and the result (['world', 'victory'] is under ['world']), and the host's
       // admin cards; the chronicle opens
@@ -223,6 +242,9 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
       return notification.lost ? [bannersQueryKey, villageQueryKey(notification.village.id)] : [bannersQueryKey];
     case 'ATTACKS_RETURNED':
     case 'STORAGE_FULL':
+    case 'WORLD_LAST_HOUR':
+    case 'TURN_RUNS':
+    case 'TURN_WAITING':
       // only words: the arrival brought its own VILLAGE_UPDATED, and resources tick on the screen
       return [];
     case 'VILLAGE_LOST':
@@ -250,6 +272,17 @@ export function staleQueries(notification: GameNotification): QueryKey[] {
   }
 }
 
+/** How long the reports of battles are collected before what they change loads again. */
+export const REPORT_BATCH_MS = 2_000;
+
+/**
+ * Whether the queries of a notification wait for `REPORT_BATCH_MS`: a farm run lands many attacks
+ * within moments, and each of its reports would load the whole map, the farm list and the reports.
+ */
+export function comesInBatches(notification: GameNotification): boolean {
+  return notification.type === 'REPORT_CREATED' && notification.kind === 'ATTACK' && notification.sharedBy === null;
+}
+
 /** The name of one of the player's villages for a message: "Hilltop", or "48|52" if unknown. */
 function ownVillageName(me: Me, villageId: number): string | undefined {
   return me.villages.find((village) => village.id === villageId)?.name;
@@ -275,6 +308,12 @@ export function notificationToast(
       return {
         text: t.realtime.incomingAttack(target, from, notification.sourcePlayerName, arrival),
         tone: 'danger',
+        sign: 'troops',
+        attack: {
+          title: t.realtime.attackOn(target),
+          attacker: notification.sourcePlayerName ?? source.name ?? t.map.barbarianVillage,
+          arrival,
+        },
         to: { pathname: `/v/${notification.targetVillageId}/rally`, hash: 'incoming' },
       };
     }
@@ -285,6 +324,7 @@ export function notificationToast(
             ? t.realtime.newReport(t.reports.kinds[notification.kind])
             : t.realtime.reportShared(notification.sharedBy, t.reports.kinds[notification.kind]),
         tone: 'info',
+        sign: 'reports',
         to: { pathname: `/reports/${notification.reportId}` },
       };
     case 'BUILD_COMPLETE': {
@@ -303,12 +343,19 @@ export function notificationToast(
       return { text: t.realtime.worldOpened, tone: 'success', to: { pathname: '/' } };
     case 'WORLD_ENDED':
       return { text: t.realtime.worldEnded(notification.winnerName), tone: 'info', to: { pathname: rankingPath(0) } };
+    case 'WORLD_LAST_HOUR':
+      return {
+        text: t.realtime.worldLastHour(formatTime(Date.parse(notification.endsAt), language)),
+        tone: 'info',
+        to: { pathname: rankingPath(0) },
+      };
     case 'VICTORY_CLOCK':
-      return victoryClockToast(notification, t, language);
+      return victoryClockToast(notification, t, nowMs, language);
     case 'HELP_REQUESTED':
       return {
         text: t.realtime.helpRequested(notification.lordName, notification.kind),
         tone: 'danger',
+        sign: 'bell',
         to: helpRequestLink(notification.requestId),
       };
     case 'COURT_CHANGED':
@@ -318,13 +365,24 @@ export function notificationToast(
         to: { pathname: '/diplomacy' },
       };
     case 'GUILD_INVITED':
-      return { text: t.realtime.guildInvited(notification.guildName), tone: 'info', to: { pathname: '/guild' } };
+      return {
+        text: t.realtime.guildInvited(notification.guildName),
+        tone: 'info',
+        sign: 'guild',
+        to: { pathname: '/guild' },
+      };
     case 'GUILD_BANNER_RAISED':
-      return { text: t.realtime.guildBannerRaised(notification.level), tone: 'success', to: { pathname: '/guild' } };
+      return {
+        text: t.realtime.guildBannerRaised(notification.level),
+        tone: 'success',
+        sign: 'banner',
+        to: { pathname: '/guild' },
+      };
     case 'MESSAGE_RECEIVED':
       return {
         text: t.realtime.messageReceived(notification.fromPlayerName),
         tone: 'info',
+        sign: 'mail',
         to: { pathname: conversationPath(notification.fromPlayerId) },
       };
     case 'ACHIEVEMENT_EARNED': {
@@ -333,6 +391,7 @@ export function notificationToast(
       return {
         text: t.realtime.achievementEarned(name, notification.leveled ? levelName(t, notification.level) : null),
         tone: 'success',
+        sign: 'medal',
         to: { pathname: '/achievements' },
       };
     }
@@ -342,17 +401,23 @@ export function notificationToast(
       const where = notification.village;
       const village = `${where.name ?? t.map.barbarianVillage} ${formatCoords(where.x, where.y)}`;
       if (notification.type === 'BANNER_FOUND') {
-        return { text: t.realtime.bannerFound(banner, village), tone: 'success', to: bannersLink(me) };
+        return { text: t.realtime.bannerFound(banner, village), tone: 'success', sign: 'banner', to: bannersLink(me) };
       }
       return notification.lost
-        ? { text: t.realtime.bannerLost(banner, village), tone: 'danger', to: { pathname: bannersPath(where.id) } }
-        : { text: t.realtime.bannerStolen(banner, village), tone: 'success', to: bannersLink(me) };
+        ? {
+            text: t.realtime.bannerLost(banner, village),
+            tone: 'danger',
+            sign: 'banner',
+            to: { pathname: bannersPath(where.id) },
+          }
+        : { text: t.realtime.bannerStolen(banner, village), tone: 'success', sign: 'banner', to: bannersLink(me) };
     }
     case 'ATTACKS_RETURNED': {
       const village = ownVillageName(me, notification.villageId) ?? t.realtime.yourVillage;
       return {
         text: attacksReturnedText(notification, village, t, language),
         tone: notification.lost === notification.attacks ? 'danger' : 'success',
+        sign: 'returning',
         to: { pathname: '/reports' },
       };
     }
@@ -362,14 +427,20 @@ export function notificationToast(
       return {
         text: storageFullText(notification, village, t),
         tone: 'danger',
+        sign: 'WAREHOUSE',
         to: { pathname: `/v/${notification.villageId}/warehouse` },
       };
     }
-    // nothing to say: a conquest's CONQUEST / VILLAGE_LOST report brings its own toast, a change in
-    // the guild only refreshes its page
+    // nothing to say: the turn's strip and its summary tell that it runs, is over or waits for this
+    // player; a conquest's CONQUEST / VILLAGE_LOST report brings its own toast, a change in the guild
+    // only refreshes its page
     case 'GUILD_CHANGED':
     case 'HELP_REQUESTS_CHANGED':
     case 'WORLD_TIME_MOVED':
+    case 'TURN_CHANGED':
+    case 'TURN_RUNS':
+    case 'TURN_WAITING':
+    case 'TURN_DONE':
     case 'VILLAGE_UPDATED':
     case 'SUPPORT_ARRIVED':
     case 'VILLAGE_LOST':
@@ -385,12 +456,13 @@ export function notificationToast(
 function victoryClockToast(
   notification: Schemas['VictoryClock'],
   t: Dictionary,
+  nowMs: number,
   language: Language,
 ): ToastContent | undefined {
   const to = { pathname: rankingPath(0) };
   const { leader, winsAt, previous } = notification;
   if (leader !== null && winsAt !== null) {
-    const when = formatDateTime(Date.parse(winsAt), language);
+    const when = formatGameDateTime(clockTime(Date.parse(winsAt), nowMs), language);
     if (!notification.leaderYours) {
       return { text: t.realtime.victoryClock(sideName(leader, t), when), tone: 'info', to };
     }

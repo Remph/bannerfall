@@ -6,6 +6,7 @@ import de.bannerfall.common.ErrorCode;
 import de.bannerfall.common.GameRuleException;
 import de.bannerfall.common.NotFoundException;
 import de.bannerfall.common.RateLimiter;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.notify.GameNotification;
 import de.bannerfall.notify.PlayerNotification;
 import de.bannerfall.player.Player;
@@ -52,7 +53,7 @@ public class MessageService {
             JdbcClient jdbc,
             PlayerRepository players,
             ApplicationEventPublisher events,
-            Clock clock) {
+            @RealTime Clock clock) {
         this.jdbc = jdbc;
         this.players = players;
         this.events = events;

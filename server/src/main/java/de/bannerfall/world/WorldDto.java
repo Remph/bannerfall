@@ -2,6 +2,7 @@ package de.bannerfall.world;
 
 import de.bannerfall.npc.NpcDifficulty;
 import de.bannerfall.rules.NightBonus;
+import de.bannerfall.turn.TurnInfoDto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
@@ -30,6 +31,8 @@ import java.time.Instant;
  * @param paladinMaxSlots the most paladins a player can have; 0 = no paladin
  * @param bannersEnabled whether banners work in this world (02-game-rules §21.9)
  * @param bannerDropFactor multiplier of the banner drop chances; 0 = no drops
+ * @param standardTheftEnabled whether defenders' thieves can take the standard of an attack they
+ *     beat (02-game-rules §21.18)
  * @param marketExchangeRatio what 1 of a resource costs at the market itself; 0 = off (v1.3,
  *     02-game-rules §12.1)
  * @param victoryMode how the world is won (02-game-rules §22); {@code GET /api/world/victory} has
@@ -61,6 +64,11 @@ import java.time.Instant;
  * @param clockSpeed the host's fast forward: 1 (normal), 2 or 4
  * @param npcGuildsEnabled whether NPC lords form guilds (09-npc-lords §13); with guilds on it shows
  *     the diplomacy page (12-solo-and-allies §7)
+ * @param mode the kind of round (02-game-rules §33)
+ * @param startLevel how far built new villages start (02-game-rules §33.4)
+ * @param rest the nights of a Blitz; null in any other world and in a Blitz without nights
+ * @param turn the turn of a world in turns (02-game-rules §35); null in any other world. {@code GET
+ *     /api/turn} also says who is ready
  */
 public record WorldDto(
         String name,
@@ -96,6 +104,7 @@ public record WorldDto(
         int paladinMaxSlots,
         boolean bannersEnabled,
         double bannerDropFactor,
+        boolean standardTheftEnabled,
         double marketExchangeRatio,
         VictoryMode victoryMode,
         int dominationPercent,
@@ -115,7 +124,27 @@ public record WorldDto(
         boolean soloMode,
         @Schema(nullable = true) Instant pausedAt,
         int clockSpeed,
-        boolean npcGuildsEnabled) {
+        boolean npcGuildsEnabled,
+        WorldMode mode,
+        StartLevel startLevel,
+        @Schema(nullable = true) RestDto rest,
+        @Schema(nullable = true) TurnInfoDto turn) {
+
+    /**
+     * The nights of a Blitz (02-game-rules §33.2): it stands still from {@code startHour} to {@code
+     * endHour} in {@code zone}.
+     *
+     * @param zone an IANA time zone, e.g. {@code Europe/Berlin}
+     * @param since when the world fell asleep, null while it runs: the client's game time stands
+     *     still there like at {@code pausedAt}
+     * @param until when it wakes, null while it runs
+     */
+    public record RestDto(
+            int startHour,
+            int endHour,
+            String zone,
+            @Schema(nullable = true) Instant since,
+            @Schema(nullable = true) Instant until) {}
 
     /**
      * The night bonus of a world that has it on: owned villages defend {@code factor} times as

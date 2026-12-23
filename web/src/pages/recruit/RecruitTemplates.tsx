@@ -32,7 +32,7 @@ import {
   type RecruitTemplate,
 } from '../../game/recruitTemplates';
 import { projectResources } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import type { UnitMap } from '../../game/troops';
 import { parseCount } from '../../game/unitCount';
 import type { UnitType } from '../../game/gameData';
@@ -40,6 +40,8 @@ import { useI18n, useT } from '../../i18n';
 import farm from '../farm/Farm.module.css';
 import { TemplateLetterBadge } from '../farm/TemplateButtons';
 import letterStyles from '../farm/FarmTemplates.module.css';
+import { LoadError } from '../../components/LoadError';
+import { WindowButtons } from '../../components/WindowButtons';
 import styles from './RecruitPage.module.css';
 import { loadTemplatesFolded, saveTemplatesFolded } from './templatesFolded';
 
@@ -116,7 +118,7 @@ export function RecruitTemplates(props: RecruitTemplatesProps) {
           ))}
         </ul>
       )}
-      {templates.isError && <ErrorMessage>{errorMessage(t, templates.error)}</ErrorMessage>}
+      {templates.isError && <LoadError error={templates.error} onRetry={() => void templates.refetch()} />}
       <PlanSheet
         {...props}
         template={list.find((template) => template.letter === opened)}
@@ -253,10 +255,7 @@ export function PlanSheet(props: PlanSheetProps) {
           />
         )}
         {enqueue.isError && <ErrorMessage>{errorMessage(t, enqueue.error)}</ErrorMessage>}
-        <div className={farm.actions}>
-          <Button type="button" variant="secondary" onClick={close}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={close}>
           <Button
             type="button"
             disabled={orders.length === 0 || enqueue.isPending}
@@ -271,7 +270,7 @@ export function PlanSheet(props: PlanSheetProps) {
           >
             {enqueue.isPending ? t.recruit.recruiting : t.recruitTemplates.recruit(orders.length)}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );
@@ -287,14 +286,15 @@ function PlanRow({ line, goalCell }: { line: PlanLine; goalCell?: ReactNode }) {
           <span className={farm.unitIcon}>
             <Icon name={line.unit.unit} />
           </span>
-          {t.units[line.unit.unit]}
+          <span>
+            {t.units[line.unit.unit]}
+            {line.skip !== null && <span className={styles.planReason}>{t.recruitTemplates.skip[line.skip]}</span>}
+          </span>
         </span>
       </th>
       <td>{goalCell ?? formatNumber(line.goal, language)}</td>
       <td>{formatNumber(line.have, language)}</td>
-      <td className={styles.planNow}>
-        {line.skip === null ? formatNumber(line.now, language) : t.recruitTemplates.skip[line.skip]}
-      </td>
+      <td className={styles.planNow}>{formatNumber(line.now, language)}</td>
     </tr>
   );
 }
@@ -490,10 +490,7 @@ function EditSheet({ letter, template, village, buildings, away, onClose }: Edit
           ))}
         </ul>
         {save.isError && <ErrorMessage>{errorMessage(t, save.error)}</ErrorMessage>}
-        <div className={farm.actions}>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={onClose}>
           <Button
             type="button"
             disabled={!filled || trimmed === '' || save.isPending}
@@ -507,7 +504,7 @@ function EditSheet({ letter, template, village, buildings, away, onClose }: Edit
           >
             {t.recruitTemplates.save}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );

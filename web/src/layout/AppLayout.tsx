@@ -7,9 +7,9 @@ import { useWorld } from '../api/queries/world';
 import { FullScreenMessage } from '../components/FullScreenMessage';
 import { Icon } from '../components/Icon';
 import { ResourceBar } from '../components/ResourceBar';
-import { ServerClock } from '../components/ServerClock';
+import { ServerTime } from '../components/ServerClock';
 import { Sheet } from '../components/Sheet';
-import { setFrozenAt } from '../game/serverTime';
+import { setFrozenAt, setRestHours } from '../game/serverTime';
 import { SOURCE_URL } from '../game/version';
 import { ToastProvider } from '../components/ToastProvider';
 import { VersionTag } from '../components/VersionTag';
@@ -23,12 +23,14 @@ import { BroadcastPopup } from '../realtime/BroadcastPopup';
 import { RealtimeProvider } from '../realtime/RealtimeProvider';
 import { ActionsStayOn } from './ActionsStayOn';
 import styles from './AppLayout.module.css';
+import { ConnectionStrip } from './ConnectionStrip';
 import { ChangelogBanner } from './ChangelogBanner';
 import { NewVersionBanner } from './NewVersionBanner';
 import { HelpRequestStrip } from './HelpRequestStrip';
 import { VictoryClockStrip } from './VictoryClockStrip';
 import { WorldEndedBanner } from './WorldEndedBanner';
 import { WorldPausedBanner } from './WorldPausedBanner';
+import { WorldRestingBanner } from './WorldRestingBanner';
 import { WorldEndScreen } from './WorldEndScreen';
 import { rememberVillage } from './currentVillage';
 import { IncomingAttacksBadge } from './IncomingAttacksBadge';
@@ -40,6 +42,8 @@ import { loadResourceDetails, saveResourceDetails } from './resourceDetails';
 import { useCurrentVillageId } from './useCurrentVillageId';
 import { useNavEntry } from './useNavEntry';
 import { OPENS_AT_TOP } from './opensAtTop';
+import { StripStack } from './StripStack';
+import { TurnStrip } from './TurnStrip';
 import { ScrollToTop } from './ScrollToTop';
 import { useSlimSky } from './slimSky';
 import { CHAT_COLUMN_QUERY, DESKTOP_QUERY, useMediaQuery } from './useMediaQuery';
@@ -52,6 +56,9 @@ import { NowDrawer } from './now/NowDrawer';
 import { NowHintStrip } from './now/NowHintStrip';
 import { NowSheet } from './now/NowSheet';
 import { useTutorialSync } from './useTutorialSync';
+import { useTurnRuns } from '../game/turnRuns';
+import { useTurnsReady } from './turnsReady';
+import { WorldInTurns } from './WorldInTurns';
 
 /**
  * Frame of all game screens (05-frontend §3, §8; the sky). Phone: the sky on top (village
@@ -64,10 +71,12 @@ import { useTutorialSync } from './useTutorialSync';
 export function AppLayout() {
   return (
     <ToastProvider>
-      <RealtimeProvider>
-        <PhaseFrame />
-        <BroadcastPopup />
-      </RealtimeProvider>
+      <WorldInTurns>
+        <RealtimeProvider>
+          <PhaseFrame />
+          <BroadcastPopup />
+        </RealtimeProvider>
+      </WorldInTurns>
     </ToastProvider>
   );
 }
@@ -77,21 +86,31 @@ function PhaseFrame() {
   const t = useT();
   const world = useWorld();
   // A world that has ended is frozen: resources and countdowns stand still at its end. So does a
-  // solo world the host paused, at the moment he paused it.
+  // solo world the host paused, at the moment he paused it, and a Blitz at the moment it fell asleep.
   const endedAt = world.data?.phase === 'ENDED' ? world.data.endedAt : null;
   const pausedAt = world.data?.pausedAt ?? null;
-  const frozenAt = endedAt ?? pausedAt;
+  const rest = world.data?.rest ?? null;
+  const restsSince = rest?.since ?? null;
+  const frozenAt = endedAt ?? pausedAt ?? restsSince;
   useEffect(() => setFrozenAt(frozenAt === null ? null : Date.parse(frozenAt)), [frozenAt]);
+  // what a Blitz only reaches after its next night is shown at the time it comes then
+  useEffect(() => setRestHours(rest), [rest]);
   // ... and its game buttons are off (Button), except where ActionsStayOn says otherwise
   const ended = endedAt !== null;
   const paused = !ended && pausedAt !== null;
+  const restsUntil = !ended && restsSince !== null ? (rest?.until ?? null) : null;
   const host = useMe().data?.role === 'ADMIN';
-  const worldEnd = useMemo(() => ({ ended, frozen: ended || paused, paused, host }), [ended, paused, host]);
-  if (world.data?.phase === 'PREGAME') {
+  const turnRuns = useTurnRuns() && world.data?.mode === 'TURNS';
+  const worldEnd = useMemo(
+    () => ({ ended, frozen: ended || paused || restsUntil !== null || turnRuns, paused, restsUntil, turnRuns, host }),
+    [ended, paused, restsUntil, turnRuns, host],
+  );
+  const turnsReady = useTurnsReady();
+  if (world.data?.phase === 'PREGAME' && turnsReady) {
     return <PregameFrame />;
   }
   // Without the answer the game frame would flash the village screens for a moment in the pre-game.
-  if (world.isPending) {
+  if (world.isPending || !turnsReady) {
     return <FullScreenMessage>{t.common.loading}</FullScreenMessage>;
   }
   return (
@@ -172,6 +191,7 @@ function GameFrame() {
   return (
     <div
       ref={appRef}
+      data-scroll-bar-room=""
       className={[styles.app, (fullScreen || wide) && styles.appFull, nowMode === 'drawer' && styles.appNowTab]
         .filter(Boolean)
         .join(' ')}
@@ -196,6 +216,7 @@ function GameFrame() {
           </svg>
           {/* desktop only: back to the village overview */}
           <Link
+            viewTransition
             className={styles.brand}
             to={villageId === undefined ? '/' : `/v/${villageId}`}
             state={OPENS_AT_TOP}
@@ -276,16 +297,19 @@ function GameFrame() {
           chatEntryRef={chatEntryRef}
         />
         <div className={styles.column}>
-          <div className={styles.strips}>
+          <StripStack className={styles.strips}>
             <WorldEndedBanner />
             <WorldPausedBanner />
+            <WorldRestingBanner />
+            <TurnStrip />
             <HelpRequestStrip />
             <VictoryClockStrip />
             <NewVersionBanner />
             <ChangelogBanner />
             {/* not over the map, which fills the phone's screen: the hint waits for the next page (three lines at 320 px in German left the map 336 of 568 px) */}
             {nowMode === 'sheet' && !fullScreen && <NowHintStrip sheetOpen={nowOpen} />}
-          </div>
+            <ConnectionStrip />
+          </StripStack>
           <WorldEndScreen />
           <main
             className={[styles.main, fullScreen && styles.mainFull, wide && styles.mainWide].filter(Boolean).join(' ')}
@@ -295,7 +319,7 @@ function GameFrame() {
             </ActionsStayOn>
           </main>
           <footer ref={footerRef} className={styles.footer}>
-            {t.settings.serverTime} <ServerClock /> <VersionTag />
+            <ServerTime /> <VersionTag />
             <span aria-hidden="true">·</span>
             <a
               className={styles.footerLink}
@@ -388,14 +412,21 @@ function useBarHeights(
     if (app === null || header === null || typeof ResizeObserver === 'undefined') {
       return;
     }
+    const page = document.documentElement;
     const observer = new ResizeObserver(() => {
-      app.style.setProperty('--app-header-height', `${header.getBoundingClientRect().height}px`);
+      const height = header.getBoundingClientRect().height;
+      app.style.setProperty('--app-header-height', `${height}px`);
+      // what the browser scrolls to by itself stops below the header: with Shift+Tab the focus was behind it
+      page.style.scrollPaddingTop = `${height + 8}px`;
       app.style.setProperty('--app-footer-height', `${footer?.getBoundingClientRect().height ?? 0}px`);
     });
     observer.observe(header);
     if (footer !== null) {
       observer.observe(footer);
     }
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      page.style.scrollPaddingTop = '';
+    };
   }, [appRef, headerRef, footerRef]);
 }

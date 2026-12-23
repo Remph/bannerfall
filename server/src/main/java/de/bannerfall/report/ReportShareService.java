@@ -226,13 +226,16 @@ public class ReportShareService {
 
     /**
      * Whether the recipient has {@link #MAX_UNREAD_FROM_ONE} copies from the sender waiting: unread
-     * ones, or, if he blocked the sender ({@code blockedSince} not null), all since the block.
+     * ones, or, if he blocked the sender ({@code blockedSince} not null), all since the block. In a
+     * world in turns all there are: the block is in real time, the copies are in game time.
      */
     private boolean inboxFull(long recipientId, long senderId, Instant blockedSince) {
         long waiting =
                 blockedSince != null
                         ? reports.countByPlayerIdAndSharedByIdAndCreatedAtGreaterThanEqual(
-                                recipientId, senderId, blockedSince)
+                                recipientId,
+                                senderId,
+                                worldService.settings().turns() ? Instant.EPOCH : blockedSince)
                         : reports.countByPlayerIdAndSharedByIdAndReadFalse(recipientId, senderId);
         return waiting >= MAX_UNREAD_FROM_ONE;
     }

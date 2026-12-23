@@ -3,8 +3,8 @@ import { Card } from '../../components/Card';
 import { CostList } from '../../components/CostList';
 import { Countdown } from '../../components/Countdown';
 import { Icon } from '../../components/Icon';
-import { formatNumber, formatWhenExact } from '../../game/format';
-import { useGameNow } from '../../game/serverTime';
+import { formatNumber, formatWhenBeside } from '../../game/format';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { VillageRefText } from '../rally/VillageRefText';
 import styles from './MarketPage.module.css';
@@ -87,7 +87,7 @@ function TransportLine({
             <>
               <Countdown until={transport.arriveAt} className={styles.countdown} />
               {' · '}
-              {t.rally.arrivesAt(formatWhenExact(Date.parse(transport.arriveAt), now, language))}
+              {t.rally.arrivesAt(formatWhenBeside(Date.parse(transport.arriveAt), now, language))}
             </>
           )}
           {' · '}

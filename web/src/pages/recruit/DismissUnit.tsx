@@ -6,6 +6,7 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { MoreMenu } from '../../components/MoreMenu';
 import { Sheet } from '../../components/Sheet';
 import { UnitCountInput } from '../../components/UnitCountInput';
+import { WindowButtons } from '../../components/WindowButtons';
 import { formatDuration, formatNumber } from '../../game/format';
 import { MAX_RECRUIT_COUNT } from '../../game/recruitment';
 import { useI18n } from '../../i18n';
@@ -76,18 +77,16 @@ export function DismissUnit({ villageId, unit, atHome, queueFull }: DismissUnitP
             <p>{t.dismiss.total(formatNumber(count, language), formatDuration(unit.dismissSecondsPerUnit * count))}</p>
           )}
           {dismiss.isError && <ErrorMessage>{errorMessage(t, dismiss.error)}</ErrorMessage>}
-          <div className={styles.confirmActions}>
-            <Button type="button" variant="secondary" onClick={close}>
-              {t.dismiss.keep}
-            </Button>
+          <WindowButtons onBack={close}>
             <Button
               type="button"
+              variant="danger"
               disabled={count < 1 || count > atHome || dismiss.isPending}
               onClick={() => dismiss.mutate({ unit: unit.unit, count }, { onSuccess: close })}
             >
               {t.dismiss.confirm}
             </Button>
-          </div>
+          </WindowButtons>
         </div>
       </Sheet>
     </>

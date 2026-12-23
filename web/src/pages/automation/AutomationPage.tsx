@@ -17,10 +17,11 @@ import { Icon } from '../../components/Icon';
 import { lineState, type BuildPlan } from '../../game/buildPlans';
 import type { TemplateLetter } from '../../game/farmTemplates';
 import type { RecruitTemplate } from '../../game/recruitTemplates';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n, useT } from '../../i18n';
 import { parseVillageId } from '../../layout/currentVillage';
 import { VillageError } from '../village/VillageError';
+import { PageHead } from '../../components/PageHead';
 import styles from './AutomationPage.module.css';
 import { byHandText, missingText, statusText } from './automationText';
 import { PlanLineView } from './PlanLineView';
@@ -55,7 +56,7 @@ function Automation({ villageId }: { villageId: number }) {
 
   const failed = [village, status, plans, buildings].find((query) => query.isError);
   if (failed !== undefined) {
-    return <VillageError error={failed.error} onRetry={() => void failed.refetch()} />;
+    return <VillageError title={t.automation.title} error={failed.error} onRetry={() => void failed.refetch()} />;
   }
   if (!village.isSuccess || !status.isSuccess || !plans.isSuccess || !buildings.isSuccess) {
     return <p>{t.common.loading}</p>;
@@ -66,11 +67,9 @@ function Automation({ villageId }: { villageId: number }) {
     set.mutate({ plan: letter, enabled: letter !== null && (status.data.plan === null || status.data.enabled) });
   return (
     <div className={styles.page}>
-      <header className={styles.head}>
-        <BackLink to={`/v/${villageId}/hq`}>{t.automation.back}</BackLink>
-        <h1>{t.automation.title}</h1>
+      <PageHead back={<BackLink to={`/v/${villageId}/hq`}>{t.automation.back}</BackLink>} title={t.automation.title}>
         <p className={styles.muted}>{village.data.name}</p>
-      </header>
+      </PageHead>
       {status.data.state === 'LOCKED' ? (
         <LockedCard status={status.data} />
       ) : (

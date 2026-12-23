@@ -4,15 +4,17 @@ import { useAcceptOffer, useOffers, type Offer } from '../../api/queries/market'
 import type { Village } from '../../api/queries/villages';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { ArrivalTime } from '../../components/Countdown';
 import { CostList } from '../../components/CostList';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { Sheet } from '../../components/Sheet';
 import { UnitCountInput } from '../../components/UnitCountInput';
-import { formatDecimal, formatDuration, formatNumber, formatWhenExact } from '../../game/format';
+import { WindowButtons } from '../../components/WindowButtons';
+import { formatDecimal, formatTravel, formatNumber, formatWhenExact } from '../../game/format';
 import { maxAcceptable, merchantsNeeded, offerValue, resourceKey } from '../../game/market';
 import { projectResources, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { VillageError } from '../village/VillageError';
 import { OfferText } from './OfferText';
@@ -82,7 +84,7 @@ export function OffersCard({ village, free }: { village: Village; free: number }
                   <span className={styles.offerMeta}>
                     {offer.village.name} · {offer.village.playerName} ·{' '}
                     {t.map.fields(formatDecimal(offer.distance ?? 0, language))} ·{' '}
-                    {formatDuration(offer.travelSeconds ?? 0)}
+                    {formatTravel(offer.travelSeconds ?? 0, language)}
                   </span>
                 </div>
                 <Button
@@ -173,15 +175,14 @@ function AcceptOffer({ offer, village, free, onDone, onBack }: AcceptOfferProps)
         </div>
         <div>
           <dt>{t.market.goodsArrive}</dt>
-          <dd>{formatWhenExact(arriveAt, now, language)}</dd>
+          <dd>
+            <ArrivalTime ms={arriveAt} />
+          </dd>
         </div>
       </dl>
       {max === 0 && <ErrorMessage>{t.market.cannotAccept}</ErrorMessage>}
       {accept.isError && <ErrorMessage>{errorMessage(t, accept.error)}</ErrorMessage>}
-      <div className={styles.confirmActions}>
-        <Button type="button" variant="secondary" onClick={onBack}>
-          {t.rally.back}
-        </Button>
+      <WindowButtons onBack={onBack}>
         <Button
           type="button"
           disabled={!ok || accept.isPending}
@@ -194,7 +195,7 @@ function AcceptOffer({ offer, village, free, onDone, onBack }: AcceptOfferProps)
         >
           {accept.isPending ? t.market.accepting : t.market.accept}
         </Button>
-      </div>
+      </WindowButtons>
     </div>
   );
 }

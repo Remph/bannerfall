@@ -67,8 +67,8 @@ public final class Keeps {
             double angle = -Math.PI / 2 + 2 * Math.PI * i / count;
             spots.add(
                     new Coordinates(
-                            (int) Math.round(c + radius * Math.cos(angle)),
-                            (int) Math.round(c + radius * Math.sin(angle))));
+                            (int) Math.round(c + radius * StrictMath.cos(angle)),
+                            (int) Math.round(c + radius * StrictMath.sin(angle))));
         }
         return spots;
     }

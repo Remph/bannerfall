@@ -40,6 +40,17 @@
   }
 }
 
+.closing {
+  animation: menu-out 0.1s ease-in forwards;
+}
+
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .menu {
     animation: none;

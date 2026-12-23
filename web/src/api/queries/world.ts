@@ -22,16 +22,34 @@ const VICTORY_REFRESH_MS = 60_000;
 /** While the world has not opened, the page asks again this often (a missed notification can't strand anybody). */
 const PREGAME_REFRESH_MS = 30_000;
 
+/** A Blitz falls asleep and wakes at fixed hours; a missed notification must not leave a page asleep. */
+const BLITZ_REFRESH_MS = 60_000;
+
+/** In a world in turns the turn moves on without a word to a phone that slept through it. */
+const TURNS_REFRESH_MS = 30_000;
+
 /**
  * GET /api/world. The settings hardly ever change, so the answer is reused for 10 minutes; in the
- * pre-game it is asked for again every 30 seconds, because the opening ends it.
+ * pre-game it is asked for again every 30 seconds, because the opening ends it, and in a Blitz every
+ * minute, because of its nights. A world in turns is asked every 30 seconds and when the page comes back
+ * to the front: the turn may have run while a phone slept.
  */
 export function useWorld() {
   return useQuery({
     queryKey: worldQueryKey,
     queryFn: () => expectData(api.GET('/api/world')),
     staleTime: 10 * 60_000,
-    refetchInterval: (query) => (query.state.data?.phase === 'PREGAME' ? PREGAME_REFRESH_MS : false),
+    refetchInterval: (query) => {
+      const world = query.state.data;
+      if (world?.phase === 'PREGAME') {
+        return PREGAME_REFRESH_MS;
+      }
+      if (world?.phase !== 'OPEN') {
+        return false;
+      }
+      return world.mode === 'BLITZ' ? BLITZ_REFRESH_MS : world.mode === 'TURNS' ? TURNS_REFRESH_MS : false;
+    },
+    refetchOnWindowFocus: (query) => (query.state.data?.mode === 'TURNS' ? 'always' : true),
   });
 }
 

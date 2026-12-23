@@ -4,7 +4,7 @@ import { refetchDelayMs } from '../../game/buildQueue';
 import { nextLineArrivalMs } from '../../game/mapLines';
 import { nextMovementArrivalMs } from '../../game/mapMovements';
 import { chunkArea, type Chunk } from '../../game/mapView';
-import { serverNow } from '../../game/serverTime';
+import { afterGameTime } from '../../game/serverTime';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
 
@@ -97,11 +97,11 @@ export function useMapMovements(enabled: boolean) {
     if (!enabled || nextArrival === undefined) {
       return;
     }
-    const timer = setTimeout(
+    return afterGameTime(
+      nextArrival,
+      refetchDelayMs,
       () => void queryClient.invalidateQueries({ queryKey: mapMovementsQueryKey }),
-      refetchDelayMs(nextArrival, serverNow()),
     );
-    return () => clearTimeout(timer);
   }, [queryClient, enabled, nextArrival, dataUpdatedAt, errorUpdatedAt]);
 
   return enabled ? (query.data ?? NO_MOVEMENTS) : NO_MOVEMENTS;
@@ -136,11 +136,11 @@ export function useMapMovementLines(enabled: boolean) {
     if (!enabled || nextArrival === undefined) {
       return;
     }
-    const timer = setTimeout(
+    return afterGameTime(
+      nextArrival,
+      refetchDelayMs,
       () => void queryClient.invalidateQueries({ queryKey: mapMovementLinesQueryKey }),
-      refetchDelayMs(nextArrival, serverNow()),
     );
-    return () => clearTimeout(timer);
   }, [queryClient, enabled, nextArrival, dataUpdatedAt, errorUpdatedAt]);
 
   return enabled ? (query.data ?? NO_LINES) : NO_LINES;

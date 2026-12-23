@@ -4,6 +4,7 @@ import de.bannerfall.gamedata.BannerType;
 import de.bannerfall.rules.BannerEffect;
 import de.bannerfall.rules.BannerRules;
 import de.bannerfall.rules.StandardEffect;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -34,6 +35,8 @@ public record BannerCatalog(
      * @param minLoserPop population the losing side fought with at least
      * @param pairHours real hours between two rolls of the same winner and loser
      * @param maxPerDay drops per player in 24 real hours
+     * @param blitzHours both windows in a Blitz, real hours: following the speed there would rain
+     *     banners
      */
     public record Drops(
             double playerChance,
@@ -41,7 +44,19 @@ public record BannerCatalog(
             List<Integer> tierOdds,
             int minLoserPop,
             int pairHours,
-            int maxPerDay) {}
+            int maxPerDay,
+            int blitzHours) {
+
+        /** How long a pair of winner and loser waits for its next roll. */
+        public Duration pairWindow(boolean blitz) {
+            return Duration.ofHours(blitz ? blitzHours : pairHours);
+        }
+
+        /** The window {@code maxPerDay} counts in. */
+        public Duration capWindow(boolean blitz) {
+            return Duration.ofHours(blitz ? blitzHours : 24);
+        }
+    }
 
     /**
      * @param chancePerThief chance one surviving thief steals the banner, per thief level (Hall
@@ -170,6 +185,7 @@ public record BannerCatalog(
                     "drops.tier-odds must be three percentages adding up to 100");
             check(problems, drops.minLoserPop() >= 0, "drops.min-loser-pop must be >= 0");
             check(problems, drops.pairHours() >= 0, "drops.pair-hours must be >= 0");
+            check(problems, drops.blitzHours() >= 1, "drops.blitz-hours must be >= 1");
             check(problems, drops.maxPerDay() >= 1, "drops.max-per-day must be >= 1");
         }
         if (theft == null) {

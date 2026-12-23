@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import {
   useAdminStatus,
   useAdminWorldSettings,
+  usePreviewSeedCode,
   useSetNpcDifficulty,
   useSetWorldEnd,
   useOpenWorldNow,
@@ -18,20 +19,33 @@ import type { VictoryMode } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { SeedCode } from '../../components/SeedCode';
 import { SegmentedControl } from '../../components/SegmentedControl';
 import { TextField } from '../../components/TextField';
 import { useI18n } from '../../i18n';
 import { languageNames } from '../../i18n/language';
-import { mapSpreads, villageNameLanguages, withSpread } from '../admin/worldForm';
+import { formatFactor, formatNumber } from '../../game/format';
+import { formatNightHours } from '../../game/nightBonus';
+import { serverNow } from '../../game/serverTime';
+import { saveBesideTheEnd } from '../admin/saveOrder';
+import { mapSpreads, startLevels, villageNameLanguages, withSpread } from '../admin/worldForm';
 import { forgetSetupCode, pendingSetupCode } from './setupCode';
+import { hoursToTurns, turnsToHours } from '../turn/turnTiming';
+import { TurnLimitField, TurnPaceFields } from '../turn/TurnTimingFields';
+import { LoadError } from '../../components/LoadError';
 import styles from './SetupPage.module.css';
 import {
   applyPreset,
+  applySeedCode,
+  endsInTheNight,
   nextStepIndex,
   localToInstant,
+  mapDiffers,
   newInviteCode,
   noblesFromDays,
+  playedHours,
   presetFacts,
+  restHoursOf,
   setupFromSettings,
   setupPresets,
   setupSteps,
@@ -40,7 +54,9 @@ import {
   type SetupPreset,
   type SetupStep,
 } from './setupPresets';
+import { setupSummary } from './setupSummary';
 import { Switch } from '../../components/Switch';
+import { Note } from '../../components/Note';
 
 /**
  * /setup – the guided world setup: the host walks through the important world settings while
@@ -74,7 +90,9 @@ function ClaimSetup({ code }: { code: string }) {
       <Card title={t.setup.title}>
         <div className={styles.body}>
           <ErrorMessage>{errorMessage(t, claim.error)}</ErrorMessage>
-          <Link to="/">{t.setup.toHome}</Link>
+          <Link viewTransition to="/">
+            {t.setup.toHome}
+          </Link>
         </div>
       </Card>
     );
@@ -85,7 +103,8 @@ function ClaimSetup({ code }: { code: string }) {
 function AdminSetup() {
   const { t } = useI18n();
   const settings = useAdminWorldSettings();
-  const [, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const codeInAddress = params.has('code');
   useEffect(() => {
     // an admin needs no code: drop a waiting one, and the code from the address
     if (pendingSetupCode() !== null) {
@@ -93,6 +112,11 @@ function AdminSetup() {
     }
   }, []);
   useEffect(() => {
+    // setParams is a new function after every step: writing each time put the old step back over a
+    // quick tap on the next one
+    if (!codeInAddress) {
+      return;
+    }
     setParams(
       (params) => {
         params.delete('code');
@@ -100,9 +124,9 @@ function AdminSetup() {
       },
       { replace: true },
     );
-  }, [setParams]);
+  }, [codeInAddress, setParams]);
   if (settings.isError) {
-    return <ErrorMessage>{errorMessage(t, settings.error)}</ErrorMessage>;
+    return <LoadError title={t.setup.title} error={settings.error} onRetry={() => void settings.refetch()} />;
   }
   if (settings.data === undefined) {
     return <p>{t.common.loading}</p>;
@@ -112,7 +136,9 @@ function AdminSetup() {
       <Card title={t.setup.title}>
         <div className={styles.body}>
           <p className={styles.hint}>{t.setup.worldOpen}</p>
-          <Link to="/admin?tab=world">{t.setup.toAdmin}</Link>
+          <Link viewTransition to="/admin?tab=world">
+            {t.setup.toAdmin}
+          </Link>
         </div>
       </Card>
     );
@@ -122,6 +148,14 @@ function AdminSetup() {
 
 function parsePreset(value: string | null): SetupPreset | null {
   return setupPresets.find((preset) => preset === value) ?? null;
+}
+
+/** A seed code the wizard has taken over, with the form it filled in. */
+interface UsedCode {
+  code: string;
+  /** False for a code of another version: its settings work, its map doesn't come back. */
+  sameMap: boolean;
+  form: SetupForm;
 }
 
 function Wizard({ settings }: { settings: AdminWorldSettings }) {
@@ -138,8 +172,16 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
     () => parsePreset(params.get('preset')) ?? (stepIndex === 0 && !settings.setupDone ? 'friends' : null),
   );
   const [form, setForm] = useState<SetupForm>(() =>
-    stepIndex === 0 && preset !== null ? applyPreset(base, preset) : base,
+    stepIndex === 0 && preset !== null ? applyPreset(base, preset, serverNow()) : base,
   );
+  const [used, setUsed] = useState<UsedCode | null>(null);
+  // a starting point gets a map of its own, also when a code was saved before (this visit or an earlier one)
+  const [newMap, setNewMap] = useState(stepIndex === 0 && preset !== null);
+  const codeToSave = used?.code ?? (newMap ? '' : null);
+  // what stands in the seed code field and is not taken over yet
+  const [pasted, setPasted] = useState('');
+  const [codeError, setCodeError] = useState<unknown>(null);
+  const previewCode = usePreviewSeedCode();
   const lastSaved = useRef(JSON.stringify(setupToRequest(base)));
   const [savedDifficulty, setSavedDifficulty] = useState<NpcDifficulty>(settings.npcDifficulty);
   const [busy, setBusy] = useState(false);
@@ -158,11 +200,11 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
   // its only player is the host, who is right here
   const opensAtOnce = form.soloMode && form.opensAt.trim() === '' && settings.phase === 'PREGAME';
 
-  function go(index: number) {
+  function go(index: number, from: SetupPreset | null = preset) {
     setJumped(false);
     const next: Record<string, string> = { step: setupSteps[index] ?? 'start' };
-    if (preset !== null) {
-      next.preset = preset;
+    if (from !== null) {
+      next.preset = from;
     }
     setParams(next, { replace: true });
     window.scrollTo({ top: 0 });
@@ -176,7 +218,11 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
 
   function pick(next: SetupPreset) {
     setPreset(next);
-    setForm(applyPreset(base, next));
+    setUsed(null);
+    setNewMap(true);
+    setPasted('');
+    setCodeError(null);
+    setForm(applyPreset(base, next, serverNow()));
   }
 
   function update(patch: Partial<SetupForm>) {
@@ -185,8 +231,8 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
   }
 
   /** Saves the settings (each step does, so nothing is lost on the way); false if that failed. */
-  async function save(): Promise<boolean> {
-    const request = setupToRequest(form);
+  async function save(form: SetupForm, code: string | null): Promise<boolean> {
+    const request = setupToRequest(form, code);
     if (request === null) {
       setInvalid(true);
       return false;
@@ -196,8 +242,17 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
       // an unchanged step saves nothing (and leaves no empty line in the audit log)
       const body = JSON.stringify(request);
       if (body !== lastSaved.current) {
-        await saveSettings.mutateAsync(request);
+        await saveBesideTheEnd({
+          save: () => saveSettings.mutateAsync(request),
+          clearEnd: () => saveEnd.mutateAsync(null),
+          endChanges: localToInstant(form.endsAt) !== (settings.endsAt ?? null),
+        });
         lastSaved.current = body;
+        if (code === '') {
+          // the new map is rolled once, not again with every step
+          setNewMap(false);
+          lastSaved.current = JSON.stringify(setupToRequest(form));
+        }
       }
       if (form.npcDifficulty !== savedDifficulty) {
         await saveDifficulty.mutateAsync(form.npcDifficulty);
@@ -219,16 +274,46 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
     }
   }
 
+  /**
+   * Takes over the pasted seed code, saves its world and opens `index`, the summary if left out: a
+   * code fills in every step. Stays where it is if the code is wrong or saving fails.
+   */
+  async function takeCode(index = setupSteps.length - 1) {
+    setCodeError(null);
+    let filled: UsedCode;
+    try {
+      const preview = await previewCode.mutateAsync(pasted);
+      filled = { code: preview.code, sameMap: preview.sameMap, form: applySeedCode(base, preview, serverNow()) };
+    } catch (failure) {
+      setCodeError(failure);
+      return;
+    }
+    setPreset(null);
+    setUsed(filled);
+    setNewMap(false);
+    setForm(filled.form);
+    setPasted('');
+    if (await save(filled.form, filled.code)) {
+      go(index, null);
+      setJumped(index === setupSteps.length - 1);
+    }
+  }
+
+  // a pasted code counts on every way off the first screen, also when its own button wasn't pressed
+  const codeWaits = step === 'start' && pasted.trim() !== '';
+
   const goTo = (index: number) =>
     run(async () => {
-      if (await save()) {
+      if (codeWaits && index !== stepIndex) {
+        await takeCode(index);
+      } else if (await save(form, codeToSave)) {
         go(index);
       }
     });
 
   const finish = () =>
     run(async () => {
-      if (!(await save())) {
+      if (!(await save(form, codeToSave))) {
         return;
       }
       try {
@@ -264,12 +349,26 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
 
   const next = () =>
     run(async () => {
-      const target = nextStepIndex(step, preset);
-      if (await save()) {
+      if (codeWaits) {
+        await takeCode();
+        return;
+      }
+      const target = nextStepIndex(step, preset, used !== null);
+      if (await save(form, codeToSave)) {
         go(target);
         setJumped(target > stepIndex + 1);
       }
     });
+
+  const mapNote =
+    used === null || !(step === 'map' || step === 'victory' || step === 'opening')
+      ? null
+      : !used.sameMap
+        ? t.setup.seedCode.otherVersion
+        : mapDiffers(used.form, form)
+          ? t.setup.seedCode.mapDiffers
+          : null;
+
   return (
     <div className={styles.page}>
       <nav className={styles.stepper} aria-label={t.setup.stepsLabel}>
@@ -308,18 +407,59 @@ function Wizard({ settings }: { settings: AdminWorldSettings }) {
             {t.setup.steps[step]}
           </h1>
           <p className={styles.intro}>
-            {step === 'opening' && preset === 'solo' ? t.setup.soloSummaryIntro : t.setup.intros[step]}
+            {step === 'opening' && used !== null
+              ? t.setup.seedCode.summaryIntro
+              : step === 'opening' && preset === 'solo'
+                ? t.setup.soloSummaryIntro
+                : t.setup.intros[step]}
           </p>
         </header>
         <div className={styles.body}>
-          {step === 'start' && <StartStep base={base} preset={preset} onPick={pick} />}
+          {mapNote !== null && (
+            <Note sign="map" role="status">
+              {mapNote}
+            </Note>
+          )}
+          {step === 'start' && (
+            <>
+              {used !== null && (
+                <div className={styles.seedCode}>
+                  <p>{t.setup.seedCode.active}</p>
+                  <SeedCode code={used.code} />
+                </div>
+              )}
+              <StartStep base={base} preset={preset} onPick={pick} />
+              <SeedCodeField
+                text={pasted}
+                onText={(text) => {
+                  setPasted(text);
+                  setCodeError(null);
+                }}
+                error={codeError}
+                busy={busy}
+                onUse={() => void run(() => takeCode())}
+              />
+            </>
+          )}
           {step === 'basics' && <BasicsStep form={form} update={update} />}
           {step === 'pace' && <PaceStep form={form} update={update} />}
-          {step === 'map' && <MapStep form={form} update={update} stored={settings} />}
+          {step === 'map' && (
+            <MapStep
+              form={form}
+              update={update}
+              customOffered={settings.npcDifficulty === 'CUSTOM' || used?.form.npcDifficulty === 'CUSTOM'}
+            />
+          )}
           {step === 'rules' && <RulesStep form={form} update={update} stored={settings} />}
-          {step === 'victory' && <VictoryStep form={form} update={update} />}
+          {step === 'victory' && <VictoryStep form={form} update={update} zone={settings.nightZone} />}
           {step === 'opening' && (
-            <OpeningStep form={form} preset={preset} update={update} onChange={(index) => void goTo(index)} />
+            <OpeningStep
+              form={form}
+              origin={used !== null ? t.setup.seedCode.from : preset === null ? '–' : t.setup.presets[preset].name}
+              update={update}
+              onChange={(index) => void goTo(index)}
+              zone={settings.nightZone}
+            />
           )}
           {invalid && <ErrorMessage>{t.setup.invalid}</ErrorMessage>}
           {error !== null && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}
@@ -395,13 +535,82 @@ function StartStep({
             <span className={styles.presetName}>{t.setup.presets[value].name}</span>
             <span className={styles.presetText}>{t.setup.presets[value].text}</span>
             <span className={styles.chips}>
-              <span className={styles.chip}>{t.setup.facts.speed(facts.speed)}</span>
-              <span className={styles.chip}>{t.setup.facts.protection(facts.protectionHours)}</span>
+              <span className={styles.chip}>
+                {facts.turns === null ? t.setup.facts.speed(facts.speed) : t.setup.facts.turns(facts.turns)}
+              </span>
+              <span className={styles.chip}>
+                {facts.turns === null
+                  ? t.setup.facts.protection(facts.protectionHours)
+                  : t.setup.facts.protectionTurns(hoursToTurns(facts.protectionHours))}
+              </span>
               <span className={styles.chip}>{t.setup.facts.lords(facts.lords)}</span>
             </span>
           </label>
         );
       })}
+    </div>
+  );
+}
+
+/** "I have a seed code": the field unfolds under the starting points (02-game-rules §34). */
+function SeedCodeField({
+  text,
+  onText,
+  error,
+  busy,
+  onUse,
+}: {
+  text: string;
+  onText: (text: string) => void;
+  error: unknown;
+  busy: boolean;
+  onUse: () => void;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    // ready to paste, and scrolled out from under the row of buttons
+    if (open) {
+      field.current?.focus({ preventScroll: true });
+      field.current?.scrollIntoView({ block: 'center' });
+    }
+  }, [open]);
+  const id = useId();
+  return (
+    <div className={styles.seedCode}>
+      <button type="button" className={styles.quiet} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {t.setup.seedCode.open}
+      </button>
+      {open && (
+        <>
+          <label htmlFor={id} className={styles.settingLabel}>
+            {t.seedCode.label}
+          </label>
+          <textarea
+            ref={field}
+            id={id}
+            className={styles.codeField}
+            rows={3}
+            value={text}
+            spellCheck={false}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            autoComplete="off"
+            placeholder="BF1-…"
+            aria-describedby={`${id}-hint`}
+            aria-invalid={error !== null}
+            onChange={(event) => onText(event.target.value)}
+          />
+          <p id={`${id}-hint`} className={styles.hint}>
+            {t.setup.seedCode.hint}
+          </p>
+          {error !== null && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}
+          <Button type="button" variant="secondary" disabled={busy || text.trim() === ''} onClick={onUse}>
+            {t.setup.seedCode.use}
+          </Button>
+        </>
+      )}
     </div>
   );
 }
@@ -440,13 +649,44 @@ function BasicsStep({ form, update }: StepProps) {
           onChange={(value) => update({ villageNameLanguage: value })}
         />
       </div>
-      <ul className={styles.switches}>
+      <ul className={`${styles.switches} ${styles.switchPairs}`}>
         <SwitchRow
           label={t.setup.solo}
           hint={t.setup.soloHint}
           checked={form.soloMode}
-          onChange={(value) => update({ soloMode: value })}
+          // a solo world has a sleep of its own, so the two exclude each other
+          onChange={(value) => update({ soloMode: value, mode: value ? 'STANDARD' : form.mode })}
         />
+        <SwitchRow
+          label={t.setup.blitz}
+          hint={t.setup.blitzHint}
+          checked={form.mode === 'BLITZ'}
+          onChange={(value) => update({ mode: value ? 'BLITZ' : 'STANDARD', soloMode: value ? false : form.soloMode })}
+        >
+          <div className={styles.fields}>
+            <TextField
+              {...numberField(form, update, 'restStartHour', t.setup.restStartHour, { step: '1', min: '0', max: '23' })}
+            />
+            <TextField
+              {...numberField(form, update, 'restEndHour', t.setup.restEndHour, { step: '1', min: '0', max: '23' })}
+            />
+          </div>
+          <p className={styles.fieldsHint}>{t.setup.restHint}</p>
+        </SwitchRow>
+        <SwitchRow
+          label={t.setup.turns}
+          hint={t.setup.turnsHint}
+          checked={form.mode === 'TURNS'}
+          onChange={(value) =>
+            update({
+              mode: value ? 'TURNS' : 'STANDARD',
+              // it has nothing to pause, and it ends with a turn instead of on a date
+              ...(value ? { soloMode: false, endsAt: '' } : {}),
+            })
+          }
+        >
+          <TurnPaceFields timing={form} onChange={update} />
+        </SwitchRow>
       </ul>
     </>
   );
@@ -454,7 +694,10 @@ function BasicsStep({ form, update }: StepProps) {
 
 function PaceStep({ form, update }: StepProps) {
   const { t } = useI18n();
-  const nobles = noblesFromDays(form.speed);
+  const town = form.startLevel === 'TOWN';
+  // the days are simulated from a small village: a town has its nobles sooner
+  const turns = form.mode === 'TURNS';
+  const nobles = town || turns ? null : noblesFromDays(form.speed);
   return (
     <>
       <div className={`${styles.fields} ${styles.wide}`}>
@@ -468,23 +711,44 @@ function PaceStep({ form, update }: StepProps) {
           })}
         />
       </div>
-      {nobles !== null && <p className={styles.note}>{t.setup.paceHint(nobles[0], nobles[1])}</p>}
+      {nobles !== null && <Note sign="clock">{t.setup.paceHint(nobles[0], nobles[1])}</Note>}
+      <div className={styles.setting}>
+        <span className={styles.settingLabel}>{t.setup.startLevel}</span>
+        <SegmentedControl
+          label={t.setup.startLevel}
+          options={startLevels.map((value) => ({ value, label: t.setup.startLevels[value] }))}
+          value={form.startLevel}
+          onChange={(value) => update({ startLevel: value })}
+        />
+        <p className={styles.hint}>{t.setup.startLevelHints[form.startLevel]}</p>
+      </div>
       <div className={`${styles.fields} ${styles.wide}`}>
-        <TextField
-          {...numberField(form, update, 'beginnerProtectionHours', t.setup.protection, {
-            step: '1',
-            min: '0',
-            max: '720',
-            hint: t.setup.protectionHint,
-          })}
-        />
-        <TextField
-          {...numberField(form, update, 'startResources', t.setup.startResources, {
-            step: '50',
-            min: '0',
-            max: '1000000',
-          })}
-        />
+        {turns ? (
+          <TurnsField
+            label={t.setup.protectionTurns}
+            hint={t.setup.protectionHintTurns}
+            hours={form.beginnerProtectionHours}
+            onHours={(beginnerProtectionHours) => update({ beginnerProtectionHours })}
+          />
+        ) : (
+          <TextField
+            {...numberField(form, update, 'beginnerProtectionHours', t.setup.protection, {
+              step: '1',
+              min: '0',
+              max: '720',
+              hint: form.mode === 'BLITZ' ? t.setup.protectionHintBlitz : t.setup.protectionHint,
+            })}
+          />
+        )}
+        {!town && (
+          <TextField
+            {...numberField(form, update, 'startResources', t.setup.startResources, {
+              step: '50',
+              min: '0',
+              max: '1000000',
+            })}
+          />
+        )}
       </div>
     </>
   );
@@ -517,11 +781,13 @@ function SwitchRow({
   );
 }
 
-function MapStep({ form, update, stored }: StepProps & { stored: AdminWorldSettings }) {
-  const { t } = useI18n();
-  // CUSTOM is set up on the admin page; the wizard offers it only when it is already chosen
-  const difficulties: readonly NpcDifficulty[] =
-    stored.npcDifficulty === 'CUSTOM' ? ['EASY', 'NORMAL', 'HARD', 'CUSTOM'] : ['EASY', 'NORMAL', 'HARD'];
+function MapStep({ form, update, customOffered }: StepProps & { customOffered: boolean }) {
+  const { t, language } = useI18n();
+  // CUSTOM is set up on the admin page; the wizard offers it only when it is chosen already or a
+  // seed code brought it
+  const difficulties: readonly NpcDifficulty[] = customOffered
+    ? ['EASY', 'NORMAL', 'HARD', 'CUSTOM']
+    : ['EASY', 'NORMAL', 'HARD'];
   return (
     <>
       <div className={styles.setting}>
@@ -567,7 +833,7 @@ function MapStep({ form, update, stored }: StepProps & { stored: AdminWorldSetti
           })}
         />
       </div>
-      <ul className={styles.switches}>
+      <ul className={`${styles.switches} ${styles.switchPairs}`}>
         <SwitchRow
           label={t.setup.barbarianGrowth}
           hint={t.setup.barbarianGrowthHint}
@@ -599,8 +865,14 @@ function MapStep({ form, update, stored }: StepProps & { stored: AdminWorldSetti
         <p className={styles.hint}>
           <strong>{t.setup.difficultyNames[form.npcDifficulty]}.</strong> {t.setup.difficultyTexts[form.npcDifficulty]}
         </p>
+        {form.mode === 'BLITZ' && Number(form.speed) > 0 && (
+          <p className={styles.hint}>
+            {t.setup.blitzDay(formatNumber(Math.max(1, Math.round((24 * 60) / Number(form.speed))), language))}
+          </p>
+        )}
+        {form.mode === 'TURNS' && <p className={styles.hint}>{t.setup.turnsDay}</p>}
       </div>
-      <ul className={styles.switches}>
+      <ul className={`${styles.switches} ${styles.switchPairs}`}>
         <SwitchRow
           label={t.setup.npcGuilds}
           hint={t.setup.npcGuildsHint}
@@ -645,104 +917,152 @@ function RulesStep({ form, update, stored }: StepProps & { stored: AdminWorldSet
   const noblePriceOn = stored.noblePriceStep > 0 ? String(stored.noblePriceStep) : NOBLE_PRICE_STEP_DEFAULT;
   const noblePriceRising = Number(form.noblePriceStep) > 0;
   return (
-    <ul className={styles.switches}>
-      <SwitchRow
-        label={t.setup.guilds}
-        hint={t.setup.guildsHint}
-        checked={form.guildsEnabled}
-        onChange={(value) => update({ guildsEnabled: value })}
-      >
-        <div className={styles.fields}>
-          <TextField
-            {...numberField(form, update, 'guildMaxMembers', t.setup.guildMaxMembers, {
-              step: '1',
-              min: '2',
-              max: '50',
-            })}
-          />
-        </div>
-        <ul className={styles.switches}>
-          <SwitchRow
-            label={t.setup.guildStartTogether}
-            hint={t.setup.guildStartTogetherHint}
-            checked={form.guildStartTogether}
-            onChange={(value) => update({ guildStartTogether: value })}
-          />
-        </ul>
-      </SwitchRow>
-      <SwitchRow
-        label={t.setup.morale}
-        hint={t.setup.moraleHint}
-        checked={form.moraleEnabled}
-        onChange={(value) => update({ moraleEnabled: value })}
-      >
-        <div className={styles.fields}>
-          <TextField
-            {...numberField(form, update, 'moraleFloor', t.setup.moraleFloor, {
-              step: '5',
-              min: '30',
-              max: '100',
-              hint: t.setup.moraleFloorHint,
-            })}
-          />
-        </div>
-      </SwitchRow>
-      <SwitchRow
-        label={t.setup.noblePrice}
-        hint={t.setup.noblePriceHint(stepPercent(noblePriceRising ? form.noblePriceStep : noblePriceOn))}
-        checked={noblePriceRising}
-        onChange={(value) => update({ noblePriceStep: value ? noblePriceOn : '0' })}
-      />
-      <SwitchRow
-        label={t.setup.unitLevels}
-        hint={t.setup.unitLevelsHint}
-        checked={form.unitLevelsEnabled}
-        onChange={(value) => update({ unitLevelsEnabled: value })}
-      />
-      <SwitchRow
-        label={t.setup.archers}
-        hint={t.setup.archersHint}
-        checked={form.archersEnabled}
-        onChange={(value) => update({ archersEnabled: value })}
-      />
-      <SwitchRow
-        label={t.setup.paladin}
-        hint={t.setup.paladinHint}
-        checked={Number(form.paladinMaxSlots) > 0}
-        onChange={(value) => update({ paladinMaxSlots: value ? paladinOn : '0' })}
-      />
-      <SwitchRow
-        label={t.setup.banners}
-        hint={t.setup.bannersHint}
-        checked={form.bannersEnabled}
-        onChange={(value) => update({ bannersEnabled: value })}
-      />
-      <SwitchRow
-        label={t.setup.standardTheft}
-        hint={t.setup.standardTheftHint}
-        checked={form.standardTheftEnabled}
-        onChange={(value) => update({ standardTheftEnabled: value })}
-      />
-      <SwitchRow
-        label={t.setup.nightBonus}
-        hint={t.setup.nightBonusHint(
-          form.nightBonusStartHour.padStart(2, '0'),
-          form.nightBonusEndHour.padStart(2, '0'),
-        )}
-        checked={form.nightBonusEnabled}
-        onChange={(value) => update({ nightBonusEnabled: value })}
-      />
-      <SwitchRow
-        label={t.setup.market}
-        hint={t.setup.marketHint}
-        checked={Number(form.marketExchangeRatio) > 0}
-        onChange={(value) => update({ marketExchangeRatio: value ? marketOn : '0' })}
-      />
-    </ul>
+    // two fixed lists, not one that flows into columns: a switch that unfolds its fields must not push another
+    // one into the next column. The two that unfold stand in the shorter list.
+    <div className={styles.switchColumns}>
+      <ul className={styles.switches}>
+        <SwitchRow
+          label={t.setup.guilds}
+          hint={t.setup.guildsHint}
+          checked={form.guildsEnabled}
+          onChange={(value) => update({ guildsEnabled: value })}
+        >
+          <div className={styles.fields}>
+            <TextField
+              {...numberField(form, update, 'guildMaxMembers', t.setup.guildMaxMembers, {
+                step: '1',
+                min: '2',
+                max: '50',
+              })}
+            />
+          </div>
+          <ul className={styles.switches}>
+            <SwitchRow
+              label={t.setup.guildStartTogether}
+              hint={t.setup.guildStartTogetherHint}
+              checked={form.guildStartTogether}
+              onChange={(value) => update({ guildStartTogether: value })}
+            />
+          </ul>
+        </SwitchRow>
+        <SwitchRow
+          label={t.setup.morale}
+          hint={t.setup.moraleHint}
+          checked={form.moraleEnabled}
+          onChange={(value) => update({ moraleEnabled: value })}
+        >
+          <div className={styles.fields}>
+            <TextField
+              {...numberField(form, update, 'moraleFloor', t.setup.moraleFloor, {
+                step: '5',
+                min: '30',
+                max: '100',
+                hint: t.setup.moraleFloorHint,
+              })}
+            />
+          </div>
+        </SwitchRow>
+        <SwitchRow
+          label={t.setup.noblePrice}
+          hint={t.setup.noblePriceHint(stepPercent(noblePriceRising ? form.noblePriceStep : noblePriceOn))}
+          checked={noblePriceRising}
+          onChange={(value) => update({ noblePriceStep: value ? noblePriceOn : '0' })}
+        />
+      </ul>
+      <ul className={styles.switches}>
+        <SwitchRow
+          label={t.setup.unitLevels}
+          hint={t.setup.unitLevelsHint}
+          checked={form.unitLevelsEnabled}
+          onChange={(value) => update({ unitLevelsEnabled: value })}
+        />
+        <SwitchRow
+          label={t.setup.archers}
+          hint={t.setup.archersHint}
+          checked={form.archersEnabled}
+          onChange={(value) => update({ archersEnabled: value })}
+        />
+        <SwitchRow
+          label={t.setup.paladin}
+          hint={t.setup.paladinHint}
+          checked={Number(form.paladinMaxSlots) > 0}
+          onChange={(value) => update({ paladinMaxSlots: value ? paladinOn : '0' })}
+        />
+        <SwitchRow
+          label={t.setup.banners}
+          hint={t.setup.bannersHint}
+          checked={form.bannersEnabled}
+          onChange={(value) => update({ bannersEnabled: value })}
+        />
+        <SwitchRow
+          label={t.setup.standardTheft}
+          hint={t.setup.standardTheftHint}
+          checked={form.standardTheftEnabled}
+          onChange={(value) => update({ standardTheftEnabled: value })}
+        />
+        <SwitchRow
+          label={t.setup.nightBonus}
+          hint={t.setup.nightBonusHint(
+            form.nightBonusStartHour.padStart(2, '0'),
+            form.nightBonusEndHour.padStart(2, '0'),
+          )}
+          checked={form.nightBonusEnabled}
+          onChange={(value) => update({ nightBonusEnabled: value })}
+        />
+        <SwitchRow
+          label={t.setup.market}
+          hint={t.setup.marketHint}
+          checked={Number(form.marketExchangeRatio) > 0}
+          onChange={(value) => update({ marketExchangeRatio: value ? marketOn : '0' })}
+        />
+      </ul>
+    </div>
   );
 }
 
-function VictoryStep({ form, update }: StepProps) {
+/** A number the world keeps in hours, asked in turns: whole ones, a day each. */
+function TurnsField({
+  label,
+  hint,
+  hours,
+  onHours,
+}: {
+  label: string;
+  hint?: string;
+  hours: string;
+  onHours: (hours: string) => void;
+}) {
+  return (
+    <TextField
+      label={label}
+      hint={hint}
+      type="number"
+      inputMode="numeric"
+      step="1"
+      min="0"
+      max="30"
+      value={hoursToTurns(hours)}
+      onChange={(event) => onHours(turnsToHours(event.target.value))}
+    />
+  );
+}
+
+/** The end date, refused inside a night of a Blitz. */
+function EndField({ form, update, zone }: StepProps & { zone: string }) {
+  const { t } = useI18n();
+  return (
+    <TextField
+      label={t.setup.endsAt}
+      hint={t.setup.endsAtHint}
+      type="datetime-local"
+      value={form.endsAt}
+      onChange={(event) => update({ endsAt: event.target.value })}
+      error={endsInTheNight(form, zone) ? t.setup.endInTheNight : undefined}
+    />
+  );
+}
+
+function VictoryStep({ form, update, zone }: StepProps & { zone: string }) {
   const { t } = useI18n();
   const modes: readonly VictoryMode[] = ['DOMINATION', 'KEEPS', 'NONE'];
   return (
@@ -772,83 +1092,48 @@ function VictoryStep({ form, update }: StepProps) {
               {...numberField(form, update, 'keepCount', t.setup.keepCount, { step: '1', min: '1', max: '12' })}
             />
           )}
-          <TextField
-            {...numberField(form, update, 'victoryHoldHours', t.setup.victoryHoldHours, {
-              step: '1',
-              min: '1',
-              max: '720',
-            })}
-          />
+          {form.mode === 'TURNS' ? (
+            <TurnsField
+              label={t.setup.victoryHoldTurns}
+              hours={form.victoryHoldHours}
+              onHours={(victoryHoldHours) => update({ victoryHoldHours })}
+            />
+          ) : (
+            <TextField
+              {...numberField(form, update, 'victoryHoldHours', t.setup.victoryHoldHours, {
+                step: '1',
+                min: '1',
+                max: '720',
+              })}
+            />
+          )}
         </div>
       )}
-      <TextField
-        label={t.setup.endsAt}
-        hint={t.setup.endsAtHint}
-        type="datetime-local"
-        value={form.endsAt}
-        onChange={(event) => update({ endsAt: event.target.value })}
-      />
+      {form.mode === 'TURNS' ? (
+        <TurnLimitField timing={form} onChange={update} />
+      ) : (
+        <EndField form={form} update={update} zone={zone} />
+      )}
     </>
   );
 }
 
 function OpeningStep({
   form,
-  preset,
+  origin,
   update,
   onChange,
-}: StepProps & { preset: SetupPreset | null; onChange: (index: number) => void }) {
-  const { t } = useI18n();
+  zone,
+}: StepProps & { origin: string; onChange: (index: number) => void; zone: string }) {
+  const { t, language } = useI18n();
+  const blitz = form.mode === 'BLITZ';
+  const played = playedHours(form, zone);
+  const rest = restHoursOf(form, zone);
+  const night = rest === null || rest.startHour === rest.endHour ? null : formatNightHours(rest);
   const status = useAdminStatus();
   const auth = useAuthOptions();
   const onOff = (value: boolean) => (value ? t.setup.on : t.setup.off);
-  const groups: { step: SetupStep; rows: [string, string][] }[] = [
-    { step: 'start', rows: [[t.setup.steps.start, preset === null ? '–' : t.setup.presets[preset].name]] },
-    {
-      step: 'basics',
-      rows: [
-        [t.setup.name, form.name],
-        [t.setup.inviteCode, form.inviteCode],
-        [t.setup.solo, onOff(form.soloMode)],
-      ],
-    },
-    {
-      step: 'pace',
-      rows: [
-        [t.setup.speed, form.speed],
-        [t.setup.protection, form.beginnerProtectionHours],
-      ],
-    },
-    {
-      step: 'map',
-      rows: [
-        [t.setup.mapSpread, t.worldInfo.mapSpreads[form.mapSpread]],
-        [t.setup.mapSize, `${form.mapSize} × ${form.mapSize}`],
-        [t.setup.nobleMaxDistance, form.nobleMaxDistance],
-        [t.setup.barbarians, form.barbarianInitialCount],
-        [t.setup.lords, `${form.npcLordCount} · ${t.setup.difficultyNames[form.npcDifficulty]}`],
-        [t.setup.npcGuilds, onOff(form.npcGuildsEnabled)],
-      ],
-    },
-    {
-      step: 'rules',
-      rows: [
-        [
-          t.setup.guilds,
-          form.guildsEnabled && form.guildStartTogether ? t.setup.guildsStartTogether : onOff(form.guildsEnabled),
-        ],
-        [t.setup.morale, form.moraleEnabled ? t.setup.moraleValue(form.moraleFloor) : t.setup.off],
-        [
-          t.setup.noblePriceShort,
-          Number(form.noblePriceStep) > 0 ? t.setup.noblePriceValue(stepPercent(form.noblePriceStep)) : t.setup.off,
-        ],
-        [t.setup.archers, onOff(form.archersEnabled)],
-        [t.setup.banners, onOff(form.bannersEnabled)],
-        [t.setup.nightBonus, onOff(form.nightBonusEnabled)],
-      ],
-    },
-    { step: 'victory', rows: [[t.setup.victoryMode, t.setup.victoryModes[form.victoryMode]]] },
-  ];
+  const rows = setupSummary(form, origin, t, language);
   return (
     <>
       <TextField
@@ -858,26 +1143,39 @@ function OpeningStep({
         value={form.opensAt}
         onChange={(event) => update({ opensAt: event.target.value })}
       />
+      {/* a Blitz is planned from both ends: how much of the weekend is played shows right here */}
+      {blitz && (
+        <>
+          <EndField form={form} update={update} zone={zone} />
+          <Note sign="clock">
+            {played === null ? t.setup.playedUnknown : t.setup.played(formatFactor(played, language), night)}
+          </Note>
+        </>
+      )}
       <h2 className={styles.group}>{t.setup.summary}</h2>
       <div className={styles.summary}>
-        {groups.map((group) => (
-          <section key={group.step} className={styles.summaryGroup}>
-            <div className={styles.summaryHead}>
-              <h3>{t.setup.steps[group.step]}</h3>
-              <button type="button" className={styles.quiet} onClick={() => onChange(setupSteps.indexOf(group.step))}>
-                {t.setup.change}
-              </button>
-            </div>
-            <dl className={styles.facts}>
-              {group.rows.map(([label, value]) => (
-                <div key={label} className={styles.fact}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
+        {setupSteps
+          .filter((step) => rows.some((row) => row.step === step))
+          .map((step) => (
+            <section key={step} className={styles.summaryGroup}>
+              <div className={styles.summaryHead}>
+                <h3>{t.setup.steps[step]}</h3>
+                <button type="button" className={styles.quiet} onClick={() => onChange(setupSteps.indexOf(step))}>
+                  {t.setup.change}
+                </button>
+              </div>
+              <dl className={styles.facts}>
+                {rows
+                  .filter((row) => row.step === step)
+                  .map(({ label, value }) => (
+                    <div key={label} className={styles.fact}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </section>
+          ))}
         <section className={styles.summaryGroup}>
           <div className={styles.summaryHead}>
             <h3>{t.setup.server}</h3>

@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
+import { WindowButtons } from '../../components/WindowButtons';
 import { chatLength, CHAT_MAX_LENGTH } from '../../game/chat';
 import { formatCoords, formatNumber } from '../../game/format';
 import { useI18n } from '../../i18n';
@@ -83,23 +84,24 @@ export function NoteSheet({ open, village, onClose }: NoteSheetProps) {
           </span>
         </p>
         {save.isError && <ErrorMessage>{errorMessage(t, save.error)}</ErrorMessage>}
-        <div className={styles.actions}>
-          {saved !== '' && (
-            <button type="button" className={styles.delete} disabled={save.isPending} onClick={() => store('')}>
-              <Icon name="trash" />
-              {t.map.note.delete}
-            </button>
-          )}
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons
+          onBack={onClose}
+          aside={
+            saved !== '' && (
+              <button type="button" className={styles.delete} disabled={save.isPending} onClick={() => store('')}>
+                <Icon name="trash" />
+                {t.map.note.delete}
+              </button>
+            )
+          }
+        >
           <Button
             type="submit"
             disabled={tooLong || save.isPending || draft.trim() === saved || (saved === '' && draft.trim() === '')}
           >
             {t.common.save}
           </Button>
-        </div>
+        </WindowButtons>
       </form>
     </Sheet>
   );

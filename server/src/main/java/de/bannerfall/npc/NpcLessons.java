@@ -35,7 +35,7 @@ class NpcLessons {
 
     /** The human wins of the last {@code window-hours} real hours, faded to {@code now}. */
     NpcLearning.Wins wins(Instant now) {
-        NpcBalanceSettings.Learning learning = balance.general().learning();
+        NpcBalanceSettings.Learning learning = balance.learning();
         Instant since = now.minusSeconds(Math.round(learning.windowHours() * 3600));
         return NpcLearning.winsOf(world.humanWins(since), now, learning.halfLifeHours(), gameData);
     }
@@ -55,6 +55,6 @@ class NpcLessons {
                 wins,
                 Set.copyOf(templates.of(brain).attackUnits()),
                 now,
-                balance.general().learning());
+                balance.learning());
     }
 }

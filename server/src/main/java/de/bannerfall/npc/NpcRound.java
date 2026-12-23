@@ -204,10 +204,16 @@ public class NpcRound {
     private void readReports(long playerId, Instant now) {
         NpcBrain brain = brains.findById(playerId).orElseThrow();
         WorldSettings settings = worldService.settings();
-        double speed = settings.speed();
+        double speed = NpcBalance.memorySpeed(settings);
         NpcMemory.Draft memory = brain.getMemory().draft();
         NpcTemplates.Template template = templates.of(brain);
-        intel.read(playerId, memory, speed, balance.general(), template.grudgeFactor());
+        intel.read(
+                playerId,
+                memory,
+                speed,
+                balance.general(),
+                balance.learning(),
+                template.grudgeFactor());
         Map<Long, NpcWorld.MapVillage> map = world.villages(now);
         Set<Long> mates = guilds.mates(playerId);
         if (!mates.isEmpty() || !memory.grudges.isEmpty()) {
@@ -233,7 +239,14 @@ public class NpcRound {
                 memory.supported.stream()
                         .map(NpcMemory.Supported::attackId)
                         .collect(Collectors.toSet());
-        NpcIntel.prune(memory, playerId, now, speed, map, world.existingMovements(answered));
+        NpcIntel.prune(
+                memory,
+                playerId,
+                now,
+                speed,
+                NpcBalance.capWindow(settings),
+                map,
+                world.existingMovements(answered));
         NpcMemory updated = memory.build();
         if (!updated.equals(brain.getMemory())) {
             brain.setMemory(updated);
@@ -261,7 +274,8 @@ public class NpcRound {
         // the other lords' commands to each human in the cap window (a handful of rows)
         Map<Long, Integer> toHumans = new HashMap<>();
         for (NpcBrainRepository.AttacksOnPlayer sent :
-                brains.attacksSentByOthersSince(playerId, now.minus(NpcBalance.CAP_WINDOW))) {
+                brains.attacksSentByOthersSince(
+                        playerId, now.minus(NpcBalance.capWindow(settings)))) {
             toHumans.put(sent.getTarget(), sent.getAttacks());
         }
         Difficulty difficulty = balance.difficulty();
@@ -273,12 +287,13 @@ public class NpcRound {
                         && NpcBalance.farmBudgetSpent(
                                 difficulty,
                                 reports.sumLootSince(
-                                        playerId, now.minus(NpcBalance.FARM_BUDGET_WINDOW)),
+                                        playerId, now.minus(NpcBalance.farmBudgetWindow(settings))),
                                 reports.sumLootSince(
-                                        playerId, now.minus(NpcBalance.FARM_PACE_WINDOW)),
+                                        playerId, now.minus(NpcBalance.farmPaceWindow(settings))),
                                 carryUnderWay(playerId),
                                 productionPerHour(lord, settings),
-                                NpcBalance.farmHours(difficulty));
+                                NpcBalance.farmHours(difficulty, settings),
+                                NpcBalance.farmBudgetWindow(settings));
         NpcTemplates.Template template = templates.of(brain);
         return new NpcTurn.View(
                 playerId,

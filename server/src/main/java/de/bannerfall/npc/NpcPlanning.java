@@ -8,9 +8,11 @@ import de.bannerfall.gamedata.ResourceAmounts;
 import de.bannerfall.gamedata.ResourceType;
 import de.bannerfall.gamedata.UnitDef;
 import de.bannerfall.gamedata.UnitType;
+import de.bannerfall.research.ResearchOrder;
 import de.bannerfall.rules.BuildRules;
 import de.bannerfall.rules.MarketExchange;
 import de.bannerfall.rules.Population;
+import de.bannerfall.rules.ResearchRules;
 import de.bannerfall.rules.Storage;
 import java.time.Instant;
 import java.time.LocalTime;
@@ -19,6 +21,7 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -316,6 +319,61 @@ public final class NpcPlanning {
      */
     public static double troopDebt(double troopShare, double build, double troops) {
         return troopShare * (build + troops) - troops;
+    }
+
+    /**
+     * The unit whose next level this village's Smithy should research now (§5.3), or null: of the
+     * units in {@code mix} the one with the lowest level, then the largest share. A unit already
+     * being researched anywhere, one at its highest level and one whose level asks for more
+     * buildings are left out, and nothing is picked while this Smithy is busy. No scouts: their
+     * level lets a report name the other side's levels, which a lord doesn't read. The caller
+     * checks the stock.
+     *
+     * @param researches all researches of the lord
+     */
+    static UnitType unitToResearch(
+            GameData data,
+            Map<UnitType, Integer> mix,
+            Map<BuildingType, Integer> buildings,
+            long villageId,
+            List<ResearchOrder> researches,
+            Instant now) {
+        Set<UnitType> running = EnumSet.noneOf(UnitType.class);
+        for (ResearchOrder order : researches) {
+            if (order.isDoneBy(now)) {
+                continue;
+            }
+            if (order.getVillageId() == villageId
+                    && ResearchRules.building(data.unit(order.getUnit())) == BuildingType.SMITHY) {
+                return null;
+            }
+            running.add(order.getUnit());
+        }
+        return mix.keySet().stream()
+                .filter(type -> type != UnitType.SCOUT && !running.contains(type))
+                .filter(type -> ResearchRules.building(data.unit(type)) == BuildingType.SMITHY)
+                .filter(type -> {
+                    UnitDef unit = data.unit(type);
+                    int next = levelOf(researches, type, now) + 1;
+                    return next <= unit.maxLevel()
+                            && BuildRules.missingRequirements(
+                                            ResearchRules.requirements(unit, next), buildings)
+                                    .isEmpty();
+                })
+                .min(
+                        Comparator.comparingInt((UnitType type) -> levelOf(researches, type, now))
+                                .thenComparing(mix::get, Comparator.reverseOrder())
+                                .thenComparing(Comparator.naturalOrder()))
+                .orElse(null);
+    }
+
+    /** The researched level of a unit, 1 without a finished research. */
+    static int levelOf(List<ResearchOrder> researches, UnitType type, Instant now) {
+        return researches.stream()
+                .filter(order -> order.getUnit() == type && order.isDoneBy(now))
+                .mapToInt(ResearchOrder::getLevel)
+                .max()
+                .orElse(1);
     }
 
     /**

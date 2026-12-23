@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { useTutorial, useTutorialDone, useTutorialSkip, useTutorialSwitch } from '../../api/queries/tutorial';
-import { useSoloWorld } from '../../api/queries/world';
+import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import buttonStyles from '../../components/Button.module.css';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { MoreMenu } from '../../components/MoreMenu';
 import { formatCoords } from '../../game/format';
-import { resourceText, tutorialPath, tutorialText } from '../../game/tutorial';
+import { firstAttackIsSafe, resourceText, tutorialPath, tutorialText } from '../../game/tutorial';
 import { guideUrl } from '../../game/version';
 import { useI18n } from '../../i18n';
 import { TutorialSheet } from './TutorialSheet';
@@ -27,7 +27,7 @@ export function TutorialCard({ villageId }: { villageId: number }) {
   const done = useTutorialDone();
   const skip = useTutorialSkip();
   const stop = useTutorialSwitch();
-  const solo = useSoloWorld();
+  const world = useWorld().data;
   const [listOpen, setListOpen] = useState(false);
 
   const data = tutorial.data;
@@ -35,12 +35,12 @@ export function TutorialCard({ villageId }: { villageId: number }) {
   if (data === undefined || !data.active || current == null) {
     return null;
   }
-  const text = tutorialText(t, current.key, solo);
+  const text = tutorialText(t, current.key, world);
   const lesson = current.kind === 'LESSON';
   // the closing card leads to the beginner guide instead of a page
   const closing = current.key === 'LESSON_WHAT_NOW';
   const target = current.target ?? null;
-  const show = () => navigate(tutorialPath(current.key, villageId, target));
+  const show = () => navigate(tutorialPath(current.key, villageId, target), { viewTransition: true });
   const error = done.error ?? skip.error ?? stop.error;
   const items = [
     {
@@ -54,13 +54,25 @@ export function TutorialCard({ villageId }: { villageId: number }) {
 
   return (
     <>
-      <Card title={text.title} className={styles.card} action={<MoreMenu label={t.tutorial.moreLabel} items={items} />}>
+      <Card
+        title={text.title}
+        className={styles.card}
+        smallAction
+        action={<MoreMenu label={t.tutorial.moreLabel} items={items} />}
+      >
         <div className={styles.body}>
           <p className={styles.tag}>
             {lesson ? t.tutorial.lessonTag : t.tutorial.stepOf(current.index, current.total)}
           </p>
           <p className={styles.text}>{text.text}</p>
-          {target !== null && <p className={styles.refund}>{t.tutorial.target(formatCoords(target.x, target.y))}</p>}
+          {target !== null && (
+            <p className={styles.refund}>
+              {t.tutorial.target(
+                formatCoords(target.x, target.y),
+                world === undefined || firstAttackIsSafe(world.luckRange),
+              )}
+            </p>
+          )}
           {current.refund != null && (
             <p className={styles.refund}>{t.tutorial.refundWhenDone(resourceText(current.refund, t, language))}</p>
           )}

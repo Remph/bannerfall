@@ -30,10 +30,10 @@ function SmithyScreen({ villageId }: { villageId: number }) {
   const smithy = useSmithy(villageId);
   useRefreshWhenResearchEnds(villageId, smithy.data, smithy.dataUpdatedAt, smithy.errorUpdatedAt);
   if (village.isError) {
-    return <VillageError error={village.error} onRetry={() => void village.refetch()} />;
+    return <VillageError title={t.smithy.title} error={village.error} onRetry={() => void village.refetch()} />;
   }
   if (smithy.isError) {
-    return <VillageError error={smithy.error} onRetry={() => void smithy.refetch()} />;
+    return <VillageError title={t.smithy.title} error={smithy.error} onRetry={() => void smithy.refetch()} />;
   }
   if (village.isPending || smithy.isPending) {
     return <p>{t.common.loading}</p>;

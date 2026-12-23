@@ -16,6 +16,8 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Icon } from '../../components/Icon';
 import { Sheet } from '../../components/Sheet';
 import { UnitSummary } from '../../components/UnitSummary';
+import { WindowButtons } from '../../components/WindowButtons';
+import { Note } from '../../components/Note';
 import {
   bannerRollBackAt,
   farmSendEndsProtection,
@@ -27,16 +29,19 @@ import {
 import {
   formatCoords,
   formatDecimal,
-  formatDuration,
   formatFactor,
   formatNumber,
-  formatRecent,
+  formatRecentGame,
+  formatTravel,
+  formatWhen,
   formatWhenExact,
 } from '../../game/format';
 import { unitsOfChoice } from '../../game/farmTemplates';
 import { formatMorale } from '../../game/morale';
 import { nightBonusAt } from '../../game/nightBonus';
-import { serverNow } from '../../game/serverTime';
+import { gameNow } from '../../game/serverTime';
+import { useTurnClock } from '../../game/useServerTime';
+import { landingOf } from '../../game/turnTime';
 import type { UnitMap } from '../../game/troops';
 import { useI18n } from '../../i18n';
 import { mapPath } from '../rally/rallyPaths';
@@ -87,25 +92,28 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
   const sentHere = send.variables === target.id;
   const template: UnitMap = target.units;
   const enough = fitsHome(template, home);
-  const showNote = note !== undefined && note !== sentOverNote;
+  const showNote =
+    note !== undefined && note !== sentOverNote && !(note.kind === 'skipped' && note.reason === 'FRIENDLY_TARGET');
   // "Send all" sent this row: its last-sent fact gets a check instead of a line of its own
   const sentByRun = showNote && note.kind === 'sent';
+  // a mate's or an allied lord's village: the raid list doesn't attack it, and the row says so all the time
+  const friendly = target.friendly;
   // the run's "Not sent: not enough troops at home" says the same as the live line and more
   const shortNote = showNote && note.kind === 'skipped' && note.reason === 'NOT_ENOUGH_UNITS';
   const protectedUntil = target.protectedUntil == null ? undefined : Date.parse(target.protectedUntil);
   const village = target.target;
   const name = village.name ?? t.map.barbarianVillage;
-  // serverNow(), not the ticking useGameNow(): up to 50 rows shouldn't re-render every second for a
+  // gameNow(), not the ticking useGameNow(): up to 50 rows shouldn't re-render every second for a
   // protection that ends days later. A row rendered just before the end asks once too often at worst.
-  const endsProtection = farmSendEndsProtection(Date.parse(me.protectedUntil), village.playerId, serverNow());
+  const endsProtection = farmSendEndsProtection(Date.parse(me.protectedUntil), village.playerId, gameNow());
   // the night bonus at the arrival if sent now, as on the rally point's confirmation
-  const night = nightBonusAt(
-    useWorld().data?.nightBonus,
-    serverNow() + target.travelSeconds * 1000,
-    village.playerId !== null,
-  );
+  const landsAt = landingOf(target.travelSeconds, gameNow(), village.playerId !== null);
+  const night = nightBonusAt(useWorld().data?.nightBonus, landsAt, village.playerId !== null);
+  // a world in turns: the turn it lands in says more than the length of the way
+  const way =
+    useTurnClock() === null ? formatTravel(target.travelSeconds, language) : formatWhen(landsAt, gameNow(), language);
   // the same for the banner roll: the list is fetched again after every send
-  const bannerRollBack = bannerRollBackAt(target.nextBannerRollAt, serverNow());
+  const bannerRollBack = bannerRollBackAt(target.nextBannerRollAt, gameNow());
 
   useEffect(() => {
     if (!armed) {
@@ -152,7 +160,7 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
             <span className={styles.facts}>
               <span>
                 <span className="sr-only">{t.farm.travelTime}: </span>
-                {formatDuration(target.travelSeconds)}
+                {way}
               </span>
               <HaulFact capacity={target.haulCapacity} raid={target.lastRaid} />
               {bannerRollBack !== undefined && (
@@ -183,7 +191,7 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
                 <span className={sentByRun ? `${styles.fact} ${styles.lastSentDone}` : styles.fact}>
                   <Icon name={sentByRun ? 'check' : 'send'} />
                   <span className="sr-only">{t.farm.lastSentLabel}: </span>
-                  {formatRecent(lastSent, serverNow(), language)}
+                  {formatRecentGame(lastSent, gameNow(), language)}
                 </span>
               )}
             </span>
@@ -203,7 +211,10 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
         <Button
           type="button"
           size="small"
-          disabled={!enough || send.isPending || sendingAll}
+          // outlined, so "Send all" above stays the page's one main button; armed it is an attack
+          variant={armed ? 'attack' : 'secondary'}
+          gameAction
+          disabled={!enough || friendly || send.isPending || sendingAll}
           onClick={onSend}
           // a mouse or keyboard user who moves on doesn't leave it armed
           onBlur={() => setArmed(false)}
@@ -213,17 +224,23 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
           {armed ? t.farm.sendAnyway : t.farm.send}
         </Button>
       </div>
-      {(!enough && !shortNote) ||
+      {friendly ||
+      (!enough && !shortNote) ||
       (armed && !open) ||
       (sentHere && (send.isSuccess || send.isError)) ||
       (showNote && note.kind === 'skipped') ? (
         <div className={styles.rowLines}>
           {/* "Send anyway?" says why without opening the row */}
-          {armed && !open && <p className={styles.notice}>{t.rally.endsProtection}</p>}
-          {!enough && !shortNote && <p className={styles.meta}>{t.farm.notEnough}</p>}
+          {armed && !open && (
+            <Note sign="shield" small>
+              {t.rally.endsProtection}
+            </Note>
+          )}
+          {friendly && <p className={styles.meta}>{t.farm.friendly}</p>}
+          {!friendly && !enough && !shortNote && <p className={styles.meta}>{t.farm.notEnough}</p>}
           {send.isSuccess && sentHere && (
             <p className={styles.sent} role="status">
-              {t.farm.sent(formatWhenExact(Date.parse(send.data.arriveAt), serverNow(), language))}
+              {t.farm.sent(formatWhenExact(Date.parse(send.data.arriveAt), gameNow(), language))}
             </p>
           )}
           {send.isError && sentHere && <ErrorMessage>{errorMessage(t, send.error)}</ErrorMessage>}
@@ -236,9 +253,9 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
             <UnitSummary units={template} />
             <p className={styles.meta}>
               {village.playerName != null && <>{village.playerName} · </>}
-              {t.farm.trip(formatDecimal(target.distance, language), formatDuration(target.travelSeconds))}
+              {t.farm.trip(formatDecimal(target.distance, language), way)}
               {' · '}
-              <Link className={styles.mapLink} to={mapPath(villageId, village)}>
+              <Link viewTransition className={styles.mapLink} to={mapPath(villageId, village)}>
                 {t.farm.onMap}
               </Link>
             </p>
@@ -248,33 +265,41 @@ export function TargetRow({ villageId, target, home, note, sendingAll = false }:
             {target.lastRaid != null && (
               <p className={target.lastRaid.won ? styles.meta : styles.warn}>
                 {t.farm.lastRaidLine(
-                  formatWhenExact(Date.parse(target.lastRaid.at), serverNow(), language),
+                  formatWhenExact(Date.parse(target.lastRaid.at), gameNow(), language),
                   target.lastRaid.won ? formatNumber(target.lastRaid.loot, language) : undefined,
                   target.lastRaid.full,
                 )}
               </p>
             )}
             {lastSent !== undefined && (
-              <p className={styles.meta}>{t.farm.lastSent(formatWhenExact(lastSent, serverNow(), language))}</p>
+              <p className={styles.meta}>{t.farm.lastSent(formatWhenExact(lastSent, gameNow(), language))}</p>
             )}
             {bannerRollBack !== undefined && (
               <p className={styles.meta}>
-                {t.farm.bannerRollUsed(formatWhenExact(bannerRollBack, serverNow(), language))}
+                {t.farm.bannerRollUsed(formatWhenExact(bannerRollBack, gameNow(), language))}
               </p>
             )}
             {protectedUntil !== undefined && (
               <p className={styles.warn}>
-                {t.farm.protectedUntil(formatWhenExact(protectedUntil, serverNow(), language))}
+                {t.farm.protectedUntil(formatWhenExact(protectedUntil, gameNow(), language))}
               </p>
             )}
-            {endsProtection && <p className={styles.notice}>{t.rally.endsProtection}</p>}
+            {endsProtection && (
+              <Note sign="shield" small>
+                {t.rally.endsProtection}
+              </Note>
+            )}
             {nightText !== undefined && (
-              <p className={`${styles.notice} ${styles.nightNotice}`}>
-                <Icon name="moon" /> {nightText}
-              </p>
+              <Note sign="moon" small>
+                {nightText}
+              </Note>
             )}
             {/* morale with today's points, as on the rally point's confirmation; only below 100 % */}
-            {moraleText !== undefined && <p className={styles.notice}>{moraleText}</p>}
+            {moraleText !== undefined && (
+              <Note sign="troops" small>
+                {moraleText}
+              </Note>
+            )}
             <div className={styles.actions}>
               <Button type="button" variant="secondary" size="small" onClick={() => setEditing(true)}>
                 <Icon name="pencil" /> {t.farm.edit}
@@ -374,10 +399,7 @@ function EditSheet({ open, villageId, target, home, onClose }: EditSheetProps) {
           }}
         />
         {change.isError && <ErrorMessage>{errorMessage(t, change.error)}</ErrorMessage>}
-        <div className={styles.actions}>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={onClose}>
           <Button
             type="button"
             disabled={!hasUnits(units) || change.isPending}
@@ -387,7 +409,7 @@ function EditSheet({ open, villageId, target, home, onClose }: EditSheetProps) {
           >
             {t.farm.save}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );

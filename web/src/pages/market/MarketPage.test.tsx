@@ -96,7 +96,7 @@ describe('MarketPage', () => {
       ],
     });
 
-    expect(screen.getByText('Market: not built yet.')).toBeTruthy();
+    expect(screen.getByText('Market not built yet')).toBeTruthy();
     expect(screen.getByText(/without it this village can’t trade/)).toBeTruthy();
     expect(screen.getByRole('link', { name: /in the Town Hall/ }).getAttribute('href')).toBe(
       `/v/${village.id}/hq#MARKET`,

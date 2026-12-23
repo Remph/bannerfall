@@ -29,6 +29,7 @@ import {
   intersectRect,
   mediumLabels,
   toScreen,
+  isFriendly,
   villageKind,
   villageSize,
   visibleFields,
@@ -142,7 +143,7 @@ export interface MapColors {
   bannerUsed: string;
   /** The sheet of paper on a village with the player's own note. */
   note: string;
-  /** The ring on a village of an enemy of the player's guild. */
+  /** A village of an enemy of the player's guild, whoever owns it, and the ring around it. */
   enemy: string;
   /** The landscape: broadleaf crowns, their shade and light, and firs. */
   tree: string;
@@ -158,6 +159,17 @@ export interface MapColors {
   waterBank: string;
   /** Wooded fields far out. */
   forestFar: string;
+}
+
+/**
+ * An enemy's village is red instead of its owner's colour, and an allied lord's is green like a guild
+ * mate's. A mark wins over the guild, as in the village panel.
+ */
+export function villageColor(kind: VillageKind, enemy: boolean, friendly: boolean, colors: MapColors): string {
+  if (enemy) {
+    return colors.enemy;
+  }
+  return colors.kinds[friendly ? 'mate' : kind];
 }
 
 export function readMapColors(element: Element): MapColors {
@@ -217,7 +229,7 @@ export interface MapScene {
   ownPlayerId: number;
   /** The player's guild: its other members' villages get the mate colour; null without one. */
   ownGuildId: number | null;
-  /** The villages that belong to an enemy of the player's guild: a red ring each. */
+  /** The villages that belong to an enemy of the player's guild: red, with a dashed ring each. */
   enemyIds: ReadonlySet<number>;
   selectedId: number | null;
   hoveredId: number | null;
@@ -723,7 +735,10 @@ function drawVillages(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fie
     } else if (village.id === scene.hoveredId) {
       drawFieldRing(ctx, middle, tile, colors, 'hovered');
     }
-    if (scene.enemyIds.has(village.id)) {
+    const enemy = scene.enemyIds.has(village.id);
+    const friendly = isFriendly(village, scene.ownPlayerId, scene.ownGuildId);
+    const color = villageColor(kind, enemy, friendly, colors);
+    if (enemy) {
       drawEnemyRing(ctx, middle, tile, colors);
     }
     if (village.keep) {
@@ -732,12 +747,12 @@ function drawVillages(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fie
     if (tile < HOUSES_MIN_TILE) {
       // far out: a square; NPC lords get a gold edge instead of the pennant
       const edge = kind === 'npc' ? colors.marker : colors.outline;
-      drawVillageSquare(ctx, middle, tile, villageSize(village.points), colors.kinds[kind], edge);
+      drawVillageSquare(ctx, middle, tile, villageSize(village.points), color, edge);
     } else if (village.keep) {
       // near: the keep's fort in the owner's colour instead of houses
-      drawKeep(ctx, middle, tile, colors.kinds[kind], colors);
+      drawKeep(ctx, middle, tile, color, colors);
     } else {
-      drawVillage(ctx, middle, tile, villageSize(village.points), colors.kinds[kind], colors.outline);
+      drawVillage(ctx, middle, tile, villageSize(village.points), color, colors.outline);
       if (kind === 'npc') {
         drawPennant(ctx, middle, tile, colors);
       }

@@ -85,17 +85,13 @@ public class OrderService {
         WorldSettings world = worldService.settings();
         Long owner = ownerOf(target);
         List<Ally> allies = allies(playerId);
-        Map<Long, NpcOrderStore.Order> orders =
-                store.ofPlayer(playerId).stream()
-                        .collect(
-                                Collectors.toMap(NpcOrderStore.Order::lordId, Function.identity()));
+        Map<Long, OrderDto> given = ordersOf(playerId);
         List<OrderAllyDto> rows = new ArrayList<>();
         for (Ally ally : allies) {
             if (owner != null && owner == ally.id()) {
                 continue; // an ally isn't ordered about its own village
             }
             NpcOrderSheet.Reach reach = sheet.reach(ally.id(), target, world);
-            NpcOrderStore.Order order = orders.get(ally.id());
             rows.add(
                     new OrderAllyDto(
                             ally.id(),
@@ -105,7 +101,7 @@ public class OrderService {
                             reach == null ? null : reach.attackSeconds(),
                             reach == null ? null : reach.supportSeconds(),
                             reach == null ? null : reach.sendSeconds(),
-                            order == null ? null : dto(order)));
+                            given.get(ally.id())));
         }
         return new OrderSheetDto(
                 VillageRefDto.of(target),
@@ -177,8 +173,18 @@ public class OrderService {
     /** The human's orders by lord, for the diplomacy page. */
     @Transactional(readOnly = true)
     public Map<Long, OrderDto> ordersOf(long playerId) {
-        return store.ofPlayer(playerId).stream()
-                .collect(Collectors.toMap(NpcOrderStore.Order::lordId, this::dto));
+        List<NpcOrderStore.Order> given = store.ofPlayer(playerId);
+        Map<Long, Village> targets =
+                villages
+                        .findAllWithPlayer(
+                                given.stream().map(NpcOrderStore.Order::targetVillageId).toList())
+                        .stream()
+                        .collect(Collectors.toMap(Village::getId, Function.identity()));
+        return given.stream()
+                .collect(
+                        Collectors.toMap(
+                                NpcOrderStore.Order::lordId,
+                                order -> dto(order, targets.get(order.targetVillageId()))));
     }
 
     private void callOffMarch(long lordId) {
@@ -187,10 +193,13 @@ public class OrderService {
                 .ifPresent(o -> scheduler.cancel(GameEventKind.NPC_ORDER_MARCH, lordId));
     }
 
-    private OrderDto dto(NpcOrderStore.Order order) {
+    /**
+     * @param target the order's village, null if it is gone
+     */
+    private static OrderDto dto(NpcOrderStore.Order order, Village target) {
         return new OrderDto(
                 order.kind(),
-                villages.findById(order.targetVillageId()).map(VillageRefDto::of).orElse(null),
+                target == null ? null : VillageRefDto.of(target),
                 order.state(),
                 order.landTogether(),
                 order.answer(),

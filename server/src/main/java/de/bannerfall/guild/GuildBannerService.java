@@ -10,6 +10,7 @@ import de.bannerfall.guild.GuildBannerDto.EffectDto;
 import de.bannerfall.guild.GuildBannerDto.Kind;
 import de.bannerfall.notify.GameNotification;
 import de.bannerfall.notify.PlayerNotification;
+import de.bannerfall.rules.WorldPace;
 import de.bannerfall.village.Village;
 import de.bannerfall.village.VillageLocker;
 import de.bannerfall.village.VillageStateService;
@@ -28,10 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * The guild banner (02-game-rules §16.4): members donate resources into a fund, any member raises
  * the level when the fund covers the price (per-member price × the members now), and no level can
- * be raised for 24 hours after a member left or was removed. Plain SQL ({@code guild_banner},
- * {@code guild_banner_donation}). Every change takes the guild's row lock first, then a village,
- * like no other code does it the other way round. The effects themselves are read by {@link
- * GuildBannerLevels}.
+ * be raised for 24 hours ({@link WorldPace}) after a member left or was removed. Plain SQL ({@code
+ * guild_banner}, {@code guild_banner_donation}). Every change takes the guild's row lock first,
+ * then a village, like no other code does it the other way round. The effects themselves are read
+ * by {@link GuildBannerLevels}.
  */
 @Service
 public class GuildBannerService {
@@ -179,7 +180,12 @@ public class GuildBannerService {
      * the guild has none yet.
      */
     void memberLeft(long guildId) {
-        Instant until = clock.instant().plus(Duration.ofHours(catalog.lockHours()));
+        Instant until =
+                clock.instant()
+                        .plus(
+                                WorldPace.of(
+                                        worldService.settings(),
+                                        Duration.ofHours(catalog.lockHours())));
         jdbc.sql(
                         """
                         insert into guild_banner (guild_id, locked_until) values (:guild, :until)

@@ -27,6 +27,8 @@ public enum GameEventKind {
     VICTORY_CHECK,
     /** {@code refId} = 1 (the world): the end date the host set has come (§22). */
     WORLD_END,
+    /** {@code refId} = 1 (the world): the last hour before the end of a Blitz has begun (§33). */
+    WORLD_LAST_HOUR,
     /**
      * {@code refId} = village: the village automation looks whether it can queue the next line of
      * its build plan or recruit, and schedules its next look (02-game-rules §25).

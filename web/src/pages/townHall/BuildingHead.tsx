@@ -39,17 +39,19 @@ export function BuildingHead({
           </Link>
         )}
       </h3>
-      {info.level === 0 ? (
-        <span className={styles.badgeEmpty}>{t.village.notBuilt}</span>
-      ) : (
-        <span className={styles.badge}>{t.village.level(info.level)}</span>
-      )}
-      {queued && (
-        <span className={styles.queued}>
-          <span aria-hidden="true">{t.townHall.queuedLevel(info.queuedLevel)}</span>
-          <span className="sr-only">{t.townHall.queuedLevelLong(info.queuedLevel)}</span>
-        </span>
-      )}
+      <span className={styles.levels}>
+        {info.level === 0 ? (
+          <span className={styles.badgeEmpty}>{t.village.notBuilt}</span>
+        ) : (
+          <span className={styles.badge}>{t.village.level(info.level)}</span>
+        )}
+        {queued && (
+          <span className={styles.queued}>
+            <span aria-hidden="true">{t.townHall.queuedLevel(info.queuedLevel)}</span>
+            <span className="sr-only">{t.townHall.queuedLevelLong(info.queuedLevel)}</span>
+          </span>
+        )}
+      </span>
       <span className={styles.info}>{infoButton}</span>
     </div>
   );

@@ -12,6 +12,8 @@ import java.util.Map;
  * @param units the template: only the types that are sent
  * @param template the player's template the entry uses, null for its own units; {@code units} are
  *     that template's then
+ * @param friendly the target belongs to somebody in the player's guild, a mate or an allied lord:
+ *     the helper leaves it out for as long as that lasts ("send all" skips it, no banner chance)
  * @param distance in fields, from the list's village
  * @param travelSeconds with the template's slowest unit
  * @param protectedUntil the target player's beginner protection (the client compares it with the
@@ -38,6 +40,7 @@ public record FarmTargetDto(
         VillageRefDto target,
         Map<UnitType, Integer> units,
         @Schema(nullable = true) FarmTemplateLetter template,
+        boolean friendly,
         double distance,
         long travelSeconds,
         @Schema(nullable = true) Instant protectedUntil,

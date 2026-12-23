@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../api/client';
+import { automationQueryKey, buildPlansQueryKey } from '../../api/queries/automation';
 import { buildingsQueryKey, type BuildingInfo, type NextLevel } from '../../api/queries/buildings';
 import { meQueryKey } from '../../api/queries/auth';
 import { tutorialQueryKey } from '../../api/queries/tutorial';
@@ -49,7 +50,10 @@ const buildings: BuildingInfo[] = [
   info('WALL', 0, { next: next(1), requirementsMet: false, missing: [{ building: 'BARRACKS', level: 10 }] }),
 ];
 
-function open(shown: Village = village, language: 'en' | 'de' = 'en', url = `/v/${shown.id}/hq`) {
+/** A world without the automation: the page has no row for it. */
+const noAutomation = { state: 'LOCKED', villagesNeeded: 0, plan: null, line: 0, lineCount: 0 };
+
+function open(shown: Village = village, language: 'en' | 'de' = 'en', url = `/v/${shown.id}/hq`, automation = true) {
   return renderPage({
     path: '/v/:villageId/hq',
     url,
@@ -60,6 +64,8 @@ function open(shown: Village = village, language: 'en' | 'de' = 'en', url = `/v/
       [buildingsQueryKey(shown.id), buildings],
       [worldQueryKey, world],
       [tutorialQueryKey, { ...tutorial, active: false, current: null }],
+      [buildPlansQueryKey, []],
+      ...(automation ? [[automationQueryKey(shown.id), noAutomation] as [readonly unknown[], unknown]] : []),
     ],
     language,
   });
@@ -167,6 +173,19 @@ describe('TownHallPage', () => {
     open(village, 'en', `/v/${village.id}/hq#BARRACKS`);
 
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('waits for the automation, whose row would push the buildings down', async () => {
+    let fail: () => void = () => {};
+    const answer = new Promise((_, reject) => (fail = () => reject(new Error('gone'))));
+    vi.spyOn(api, 'GET').mockReturnValue(answer as never);
+    open(village, 'en', undefined, false);
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+
+    fail();
+
+    // a part that fails must not hold the page back
+    expect(await screen.findByRole('heading', { level: 1, name: 'Town Hall' })).toBeTruthy();
   });
 
   it('is shown in German too', () => {

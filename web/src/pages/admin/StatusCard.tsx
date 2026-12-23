@@ -4,7 +4,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { SwitchRow } from '../../components/SwitchRow';
 import { ErrorMessage } from '../../components/ErrorMessage';
-import { formatDateTime, formatNumber } from '../../game/format';
+import { formatGameDateTime, formatNumber } from '../../game/format';
 import { useI18n } from '../../i18n';
 import styles from './AdminPage.module.css';
 import { shortDuration } from './adminTabs';
@@ -47,7 +47,7 @@ export function StatusCard() {
               <dd>
                 {labels.pending(s.events.pending)}
                 {s.events.nextDueAt != null &&
-                  ` · ${labels.nextDue(formatDateTime(Date.parse(s.events.nextDueAt), language))}`}
+                  ` · ${labels.nextDue(formatGameDateTime(Date.parse(s.events.nextDueAt), language))}`}
                 {' · '}
                 {s.events.lagSeconds > 0 ? labels.lag(shortDuration(s.events.lagSeconds)) : labels.noLag}
                 {s.events.failed > 0 && (

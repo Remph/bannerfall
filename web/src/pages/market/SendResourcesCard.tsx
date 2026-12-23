@@ -6,13 +6,14 @@ import type { Village } from '../../api/queries/villages';
 import { useWorld } from '../../api/queries/world';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { ArrivalTime, TravelTime } from '../../components/Countdown';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { TextField } from '../../components/TextField';
 import { isOnMap, parseCoords } from '../../game/coords';
-import { formatDuration, formatNumber, formatWhenExact } from '../../game/format';
+import { formatNumber, formatWhenExact } from '../../game/format';
 import { maxSendable, merchantsNeeded, totalOf, travelSeconds } from '../../game/market';
 import { projectResources, resourceTypes, type ResourceAmounts } from '../../game/resources';
-import { useGameNow } from '../../game/serverTime';
+import { useGameNow } from '../../game/useServerTime';
 import { useI18n } from '../../i18n';
 import { targetFromSearch } from '../rally/rallyPaths';
 import { amountsFromSearch } from './marketPaths';
@@ -166,11 +167,15 @@ export function SendResourcesCard({ village, market }: { village: Village; marke
             <>
               <div>
                 <dt>{t.market.travelTime}</dt>
-                <dd>{formatDuration(travel)}</dd>
+                <dd>
+                  <TravelTime seconds={travel} />
+                </dd>
               </div>
               <div>
                 <dt>{t.market.arrival}</dt>
-                <dd>{formatWhenExact(now + travel * 1000, now, language)}</dd>
+                <dd>
+                  <ArrivalTime ms={now + travel * 1000} />
+                </dd>
               </div>
             </>
           )}

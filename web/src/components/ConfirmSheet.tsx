@@ -4,6 +4,7 @@ import { Button } from './Button';
 import styles from './ConfirmSheet.module.css';
 import { ErrorMessage } from './ErrorMessage';
 import { Sheet } from './Sheet';
+import { WindowButtons } from './WindowButtons';
 
 interface ConfirmSheetProps {
   open: boolean;
@@ -37,14 +38,11 @@ export function ConfirmSheet({
       <div className={styles.confirm}>
         <p>{text}</p>
         {error !== null && error !== undefined && <ErrorMessage>{errorMessage(t, error)}</ErrorMessage>}
-        <div className={styles.buttons}>
-          <Button type="button" variant="secondary" onClick={onClose}>
-            {t.common.cancel}
-          </Button>
+        <WindowButtons onBack={onClose}>
           <Button type="button" variant={danger ? 'danger' : 'primary'} disabled={pending} onClick={onConfirm}>
             {confirmLabel}
           </Button>
-        </div>
+        </WindowButtons>
       </div>
     </Sheet>
   );

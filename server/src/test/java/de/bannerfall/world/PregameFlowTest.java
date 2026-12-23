@@ -16,6 +16,8 @@ import de.bannerfall.event.EventProcessor;
 import de.bannerfall.event.EventScheduler;
 import de.bannerfall.npc.NpcLordService;
 import de.bannerfall.player.PlayerRepository;
+import de.bannerfall.statistics.StatisticsService;
+import de.bannerfall.turn.TurnStore;
 import de.bannerfall.victory.VictoryService;
 import de.bannerfall.village.SpawnService;
 import java.sql.Timestamp;
@@ -23,6 +25,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +50,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @IntegrationTest
 class PregameFlowTest {
 
+    @Autowired TurnStore turns;
+    @Autowired StatisticsService statistics;
     @Autowired MockMvc mockMvc;
     @Autowired MutableClock clock;
     @Autowired JdbcClient jdbc;
@@ -100,7 +110,8 @@ class PregameFlowTest {
         jdbc.sql(
                         "update world_settings set pregame = false, opens_at = null,"
                                 + " initialized_at = ?, barbarian_initial_count = ?,"
-                                + " map_spread = 'NORMAL'")
+                                + " map_spread = 'NORMAL', nights_from = null, world_seed = null,"
+                                + " created_code = null, players_placed = 0")
                 .param(initializedBefore)
                 .param(barbarianInitialBefore)
                 .update();
@@ -291,6 +302,28 @@ class PregameFlowTest {
     }
 
     @Test
+    void theStatisticsBeginWithTheOpeningHoweverLongTheServerRanBefore() {
+        Instant sinceBefore = statistics.since();
+        try {
+            jdbc.sql("update statistics_since set since = ?")
+                    .param(Timestamp.from(clock.instant().minus(Duration.ofDays(3))))
+                    .update();
+            initializer.open();
+
+            assertThat(statistics.since()).isEqualTo(clock.instant());
+            // what a server restarted on the opening day asks for first
+            assertThat(statistics.snapshot(statistics.today().minusDays(1))).isFalse();
+            assertThat(statistics.snapshot(statistics.today())).isTrue();
+        } finally {
+            jdbc.sql("delete from player_day").update();
+            jdbc.sql("delete from world_day").update();
+            jdbc.sql("update statistics_since set since = ?")
+                    .param(Timestamp.from(sinceBefore))
+                    .update();
+        }
+    }
+
+    @Test
     void aRegistrationAfterTheOpeningGetsItsVillageAsUsual() throws Exception {
         setOpening(clock.instant()).andExpect(status().isOk());
         processor.processDue(clock.instant());
@@ -426,6 +459,82 @@ class PregameFlowTest {
     }
 
     @Test
+    void savingTheSettingsWhileTheWorldOpensKeepsItOpen() throws Exception {
+        int nobleBefore = worldService.settings().nobleMaxDistance();
+        try {
+            saveDuring(
+                            initializer::open,
+                            () ->
+                                    host.put(
+                                            "/api/admin/world-settings",
+                                            spreadSettings(
+                                                    "\"NORMAL\"", mapSizeBefore, nobleBefore + 1)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.phase").value("OPEN"))
+                    .andExpect(jsonPath("$.nobleMaxDistance").value(nobleBefore + 1));
+
+            assertTheWorldStaysOpen();
+            assertThat(worldService.settings().nobleMaxDistance()).isEqualTo(nobleBefore + 1);
+            // the audit log names what the host changed, not the opening it waited for
+            assertThat(newestAudit("WORLD_SETTINGS"))
+                    .contains("nobleMaxDistance")
+                    .doesNotContain("phase");
+        } finally {
+            jdbc.sql("update world_settings set noble_max_distance = ?")
+                    .param(nobleBefore)
+                    .update();
+        }
+    }
+
+    @Test
+    void movingTheOpeningWhileTheWorldOpensIsRefused() throws Exception {
+        saveDuring(initializer::open, () -> setOpening(clock.instant().plus(Duration.ofDays(1))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("WORLD_ALREADY_OPEN"));
+
+        assertTheWorldStaysOpen();
+        assertThat(pendingOpenings()).isEmpty();
+    }
+
+    @Test
+    void settingTheEndDateWhileTheWorldOpensKeepsItOpen() throws Exception {
+        Instant endsAt = clock.instant().plus(Duration.ofDays(30));
+        try {
+            saveDuring(
+                            initializer::open,
+                            () ->
+                                    host.put(
+                                            "/api/admin/world-end",
+                                            "{\"endsAt\":\"" + endsAt + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.phase").value("OPEN"));
+
+            assertTheWorldStaysOpen();
+            assertThat(worldService.endsAt()).isEqualTo(endsAt);
+        } finally {
+            jdbc.sql("update world_settings set ends_at = null").update();
+        }
+    }
+
+    @Test
+    void theOpeningUsesTheSettingsOfASaveItWaitedFor() throws Exception {
+        long villagesBefore = barbarianVillages();
+
+        // the host's save holds the row, the opening waits for it
+        saveDuring(
+                () -> {
+                    worldService.lockMapForPlacement();
+                    jdbc.sql("update world_settings set barbarian_initial_count = 5").update();
+                },
+                () -> {
+                    initializer.open();
+                    return null;
+                });
+
+        assertThat(barbarianVillages() - villagesBefore).isEqualTo(5);
+    }
+
+    @Test
     void theProductionStartPutsOnlyAFreshWorldIntoThePregame() {
         jdbc.sql("update world_settings set pregame = false").update();
         worldService.reload();
@@ -464,7 +573,9 @@ class PregameFlowTest {
                         events,
                         clock,
                         true,
-                        true);
+                        true,
+                        turns,
+                        statistics);
         new TransactionTemplate(transactions).executeWithoutResult(status -> startup.onStart());
 
         assertThat(worldService.phase()).isEqualTo(WorldPhase.PREGAME);
@@ -554,6 +665,75 @@ class PregameFlowTest {
     }
 
     // ---- helpers ----
+
+    /**
+     * Runs {@code change} in a transaction that commits only once {@code save} waits for its lock,
+     * and answers what {@code save} came to.
+     */
+    private <T> T saveDuring(Runnable change, Callable<T> save) throws Exception {
+        CountDownLatch changed = new CountDownLatch(1);
+        CountDownLatch commit = new CountDownLatch(1);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            try {
+                Future<?> first =
+                        pool.submit(() ->
+                                new TransactionTemplate(transactions)
+                                        .executeWithoutResult(status -> {
+                                            change.run();
+                                            changed.countDown();
+                                            await(commit);
+                                        }));
+                await(changed);
+                Future<T> second = pool.submit(save);
+                awaitALockWait();
+                commit.countDown();
+                first.get(20, TimeUnit.SECONDS);
+                return second.get(20, TimeUnit.SECONDS);
+            } finally {
+                commit.countDown();
+            }
+        }
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            assertThat(latch.await(20, TimeUnit.SECONDS)).isTrue();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(e);
+        }
+    }
+
+    /** Waits until another connection waits for a row lock. */
+    private void awaitALockWait() throws InterruptedException {
+        long until = System.nanoTime() + Duration.ofSeconds(20).toNanos();
+        while (jsonCount(
+                        "select count(*) from pg_stat_activity where wait_event_type = 'Lock'"
+                                + " and datname = current_database()")
+                == 0) {
+            assertThat(System.nanoTime()).as("the save waits for the row").isLessThan(until);
+            Thread.sleep(20);
+        }
+    }
+
+    private void assertTheWorldStaysOpen() {
+        assertThat(jsonCount("select count(*) from world_settings where initialized_at is null"))
+                .isZero();
+        assertThat(worldService.phase()).isEqualTo(WorldPhase.OPEN);
+    }
+
+    private String newestAudit(String action) {
+        return jdbc.sql(
+                        "select details::text from admin_action where action = ?"
+                                + " order by id desc limit 1")
+                .param(action)
+                .query(String.class)
+                .single();
+    }
+
+    private long barbarianVillages() {
+        return jsonCount("select count(*) from village where player_id is null");
+    }
 
     /** The player's (only) village. */
     private Coordinates villageOf(String username) {

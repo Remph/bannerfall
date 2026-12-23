@@ -5,6 +5,7 @@ import de.bannerfall.account.AccountService;
 import de.bannerfall.admin.AdminActor;
 import de.bannerfall.admin.AdminAuditService;
 import de.bannerfall.common.ErrorCode;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.config.RequestPaths;
 import de.bannerfall.player.PlayerService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -80,7 +81,7 @@ public class AbuseService {
             PlayerService playerService,
             AccountService accountService,
             AdminAuditService audit,
-            Clock clock,
+            @RealTime Clock clock,
             PlatformTransactionManager transactionManager,
             @Value("${bannerfall.abuse.auto-lock.enabled:true}") boolean autoLockEnabled,
             @Value("${bannerfall.abuse.auto-lock.events:20}") int autoLockEvents,

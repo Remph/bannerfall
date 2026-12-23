@@ -4,7 +4,9 @@ import de.bannerfall.npc.NpcBalanceSettings;
 import de.bannerfall.npc.NpcDifficulty;
 import de.bannerfall.rules.Morale;
 import de.bannerfall.rules.NightBonus;
+import de.bannerfall.rules.RestHours;
 import java.time.ZoneId;
+import java.util.List;
 
 /**
  * The settings of 02-game-rules §1, one immutable snapshot. {@code WorldService} loads it from the
@@ -43,7 +45,12 @@ import java.time.ZoneId;
  * raise a banner whose levels give their members small bonuses. {@code tutorialEnabled}
  * (02-game-rules §27) shows the new players the tutorial and pays its refunds. {@code soloMode}
  * (12-solo-and-allies §1) makes a world for one human and the NPC lords: it sleeps while nobody
- * plays ({@code WorldSleep}) and the lords keep no quiet hours.
+ * plays ({@code WorldSleep}) and the lords keep no quiet hours. {@code mode} (13-game-modes §8.1,
+ * 02-game-rules §33) is the kind of round; in a {@code BLITZ} the world rests from {@code
+ * restStartHour} to {@code restEndHour} every night ({@code WorldNights}). {@code startLevel} is
+ * how far built the villages of players and lords start (02-game-rules §33.4). {@code turnPace},
+ * {@code turnMinutes}, {@code turnHours} and {@code turnLimit} (02-game-rules §35) are when a turn
+ * of a {@code TURNS} world runs by itself and how many there are (0 = no limit).
  *
  * <p>Built by name through {@link Builder}; the canonical constructor is called only by {@link
  * Builder#build()}. {@code WorldSettingsTest} checks by reflection that every setting has its
@@ -110,7 +117,15 @@ public record WorldSettings(
         double noblePriceStep,
         int automationVillages,
         boolean tutorialEnabled,
-        boolean soloMode) {
+        boolean soloMode,
+        WorldMode mode,
+        int restStartHour,
+        int restEndHour,
+        StartLevel startLevel,
+        TurnPace turnPace,
+        int turnMinutes,
+        List<Integer> turnHours,
+        int turnLimit) {
 
     /**
      * The defaults of the table in 02-game-rules §1 (speed 1; the invite code is a placeholder):
@@ -187,13 +202,39 @@ public record WorldSettings(
                 .noblePriceStep(noblePriceStep)
                 .automationVillages(automationVillages)
                 .tutorialEnabled(tutorialEnabled)
-                .soloMode(soloMode);
+                .soloMode(soloMode)
+                .mode(mode)
+                .restStartHour(restStartHour)
+                .restEndHour(restEndHour)
+                .startLevel(startLevel)
+                .turnPace(turnPace)
+                .turnMinutes(turnMinutes)
+                .turnHours(turnHours)
+                .turnLimit(turnLimit);
     }
 
     /** The night bonus of this world (02-game-rules §8.1), its hours read in {@code zone}. */
     public NightBonus nightBonus(ZoneId zone) {
         return new NightBonus(
                 nightBonusEnabled, nightBonusStartHour, nightBonusEndHour, nightBonusFactor, zone);
+    }
+
+    /** Whether this is a Blitz round (02-game-rules §33). */
+    public boolean blitz() {
+        return mode == WorldMode.BLITZ;
+    }
+
+    /** Whether everybody plans while the world stands still (02-game-rules §35). */
+    public boolean turns() {
+        return mode == WorldMode.TURNS;
+    }
+
+    /**
+     * When this world rests (02-game-rules §33.2), the hours read in {@code zone}; no hours at all
+     * outside a Blitz.
+     */
+    public RestHours restHours(ZoneId zone) {
+        return blitz() ? new RestHours(restStartHour, restEndHour, zone) : RestHours.none(zone);
     }
 
     /** The morale of this world (02-game-rules §8.2). */
@@ -328,6 +369,14 @@ public record WorldSettings(
         private int automationVillages = 3;
         private boolean tutorialEnabled = true;
         private boolean soloMode = false;
+        private WorldMode mode = WorldMode.STANDARD;
+        private int restStartHour = 23;
+        private int restEndHour = 8;
+        private StartLevel startLevel = StartLevel.VILLAGE;
+        private TurnPace turnPace = TurnPace.TABLE;
+        private int turnMinutes = 4;
+        private List<Integer> turnHours = List.of(12, 20);
+        private int turnLimit = 40;
 
         private Builder() {}
 
@@ -631,6 +680,46 @@ public record WorldSettings(
             return this;
         }
 
+        public Builder mode(WorldMode value) {
+            this.mode = value;
+            return this;
+        }
+
+        public Builder restStartHour(int value) {
+            this.restStartHour = value;
+            return this;
+        }
+
+        public Builder restEndHour(int value) {
+            this.restEndHour = value;
+            return this;
+        }
+
+        public Builder startLevel(StartLevel value) {
+            this.startLevel = value;
+            return this;
+        }
+
+        public Builder turnPace(TurnPace value) {
+            this.turnPace = value;
+            return this;
+        }
+
+        public Builder turnMinutes(int value) {
+            this.turnMinutes = value;
+            return this;
+        }
+
+        public Builder turnHours(List<Integer> value) {
+            this.turnHours = List.copyOf(value);
+            return this;
+        }
+
+        public Builder turnLimit(int value) {
+            this.turnLimit = value;
+            return this;
+        }
+
         public WorldSettings build() {
             return new WorldSettings(
                     name,
@@ -692,7 +781,15 @@ public record WorldSettings(
                     noblePriceStep,
                     automationVillages,
                     tutorialEnabled,
-                    soloMode);
+                    soloMode,
+                    mode,
+                    restStartHour,
+                    restEndHour,
+                    startLevel,
+                    turnPace,
+                    turnMinutes,
+                    turnHours,
+                    turnLimit);
         }
     }
 }

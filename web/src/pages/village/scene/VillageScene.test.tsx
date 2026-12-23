@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Village } from '../../../api/queries/villages';
 import { buildingTypes } from '../../../game/gameData';
 import { I18nContext } from '../../../i18n';
@@ -162,5 +162,30 @@ describe('palisade', () => {
       Math.min(...[...(d ?? '').matchAll(/L[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1])));
     // the highest stake tip (smallest y) of the back half is higher on a grown wall
     expect(tip(high?.back.front)).toBeLessThan(tip(low?.back.front));
+  });
+});
+
+describe('the picture out of view', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('rests while it is scrolled away and goes on when it is back', () => {
+    let tell: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof tell) {
+          tell = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const scene = renderScene(village(allBuilt));
+    expect(scene.hasAttribute('data-resting')).toBe(false);
+    tell([{ isIntersecting: false }]);
+    expect(scene.hasAttribute('data-resting')).toBe(true);
+    // two reports in one go: the last one counts
+    tell([{ isIntersecting: false }, { isIntersecting: true }]);
+    expect(scene.hasAttribute('data-resting')).toBe(false);
   });
 });

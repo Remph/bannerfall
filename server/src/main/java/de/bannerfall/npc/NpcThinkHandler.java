@@ -6,6 +6,7 @@ import de.bannerfall.event.GameEvent;
 import de.bannerfall.event.GameEventHandler;
 import de.bannerfall.event.GameEventKind;
 import de.bannerfall.player.PlayerRepository;
+import de.bannerfall.rules.Turns;
 import de.bannerfall.world.WorldService;
 import de.bannerfall.world.WorldSettings;
 import java.time.Clock;
@@ -75,8 +76,18 @@ class NpcThinkHandler implements GameEventHandler {
             return;
         }
         Instant now = clock.instant();
-        scheduler.schedule(GameEventKind.NPC_THINK, playerId, now.plusSeconds(nextDelaySeconds()));
+        scheduler.schedule(GameEventKind.NPC_THINK, playerId, nextRound(now));
         round.run(playerId, now);
+    }
+
+    /**
+     * In a world in turns exactly one turn later: every lord plans at the moment the players do,
+     * and the attack caps count an attack of exactly a day ago as over.
+     */
+    private Instant nextRound(Instant now) {
+        return worldService.settings().turns()
+                ? now.plus(Turns.LENGTH)
+                : now.plusSeconds(nextDelaySeconds());
     }
 
     /** The next round: {@code npcThinkMinutes ÷ speed} with jitter (09 §3). */

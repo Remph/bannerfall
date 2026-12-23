@@ -12,6 +12,7 @@ import de.bannerfall.gamedata.UnitType;
 import de.bannerfall.npc.NpcPlanning.Exchange;
 import de.bannerfall.npc.NpcPlanning.Kind;
 import de.bannerfall.npc.NpcPlanning.Next;
+import de.bannerfall.research.ResearchOrder;
 import de.bannerfall.rules.BuildRules;
 import de.bannerfall.rules.NobleRules;
 import de.bannerfall.rules.Storage;
@@ -40,6 +41,56 @@ class NpcPlanningTest {
 
     private static List<Map<BuildingType, Integer>> steps() {
         return TestNpcData.templates().of(NpcPersonality.BALANCED).build();
+    }
+
+    // ---- unit levels ----
+
+    @Test
+    void theSmithyResearchesTheLowestLevelFirstThenTheLargestShare() {
+        Instant now = Instant.parse("2026-10-06T10:00:00Z");
+        Map<BuildingType, Integer> levels = start();
+        levels.put(BuildingType.BARRACKS, 10);
+        levels.put(BuildingType.STABLE, 10);
+        levels.put(BuildingType.WORKSHOP, 1);
+        levels.put(BuildingType.SMITHY, 10);
+        var mix =
+                Map.of(
+                        UnitType.SCOUT, 50,
+                        UnitType.AXEMAN, 30,
+                        UnitType.RAM, 20,
+                        UnitType.LIGHT_CAVALRY, 15);
+
+        // the scouts' and the rams' shares don't count: no scouts, and rams have no levels
+        assertThat(research(mix, levels, List.of(), now)).isEqualTo(UnitType.AXEMAN);
+        // the axemen are being researched in another village, or have level 2 already
+        ResearchOrder elsewhere = researched(UnitType.AXEMAN, 2, 8, now);
+        assertThat(research(mix, levels, List.of(elsewhere), now))
+                .isEqualTo(UnitType.LIGHT_CAVALRY);
+        Instant later = now.plusSeconds(3600);
+        assertThat(research(mix, levels, List.of(elsewhere), later))
+                .isEqualTo(UnitType.LIGHT_CAVALRY);
+        // both have level 2: level 3 needs a Smithy 15
+        var both = List.of(elsewhere, researched(UnitType.LIGHT_CAVALRY, 2, 7, now));
+        assertThat(research(mix, levels, both, later)).isNull();
+        levels.put(BuildingType.SMITHY, 15);
+        assertThat(research(mix, levels, both, later)).isEqualTo(UnitType.AXEMAN);
+        // this village's Smithy is busy
+        assertThat(research(mix, levels, both, now)).isNull();
+        levels.put(BuildingType.SMITHY, 9);
+        assertThat(research(mix, levels, List.of(), now)).isNull();
+    }
+
+    private static UnitType research(
+            Map<UnitType, Integer> mix,
+            Map<BuildingType, Integer> levels,
+            List<ResearchOrder> researches,
+            Instant now) {
+        return NpcPlanning.unitToResearch(DATA, mix, levels, 7, researches, now);
+    }
+
+    private static ResearchOrder researched(
+            UnitType unit, int level, long villageId, Instant start) {
+        return ResearchOrder.start(1, villageId, unit, level, 3600, ResourceAmounts.ZERO, start);
     }
 
     // ---- the next building ----

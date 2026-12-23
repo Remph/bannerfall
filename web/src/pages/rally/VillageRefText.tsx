@@ -21,7 +21,7 @@ export function VillageRefText({ village, currentVillageId, link = true }: Villa
     <>
       {village.name ?? t.map.barbarianVillage}{' '}
       {link ? (
-        <Link className={styles.coordsLink} to={mapPath(currentVillageId, village)}>
+        <Link viewTransition className={styles.coordsLink} to={mapPath(currentVillageId, village)}>
           {coords}
         </Link>
       ) : (

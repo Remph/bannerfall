@@ -114,6 +114,10 @@ class ChronicleFlowTest {
                 .get("/api/chronicle")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("WORLD_NOT_ENDED"));
+        attacker.browser
+                .get("/api/chronicle/frames")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("WORLD_NOT_ENDED"));
         int day = chronicle.daysDone(worldService.gameTime(clock.instant()));
         assertThat(chronicle.dailyFrame()).contains(day);
         assertThat(chronicle.dailyFrame()).isEmpty(); // once per day
@@ -142,7 +146,9 @@ class ChronicleFlowTest {
         assertThat(JsonPath.<Boolean>read(taken, "$.mine")).isTrue();
 
         // the replay: the daily frame names every village, the end only what changed
-        List<Map<String, Object>> frames = JsonPath.read(read, "$.map.frames");
+        List<Map<String, Object>> frames = frames(0);
+        assertThat(JsonPath.<List<Integer>>read(read, "$.map.frameDays"))
+                .isEqualTo(frames.stream().map(frame -> frame.get("day")).toList());
         assertThat(frames).hasSizeGreaterThanOrEqualTo(2);
         List<Integer> end = JsonPath.read(frames.getLast(), "$.changes");
         assertThat(end).hasSize(2);
@@ -153,6 +159,9 @@ class ChronicleFlowTest {
         Map<String, Object> dot = JsonPath.read(read, "$.map.villages[" + end.get(0) + "]");
         Coordinates where = coordinates(defender.villageId);
         assertThat(dot).containsEntry("x", where.x()).containsEntry("y", where.y());
+
+        assertThat(frames(1)).isEmpty();
+        attacker.browser.get("/api/chronicle/frames?page=-1").andExpect(status().isBadRequest());
 
         // the loser reads the same chronicle, with the conquest as his own moment
         defender.browser
@@ -200,7 +209,108 @@ class ChronicleFlowTest {
                 .isEqualTo(1);
     }
 
+    @Test
+    void theFramesComeInPagesThatReadOnTheirOwn() throws Exception {
+        jdbc.sql("update world_settings set initialized_at = ?")
+                .param(Timestamp.from(clock.instant().minus(Duration.ofDays(30))))
+                .update();
+        worldService.reload();
+        for (int day = 0; day <= 24; day++) {
+            frameAt(day, Map.of(attacker.playerId, 1000L, defender.playerId, 5000L));
+        }
+        // on day 3 the attacker takes the defender's village, on day 22 it is barbarian
+        owners(3, 21, attacker.playerId, attacker.playerId);
+        owners(22, 24, attacker.playerId, 0);
+        endTheWorld();
+
+        String read = body(attacker.browser.get("/api/chronicle").andExpect(status().isOk()));
+        assertThat(JsonPath.<Integer>read(read, "$.map.framesPerPage")).isEqualTo(20);
+        List<Integer> days = JsonPath.read(read, "$.map.frameDays");
+        assertThat(days).startsWith(0, 1, 2).hasSize(26); // 25 days and the end
+        int own = villageIndex(read, attacker.villageId);
+        int taken = villageIndex(read, defender.villageId);
+        List<Map<String, Object>> first = frames(0);
+        List<Map<String, Object>> second = frames(1);
+        assertThat(first).hasSize(20);
+        assertThat(second).hasSize(6);
+        assertThat(first.get(3).get("changes")).isEqualTo(List.of(taken, code(first.get(0), own)));
+        assertThat(first.get(4).get("changes")).isEqualTo(List.of());
+        // the second page starts with everybody's village, not with what changed since page one
+        assertThat(second.get(0).get("day")).isEqualTo(20);
+        assertThat(code(second.get(0), own)).isEqualTo(code(first.get(0), own));
+        assertThat(code(second.get(0), taken)).isEqualTo(code(first.get(0), own));
+        assertThat(second.get(2).get("changes")).isEqualTo(List.of(taken, 0));
+    }
+
+    @Test
+    void aWorldThatEndsAgainTellsItsStoryAnew() throws Exception {
+        frameAt(0, Map.of(attacker.playerId, 1000L, defender.playerId, 5000L));
+        endTheWorld();
+        String before = body(attacker.browser.get("/api/chronicle").andExpect(status().isOk()));
+
+        // the host takes the end back, a day passes, and it ends again
+        victory.reopen();
+        attacker.browser.get("/api/chronicle").andExpect(status().isConflict());
+        clock.advance(Duration.ofDays(1));
+        endTheWorld();
+        String after = body(attacker.browser.get("/api/chronicle").andExpect(status().isOk()));
+        assertThat(JsonPath.<String>read(after, "$.endedAt"))
+                .isNotEqualTo(JsonPath.<String>read(before, "$.endedAt"));
+        assertThat(JsonPath.<List<Integer>>read(after, "$.map.frameDays"))
+                .hasSizeGreaterThan(JsonPath.<List<Integer>>read(before, "$.map.frameDays").size());
+    }
+
     // ---- helpers ----
+
+    private List<Map<String, Object>> frames(int page) throws Exception {
+        return JsonPath.read(
+                body(
+                        attacker.browser
+                                .get("/api/chronicle/frames?page=" + page)
+                                .andExpect(status().isOk())),
+                "$.frames");
+    }
+
+    /** The owner code of a village that a frame names. */
+    @SuppressWarnings("unchecked")
+    private static int code(Map<String, Object> frame, int village) {
+        List<Integer> changes = (List<Integer>) frame.get("changes");
+        for (int i = 0; i < changes.size(); i += 2) {
+            if (changes.get(i) == village) {
+                return changes.get(i + 1);
+            }
+        }
+        throw new AssertionError("village " + village + " is not in " + changes);
+    }
+
+    private int villageIndex(String read, long villageId) {
+        Coordinates where = coordinates(villageId);
+        List<Map<String, Object>> villages = JsonPath.read(read, "$.map.villages");
+        for (int i = 0; i < villages.size(); i++) {
+            if (villages.get(i).get("x").equals(where.x())
+                    && villages.get(i).get("y").equals(where.y())) {
+                return i;
+            }
+        }
+        throw new AssertionError("no village at " + where);
+    }
+
+    /** Who owns the two test villages in the frames of these days (0 = barbarian). */
+    private void owners(int fromDay, int toDay, long ownerOfFirst, long ownerOfSecond) {
+        jdbc.sql(
+                        "update chronicle_frame set owners = cast(? as jsonb) where day between ?"
+                                + " and ?")
+                .params(
+                        "[[%d,%d],[%d,%d]]"
+                                .formatted(
+                                        attacker.villageId,
+                                        ownerOfFirst,
+                                        defender.villageId,
+                                        ownerOfSecond),
+                        fromDay,
+                        toDay)
+                .update();
+    }
 
     /** The host's "end now", and the event worker ends the world. */
     private void endTheWorld() {

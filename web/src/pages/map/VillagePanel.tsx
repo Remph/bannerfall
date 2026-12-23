@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useCurrentAccount } from '../../api/queries/auth';
 import { useDiplomacy } from '../../api/queries/diplomacy';
@@ -17,7 +17,7 @@ import { bannerRollBackAt } from '../../game/farm';
 import {
   formatCoords,
   formatDecimal,
-  formatDateTime,
+  formatGameDateTime,
   formatNumber,
   formatWhen,
   formatWhenExact,
@@ -28,8 +28,9 @@ import { tagOfVillage } from '../../game/villageTags';
 import { useI18n } from '../../i18n';
 import { useWorldStill } from '../../layout/worldEnd';
 import { movementMarkers } from '../../game/mapMovements';
-import { gameTime, serverNow } from '../../game/serverTime';
-import { mapActions, rankActions, type MapAction, type MapActionKey } from './mapActions';
+import { gameNow } from '../../game/serverTime';
+import { mapActions, rankActions, type MapAction, type MapActionKey, type Stance } from './mapActions';
+import { BreakableName } from '../../components/BreakableName';
 import styles from './MapPage.module.css';
 import { FarmLine } from './FarmLine';
 import { KeepRow } from './KeepRow';
@@ -46,6 +47,7 @@ const ACTION_ICONS: Record<MapActionKey, IconName> = {
   farm: 'FARM',
   sendResources: 'send',
   profile: 'population',
+  order: 'banner',
 };
 
 interface VillagePanelProps {
@@ -57,6 +59,8 @@ interface VillagePanelProps {
   enemy?: boolean;
   /** The village belongs to the player's own guild, a mate's or an allied lord's: no one-tap raids. */
   friendly?: boolean;
+  /** `friendly`, and the player's guild is loaded: only then the sign turns green and support leads. */
+  ally?: boolean;
   /** The village of the URL: distances are measured from it, attacks will start there. */
   currentVillage: Village;
   onClose: () => void;
@@ -77,6 +81,7 @@ export function VillagePanel({
   kind,
   enemy = false,
   friendly = false,
+  ally = false,
   currentVillage,
   onClose,
   onCover,
@@ -110,9 +115,11 @@ export function VillagePanel({
   const later = actions.filter((action) => action.to === undefined);
   // orders to allies: any village of a solo world, once the player has an ally
   const canOrder = useCanOrderAllies();
+  // a marked village stays an enemy's, whoever owns it: the map draws it red too
+  const stance: Stance = enemy ? 'enemy' : ally ? 'ally' : 'neutral';
   const [ordering, setOrdering] = useState(false);
   // own villages never have one (the server sends null)
-  const bannerRollBack = bannerRollBackAt(village.nextBannerRollAt, gameTime(serverNow()));
+  const bannerRollBack = bannerRollBackAt(village.nextBannerRollAt, gameNow());
   // the note sheet; every opening counts up, so the sheet starts from the saved note
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteOpenings, setNoteOpenings] = useState(0);
@@ -150,12 +157,16 @@ export function VillagePanel({
       }}
     >
       <header className={styles.panelHead}>
-        <span className={styles.swatch} data-kind={kind} aria-hidden="true" />
+        <span
+          className={styles.swatch}
+          data-kind={stance === 'enemy' ? 'enemy' : stance === 'ally' ? 'mate' : kind}
+          aria-hidden="true"
+        />
         <h2 id={titleId} className={styles.panelTitle}>
-          {villageName}{' '}
+          <BreakableName>{villageName}</BreakableName>{' '}
           {ownTag !== null && (
             <>
-              <VillageTag tag={ownTag} />{' '}
+              <VillageTag {...ownTag} />{' '}
             </>
           )}
           <span className={styles.coords}>{formatCoords(village.x, village.y)}</span>
@@ -171,7 +182,7 @@ export function VillagePanel({
           <dt>{t.map.owner}</dt>
           <dd>
             {village.guildTag != null && <>{bracketTag(village.guildTag)} </>}
-            {village.playerName ?? t.map.noOwner}
+            <BreakableName>{village.playerName ?? t.map.noOwner}</BreakableName>
             {kind === 'own' && <span className={styles.tag}>{t.map.youTag}</span>}
             {kind === 'npc' && <span className={styles.tag}>{t.map.npcTag}</span>}
             {enemy && <EnemyPill />}
@@ -194,7 +205,7 @@ export function VillagePanel({
                 {formatNumber(village.loyalty, language)}
                 {village.loyaltySeenAt !== null && (
                   <span className={styles.tag}>
-                    {t.map.loyaltySeen(formatDateTime(Date.parse(village.loyaltySeenAt), language))}
+                    {t.map.loyaltySeen(formatGameDateTime(Date.parse(village.loyaltySeenAt), language))}
                   </span>
                 )}
               </>
@@ -205,7 +216,7 @@ export function VillagePanel({
           // the faded banner of the canvas in words, like the farm list's tag
           <div>
             <dt>{t.map.bannerChance}</dt>
-            <dd>{t.map.bannerChanceUsed(formatWhen(bannerRollBack, gameTime(serverNow()), language))}</dd>
+            <dd>{t.map.bannerChanceUsed(formatWhen(bannerRollBack, gameNow(), language))}</dd>
           </div>
         )}
         <div>
@@ -233,9 +244,7 @@ export function VillagePanel({
                 ))}
               </span>
               <span className={styles.tag}>
-                {t.map.movements.next(
-                  formatWhenExact(Date.parse(movement.nextArriveAt), gameTime(serverNow()), language),
-                )}
+                {t.map.movements.next(formatWhenExact(Date.parse(movement.nextArriveAt), gameNow(), language))}
               </span>
             </dd>
           </div>
@@ -252,9 +261,7 @@ export function VillagePanel({
                 </span>
               </span>
               <span className={styles.tag}>
-                {t.map.movements.nextHome(
-                  formatWhenExact(Date.parse(movement.nextReturnAt), gameTime(serverNow()), language),
-                )}
+                {t.map.movements.nextHome(formatWhenExact(Date.parse(movement.nextReturnAt), gameNow(), language))}
               </span>
             </dd>
           </div>
@@ -264,19 +271,9 @@ export function VillagePanel({
       {kind !== 'own' && !friendly && <FarmLine key={village.id} village={village} currentVillage={currentVillage} />}
       {(ready.length > 0 || canOrder) && (
         <PanelActions
-          actions={ready}
-          extra={
-            canOrder && (
-              <button
-                type="button"
-                className={`${styles.quiet} ${styles.quietButton}`}
-                onClick={() => setOrdering(true)}
-              >
-                <Icon name="banner" />
-                {t.diplomacy.orders.open}
-              </button>
-            )
-          }
+          actions={canOrder ? [...ready, { key: 'order' }] : ready}
+          stance={stance}
+          onOrder={() => setOrdering(true)}
         />
       )}
       {later.length > 0 && (
@@ -297,39 +294,44 @@ export function VillagePanel({
 }
 
 /**
- * The panel's links by weight: one solid lead (attack in red, or open an own village), an
- * outlined second choice next to it, the rest as a quiet row of icon links.
+ * The panel's links by weight: one solid lead (attack in red, support for an ally, or open an own
+ * village), an outlined second choice next to it, the rest as a quiet row of icon links. The order to
+ * the allies is the one button among them: it opens a sheet.
  */
-function PanelActions({ actions, extra }: { actions: Required<MapAction>[]; extra?: ReactNode }) {
+function PanelActions({ actions, stance, onOrder }: { actions: MapAction[]; stance: Stance; onOrder: () => void }) {
   const { t } = useI18n();
-  const { lead, second, quiet } = rankActions(actions);
-  const hasExtra = extra !== undefined && extra !== false;
+  const { lead, second, quiet } = rankActions(actions, stance);
+  const entry = (action: MapAction, className: string | undefined, short = false) => {
+    const content = (
+      <>
+        <Icon name={ACTION_ICONS[action.key]} />
+        {short ? (t.map.actionsShort[action.key] ?? t.map.actions[action.key]) : t.map.actions[action.key]}
+      </>
+    );
+    return action.to === undefined ? (
+      <button key={action.key} type="button" className={className} onClick={onOrder}>
+        {content}
+      </button>
+    ) : (
+      <Link viewTransition key={action.key} to={action.to} className={className}>
+        {content}
+      </Link>
+    );
+  };
+  const quietClass = (action: MapAction) =>
+    [styles.quiet, action.to === undefined && styles.quietButton, action.key === 'attack' && styles.quietAttack]
+      .filter(Boolean)
+      .join(' ');
   return (
     <div className={styles.actions}>
       {lead !== undefined && (
         <div className={styles.leadRow}>
-          <Link to={lead.to} className={lead.key === 'attack' ? `${styles.lead} ${styles.attack}` : styles.lead}>
-            <Icon name={ACTION_ICONS[lead.key]} />
-            {t.map.actions[lead.key]}
-          </Link>
-          {second !== undefined && (
-            <Link to={second.to} className={styles.second}>
-              <Icon name={ACTION_ICONS[second.key]} />
-              {t.map.actions[second.key]}
-            </Link>
-          )}
+          {entry(lead, lead.key === 'attack' ? `${styles.lead} ${styles.attack}` : styles.lead)}
+          {second !== undefined && entry(second, styles.second, true)}
         </div>
       )}
-      {(quiet.length > 0 || hasExtra) && (
-        <div className={styles.quietRow}>
-          {quiet.map((action) => (
-            <Link key={action.key} to={action.to} className={styles.quiet}>
-              <Icon name={ACTION_ICONS[action.key]} />
-              {t.map.actions[action.key]}
-            </Link>
-          ))}
-          {extra}
-        </div>
+      {quiet.length > 0 && (
+        <div className={styles.quietRow}>{quiet.map((action) => entry(action, quietClass(action)))}</div>
       )}
     </div>
   );
