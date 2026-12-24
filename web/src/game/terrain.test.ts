@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { hash, landOf, moundOf, riverFields, riversOf, terrainAt, TREE_MIN_FOREST, treesOf } from './terrain';
+import {
+  hash,
+  landOf,
+  moundOf,
+  riverFields,
+  riversOf,
+  standsOut,
+  terrainAt,
+  TREE_MIN_FOREST,
+  treesOf,
+} from './terrain';
 
 /** Every field of a square area. */
 function fields(size: number): Array<{ x: number; y: number }> {
@@ -114,11 +124,38 @@ describe('landOf', () => {
         .filter((field) => field.y === 0)
         .flatMap(({ x }) => {
           const mound = moundOf(40 + x, 60 + y, terrainAt(40 + x, 60 + y).hills);
-          return mound === undefined ? [] : [{ x: 40 + x, mound }];
+          return mound === undefined || !standsOut(40 + x, 60 + y, mound, 1) ? [] : [{ x: 40 + x, mound }];
         });
-      expect(row).toEqual(expected);
+      expect(row.map(({ x, mound }) => ({ x, mound }))).toEqual(expected);
     });
     expect(land.trees.flat().length).toBeGreaterThan(0);
+  });
+});
+
+describe('the hills that are drawn', () => {
+  const hills = landOf(0, 0, 100).mounds.flatMap((row, y) => row.map(({ x, mountain }) => ({ x, y, mountain })));
+  const apart = (list: typeof hills) =>
+    Math.min(...list.flatMap((a, i) => list.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
+
+  it('never stand side by side', () => {
+    expect(hills.length).toBeGreaterThan(50);
+    expect(apart(hills)).toBeGreaterThan(1);
+  });
+
+  it('have a few mountains among them, far from each other', () => {
+    const mountains = hills.filter(({ mountain }) => mountain);
+    expect(mountains.length).toBeGreaterThan(5);
+    expect(mountains.length).toBeLessThan(hills.length / 4);
+    expect(apart(mountains)).toBeGreaterThan(4);
+  });
+
+  it('are the same on both sides of a piece of land', () => {
+    const pieces = [landOf(0, 0, 50), landOf(50, 0, 50)];
+    const top = pieces.flatMap((piece) => piece.mounds.flatMap((row, y) => row.map((hill) => ({ ...hill, y }))));
+    const whole = landOf(0, 0, 100)
+      .mounds.slice(0, 50)
+      .flatMap((row, y) => row.map((hill) => ({ ...hill, y })));
+    expect(new Set(top.map((hill) => JSON.stringify(hill)))).toEqual(new Set(whole.map((h) => JSON.stringify(h))));
   });
 });
 

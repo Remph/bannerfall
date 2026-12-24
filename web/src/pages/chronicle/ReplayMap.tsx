@@ -6,6 +6,7 @@ import { prefersReducedMotion } from '../../game/motion';
 import { sideName } from '../../game/victory';
 import { useI18n } from '../../i18n';
 import { useEffectiveTheme, usePalette } from '../../theme/useEffectiveTheme';
+import { fitCanvas, observeCanvasBox, type CanvasBox } from '../map/canvasBox';
 import { readMapColors } from '../map/mapDraw';
 import { useDevicePixelRatio } from '../map/useDevicePixelRatio';
 import { LoadError } from '../../components/LoadError';
@@ -59,37 +60,25 @@ export function ReplayMap({ chronicle, frame, onFrame, highlight = null, compact
   const pixelRatio = useDevicePixelRatio();
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [side, setSide] = useState<number | null>(null);
+  const [size, setSize] = useState<CanvasBox | null>(null);
 
   useEffect(() => {
     const box = boxRef.current;
     if (box === null) {
       return;
     }
-    const observer = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width ?? 0;
-      if (width > 0) {
-        setSide(width);
-      }
-    });
-    observer.observe(box);
-    return () => observer.disconnect();
+    return observeCanvasBox(box, setSize);
   }, []);
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext('2d') ?? null;
-    if (canvas === null || context === null || side === null || state === undefined) {
+    if (canvas === null || context === null || size === null || state === undefined) {
       return;
     }
-    const pixels = Math.round(side * pixelRatio);
-    if (canvas.width !== pixels || canvas.height !== pixels) {
-      canvas.width = pixels;
-      canvas.height = pixels;
-    }
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    drawReplay(context, { side, map, state, colors: readMapColors(canvas), theme, highlight });
-  }, [side, pixelRatio, map, state, theme, palette, highlight]);
+    fitCanvas(canvas, context, size, pixelRatio);
+    drawReplay(context, { side: size.width, map, state, colors: readMapColors(canvas), theme, highlight });
+  }, [size, pixelRatio, map, state, theme, palette, highlight]);
 
   // playing walks one day further every step and stops on the last day
   const running = playing && shown < last;

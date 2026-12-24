@@ -32,6 +32,7 @@ import {
   isFriendly,
   villageKind,
   villageSize,
+  villageStage,
   visibleFields,
   type Camera,
   type FieldRange,
@@ -40,7 +41,23 @@ import {
   type Size,
   type VillageKind,
 } from '../../game/mapView';
-import { landOf, riverFields, riversOf, type Land, type Mound } from '../../game/terrain';
+import { landOf, riverFields, riversOf, type Land } from '../../game/terrain';
+import {
+  drawHill,
+  drawKeep,
+  drawMountain,
+  drawPennant,
+  drawTree,
+  drawUsedBanner,
+  drawVillage,
+  pathOf,
+  picturesOf,
+  readMapInks,
+  type HillShape,
+  type MapInks,
+  type TreeShape,
+} from './mapDrawings';
+import { RIPPLE } from './mapParts';
 
 /*
  * Draws the map onto a canvas (05-frontend §6). Plain canvas calls, no React: MapPage calls
@@ -68,8 +85,6 @@ const LABEL_MAX_CHARS = 16;
  * foreign ones their owner's; the selected and the hovered village show their whole name on a plate.
  */
 const MEDIUM_LABEL_MIN_TILE = 26;
-/** Radius of the ground patch under a small, medium and large village, in fields. */
-const PATCH_RADIUS = [0.3, 0.38, 0.46] as const;
 /** Far out: side of the square of a small, medium and large village, in fields. */
 const SQUARE_SIDE = [0.55, 0.7, 0.85] as const;
 /** Below this field size only the lines every 5 fields are drawn (the others would be a blur). */
@@ -150,15 +165,15 @@ export interface MapColors {
   treeShade: string;
   treeLight: string;
   conifer: string;
-  /** A mound's lit side and its shade. */
-  hill: string;
-  hillShade: string;
-  /** Hilly fields far out: the mound's shade, but lifted off the ground in Black, where that shade is as dark as the ground. */
+  /** Hilly fields far out. */
   hillFar: string;
   water: string;
-  waterBank: string;
+  /** The small waves on it. */
+  ripple: string;
   /** Wooded fields far out. */
   forestFar: string;
+  /** Walls, wood and stone of the drawings. */
+  inks: MapInks;
 }
 
 /**
@@ -205,12 +220,11 @@ export function readMapColors(element: Element): MapColors {
     treeShade: color('tree-shade'),
     treeLight: color('tree-light'),
     conifer: color('conifer'),
-    hill: color('hill'),
-    hillShade: color('hill-shade'),
     hillFar: color('hill-far'),
     water: color('water'),
-    waterBank: color('water-bank'),
+    ripple: color('ripple'),
     forestFar: color('forest-far'),
+    inks: readMapInks(style),
   };
 }
 
@@ -343,13 +357,16 @@ interface LandPiece {
   land: Land;
   /** The far-out tint of the piece, one pixel per field, for the colours in `key`. */
   tint?: { key: string; image: HTMLCanvasElement | undefined };
-  /** The piece's mounds in fields from its corner, without the fields in `key` (villages, rivers). */
-  mounds?: { key: string; shade: Path2D; light: Path2D };
+  /** The piece's hills and mountains, for the villages around it in `key`. */
+  rises?: { key: string; list: Rise[] };
 }
 
 const landPieces = new Map<string, LandPiece>();
 /** The rivers of a map size and the fields they run through. */
-const waterCache = new Map<number, { rivers: Array<Array<{ x: number; y: number }>>; fields: Set<number> }>();
+const waterCache = new Map<
+  number,
+  { rivers: Array<Array<{ x: number; y: number }>>; fields: Set<number>; ripples: Ripple[] }
+>();
 
 function landPiece(px: number, py: number): LandPiece {
   const key = `${px}|${py}`;
@@ -391,8 +408,8 @@ function tintImage(land: Land, colors: MapColors): HTMLCanvasElement | undefined
 
 /**
  * The landscape under the villages (game/terrain.ts): hills, two rivers and woods. Far out
- * tinted fields and thin rivers; closer in mounds and trees, none on a village's field or in a river.
- * The land is worked out once per piece, its mounds are kept as one path, and each tree is drawn from
+ * tinted fields and thin rivers; closer in hills, a few mountains and trees, none on a village's field or
+ * in a river. The land is worked out once per piece, and each hill, mountain and tree is drawn from
  * a ready picture.
  */
 function drawTerrain(ctx: CanvasRenderingContext2D, scene: MapScene, range: FieldRange): void {
@@ -404,7 +421,7 @@ function drawTerrain(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fiel
   let water = waterCache.get(mapSize);
   if (water === undefined) {
     const rivers = riversOf(mapSize);
-    water = { rivers, fields: riverFields(mapSize, rivers) };
+    water = { rivers, fields: riverFields(mapSize, rivers), ripples: ripplesOn(rivers) };
     waterCache.set(mapSize, water);
   }
   const area = drawArea(size);
@@ -415,8 +432,8 @@ function drawTerrain(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fiel
   ctx.clip();
 
   const pieces = { minX: Math.floor(range.minX / LAND_PIECE), maxX: Math.floor(range.maxX / LAND_PIECE) };
-  const mounds: Array<{ paths: NonNullable<LandPiece['mounds']>; at: Point }> = [];
-  const trees: Array<{ shape: TreeShape; foot: Point; r: number }> = [];
+  const trees: Array<{ shape: TreeShape; middle: Point; r: number }> = [];
+  const rises: Rise[] = [];
   if (far) {
     // one small picture per piece, scaled up without smoothing; its edges on whole device pixels, so
     // two pieces meet without a seam
@@ -440,32 +457,44 @@ function drawTerrain(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fiel
     }
     ctx.imageSmoothingEnabled = true;
   } else {
-    // no trees or mounds on a village's field or in a river
+    // no trees or hills on a village's field or in a river
     const clear = new Set(water.fields);
     const villageFields = new Map<string, number[]>();
     for (const village of scene.villages) {
       const field = village.y * mapSize + village.x;
       clear.add(field);
-      const key = `${Math.floor(village.x / LAND_PIECE)}|${Math.floor(village.y / LAND_PIECE)}`;
-      const fields = villageFields.get(key);
-      if (fields === undefined) {
-        villageFields.set(key, [field]);
-      } else {
-        fields.push(field);
+      // it also keeps mountains off the fields around it, which can lie in the next piece
+      for (let py = Math.floor(village.y / LAND_PIECE); py <= Math.floor((village.y + 1) / LAND_PIECE); py++) {
+        for (let px = Math.floor((village.x - 1) / LAND_PIECE); px <= Math.floor((village.x + 1) / LAND_PIECE); px++) {
+          const key = `${px}|${py}`;
+          const fields = villageFields.get(key);
+          if (fields === undefined) {
+            villageFields.set(key, [field]);
+          } else {
+            fields.push(field);
+          }
+        }
       }
     }
-    // a piece's mounds are one path, made again only when a village appears or goes there
-    for (let py = Math.floor(range.minY / LAND_PIECE); py <= Math.floor(range.maxY / LAND_PIECE); py++) {
-      for (let px = pieces.minX; px <= pieces.maxX; px++) {
+    // a piece's hills are worked out again only when a village appears or goes there; a mountain just off the
+    // canvas can reach into it, so the fields beside and below it count too
+    const pieceOf = (field: number) => Math.floor(Math.min(Math.max(field, 0), mapSize - 1) / LAND_PIECE);
+    for (let py = pieceOf(range.minY); py <= pieceOf(range.maxY + 1); py++) {
+      for (let px = pieceOf(range.minX - 1); px <= pieceOf(range.maxX + 1); px++) {
         const piece = landPiece(px, py);
         const key = `${mapSize} ${(villageFields.get(`${px}|${py}`) ?? []).sort((a, b) => a - b).join(',')}`;
-        if (piece.mounds?.key !== key) {
-          piece.mounds = { key, ...moundPaths(piece.land, px, py, mapSize, clear) };
+        if (piece.rises?.key !== key) {
+          piece.rises = { key, list: risesOf(piece.land, px, py, mapSize, clear) };
         }
-        mounds.push({
-          paths: piece.mounds,
-          at: { x: corner.x + px * LAND_PIECE * tile, y: corner.y + py * LAND_PIECE * tile },
-        });
+        for (const rise of piece.rises.list) {
+          const foot = {
+            x: corner.x + (px * LAND_PIECE + rise.foot.x) * tile,
+            y: corner.y + (py * LAND_PIECE + rise.foot.y) * tile,
+          };
+          if (boxesMeet({ x: foot.x - tile, y: foot.y - tile * 1.3 }, { x: foot.x + tile, y: foot.y }, area)) {
+            rises.push({ ...rise, foot });
+          }
+        }
       }
     }
     for (let y = range.minY; y <= range.maxY; y++) {
@@ -478,239 +507,163 @@ function drawTerrain(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fiel
           if (x < range.minX || x > range.maxX || clear.has(y * mapSize + x)) {
             continue;
           }
-          const foot = { x: corner.x + (x + tree.dx) * tile, y: top + tree.dy * tile };
+          const middle = { x: corner.x + (x + tree.dx) * tile, y: top + tree.dy * tile };
           const r = tile * tree.size;
-          // two mirrored crowns, so a wood isn't one stamp
-          const shape = tree.conifer ? 'fir' : tree.dx > 0.5 ? 'broadleafRight' : 'broadleafLeft';
-          trees.push({ shape, foot, r });
+          const shape = tree.conifer ? 'fir' : tree.dx > 0.5 ? 'poplar' : 'leafy';
+          trees.push({ shape, middle, r });
         }
       }
     }
   }
 
-  // all the shade first, so a mound reaching into the next piece keeps its lit side
-  for (const [part, color] of [
-    ['shade', colors.hillShade],
-    ['light', colors.hill],
-  ] as const) {
-    ctx.fillStyle = color;
-    for (const { paths, at } of mounds) {
-      ctx.save();
-      ctx.translate(at.x, at.y);
-      ctx.scale(tile, tile);
-      ctx.fill(paths[part]);
-      ctx.restore();
-    }
-  }
-
-  // rivers: the water on a darker bank, which is left out far away; only the stretches near the
-  // canvas (a step of a river is less than a field)
+  // rivers: the water in the drawings' dark outline, which is left out far away; only the stretches near the
+  // canvas (a step of a river is less than a field). Each bends round its points from one middle between two of
+  // them to the next: with straight steps the outline shows every corner.
   const riverPath = new Path2D();
   for (const river of water.rivers) {
-    let previous: Point | undefined;
+    let from: Point | undefined;
     let drawing = false;
-    for (const point of river) {
+    river.forEach((point, index) => {
       const at = toScreen(camera, size, point);
-      if (previous !== undefined && boxesMeet(previous, at, area)) {
+      const next = river[index + 1];
+      const to = next === undefined ? at : toScreen(camera, size, middleOf(point, next));
+      if (from !== undefined && (boxesMeet(from, at, area) || boxesMeet(at, to, area))) {
         if (!drawing) {
-          riverPath.moveTo(previous.x, previous.y);
+          riverPath.moveTo(from.x, from.y);
           drawing = true;
         }
-        riverPath.lineTo(at.x, at.y);
+        riverPath.quadraticCurveTo(at.x, at.y, to.x, to.y);
       } else {
         drawing = false;
       }
-      previous = at;
-    }
+      from = from === undefined ? at : to;
+    });
   }
   const width = Math.max(far ? 1.5 : 3, tile * 0.26);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   if (!far) {
-    ctx.lineWidth = width + 3;
-    ctx.strokeStyle = colors.waterBank;
+    ctx.lineWidth = width + 1 + tile * RIVER_OUTLINE;
+    ctx.strokeStyle = colors.outline;
     ctx.stroke(riverPath);
   }
   ctx.lineWidth = width;
   ctx.strokeStyle = colors.water;
   ctx.stroke(riverPath);
 
-  // each tree from its picture, the back ones first
-  trees.sort((a, b) => a.foot.y - b.foot.y);
-  const sprites = treeSpritesOf(colors);
-  for (const { shape, foot, r } of trees) {
-    const sprite = treeSprite(sprites, shape, r * pixelRatio, colors);
-    if (sprite !== undefined) {
-      const scale = r / sprite.radius;
-      ctx.drawImage(
-        sprite.image,
-        foot.x - TREE_BOX.left * r,
-        foot.y - TREE_BOX.top * r,
-        sprite.image.width * scale,
-        sprite.image.height * scale,
-      );
+  if (!far) {
+    const inSight = new Path2D();
+    for (const { at, path } of water.ripples) {
+      const middle = toScreen(camera, size, at);
+      if (boxesMeet(middle, middle, area)) {
+        inSight.addPath(path);
+      }
+    }
+    ctx.save();
+    ctx.translate(corner.x, corner.y);
+    ctx.scale(tile, tile);
+    ctx.fillStyle = colors.ripple;
+    ctx.fill(inSight);
+    ctx.restore();
+  }
+
+  // hills, mountains and trees from their pictures, the back ones first
+  const pictures = picturesOf(colors);
+  rises.sort((a, b) => a.foot.y - b.foot.y);
+  trees.sort((a, b) => a.middle.y - b.middle.y);
+  let grown = 0;
+  const drawTreesBehind = (y: number) => {
+    for (let tree = trees[grown]; tree !== undefined && tree.middle.y < y; tree = trees[++grown]) {
+      drawTree(ctx, pictures, tree.shape, tree.middle, tree.r, colors);
+    }
+  };
+  for (const { shape, foot, flip, w } of rises) {
+    drawTreesBehind(foot.y);
+    if (shape === 'mountain') {
+      drawMountain(ctx, pictures, foot, tile, flip, colors);
+    } else {
+      drawHill(ctx, pictures, shape, foot, tile, w, flip, colors);
     }
   }
+  drawTreesBehind(Infinity);
   ctx.restore();
 }
 
-/** The mounds of a piece in fields from its corner, leaving out the fields in `clear`. */
-function moundPaths(
-  land: Land,
-  px: number,
-  py: number,
-  mapSize: number,
-  clear: ReadonlySet<number>,
-): { shade: Path2D; light: Path2D } {
-  const shade = new Path2D();
-  const light = new Path2D();
-  land.mounds.forEach((row, index) => {
-    const y = py * LAND_PIECE + index;
-    for (const { x, mound } of row) {
-      if (!clear.has(y * mapSize + x)) {
-        addMound(shade, light, { x: x - px * LAND_PIECE, y: index }, 1, mound);
+function middleOf(a: Point, b: Point): Point {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+/** The outline of a river in fields, on both sides together, on top of 1 px. */
+const RIVER_OUTLINE = 0.045;
+/** Waves on every so many points of a river (a point is less than a field from the next), this wide in fields. */
+const RIPPLES = { every: 4, width: 0.46 } as const;
+
+/** One small wave: its middle, and its shape in fields. */
+interface Ripple {
+  at: Point;
+  path: Path2D;
+}
+
+/** Small waves along the middle of the rivers. Each is a path of its own: only those near the canvas are drawn. */
+function ripplesOn(rivers: ReadonlyArray<readonly Point[]>): Ripple[] {
+  return rivers.flatMap((river) =>
+    river.flatMap((at, index) => {
+      const next = river[index + 1];
+      if (index % RIPPLES.every !== RIPPLES.every - 1 || next === undefined) {
+        return [];
       }
-    }
+      const path = new Path2D();
+      const turn = new DOMMatrix()
+        .translate(at.x, at.y)
+        .rotate((Math.atan2(next.y - at.y, next.x - at.x) * 180) / Math.PI)
+        .scale(RIPPLES.width);
+      path.addPath(pathOf(RIPPLE), turn);
+      return [{ at, path }];
+    }),
+  );
+}
+
+/** A hill or a mountain: where its foot stands, in fields; `w` is its width in fields, for a hill. */
+interface Rise {
+  foot: Point;
+  flip: boolean;
+  shape: HillShape | 'mountain';
+  w: number;
+}
+
+/** How often each hill comes: as many pointed as round ones, and a few low ones. */
+const HILL_SHAPES: ReadonlyArray<{ upTo: number; shape: HillShape }> = [
+  { upTo: 0.44, shape: 'pointed' },
+  { upTo: 0.68, shape: 'double' },
+  { upTo: 0.88, shape: 'round' },
+  { upTo: 1, shape: 'low' },
+];
+
+/**
+ * The hills and mountains of a piece in fields from its corner, leaving out the fields in `clear` (villages,
+ * rivers). A mountain is wider and taller than its field, so with one of them or the map's edge beside or above
+ * it a hill stands instead.
+ */
+function risesOf(land: Land, px: number, py: number, mapSize: number, clear: ReadonlySet<number>): Rise[] {
+  return land.mounds.flatMap((row, index) => {
+    const y = py * LAND_PIECE + index;
+    return row
+      .filter(({ x }) => x < mapSize && y < mapSize && !clear.has(y * mapSize + x))
+      .map(({ x, mound, mountain }) => {
+        const taken =
+          x === 0 ||
+          y === 0 ||
+          x === mapSize - 1 ||
+          [-1, 0, 1].some((dx) => clear.has(y * mapSize + x + dx) || clear.has((y - 1) * mapSize + x + dx));
+        return {
+          foot: { x: x - px * LAND_PIECE + mound.cx, y: index + mound.cy },
+          flip: mound.cx > 0.5,
+          shape:
+            mountain && !taken ? 'mountain' : (HILL_SHAPES.find(({ upTo }) => mound.kind < upTo)?.shape ?? 'round'),
+          w: mound.w * 2,
+        };
+      });
   });
-  return { shade, light };
-}
-
-/** A soft mound, lit from the top left: the whole mound in shade, then its lit left part. */
-function addMound(shade: Path2D, light: Path2D, origin: Point, tile: number, mound: Mound): void {
-  const cx = origin.x + tile * mound.cx;
-  const cy = origin.y + tile * mound.cy;
-  const w = tile * mound.w;
-  const h = tile * mound.h;
-  shade.moveTo(cx - w, cy);
-  shade.bezierCurveTo(cx - w * 0.55, cy - h * 1.25, cx + w * 0.45, cy - h * 1.3, cx + w, cy);
-  shade.closePath();
-  light.moveTo(cx - w, cy);
-  light.bezierCurveTo(cx - w * 0.6, cy - h * 1.2, cx + w * 0.05, cy - h * 1.32, cx + w * 0.18, cy - h * 0.9);
-  light.quadraticCurveTo(cx - w * 0.15, cy - h * 0.3, cx - w * 0.3, cy);
-  light.closePath();
-}
-
-type TreeShape = 'fir' | 'broadleafLeft' | 'broadleafRight';
-
-/** How far a tree reaches from its foot, in tree radii: to the left and right, up and down. */
-const TREE_BOX = { left: 1.2, right: 1.25, top: 1.65, bottom: 1.2 } as const;
-/** Trees are drawn from pictures of these radii (device px), each scaled down at most to half. */
-const TREE_SPRITE_RADII = [6, 12, 24, 48, 96] as const;
-const TREE_SHAPES: readonly TreeShape[] = ['fir', 'broadleafLeft', 'broadleafRight'];
-type TreeSprite = { image: HTMLCanvasElement; radius: number };
-/** By shape and size, per theme (the four tree colours). */
-type TreeSprites = Map<number, TreeSprite | undefined>;
-const treeSprites = new Map<string, TreeSprites>();
-
-function treeSpritesOf(colors: MapColors): TreeSprites {
-  const key = `${colors.tree} ${colors.treeShade} ${colors.treeLight} ${colors.conifer}`;
-  let sprites = treeSprites.get(key);
-  if (sprites === undefined) {
-    sprites = new Map();
-    treeSprites.set(key, sprites);
-  }
-  return sprites;
-}
-
-/**
- * The picture of a tree, the next size up from `radius` (device px), drawn once per size and theme.
- * Thousands of trees are on screen at once; drawing each of their shapes anew on every frame of a
- * pan would make the map stutter.
- */
-function treeSprite(sprites: TreeSprites, shape: TreeShape, radius: number, colors: MapColors): TreeSprite | undefined {
-  const level = TREE_SPRITE_RADII.find((candidate) => candidate >= radius) ?? TREE_SPRITE_RADII.at(-1) ?? radius;
-  // a number, not a string: this runs for every tree on every frame
-  const key = TREE_SHAPES.indexOf(shape) * 1000 + level;
-  if (sprites.has(key)) {
-    return sprites.get(key);
-  }
-  const image = document.createElement('canvas');
-  image.width = Math.ceil((TREE_BOX.left + TREE_BOX.right) * level);
-  image.height = Math.ceil((TREE_BOX.top + TREE_BOX.bottom) * level);
-  const ctx = image.getContext('2d');
-  const sprite = ctx === null ? undefined : { image, radius: level };
-  if (ctx !== null) {
-    drawTree(ctx, shape, { x: TREE_BOX.left * level, y: TREE_BOX.top * level }, level, colors);
-  }
-  sprites.set(key, sprite);
-  return sprite;
-}
-
-/** Two mirrored crowns of three leafy lobes each (x, y, radius in tree radii). */
-const LOBES: Record<Exclude<TreeShape, 'fir'>, ReadonlyArray<readonly [number, number, number]>> = {
-  broadleafLeft: [
-    [-0.44, -0.28, 0.6],
-    [0.4, -0.2, 0.54],
-    [-0.04, -0.66, 0.6],
-  ],
-  broadleafRight: [
-    [-0.4, -0.22, 0.56],
-    [0.42, -0.26, 0.58],
-    [0.02, -0.66, 0.62],
-  ],
-};
-
-/**
- * One tree with its shadow, lit from the top left. A fir: a short trunk under two tiers of branches, their right
- * halves in shade. A broadleaf tree: a trunk under a crown of three lobes, shaded on the lower right.
- */
-function drawTree(ctx: CanvasRenderingContext2D, shape: TreeShape, foot: Point, r: number, colors: MapColors): void {
-  ctx.beginPath();
-  ctx.ellipse(foot.x + r * 0.25, foot.y + r * 0.85, r * 0.95, r * 0.3, 0, 0, Math.PI * 2);
-  ctx.globalAlpha = 0.3;
-  ctx.fillStyle = colors.treeShade;
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  const trunk = new Path2D();
-  if (shape === 'fir') {
-    trunk.rect(foot.x - r * 0.1, foot.y + r * 0.55, r * 0.2, r * 0.3);
-    const branches = new Path2D();
-    const shade = new Path2D();
-    const tiers = [
-      { top: -1.55, base: -0.2, half: 0.62 },
-      { top: -0.85, base: 0.6, half: 0.85 },
-    ];
-    for (const tier of tiers) {
-      branches.moveTo(foot.x, foot.y + r * tier.top);
-      branches.lineTo(foot.x + r * tier.half, foot.y + r * tier.base);
-      branches.lineTo(foot.x - r * tier.half, foot.y + r * tier.base);
-      branches.closePath();
-      shade.moveTo(foot.x, foot.y + r * tier.top);
-      shade.lineTo(foot.x + r * tier.half, foot.y + r * tier.base);
-      shade.lineTo(foot.x, foot.y + r * tier.base);
-      shade.closePath();
-    }
-    ctx.fillStyle = colors.treeShade;
-    ctx.fill(trunk);
-    ctx.fillStyle = colors.conifer;
-    ctx.fill(branches);
-    ctx.globalAlpha = 0.45;
-    ctx.fillStyle = colors.treeShade;
-    ctx.fill(shade);
-    ctx.globalAlpha = 1;
-    return;
-  }
-  trunk.rect(foot.x - r * 0.1, foot.y - r * 0.1, r * 0.2, r * 0.9);
-  const shade = new Path2D();
-  const crown = new Path2D();
-  const light = new Path2D();
-  for (const [lx, ly, lr] of LOBES[shape]) {
-    addCircle(shade, foot.x + (lx + 0.1) * r, foot.y + (ly + 0.14) * r, lr * r);
-    addCircle(crown, foot.x + lx * r, foot.y + ly * r, lr * r);
-    addCircle(light, foot.x + (lx - 0.16) * r, foot.y + (ly - 0.18) * r, lr * r * 0.42);
-  }
-  ctx.fillStyle = colors.treeShade;
-  ctx.fill(trunk);
-  ctx.fill(shade);
-  ctx.fillStyle = colors.tree;
-  ctx.fill(crown);
-  ctx.fillStyle = colors.treeLight;
-  ctx.fill(light);
-}
-
-function addCircle(path: Path2D, x: number, y: number, r: number): void {
-  path.moveTo(x + r, y);
-  path.arc(x, y, r, 0, Math.PI * 2);
 }
 
 /** The villages in sight, and one field around (a house or name reaches into the next field). */
@@ -727,6 +680,7 @@ function villagesOnScreen(scene: MapScene, range: FieldRange): MapVillage[] {
 function drawVillages(ctx: CanvasRenderingContext2D, scene: MapScene, range: FieldRange): void {
   const { camera, size, colors } = scene;
   const tile = camera.tile;
+  const pictures = picturesOf(colors);
   for (const village of villagesOnScreen(scene, range)) {
     const middle = toScreen(camera, size, { x: village.x + 0.5, y: village.y + 0.5 });
     const kind = villageKind(village, scene.ownPlayerId, scene.ownGuildId);
@@ -749,15 +703,15 @@ function drawVillages(ctx: CanvasRenderingContext2D, scene: MapScene, range: Fie
       const edge = kind === 'npc' ? colors.marker : colors.outline;
       drawVillageSquare(ctx, middle, tile, villageSize(village.points), color, edge);
     } else if (village.keep) {
-      // near: the keep's fort in the owner's colour instead of houses
-      drawKeep(ctx, middle, tile, color, colors);
+      // near: the keep's fort in the owner's colour instead of a village
+      drawKeep(ctx, pictures, middle, tile, color, colors);
     } else {
-      drawVillage(ctx, middle, tile, villageSize(village.points), color, colors.outline);
+      drawVillage(ctx, pictures, middle, tile, villageStage(village.points), color, colors);
       if (kind === 'npc') {
-        drawPennant(ctx, middle, tile, colors);
+        drawPennant(ctx, pictures, middle, tile, villageStage(village.points), colors);
       }
       if (bannerRollBackAt(village.nextBannerRollAt, scene.nowMs) !== undefined) {
-        drawUsedBanner(ctx, middle, tile, colors);
+        drawUsedBanner(ctx, pictures, middle, tile, colors);
       }
     }
     if (village.keep && tile < HOUSES_MIN_TILE) {
@@ -806,24 +760,6 @@ const KEEP_RING = {
   minEdge: 1.5,
 } as const;
 
-/**
- * The keep's fort, in tiles from the field's middle: its width, the base below the middle, the
- * towers' width and height, the wall's height, the crenels' depth, the gate's width, the flag pole.
- */
-const KEEP_FORT = {
-  width: 0.66,
-  base: 0.3,
-  tower: 0.17,
-  towerHeight: 0.44,
-  wallHeight: 0.27,
-  notch: 0.05,
-  gate: 0.14,
-  pole: 0.24,
-} as const;
-
-/** Crenels along the wall between the towers: up, down, up, down, up. */
-const KEEP_CRENELS = 5;
-
 /** A soft gold ring on a keep's field, at every zoom. */
 function drawKeepRing(ctx: CanvasRenderingContext2D, middle: Point, tile: number, colors: MapColors): void {
   ctx.save();
@@ -837,89 +773,6 @@ function drawKeepRing(ctx: CanvasRenderingContext2D, middle: Point, tile: number
   ctx.strokeStyle = colors.marker;
   ctx.stroke();
   ctx.restore();
-}
-
-/**
- * A banner keep near the map: two towers and a crenellated wall in the owner's colour, a gate
- * and a gold banner, instead of the village's houses.
- */
-function drawKeep(ctx: CanvasRenderingContext2D, middle: Point, tile: number, color: string, colors: MapColors): void {
-  const line = Math.max(1, tile / 32);
-  const width = tile * KEEP_FORT.width;
-  const left = middle.x - width / 2;
-  const right = middle.x + width / 2;
-  const base = middle.y + tile * KEEP_FORT.base;
-  const tower = tile * KEEP_FORT.tower;
-  const towerTop = base - tile * KEEP_FORT.towerHeight;
-  const wallTop = base - tile * KEEP_FORT.wallHeight;
-  const notch = tile * KEEP_FORT.notch;
-  const merlon = tower / 3;
-  const crenel = (width - tower * 2) / KEEP_CRENELS;
-  // the outline, left to right: tower with two merlons, the crenellated wall, the other tower
-  const outline: Point[] = [
-    { x: left, y: base },
-    { x: left, y: towerTop },
-    { x: left + merlon, y: towerTop },
-    { x: left + merlon, y: towerTop + notch },
-    { x: left + merlon * 2, y: towerTop + notch },
-    { x: left + merlon * 2, y: towerTop },
-    { x: left + tower, y: towerTop },
-    ...Array.from({ length: KEEP_CRENELS }, (_, index) => {
-      const y = index % 2 === 0 ? wallTop : wallTop + notch;
-      const from = left + tower + crenel * index;
-      return [
-        { x: from, y },
-        { x: from + crenel, y },
-      ];
-    }).flat(),
-    { x: right - tower, y: towerTop },
-    { x: right - merlon * 2, y: towerTop },
-    { x: right - merlon * 2, y: towerTop + notch },
-    { x: right - merlon, y: towerTop + notch },
-    { x: right - merlon, y: towerTop },
-    { x: right, y: towerTop },
-    { x: right, y: base },
-  ];
-  ctx.beginPath();
-  outline.forEach((point, index) => (index === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y)));
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = line;
-  ctx.strokeStyle = colors.outline;
-  ctx.stroke();
-  // the gate, an arch
-  const gate = tile * KEEP_FORT.gate;
-  const arch = base - gate * 0.8;
-  ctx.beginPath();
-  ctx.moveTo(middle.x - gate / 2, base);
-  ctx.lineTo(middle.x - gate / 2, arch);
-  ctx.arc(middle.x, arch, gate / 2, Math.PI, 0);
-  ctx.lineTo(middle.x + gate / 2, base);
-  ctx.closePath();
-  ctx.fillStyle = colors.outline;
-  ctx.fill();
-  // the banner on the right tower: a pole and a gold swallowtail flag
-  const poleX = right - tower / 2;
-  const poleTop = towerTop - tile * KEEP_FORT.pole;
-  ctx.beginPath();
-  ctx.moveTo(poleX, towerTop);
-  ctx.lineTo(poleX, poleTop);
-  ctx.lineWidth = line;
-  ctx.strokeStyle = colors.outline;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(poleX, poleTop);
-  ctx.lineTo(poleX - tile * 0.2, poleTop + tile * 0.05);
-  ctx.lineTo(poleX - tile * 0.15, poleTop + tile * 0.09);
-  ctx.lineTo(poleX - tile * 0.2, poleTop + tile * 0.13);
-  ctx.lineTo(poleX, poleTop + tile * 0.13);
-  ctx.closePath();
-  ctx.fillStyle = colors.marker;
-  ctx.fill();
-  ctx.lineWidth = Math.max(0.8, line * 0.8);
-  ctx.stroke();
 }
 
 /** A keep on the overview map: a gold star over its square, a little larger than the square. */
@@ -1527,40 +1380,6 @@ function boxesMeet(from: Point, to: Point, area: Rect): boolean {
   );
 }
 
-/**
- * A village: a ground patch in the owner's colour and one, two or three houses (small, medium,
- * large village). `middle` is the middle of the field.
- */
-function drawVillage(
-  ctx: CanvasRenderingContext2D,
-  middle: Point,
-  tile: number,
-  size: 0 | 1 | 2,
-  color: string,
-  outline: string,
-): void {
-  const { x, y } = middle;
-  const radius = tile * PATCH_RADIUS[size];
-  ctx.globalAlpha = 0.3;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.ellipse(x, y + tile * 0.2, radius, radius * 0.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
-  const line = Math.max(1, tile / 32);
-  if (size === 0) {
-    drawHouse(ctx, x, y + tile * 0.22, tile * 0.42, color, outline, line);
-  } else if (size === 1) {
-    drawHouse(ctx, x - tile * 0.17, y + tile * 0.1, tile * 0.32, color, outline, line);
-    drawHouse(ctx, x + tile * 0.1, y + tile * 0.28, tile * 0.42, color, outline, line);
-  } else {
-    drawHouse(ctx, x - tile * 0.22, y + tile * 0.06, tile * 0.32, color, outline, line);
-    drawHouse(ctx, x + tile * 0.22, y + tile * 0.06, tile * 0.32, color, outline, line);
-    drawHouse(ctx, x, y + tile * 0.3, tile * 0.46, color, outline, line);
-  }
-}
-
 /** Far out: a village is a square in the owner's colour, bigger for bigger villages. */
 function drawVillageSquare(
   ctx: CanvasRenderingContext2D,
@@ -1577,94 +1396,6 @@ function drawVillageSquare(
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = edge;
-  ctx.stroke();
-}
-
-/** A house with a pointed roof and a door; (x, baseY) is the middle of its bottom edge, `width` the walls. */
-function drawHouse(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  baseY: number,
-  width: number,
-  color: string,
-  outline: string,
-  line: number,
-): void {
-  const half = width / 2;
-  const walls = width * 0.55;
-  const roof = width * 0.5;
-  const eave = width * 0.12;
-  ctx.beginPath();
-  ctx.moveTo(x - half, baseY);
-  ctx.lineTo(x - half, baseY - walls);
-  ctx.lineTo(x - half - eave, baseY - walls);
-  ctx.lineTo(x, baseY - walls - roof);
-  ctx.lineTo(x + half + eave, baseY - walls);
-  ctx.lineTo(x + half, baseY - walls);
-  ctx.lineTo(x + half, baseY);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = line;
-  ctx.strokeStyle = outline;
-  ctx.stroke();
-  const door = width * 0.26;
-  ctx.fillStyle = outline;
-  ctx.fillRect(x - door / 2, baseY - walls * 0.6, door, walls * 0.6);
-}
-
-/** The NPC lord's marker: a small gold pennant on a pole at the top right of the field. */
-function drawPennant(ctx: CanvasRenderingContext2D, middle: Point, tile: number, colors: MapColors): void {
-  const poleX = middle.x + tile * 0.32;
-  const top = middle.y - tile * 0.38;
-  const line = Math.max(1, tile / 32);
-  ctx.lineWidth = line;
-  ctx.strokeStyle = colors.outline;
-  ctx.beginPath();
-  ctx.moveTo(poleX, middle.y + tile * 0.12);
-  ctx.lineTo(poleX, top);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(poleX, top);
-  ctx.lineTo(poleX + tile * 0.2, top + tile * 0.07);
-  ctx.lineTo(poleX, top + tile * 0.14);
-  ctx.closePath();
-  ctx.fillStyle = colors.marker;
-  ctx.fill();
-  ctx.stroke();
-}
-
-/**
- * A village whose banner chance the player used (the farm list's "Banner from …" pill): a
- * small faded banner with a swallowtail on a pole at the top left of the field, across from the NPC
- * pennant. Only on the detailed map; the village panel says when the chance is back.
- */
-function drawUsedBanner(ctx: CanvasRenderingContext2D, middle: Point, tile: number, colors: MapColors): void {
-  const poleX = middle.x - tile * 0.34;
-  const top = middle.y - tile * 0.4;
-  const width = tile * 0.16;
-  const height = tile * 0.27;
-  const line = Math.max(1, tile / 32);
-  ctx.lineWidth = line;
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = colors.outline;
-  ctx.beginPath();
-  ctx.moveTo(poleX, middle.y + tile * 0.1);
-  ctx.lineTo(poleX, top);
-  ctx.lineTo(poleX - width, top);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(poleX, top);
-  ctx.lineTo(poleX - width, top);
-  ctx.lineTo(poleX - width, top + height);
-  ctx.lineTo(poleX - width / 2, top + height * 0.75);
-  ctx.lineTo(poleX, top + height);
-  ctx.closePath();
-  ctx.globalAlpha = 0.8;
-  ctx.fillStyle = colors.bannerUsed;
-  ctx.fill();
-  ctx.globalAlpha = 1;
   ctx.stroke();
 }
 

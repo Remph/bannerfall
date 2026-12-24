@@ -34,6 +34,7 @@ import {
   villageKind,
   villageNear,
   villageSize,
+  villageStage,
   viewRect,
   visibleFields,
   wheelAction,
@@ -278,6 +279,19 @@ describe('mediumLabels', () => {
     const villages = [village(1, 10, 10, 8, 300), village(2, 11, 10, 8, 100), village(3, 12, 10, 7)];
     const labels = mediumLabels(villages, 7, new Set([1, 3]));
     expect(labels.map((label) => label.village.id)).toEqual([2]);
+  });
+});
+
+describe('villageStage', () => {
+  it('goes up one drawing at each of its limits', () => {
+    const limits = [280, 1600, 4000, 9000, 18000];
+    expect(villageStage(0)).toBe(0);
+    expect(villageStage(39)).toBe(0); // a new village
+    limits.forEach((limit, index) => {
+      expect(villageStage(limit - 1)).toBe(index);
+      expect(villageStage(limit)).toBe(index + 1);
+    });
+    expect(villageStage(29_100)).toBe(5); // a fully built one
   });
 });
 

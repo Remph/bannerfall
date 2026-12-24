@@ -46,10 +46,10 @@ describe('VillageScene', () => {
     expect(within(scene).getByRole('link', { name: 'Wall, Lv 1' }).getAttribute('href')).toBe('/v/7/hq#WALL');
   });
 
-  it('lays a cast shadow under every standing building, none under plots, pits and the wall', () => {
+  it('lays a cast shadow under every standing building, none under plots, the pit and the wall', () => {
     const scene = renderScene(village({ ...allBuilt, SMITHY: 0 }));
     const casts = [...scene.querySelectorAll('[data-cast]')].map((node) => node.getAttribute('data-cast'));
-    const expected = buildingTypes.filter((type) => !['SMITHY', 'CLAY_PIT', 'HIDING_PLACE', 'WALL'].includes(type));
+    const expected = buildingTypes.filter((type) => !['SMITHY', 'CLAY_PIT', 'WALL'].includes(type));
     expect(casts.sort()).toEqual([...expected].sort());
     // decoration only: no second set of links, hidden from screen readers
     const group = scene.querySelector('[data-cast]')?.parentElement;
@@ -156,12 +156,18 @@ describe('palisade', () => {
   it('draws stakes in front of and behind the buildings, with taller stakes as the wall grows', () => {
     const low = palisade(WIDE, 1);
     const high = palisade(WIDE, 20);
-    expect(low?.back.front).toMatch(/^M/);
-    expect(low?.front.front).toMatch(/^M/);
-    const tip = (d: string | undefined) =>
-      Math.min(...[...(d ?? '').matchAll(/L[\d.]+ ([\d.]+)/g)].map((m) => Number(m[1])));
+    expect(low?.front.length).toBeGreaterThan(20);
+    expect(low?.back.length).toBeGreaterThan(20);
+    const tip = (paths: string[] | undefined) =>
+      Math.min(...[...(paths ?? []).join('').matchAll(/[ML][\d.]+ ([\d.]+)/g)].map((m) => Number(m[1])));
     // the highest stake tip (smallest y) of the back half is higher on a grown wall
-    expect(tip(high?.back.front)).toBeLessThan(tip(low?.back.front));
+    expect(tip(high?.back)).toBeLessThan(tip(low?.back));
+  });
+
+  it('leaves the gate free', () => {
+    const { cx } = WIDE.wall;
+    const feet = (palisade(WIDE, 20)?.front ?? []).map((d) => Number(/M([\d.]+)/.exec(d)?.[1]));
+    expect(feet.some((x) => Math.abs(x - cx) < 35)).toBe(false);
   });
 });
 

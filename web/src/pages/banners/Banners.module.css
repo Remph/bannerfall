@@ -133,7 +133,7 @@
 .emptySlot {
   flex: none;
   width: 56px;
-  height: 84px;
+  height: 70px;
   border: 2px dashed var(--color-border);
   border-radius: calc(var(--radius) - 0.25rem);
 }

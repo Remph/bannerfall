@@ -1,4 +1,5 @@
 import { MARKER_PATHS, type MarkerKind } from '../../game/mapMovements';
+import { BUILDING_PARTS } from '../village/scene/buildingParts';
 import styles from './MapPage.module.css';
 
 /**
@@ -14,12 +15,20 @@ export function MarkerIcon({ kind }: { kind: MarkerKind }) {
   );
 }
 
+const { banner } = BUILDING_PARTS;
+
 /** The faded banner of a used banner chance as the canvas draws it, for the legend. */
 export function UsedBannerIcon() {
   return (
-    <svg className={styles.usedBanner} viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M11 15 V2 H5" />
-      <path d="M11 2 H5 V10 L8 8 L11 10 Z" />
+    <svg
+      className={styles.usedBanner}
+      viewBox={`${-banner.w / 2 - 30} ${-banner.h - 30} ${banner.w + 60} ${banner.h + 60}`}
+      aria-hidden="true"
+    >
+      <path className={styles.usedBannerEdge} d={banner.edge} />
+      {banner.layers.map(([ink, , d]) => (
+        <path key={ink} data-ink={ink} d={d} />
+      ))}
     </svg>
   );
 }

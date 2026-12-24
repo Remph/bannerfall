@@ -1,53 +1,57 @@
-/* The achievement badge (05-frontend §8): a rim in the colour of the level, a face, one glyph. */
+/* The achievement badge (05-frontend §8): a coin in the metal of its level with a dark symbol. Metal and ink are the
+   same by day and at night, like the banners'. */
 .badge {
   flex: none;
-  color: var(--color-text-muted);
+  --ink: #1b2a21;
 }
 
-.rim {
-  fill: var(--rim, var(--color-well));
-  stroke: var(--color-border);
-  stroke-width: 1;
+.coin {
+  fill: var(--metal);
+  stroke: var(--ink);
+  stroke-width: 1.6;
 }
 
-.face {
-  fill: var(--color-surface);
-  stroke: var(--rim, var(--color-border));
-  stroke-width: 1.5;
+.ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  opacity: 0.55;
 }
 
-.glyph {
-  color: var(--rim, var(--color-text-muted));
+.symbol {
+  fill: var(--ink);
 }
 
 .bronze {
-  --rim: var(--badge-bronze);
+  --metal: #c98048;
 }
 
 .silver {
-  --rim: var(--badge-silver);
+  --metal: #c9d1d8;
 }
 
 .gold {
-  --rim: var(--badge-gold);
+  --metal: #f6c843;
 }
 
 .once {
-  --rim: var(--badge-once);
+  --metal: #6fae7e;
 }
 
 /* not earned yet: only an outline, so a list of badges reads at a glance */
-.locked .rim {
+.locked .coin {
   fill: none;
-  stroke: var(--color-border);
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
   stroke-dasharray: 3 3;
+  opacity: 0.7;
 }
 
-.locked .face {
-  fill: none;
-  stroke: var(--color-border);
+.locked .ring {
+  display: none;
 }
 
-.locked .glyph {
-  color: var(--color-border);
+.locked .symbol {
+  fill: var(--color-text-muted);
+  opacity: 0.6;
 }

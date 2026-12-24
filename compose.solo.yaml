@@ -7,8 +7,8 @@
 # By hand: docker compose --env-file .env.solo -f compose.solo.yaml up -d
 # A released image instead of building: check the signed release tag first and pin the image by
 # the digest it names (docs/hosting.md, *Signed releases*); a bare tag can be moved, a digest can't:
-#   git fetch --tags origin && ops/bannerfall-verify-tag v2.2.0     prints image=…@sha256:…
-#   BANNERFALL_IMAGE=ghcr.io/your-name/bannerfall:2.2.0@sha256:<that digest>   in .env.solo
+#   git fetch --tags origin && ops/bannerfall-verify-tag v2.2.1     prints image=…@sha256:…
+#   BANNERFALL_IMAGE=ghcr.io/your-name/bannerfall:2.2.1@sha256:<that digest>   in .env.solo
 # then `docker compose --env-file .env.solo -f compose.solo.yaml pull` once.
 name: bannerfall-solo
 

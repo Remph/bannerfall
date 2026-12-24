@@ -81,6 +81,7 @@ export default defineConfig({
         /AppLayout\.module\.css\?raw/,
         /StripStack\.module\.css\?raw/,
         /VillagePage\.module\.css\?raw/,
+        /VillageScene\.module\.css\?raw/,
       ],
     },
   },

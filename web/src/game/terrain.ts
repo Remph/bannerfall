@@ -62,6 +62,8 @@ const SALT = {
   treeY: 400,
   treeSize: 500,
   mound: 600,
+  moundRank: 78,
+  moundKind: 79,
   firs: 707,
   riverStart: 9,
   riverBend: 900,
@@ -122,19 +124,19 @@ export interface Mound {
   /** The middle of its foot inside the field, 0–1 from the field's left and top edge. */
   cx: number;
   cy: number;
-  /** Half its width and its height, in fields. */
+  /** Half its width, in fields. */
   w: number;
-  h: number;
+  /** 0–1: which of the hill drawings it is. */
+  kind: number;
 }
 
 /** Hilly fields from this much hill on can have a mound; the chance grows with the hills. */
 const MOUND = { minHills: 0.2, chance: 0.35, chancePerHills: 0.6 } as const;
 /** In the hilliest parts, half the mounds are big ones. */
-const BIG_MOUND = { minHills: 0.55, chance: 0.5, w: 0.62, h: 0.42 } as const;
+const BIG_MOUND = { minHills: 0.55, chance: 0.5, w: 0.62 } as const;
 const MOUND_X = { min: 0.3, max: 0.7 } as const;
 const MOUND_Y = { min: 0.6, max: 0.85 } as const;
 const MOUND_W = { min: 0.28, max: 0.46, perHills: 0.1 } as const;
-const MOUND_H = { min: 0.16, max: 0.28, perHills: 0.1 } as const;
 
 /** The mound on a hilly field, if it has one. */
 export function moundOf(x: number, y: number, hills: number): Mound | undefined {
@@ -147,8 +149,34 @@ export function moundOf(x: number, y: number, hills: number): Mound | undefined 
     cx: lerp(MOUND_X.min, MOUND_X.max, roll(2)),
     cy: lerp(MOUND_Y.min, MOUND_Y.max, roll(3)),
     w: big ? BIG_MOUND.w : lerp(MOUND_W.min, MOUND_W.max, roll(4)) + MOUND_W.perHills * hills,
-    h: big ? BIG_MOUND.h : lerp(MOUND_H.min, MOUND_H.max, roll(5)) + MOUND_H.perHills * hills,
+    kind: hash(x, y, SALT.moundKind),
   };
+}
+
+/**
+ * Next to each other the same drawing looks stamped, so a hill is only drawn where no bigger mound lies on the
+ * fields beside, above and below it, and the biggest mound this many fields around is a mountain.
+ */
+const HILL_REACH = 1;
+const MOUNTAIN = { reach: 4, minW: 0.36 } as const;
+/** Many mounds are equally big, so up to this much chance on top decides between them. */
+const RANK_CHANCE = 0.3;
+
+/** Whether no mound up to `reach` fields away is bigger. */
+export function standsOut(x: number, y: number, mound: Mound, reach: number): boolean {
+  const rank = (atX: number, atY: number, w: number) => w + hash(atX, atY, SALT.moundRank) * RANK_CHANCE;
+  const own = rank(x, y, mound.w);
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
+      if ((dx !== 0 || dy !== 0) && dx * dx + dy * dy <= reach * reach) {
+        const other = moundOf(x + dx, y + dy, terrainAt(x + dx, y + dy).hills);
+        if (other !== undefined && rank(x + dx, y + dy, other.w) > own) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
 }
 
 export interface Land {
@@ -157,8 +185,8 @@ export interface Land {
   hills: Float32Array;
   /** Per row from the top: the trees with their field's x, each field's back ones first. */
   trees: Array<Array<{ x: number; tree: Tree }>>;
-  /** Per row from the top: the mounds with their field's x. */
-  mounds: Array<Array<{ x: number; mound: Mound }>>;
+  /** Per row from the top: the mounds that are drawn, with their field's x, and whether one is a mountain. */
+  mounds: Array<Array<{ x: number; mound: Mound; mountain: boolean }>>;
 }
 
 /** The land of the `size` × `size` fields from `x0`|`y0` on, worked out once for drawing it as a piece. */
@@ -182,8 +210,8 @@ export function landOf(x0: number, y0: number, size: number): Land {
         trees.push({ x, tree });
       }
       const mound = moundOf(x, y, hills);
-      if (mound !== undefined) {
-        mounds.push({ x, mound });
+      if (mound !== undefined && standsOut(x, y, mound, HILL_REACH)) {
+        mounds.push({ x, mound, mountain: mound.w > MOUNTAIN.minW && standsOut(x, y, mound, MOUNTAIN.reach) });
       }
     }
     land.trees.push(trees);

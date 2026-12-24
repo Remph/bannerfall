@@ -142,8 +142,6 @@ export const de: Dictionary = {
       heide: 'Heide',
       gestickt: 'Gestickt',
     },
-    icons: 'Symbole',
-    iconStyles: { medieval: 'Mittelalter', classic: 'Klassisch' },
     serverTime: 'Serverzeit',
     version: 'Version',
     changePassword: 'Passwort ändern',
@@ -2949,7 +2947,7 @@ export const de: Dictionary = {
     original: 'Bannerfall steht in keiner Verbindung zu einem bestehenden Spiel. Name, Zahlen und Texte sind eigen.',
     graphicsTitle: 'Grafiken',
     graphics:
-      'Die mittelalterlichen Symbole stammen von game-icons.net, gezeichnet von Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau und DarkZaitzev, unter der Lizenz Creative Commons Namensnennung 3.0. Die klassischen Symbole, das Dorfbild, die Karte und das Banner-Zeichen wurden für Bannerfall gezeichnet.',
+      'Die mittelalterlichen Symbole, das Banner des Spiels (Logo und Sammelplatz), die Gebäude im Dorfbild und auf der Karte, die Kriegsbanner und die Abzeichen der Erfolge stammen von game-icons.net, gezeichnet von Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau, DarkZaitzev und Caro Asercion, unter der Lizenz Creative Commons Namensnennung 3.0. Das Banner ist von Delapouite, die Gebäude und die Palisade sind von Delapouite, Lorc, HeavenlyDog und Caro Asercion, die Hügel und Berge auf der Karte von Delapouite, Skoll und Lorc, die Kriegsbanner von Delapouite mit Symbolen von Lorc, Delapouite, Skoll und HeavenlyDog, die Symbole auf den Abzeichen von Lorc, Delapouite und Skoll; alles wurde verändert: zerlegt, neu zusammengesetzt, eingefärbt und mit einer Kontur versehen. Die Bäume, Büsche und Zäune sind von Kenney (gemeinfrei, CC0), umgefärbt und mit einer Kontur versehen. Die einfachen Zeichen (Pfeile, Schließen, Einstellungen) und die Zeichen auf der Karte wurden für Bannerfall gemacht.',
     graphicsSource: 'game-icons.net',
     graphicsLicence: 'Lizenz CC BY 3.0',
     fontsTitle: 'Schriften',

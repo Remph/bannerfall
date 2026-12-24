@@ -24,172 +24,177 @@
   fill: var(--village-yard);
 }
 
+/* what a shape of a drawing is made of (Part.tsx): .ink fills it and grows it by a line in the same colour,
+   one of these names the colour */
 .plaster {
-  fill: var(--village-plaster);
-}
-
-.plasterSide {
-  fill: var(--village-plaster-side);
+  --ink: var(--village-plaster);
 }
 
 .stone {
-  fill: var(--village-stone);
+  --ink: var(--village-stone);
 }
 
 .stoneSide {
-  fill: var(--village-stone-side);
+  --ink: var(--village-stone-side);
 }
 
-.stoneTop {
-  fill: var(--village-stone-top);
+.stoneDark {
+  --ink: var(--village-rock-side);
 }
 
 .wood {
-  fill: var(--village-wood);
+  --ink: var(--village-wood);
 }
 
 .woodSide {
-  fill: var(--village-wood-side);
+  --ink: var(--village-wood-side);
 }
 
 .woodDark {
-  fill: var(--village-wood-dark);
+  --ink: var(--village-wood-dark);
 }
 
 .woodTop {
-  fill: var(--village-wood-top);
+  --ink: var(--village-wood-top);
 }
 
 .roof {
-  fill: var(--village-roof);
-}
-
-.roofLight {
-  fill: var(--village-roof-light);
+  --ink: var(--village-roof);
 }
 
 .roofSide {
-  fill: var(--village-roof-side);
+  --ink: var(--village-roof-side);
 }
 
 .barn {
-  fill: var(--village-barn);
-}
-
-.barnSide {
-  fill: var(--village-barn-side);
+  --ink: var(--village-barn);
 }
 
 .slate {
-  fill: var(--village-slate);
+  --ink: var(--village-slate);
 }
 
 .slateLight {
-  fill: var(--village-slate-light);
+  --ink: var(--village-slate-light);
 }
 
 .slateSide {
-  fill: var(--village-slate-side);
+  --ink: var(--village-slate-side);
 }
 
 .thatch {
-  fill: var(--village-thatch);
-}
-
-.thatchLight {
-  fill: var(--village-thatch-light);
-}
-
-.thatchSide {
-  fill: var(--village-thatch-side);
+  --ink: var(--village-thatch);
 }
 
 .green {
-  fill: var(--village-green);
+  --ink: var(--village-green);
+}
+
+.bannerWood {
+  --ink: var(--village-banner-wood);
 }
 
 .gold {
-  fill: var(--village-gold);
+  --ink: var(--village-gold);
 }
 
 .red {
-  fill: var(--village-red);
+  --ink: var(--village-red);
 }
 
-.dark {
-  fill: var(--village-dark);
+.bannerRed {
+  --ink: var(--village-banner-red);
 }
 
-.window {
-  fill: var(--village-window);
+.bannerGold {
+  --ink: var(--village-banner-gold);
 }
 
-.glow {
-  fill: var(--village-glow);
-}
-
-.tree {
-  fill: var(--village-tree);
-}
-
-.treeShade {
-  fill: var(--village-tree-shade);
-}
-
-.treeLight {
-  fill: var(--village-tree-light);
-}
-
-.clay {
-  fill: var(--village-clay);
-}
-
-.clayDeep {
-  fill: var(--village-clay-deep);
-}
-
-.clayDeeper {
-  fill: var(--village-clay-deeper);
-}
-
-.brick {
-  fill: var(--village-brick);
-}
-
-.brickSide {
-  fill: var(--village-brick-side);
-}
-
-.rock {
-  fill: var(--village-rock);
-}
-
-.rockLight {
-  fill: var(--village-rock-light);
-}
-
-.rockSide {
-  fill: var(--village-rock-side);
+.metal {
+  --ink: var(--village-rock-light);
 }
 
 .ore {
-  fill: var(--village-ore);
+  --ink: var(--village-ore);
 }
 
-.field {
-  fill: var(--village-field);
+.rock {
+  --ink: var(--village-rock);
 }
 
-.fieldAlt {
-  fill: var(--village-field-alt);
+.dark {
+  --ink: var(--village-dark);
+}
+
+.window {
+  --ink: var(--village-window);
+}
+
+.glow {
+  --ink: var(--village-glow);
+}
+
+.tree {
+  --ink: var(--village-tree);
+}
+
+.treeShade {
+  --ink: var(--village-tree-shade);
+}
+
+.treeLight {
+  --ink: var(--village-tree-light);
+}
+
+.clay {
+  --ink: var(--village-clay);
+}
+
+.clayDeep {
+  --ink: var(--village-clay-deep);
+}
+
+.brick {
+  --ink: var(--village-brick);
+}
+
+.brickSide {
+  --ink: var(--village-brick-side);
+}
+
+.brickTop {
+  --ink: var(--village-brick-top);
 }
 
 .hay {
-  fill: var(--village-hay);
+  --ink: var(--village-hay);
 }
 
-.hayShade {
-  fill: var(--village-hay-shade);
+.ink {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-linejoin: round;
+}
+
+/* the dark outline under a drawing; it replaces the picture outline of a look */
+.edge {
+  fill: none;
+  stroke: var(--village-edge);
+  stroke-linejoin: round;
+}
+
+.stakes path {
+  fill: var(--village-wood);
+  stroke: var(--village-edge);
+  stroke-width: inherit;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* a shape of the Rally Point, which has its own gaps: only filled */
+.flat {
+  fill: var(--ink);
+  stroke: none;
 }
 
 .paving {
@@ -198,10 +203,6 @@
 
 .pavingEdge {
   fill: var(--village-paving-edge);
-}
-
-.shadow {
-  fill: var(--village-shadow);
 }
 
 .smoke {
@@ -213,11 +214,6 @@
 .mounds path {
   fill: var(--color-hill);
   opacity: 0.8;
-}
-
-/* the old soft blobs under the buildings: the cast shadows replace them */
-.shadow {
-  display: none;
 }
 
 /* every building and tree once more, flattened to one colour and laid on the ground; the group's
@@ -235,16 +231,13 @@
   opacity: 1;
 }
 
-/* poles, posts, fences and beams are lines: their shadow is a line too, so a flag's shadow hangs on
-   its pole's and a spear's tip on its shaft's */
-.casts :is(.pole, .line, .woodLine, .timber, .timberWide, .arm, .columns, .dome, .thinWood) {
-  fill: none;
+/* a drawing's shadow is as wide as its outline */
+.casts .edge {
   stroke: var(--village-cast);
 }
 
-/* what lies flat, floats or is only a detail on a face throws no shadow */
-.casts :is(.smoke, .field, .fieldAlt, .furrow, .paving, .pavingEdge, .stripe, .planks),
-.casts :is(.goldStroke, .plotPlus, .scaffold, .plot) {
+/* what lies flat or floats throws no shadow */
+.casts :is(.smoke, .paving, .pavingEdge) {
   display: none;
 }
 
@@ -267,21 +260,9 @@
 .path,
 .wallPlot,
 .wallShade,
-.line,
-.woodLine,
-.timber,
-.timberWide,
-.arm,
-.columns,
-.dome,
-.pole,
-.stripe,
-.thinWood,
-.planks,
 .scaffold,
-.goldStroke,
-.plotPlus,
-.furrow {
+.scaffoldEdge,
+.plotPlus {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -302,60 +283,9 @@
   stroke-width: 8;
 }
 
-.line {
-  stroke: var(--village-dark);
-  stroke-width: 1.5;
-}
-
-.woodLine {
-  stroke: var(--village-wood-dark);
-  stroke-width: 2;
-}
-
-.timber {
-  stroke: var(--village-wood-dark);
-  stroke-width: 2.5;
-}
-
-.timberWide {
-  stroke: var(--village-wood);
-  stroke-width: 3;
-}
-
-.arm {
-  stroke: var(--village-wood);
-  stroke-width: 4;
-}
-
-.columns {
-  stroke: var(--village-stone);
-  stroke-width: 5;
-}
-
-.dome {
-  stroke: var(--village-slate-light);
-  stroke-width: 4;
-}
-
-.pole {
-  stroke: var(--village-dark);
-  stroke-width: 2.2;
-}
-
-.stripe {
-  stroke: rgb(255 255 255 / 50%);
-  stroke-width: 3;
-}
-
-.thinWood {
-  stroke: var(--village-wood-dark);
-  stroke-width: 1.4;
-}
-
-.planks {
-  stroke: var(--village-wood-dark);
-  stroke-width: 1.2;
-  opacity: 0.6;
+.scaffoldEdge {
+  stroke: var(--village-edge);
+  stroke-width: 4.6;
 }
 
 .scaffold {
@@ -363,18 +293,9 @@
   stroke-width: 2.6;
 }
 
-.goldStroke {
-  stroke: var(--village-gold);
-}
-
 .plotPlus {
   stroke: var(--village-plot);
   stroke-width: 2;
-}
-
-.furrow {
-  stroke: var(--village-furrow);
-  stroke-width: 1.4;
 }
 
 /* a building not built yet */
@@ -482,22 +403,46 @@
 
 /* ---- small touches: flags sway, the forge smokes, a hammer taps ---- */
 
+/* Each loop moves a number that the transform is worked out from. An animated `transform` or `opacity` gets a
+   layer of its own in Chromium, at a fraction of a pixel; everything drawn over it later then shares such a
+   layer and comes out blurred. */
+@property --sway {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --puff {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tap {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 .wave {
+  transform: skewY(calc(var(--sway) * 4deg)) scaleX(calc(0.97 + var(--sway) * 0.03));
   animation: wave 3.2s ease-in-out infinite alternate;
 }
 
 @keyframes wave {
   from {
-    transform: skewY(-4deg) scaleX(0.94);
+    --sway: -1;
   }
   to {
-    transform: skewY(4deg) scaleX(1);
+    --sway: 1;
   }
 }
 
 .puff1,
 .puff2,
 .puff3 {
+  fill-opacity: calc(0.8 + var(--puff) * 0.2);
+  transform: translateY(calc(var(--puff) * -2px)) scale(calc(0.99 + var(--puff) * 0.09));
   animation: puff 3.6s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
@@ -514,16 +459,15 @@
 @keyframes puff {
   0%,
   100% {
-    opacity: 0.6;
-    transform: translateY(2px) scale(0.9);
+    --puff: -1;
   }
   50% {
-    opacity: 1;
-    transform: translateY(-2px) scale(1.08);
+    --puff: 1;
   }
 }
 
 .hammer {
+  transform: rotate(calc(var(--tap) * -28deg));
   animation: hammer 0.9s ease-in infinite;
 }
 
@@ -531,10 +475,10 @@
   0%,
   60%,
   100% {
-    transform: rotate(0deg);
+    --tap: 0;
   }
   30% {
-    transform: rotate(-28deg);
+    --tap: 1;
   }
 }
 
@@ -661,9 +605,9 @@
 }
 
 /* Look switch "picture outline" (tokens.css): a theme that sets the --picture-outline tokens draws a
-   thread round every shape. The selector weighs nothing, so each class that sets its own stroke keeps
-   it. While the tokens are unset the declarations fall back to "inherit", which is what the shapes did
-   before; but the rule still beats an SVG attribute, so a shape in this list must never carry `stroke`,
+   thread round every shape without an outline of its own. The selector weighs nothing, so each class that
+   sets its own stroke keeps it. While the tokens are unset the declarations fall back to "inherit", which is
+   what the shapes did before; but the rule still beats an SVG attribute, so a shape in this list must never carry `stroke`,
    `stroke-width` or `stroke-linejoin` as an attribute (the paths set their width as a style). */
 :where(.scene) :where(rect, polygon, path, circle, ellipse) {
   stroke: var(--picture-outline);
@@ -677,9 +621,7 @@
 .hit,
 .grass,
 .yard,
-.shadow,
 .cloud,
-ellipse.treeShade,
 .mounds path,
 .pools :is(*),
 .smoke :is(*) {

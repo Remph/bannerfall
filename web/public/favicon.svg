@@ -1,14 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- knight-banner by Delapouite, https://game-icons.net, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); changed: without its cross, coloured, outlined, tilted -->
   <style>
-    .tile{fill:#2f4a3c}.bar{stroke:#e9c46a}.cloth{fill:#a8372a}.trim{fill:#e9c46a}.line{stroke:#e9c46a;opacity:.55}
-    @media (prefers-color-scheme: dark){.tile{fill:#263d31}.cloth{fill:#c9533f}}
+    .tile{fill:#1f3d2d}.gold{fill:#f6c843}.red{fill:#c4402f}.edge{fill:none;stroke:#0f1f16;stroke-width:20;stroke-linejoin:round}
+    @media (prefers-color-scheme: dark){.red{fill:#d5523f}.edge{stroke:#0b1510}}
   </style>
-  <rect class="tile" width="32" height="32" rx="7"/>
-  <line class="line" x1="7" y1="4" x2="7" y2="11" stroke-width="2" stroke-linecap="round"/>
-  <line class="line" x1="25" y1="4" x2="25" y2="9" stroke-width="2" stroke-linecap="round"/>
-  <g transform="rotate(-14 16 16)">
-    <line class="bar" x1="8" y1="8" x2="24" y2="8" stroke-width="2.4" stroke-linecap="round"/>
-    <path class="cloth" d="M10 9h12v19l-6-4.5-6 4.5z"/>
-    <path class="trim" d="M14.6 13.5h2.8v6h-2.8z"/>
-  </g>
+  <rect class="tile" width="512" height="512" rx="112"/>
+  <path class="edge" d="M82.05 145.2L85.34 158.37 387.19 83.11 383.91 69.94ZM219.23 52.43L216 96.03 242.56 89.41ZM128.63 163.35L201.54 455.8 291.29 341.44 424.23 400.28 351.31 107.83Z"/>
+  <path class="gold" d="M82.05 145.2L85.34 158.37 387.19 83.11 383.91 69.94ZM219.23 52.43L216 96.03 242.56 89.41Z"/>
+  <path class="red" d="M128.63 163.35L201.54 455.8 291.29 341.44 424.23 400.28 351.31 107.83Z"/>
+  <path class="gold" d="M153.35 178.21L211.25 410.4 285.04 316.37 394.34 364.75 336.45 132.56Z"/>
+  <path class="red" d="M173.96 190.59L219.33 372.56 279.83 295.47 369.44 335.14 324.07 153.16Z"/>
 </svg>

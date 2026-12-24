@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { meQueryKey, type Me } from '../api/queries/auth';
-import { getIconStyle, setIconStyle } from '../components/iconStyle';
 import { renderPage } from '../testing/renderPage';
 import { applyPalette } from '../theme/theme';
 import { MenuSheet, type MenuKind } from './MenuSheet';
@@ -109,30 +108,6 @@ describe('MenuSheet: the source code link (1.6)', () => {
     const link = screen.getByRole('link', { name: 'GitHub' });
     expect(link.getAttribute('href')).toBe('https://github.com/Remph/bannerfall');
     expect(link.getAttribute('target')).toBe('_blank');
-  });
-});
-
-describe('MenuSheet: medieval or classic icons (1.6)', () => {
-  beforeAll(() => {
-    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-      this.open = true;
-    };
-  });
-  afterEach(() => {
-    cleanup();
-    act(() => setIconStyle('medieval'));
-  });
-
-  it('switches to the classic icons and back in the settings', () => {
-    open('settings', {});
-    const group = screen.getByRole('group', { name: 'Icons' });
-    const classic = within(group).getByRole('button', { name: 'Classic' });
-    expect(within(group).getByRole('button', { name: 'Medieval' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(classic);
-    expect(getIconStyle()).toBe('classic');
-    expect(classic.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(within(group).getByRole('button', { name: 'Medieval' }));
-    expect(getIconStyle()).toBe('medieval');
   });
 });
 

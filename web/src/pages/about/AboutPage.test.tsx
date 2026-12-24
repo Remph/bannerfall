@@ -24,10 +24,22 @@ describe('AboutPage: the credit for the medieval icons (1.6)', () => {
 
   it('names the game-icons.net artists and links the source and the CC BY 3.0 licence', () => {
     renderPage({ path: '/about', url: '/about', element: <AboutPage />, data: [] });
-    expect(screen.getByText(/Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau and DarkZaitzev/)).toBeDefined();
+    expect(
+      screen.getByText(/Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau, DarkZaitzev and Caro Asercion/),
+    ).toBeDefined();
     expect(screen.getByRole('link', { name: 'game-icons.net' }).getAttribute('href')).toBe('https://game-icons.net');
     expect(screen.getByRole('link', { name: 'Licence CC BY 3.0' }).getAttribute('href')).toBe(
       'https://creativecommons.org/licenses/by/3.0/',
     );
+  });
+
+  it('credits the artists of the banner, the buildings and the map and says that all were changed', () => {
+    renderPage({ path: '/about', url: '/about', element: <AboutPage />, data: [] });
+    expect(
+      screen.getByText(
+        /banner is by Delapouite, the buildings and the palisade are by Delapouite, Lorc, HeavenlyDog and Caro Asercion, the hills and mountains on the map by Delapouite, Skoll and Lorc, the war banners by Delapouite .*, the symbols on the badges by .*; all of them were changed/,
+      ),
+    ).toBeDefined();
+    expect(screen.getByText(/trees, bushes and fences are by Kenney/)).toBeDefined();
   });
 });

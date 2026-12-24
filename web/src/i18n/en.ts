@@ -167,9 +167,6 @@ export const en = {
       heide: 'Heath',
       gestickt: 'Stitched',
     } satisfies Record<Palette, string>,
-    /** The medieval icons from game-icons.net or the classic hand-drawn ones. */
-    icons: 'Icons',
-    iconStyles: { medieval: 'Medieval', classic: 'Classic' },
     serverTime: 'Server time',
     version: 'Version',
     changePassword: 'Change password',
@@ -3210,9 +3207,9 @@ export const en = {
     originalTitle: 'Original work',
     original: 'Bannerfall is not affiliated with any existing game. Its name, numbers and texts are its own.',
     graphicsTitle: 'Graphics',
-    /** The medieval icons come from game-icons.net (CC BY 3.0 asks for the artists and a link to the licence). */
+    /** The medieval icons, the game's banner and the buildings come from game-icons.net (CC BY 3.0 asks for the artists, a link to the licence and a note on changes). */
     graphics:
-      'The medieval icons are from game-icons.net, drawn by Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau and DarkZaitzev, under the Creative Commons Attribution 3.0 licence. The classic icons, the village picture, the map and the banner symbol were drawn for Bannerfall.',
+      "The medieval icons, the game's banner (the logo and the Rally Point), the buildings of the village picture and the map, the war banners and the achievement badges are from game-icons.net, drawn by Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau, DarkZaitzev and Caro Asercion, under the Creative Commons Attribution 3.0 licence. The banner is by Delapouite, the buildings and the palisade are by Delapouite, Lorc, HeavenlyDog and Caro Asercion, the hills and mountains on the map by Delapouite, Skoll and Lorc, the war banners by Delapouite with symbols by Lorc, Delapouite, Skoll and HeavenlyDog, the symbols on the badges by Lorc, Delapouite and Skoll; all of them were changed: taken apart, put together anew, coloured and outlined. The trees, bushes and fences are by Kenney (public domain, CC0), recoloured and outlined. The plain signs (arrows, close, settings) and the signs on the map were made for Bannerfall.",
     graphicsSource: 'game-icons.net',
     graphicsLicence: 'Licence CC BY 3.0',
     fontsTitle: 'Fonts',

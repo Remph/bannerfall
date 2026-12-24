@@ -60,7 +60,6 @@ import {
   zoomAt,
   type Camera,
   type Point,
-  type Size,
   type VillageKind,
 } from '../../game/mapView';
 import { enemyVillageIds } from '../../game/enemies';
@@ -75,6 +74,7 @@ import { VillageError } from '../village/VillageError';
 import { DevBarbarianSpawn } from './DevBarbarianSpawn';
 import { LineBubble } from './LineBubble';
 import { LinePanel } from './LinePanel';
+import { fitCanvas, observeCanvasBox, type CanvasBox } from './canvasBox';
 import { AXIS_TOP, badgeRadius, drawMap, readMapColors } from './mapDraw';
 import { loadLegendOpen, saveLegendOpen } from './mapLegendStorage';
 import styles from './MapPage.module.css';
@@ -166,7 +166,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
   // glides, smooth zoom and the drift after a drag; every direct move stops them first
   const cameraMotion = useCameraMotion(camera, setCamera, mapSize);
   const stopMotion = cameraMotion.stop;
-  const [size, setSize] = useState<Size | null>(null);
+  const [size, setSize] = useState<CanvasBox | null>(null);
   const [selection, setSelectionState] = useState<Selection>(null);
   // The field a village link points at is outlined, without the panel; the next thing the player
   // picks (or closes) takes the outline away.
@@ -282,14 +282,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
     if (viewport === null) {
       return;
     }
-    const observer = new ResizeObserver((entries) => {
-      const box = entries[0]?.contentRect;
-      if (box !== undefined && box.width > 0 && box.height > 0) {
-        setSize({ width: box.width, height: box.height });
-      }
-    });
-    observer.observe(viewport);
-    return () => observer.disconnect();
+    return observeCanvasBox(viewport, setSize);
   }, []);
 
   // Draw after every change, before the browser paints (useLayoutEffect), so a drag never flickers.
@@ -300,13 +293,7 @@ function WorldMap({ village, mapSize }: { village: Village; mapSize: number }) {
     if (canvas === null || context === null || size === null) {
       return;
     }
-    const width = Math.round(size.width * pixelRatio); // sharp on high-resolution screens
-    const height = Math.round(size.height * pixelRatio);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    fitCanvas(canvas, context, size, pixelRatio);
     drawMap(context, {
       camera,
       size,

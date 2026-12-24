@@ -1043,7 +1043,7 @@ Guild ones can only be earned while the host has guilds on.
 
 **Host.** The host revokes an achievement from a player (`POST /api/admin/players/{id}/achievements/{key}/revoke`, CLI `player <name> revoke-achievement <KEY> [--reason …] [--yes]`, 08 §3): all its levels go, the key is blocked for that player (it can't be earned again), and the action goes into the audit log with the reason. Un-revoking is not offered; the host can delete the block row by hand if he must.
 
-**Where it shows.** The player profile (earned badges with a bronze, silver or gold rim, the date on hover or long press; one-time ones have a green rim), and a page for the player's own list `/achievements` (all 25 grouped by category, earned and locked, with progress; a link from the own profile and an entry "Achievements" in the navigation). Texts come in EN and DE like every other screen.
+**Where it shows.** The player profile (earned badges as bronze, silver or gold coins, the date on hover or long press; one-time ones are green), and a page for the player's own list `/achievements` (all 25 grouped by category, earned and locked, with progress; a link from the own profile and an entry "Achievements" in the navigation). Texts come in EN and DE like every other screen.
 
 **Banners (M32c).** Six more come with the banners (§21.8, §21.17): Standard Bearer, Colours Raised, Colours Lost and Full Set once, Banner Collector and Banner Thief with levels, in a category of their own. That makes 31 (21 one-time, 10 with levels).
 
@@ -1308,11 +1308,11 @@ Filters: BANNER_THIEF counts a banner **once per player**, by banner id, and **n
 
 ### 21.10 How banners look
 
-See `banners/banner-sheet.png` (all 27, light theme) and `banners/banner-sheet.svg` in this folder (docs/plan/banners/).
+Since 2.2.1 the shapes are put together from drawings by human artists (05 §6 *The `<Banner>` component*). `banners/banner-sheet.png` and `banners/banner-sheet.svg` in this folder show the look before that.
 
-- **Form:** a hanging standard on a crossbar, drawn the same way for everything. **Tier is readable without colour:** tier I has a straight lower edge, bronze trim and one pip; tier II a swallow-tail, silver trim, tassels and two pips; tier III gold trim, a gold finial on the pole, long tassels and three pips. The pips also work at tiny sizes.
-- **Type is readable without colour too:** nine simple white emblems (ear of wheat, hammer, crossed spears, axe, tower, arrow with speed lines, coin, sack, crown) on a field colour from the existing palette (green, brown, blue, crimson, slate, teal, amber, plum, ivory). The map's crossed swords (02 §6) stay unique to attacks, so War uses an axe.
-- **Built as one React component** `<Banner type tier size>` that draws the SVG from the nine emblem paths and three tier styles: no 27 image files, dark mode works with the same colours (a thin ink outline carries it), `aria-label` "War banner, tier II". Sizes: 20 px in lists and reports, 56 px on the Banner Hall page, 96 px in the stash.
+- **Form:** a cloth hanging on a bar, a swallowtail for the village banners and a pointed one for the paladin's standards (§21.18). **Tier is readable without colour:** one to three stars; tier I has a thin bronze line, tier II a silver rim, tier III a wider gold rim and a tip on the bar.
+- **Type is readable without colour too:** a white emblem with a dark outline (ears of wheat, hammer, two spears, axe, tower, winged arrow, coins, sack, crown; the standards name their troops) on a cloth in the type's colour (green, brown, blue, crimson, slate, teal, amber, plum, ivory; darker for the standards). The map's crossed swords (02 §6) stay unique to attacks, so War uses an axe.
+- **Built as one React component** `<Banner type tier size>` that draws the SVG from the two cloths, the emblems and the stars: no image files, dark mode works with the same colours (a dark outline carries it), `aria-label` "War banner, tier II". Sizes: 20 px in reports (10 in the reports list), 56 px on the Banner Hall page, 72 px in the stash.
 - **Where it shows:** the Banner Hall page (slot, effect, theft chance for the owner, stash with equip and fuse), an own-village badge in the village panel with tooltip, the reports, the profile only through achievements. **No map marker** (proposal B).
 - Texts EN and DE like everything else (names above).
 

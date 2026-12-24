@@ -6,7 +6,6 @@ import { useTutorial, useTutorialSwitch } from '../api/queries/tutorial';
 import { Button } from '../components/Button';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
-import { iconStyles, setIconStyle, useIconStyle } from '../components/iconStyle';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { ServerTime } from '../components/ServerClock';
 import { Sheet } from '../components/Sheet';
@@ -83,7 +82,6 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
   const [theme, setTheme] = useState<ThemeMode>(loadThemeMode);
   const [palette, setPalette] = useState<Palette>(loadPalette);
   const paletteLabel = useId();
-  const iconStyle = useIconStyle();
   const tutorial = useTutorial().data;
   const tutorialSwitch = useTutorialSwitch();
 
@@ -124,17 +122,6 @@ export function Settings({ onNavigate, onOpenWorldInfo, profile }: SettingsProps
           {t.settings.palette}
         </span>
         <PalettePicker labelId={paletteLabel} value={palette} onChange={changePalette} />
-      </div>
-      {/* medieval silhouettes or the classic line icons */}
-      <div className={styles.setting}>
-        <span className={styles.label}>{t.settings.icons}</span>
-        <SegmentedControl
-          track
-          label={t.settings.icons}
-          options={iconStyles.map((value) => ({ value, label: t.settings.iconStyles[value] }))}
-          value={iconStyle}
-          onChange={setIconStyle}
-        />
       </div>
       {/* the tutorial: off for good in a world without it */}
       {tutorial?.enabled === true && (

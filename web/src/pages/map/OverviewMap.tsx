@@ -35,6 +35,7 @@ import { guildColor, guildsInView, type MapLayer } from '../../game/politicalMap
 import { useT } from '../../i18n';
 import { useEffectiveTheme, usePalette } from '../../theme/useEffectiveTheme';
 import styles from './MapPage.module.css';
+import { fitCanvas, observeCanvasBox, type CanvasBox } from './canvasBox';
 import { readMapColors } from './mapDraw';
 import { loadMapLayer, saveMapLayer } from './mapLayerStorage';
 import { drawOverview } from './overviewDraw';
@@ -87,7 +88,7 @@ export function OverviewMap(props: OverviewMapProps) {
   const theme = useEffectiveTheme();
   const palette = usePalette(); // only a trigger for the redraw, like `theme`
   const pixelRatio = useDevicePixelRatio();
-  const [size, setSize] = useState<Size | null>(null);
+  const [size, setSize] = useState<CanvasBox | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -109,14 +110,7 @@ export function OverviewMap(props: OverviewMapProps) {
     if (box === null) {
       return;
     }
-    const observer = new ResizeObserver((entries) => {
-      const rect = entries[0]?.contentRect;
-      if (rect !== undefined && rect.width > 0 && rect.height > 0) {
-        setSize({ width: rect.width, height: rect.height });
-      }
-    });
-    observer.observe(box);
-    return () => observer.disconnect();
+    return observeCanvasBox(box, setSize);
   }, []);
 
   useLayoutEffect(() => {
@@ -125,13 +119,7 @@ export function OverviewMap(props: OverviewMapProps) {
     if (canvas === null || context === null || size === null || overview === null) {
       return;
     }
-    const width = Math.round(size.width * pixelRatio);
-    const height = Math.round(size.height * pixelRatio);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    fitCanvas(canvas, context, size, pixelRatio);
     drawOverview(context, {
       overview,
       size,

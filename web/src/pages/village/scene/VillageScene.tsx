@@ -17,13 +17,15 @@ import { buildingTypes, type BuildingType } from '../../../game/gameData';
 import { useGameNow } from '../../../game/useServerTime';
 import { useT } from '../../../i18n';
 import { buildingTarget } from '../buildingTarget';
+import { Casting } from './casting';
 import { BuildingDrawing, Plot, Scaffold } from './drawings';
 import { growthOf } from './growth';
 import type { SceneLayout } from './layouts';
 import { palisade } from './palisade';
+import { Part } from './Part';
 import { ConstructionPlate, Plate } from './Plate';
 import { levelLabel } from './plates';
-import { Tree } from './shapes';
+import { PLANT_PARTS } from './plantParts';
 import s from './VillageScene.module.css';
 
 /** How far below its spot a building's plate hangs (the gate's a little less: it stands on the wall). */
@@ -36,16 +38,16 @@ const GATE_PLATE_DROP = 6;
  */
 const CAST = 'matrix(1 0 -0.36 -0.5 0 0)';
 /** Dug into the ground or part of the wall: nothing to throw a shadow. */
-const NO_CAST: ReadonlySet<BuildingType> = new Set(['CLAY_PIT', 'HIDING_PLACE', 'WALL']);
+const NO_CAST: ReadonlySet<BuildingType> = new Set(['CLAY_PIT', 'WALL']);
 /**
  * Buildings with lit windows or a fire: at night each throws a pool of warm light on the ground
  * (its middle and half width in the drawing's units).
  */
 const LIGHT: Partial<Record<BuildingType, { x: number; r: number }>> = {
   HEADQUARTERS: { x: 0, r: 58 },
-  BARRACKS: { x: 0, r: 50 },
-  SMITHY: { x: -6, r: 40 },
-  FARM: { x: 20, r: 30 },
+  SMITHY: { x: 8, r: 46 },
+  WOODCUTTER: { x: -16, r: 34 },
+  HIDING_PLACE: { x: 6, r: 28 },
 };
 
 /**
@@ -117,7 +119,7 @@ export function VillageScene({
     ...layout.trees.map(([x, y, r]) => ({
       depth: y + r * 0.8,
       x,
-      node: <Tree key={`tree-${x}-${y}`} x={x} y={y} r={layout.scale === 1 ? r : r * 0.95} shade={false} />,
+      node: <Tree key={`tree-${x}-${y}`} at={[x, y, r]} />,
     })),
     ...shown
       .filter((type) => type !== 'WALL')
@@ -127,6 +129,7 @@ export function VillageScene({
 
   const standing = shown.filter((type) => !NO_CAST.has(type) && levelOf(type) > 0);
   const poolId = useId();
+  const clearId = useId();
   const picture = useRef<SVGSVGElement>(null);
   useRestOutOfView(picture);
   const { cx, cy, rx, ry } = layout.wall;
@@ -143,6 +146,9 @@ export function VillageScene({
           <stop className={s.poolCore} offset="0" />
           <stop className={s.poolEdge} offset="1" />
         </radialGradient>
+        <linearGradient id={clearId}>
+          <stop stopOpacity="0" />
+        </linearGradient>
       </defs>
       <rect className={s.grass} width={layout.width} height={layout.height} />
       <g className={s.mounds} aria-hidden="true">
@@ -159,25 +165,30 @@ export function VillageScene({
       ) : (
         <>
           <ellipse className={s.wallShade} cx={cx + 3} cy={cy + 4} rx={rx} ry={ry} />
-          <path className={s.wood} d={stakes.back.front} />
-          <path className={s.woodSide} d={stakes.back.side} />
+          <Stakes paths={stakes.back} scale={layout.scale} />
         </>
       )}
       <g className={s.casts} aria-hidden="true">
-        {layout.trees.map(([x, y, r]) => (
-          <g key={`tree-${x}-${y}`} transform={`translate(${x} ${y}) ${CAST} translate(${-x} ${-y})`}>
-            <Tree x={x} y={y} r={layout.scale === 1 ? r : r * 0.95} shade={false} />
-          </g>
-        ))}
-        {standing.map((type) => (
-          <g
-            key={type}
-            data-cast={type}
-            transform={`translate(${layout.spots[type].x} ${layout.spots[type].y}) ${CAST} scale(${layout.scale})`}
-          >
-            <BuildingDrawing type={type} growth={growthOf(type, levelOf(type))} />
-          </g>
-        ))}
+        {/* Nothing to see, but it makes the group one full-size surface. Without it Chromium gives the see-through
+            shadows layers of their own, set off by fractions of a pixel, and the buildings drawn over them blur. A
+            gradient, because a plain see-through fill is not painted at all. */}
+        <rect width={layout.width} height={layout.height} style={{ fill: `url(#${clearId})` }} />
+        <Casting value={true}>
+          {layout.trees.map(([x, y, r]) => (
+            <g key={`tree-${x}-${y}`} transform={`translate(${x} ${y + r * TREE_FOOT}) ${CAST}`}>
+              <Tree at={[0, -r * TREE_FOOT, r]} kind={treeKind(x, y)} />
+            </g>
+          ))}
+          {standing.map((type) => (
+            <g
+              key={type}
+              data-cast={type}
+              transform={`translate(${layout.spots[type].x} ${layout.spots[type].y}) ${CAST} scale(${layout.scale})`}
+            >
+              <BuildingDrawing type={type} growth={growthOf(type, levelOf(type))} />
+            </g>
+          ))}
+        </Casting>
       </g>
       <g className={s.pools} aria-hidden="true">
         {standing.map((type) => {
@@ -197,12 +208,7 @@ export function VillageScene({
         })}
       </g>
       {depthSorted.map((item) => item.node)}
-      {stakes !== undefined && (
-        <>
-          <path className={s.wood} d={stakes.front.front} />
-          <path className={s.woodSide} d={stakes.front.side} />
-        </>
-      )}
+      {stakes !== undefined && <Stakes paths={stakes.front} scale={layout.scale} />}
       {shown.includes('WALL') && place('WALL')}
       <Weather width={layout.width} height={layout.height} />
       <g>
@@ -227,6 +233,31 @@ export function VillageScene({
       </g>
     </svg>
   );
+}
+
+/** The stakes of one half of the palisade, each over the one behind it. */
+function Stakes({ paths, scale }: { paths: readonly string[]; scale: number }) {
+  return (
+    <g className={s.stakes} style={{ strokeWidth: 2 * scale }}>
+      {paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </g>
+  );
+}
+
+const TREES = [PLANT_PARTS.pine, PLANT_PARTS.leafy, PLANT_PARTS.poplar] as const;
+/** How far below its spot a tree's foot stands, and how tall it is, in its radius. */
+const TREE_FOOT = 0.9;
+const TREE_HEIGHT = 3;
+
+/** The same place always grows the same tree. */
+function treeKind(x: number, y: number): number {
+  return (x * 7 + y * 3) % TREES.length;
+}
+
+function Tree({ at: [x, y, r], kind = treeKind(x, y) }: { at: readonly [number, number, number]; kind?: number }) {
+  return <Part of={TREES[kind] ?? PLANT_PARTS.pine} x={x} y={y + r * TREE_FOOT} h={r * TREE_HEIGHT} />;
 }
 
 /** Marks the picture while it is scrolled out of the screen; the stylesheet then holds its loops. */

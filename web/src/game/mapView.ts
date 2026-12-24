@@ -316,7 +316,15 @@ export function mediumLabels<
   ];
 }
 
-/** 0 = small, 1 = medium, 2 = large. */
+/** From these points on a village is drawn as the next stage. */
+const VILLAGE_STAGES = [MEDIUM_VILLAGE_POINTS, LARGE_VILLAGE_POINTS, 4000, 9000, 18000] as const;
+
+/** How far a village has grown: 0 = hut, 1 = hamlet, 2 = village, 3 = town, 4 = walled town, 5 = castle. */
+export function villageStage(points: number): number {
+  return VILLAGE_STAGES.filter((from) => points >= from).length;
+}
+
+/** Far out: 0 = small, 1 = medium, 2 = large. */
 export function villageSize(points: number): 0 | 1 | 2 {
   if (points < MEDIUM_VILLAGE_POINTS) {
     return 0;
