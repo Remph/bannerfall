@@ -6,6 +6,7 @@
  */
 import type { ReactNode } from 'react';
 import type { BuildingType } from '../../../game/gameData';
+import { PLAIN_SIGNS } from '../../../components/plainSigns';
 import { BUILDING_PARTS as B } from './buildingParts';
 import type { Growth } from './growth';
 import { Part, type Ink } from './Part';
@@ -386,17 +387,15 @@ export function BuildingDrawing({ type, growth }: { type: BuildingType; growth: 
   return drawings[type](growth);
 }
 
-/** Poles, planks and a hammer that taps (unless motion is reduced), at the building's left side or on its plot. */
+/** Ladders, a platform and a hammer that taps (unless motion is reduced), at the building's left side or on its plot. */
 export function Scaffold({ type, onPlot = false }: { type: BuildingType; onPlot?: boolean }) {
   // a building going up from level 0 has no walls yet: the scaffold stands on the middle of its plot
-  const x = onPlot ? -11 : scaffoldAt[type];
-  const poles = `M${x} 2 V -50 M${x + 22} 2 V -50 M${x - 3} -16 H ${x + 25} M${x - 3} -34 H ${x + 25} M${x} -16 L ${x + 22} -34`;
+  const x = onPlot ? -14 : scaffoldAt[type];
   return (
     <g>
-      <path className={s.scaffoldEdge} d={poles} />
-      <path className={s.scaffold} d={poles} />
-      <g className={s.hammer} style={{ transformOrigin: `${x + 16}px -36px` }}>
-        <Part of={B.hammer} x={x + 11} y={-36} h={18} flip />
+      <Part of={B.scaffold} x={x + 14} y={3} h={54} />
+      <g className={s.hammer} style={{ transformOrigin: `${x + 13}px -29px` }}>
+        <Part of={B.hammer} x={x + 8} y={-29} h={18} flip />
       </g>
     </g>
   );
@@ -407,7 +406,7 @@ export function Plot() {
   return (
     <>
       <rect className={s.plot} x={-34} y={-30} width={68} height={30} rx={6} />
-      <path className={s.plotPlus} d="M0 -22 V -8 M-7 -15 H 7" />
+      <path className={s.plotPlus} d={PLAIN_SIGNS.plus} transform="translate(-12 -27)" />
     </>
   );
 }

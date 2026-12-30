@@ -58,8 +58,15 @@ export function RecruitQueueCard({ villageId, info, queueSize }: RecruitQueueCar
         <p className={styles.empty}>{t.recruitQueue.empty}</p>
       ) : (
         <RecruitOrderList>
-          {shown.map(({ order, finished, entering }) => (
-            <RecruitOrderLine key={order.id} order={order} finished={finished} entering={entering}>
+          {shown.map(({ order, finished, held, entering }) => (
+            <RecruitOrderLine
+              key={order.id}
+              order={order}
+              finished={finished}
+              // behind another order it can't run: that one is done and only waits for the server's word
+              held={held || queue.indexOf(order) > 0}
+              entering={entering}
+            >
               <IconButton
                 icon="close"
                 variant="danger"

@@ -505,8 +505,8 @@ class NpcLordFlowTest {
     }
 
     /**
-     * One round of a rich lord with Barracks 5 and a Banner Hall (where the paladin trains since
-     * 1.4), the given village points and a ledger far behind on troops, so the round recruits.
+     * One round of a rich lord with Barracks 5 and a Banner Hall (where the paladin trains), the
+     * given village points and a ledger far behind on troops, so the round recruits.
      */
     private void midStageRound(long lordId, long villageId, int points) {
         makeRichAndEmptyTheQueue(villageId);

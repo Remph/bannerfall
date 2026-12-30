@@ -270,10 +270,9 @@ class NpcEconomy {
         }
 
         /**
-         * Every step of the template up to the academy's stands, queued levels included (§5.1, 5,
-         * 2.1): until then the village rebuilds what it lost (catapults) instead of saving for
-         * nobles. The learned wall goal is left out: it still waits until the noble is ordered
-         * (§15.4).
+         * Every step of the template up to the academy's stands, queued levels included (§5.1, 5):
+         * until then the village rebuilds what it lost (catapults) instead of saving for nobles.
+         * The learned wall goal is left out: it still waits until the noble is ordered (§15.4).
          */
         boolean builtThroughAcademy() {
             Snap s = snap();

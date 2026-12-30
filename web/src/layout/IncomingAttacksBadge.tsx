@@ -8,8 +8,8 @@ import { useWorldEnded } from './worldEnd';
 
 /**
  * The red counter in the top bar (05-frontend §7): attacks on the way to any of the player's
- * villages, from /api/me (refreshed by the INCOMING_ATTACK and VILLAGE_UPDATED notifications). Since
- * 2.0 it opens the Now list, which has the attacks on top (the column is focused where it is always
+ * villages, from /api/me (refreshed by the INCOMING_ATTACK and VILLAGE_UPDATED notifications). It
+ * opens the Now list, which has the attacks on top (the column is focused where it is always
  * there). Nothing while no attack is coming.
  */
 export function IncomingAttacksBadge({ onOpen }: { onOpen: () => void }) {

@@ -1,9 +1,9 @@
 package de.bannerfall.push;
 
 /**
- * What a player can get pushed, each with its own switch: war, lost villages and messages start on,
- * finished builds start off. 1.6 added returning attacks (on: the player picks them one by one
- * anyway) and full warehouses (off).
+ * What a player can get pushed, each with its own switch: war, lost villages, messages and
+ * returning attacks (the player picks those one by one anyway) start on, finished builds and full
+ * warehouses start off.
  */
 public enum PushKind {
     /** An attack on one of the player's villages was sent. */

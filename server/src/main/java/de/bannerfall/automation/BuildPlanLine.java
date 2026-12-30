@@ -9,8 +9,8 @@ import java.util.Map;
 
 /**
  * One line of a build plan (02-game-rules §25): a building and the level it should reach, the mines
- * line (1.6.2: the woodcutter, clay pit and iron mine together to one level), or the recruit line,
- * from which on the village keeps the recruit template {@code recruit} filled.
+ * line (the woodcutter, clay pit and iron mine together to one level), or the recruit line, from
+ * which on the village keeps the recruit template {@code recruit} filled.
  *
  * @param building null on the mines line and the recruit line
  * @param level 1 … the building's max level (the lowest of the three mines' on the mines line); 0

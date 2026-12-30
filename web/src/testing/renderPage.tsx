@@ -22,7 +22,7 @@ interface PageOptions {
 
 /**
  * Renders a page the way the app does (router, query cache, texts) with the server's answers
- * already in the cache (1.3 render tests). `staleTime: Infinity` keeps the queries from fetching:
+ * already in the cache. `staleTime: Infinity` keeps the queries from fetching:
  * a query the test forgot shows the page's loading or error state instead of data.
  */
 export function renderPage({ path, url, element, children, data, language = 'en' }: PageOptions) {

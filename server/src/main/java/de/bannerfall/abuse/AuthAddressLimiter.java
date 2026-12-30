@@ -12,9 +12,9 @@ import org.springframework.stereotype.Component;
  * …register-limit.per-minute} registrations (default 3), each as a token bucket with that many as
  * its burst. Every attempt counts, right or wrong: each costs a slow password hash, and a
  * registration also places barbarian villages. The per-name block of {@code LoginRateLimiter} still
- * applies on top. The login through the account server (1.5: its start, its way back, and the
- * account server's logout tokens) has its own bucket of {@code …external-limit.per-minute} (default
- * 20): each of them makes a session or asks the account server.
+ * applies on top. The login through the account server (its start, its way back, and the account
+ * server's logout tokens) has its own bucket of {@code …external-limit.per-minute} (default 20):
+ * each of them makes a session or asks the account server.
  *
  * <p>The address is the real client's: {@code server.request.header.forwarded.strategy: web-server}
  * takes it from Caddy's {@code X-Forwarded-For}. Players behind one router share it, which these

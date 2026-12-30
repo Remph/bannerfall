@@ -55,14 +55,6 @@
   pointer-events: none;
 }
 
-.hillFar {
-  fill: var(--color-hill);
-}
-
-.hillNear {
-  fill: var(--color-bg);
-}
-
 .tools {
   position: relative;
   display: flex;

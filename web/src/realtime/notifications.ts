@@ -423,7 +423,7 @@ export function notificationToast(
     }
     case 'STORAGE_FULL': {
       const village = ownVillageName(me, notification.villageId) ?? t.realtime.yourVillage;
-      // a full warehouse is one of the warnings (red, ui-design-principles)
+      // a full warehouse is one of the warnings (red)
       return {
         text: storageFullText(notification, village, t),
         tone: 'danger',

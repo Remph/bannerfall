@@ -229,10 +229,9 @@ interface DesktopNavProps {
 }
 
 /**
- * Desktop (≥ 1024 px): the rail at the left with every page (2.0; a tab row under the top bar
- * before), in the More sheet's two groups: the village's pages, then the pages that are the same for
- * every village, with the chat after the messages. Below 1200 px it folds to icons only; the names
- * stay for screen readers and as tooltips.
+ * Desktop (≥ 1024 px): the rail at the left with every page, in the More sheet's two groups: the
+ * village's pages, then the pages that are the same for every village, with the chat after the
+ * messages. Below 1200 px it folds to icons only; the names stay for screen readers and as tooltips.
  */
 export function DesktopNav({ villageId, chatOpen, onToggleChat, chatEntryRef }: DesktopNavProps) {
   const t = useT();
@@ -325,7 +324,7 @@ export function TabBar({ villageId, onMore, inFlow = false }: TabBarProps) {
           <Icon name="more" />
           <MoreBadge className={`${styles.tabBadge} ${styles.badgeAction}`} />
         </span>
-        <span>{t.nav.more}</span>
+        <span className={styles.tabLabel}>{t.nav.more}</span>
       </button>
     </nav>
   );

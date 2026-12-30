@@ -49,7 +49,7 @@ export function TutorialCard({ villageId }: { villageId: number }) {
       onSelect: () => skip.mutate(current.key),
     },
     { label: t.tutorial.skipTutorial, icon: 'close' as const, onSelect: () => stop.mutate(false) },
-    { label: t.tutorial.allSteps, icon: 'overview' as const, onSelect: () => setListOpen(true) },
+    { label: t.tutorial.allSteps, icon: 'list' as const, onSelect: () => setListOpen(true) },
   ];
 
   return (

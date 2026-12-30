@@ -9,13 +9,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.zaxxer.hikari.HikariDataSource;
 import de.bannerfall.Browser;
 import de.bannerfall.IntegrationTest;
 import de.bannerfall.MutableClock;
 import de.bannerfall.SentMessages;
 import de.bannerfall.TestPlayer;
 import de.bannerfall.TestWorldConfiguration;
+import java.sql.Connection;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +42,7 @@ class HostConsoleTest {
 
     @Autowired MockMvc mockMvc;
     @Autowired JdbcClient jdbc;
+    @Autowired HikariDataSource pool;
     @Autowired AdminTokenLimiter limiter;
     @Autowired MutableClock clock;
     @Autowired SentMessages sent;
@@ -64,6 +68,26 @@ class HostConsoleTest {
     }
 
     // ---- the host token ----
+
+    @Test
+    void theStatusAnswersWithZerosWhileNoConnectionIsToBeHad() throws Exception {
+        List<Connection> all = new ArrayList<>();
+        try {
+            for (int i = 0; i < pool.getMaximumPoolSize(); i++) {
+                all.add(pool.getConnection());
+            }
+            host(get("/api/admin/status"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.databaseOk").value(false))
+                    .andExpect(jsonPath("$.villages").value(0))
+                    .andExpect(jsonPath("$.world.phase").exists());
+        } finally {
+            for (Connection connection : all) {
+                connection.close();
+            }
+        }
+        host(get("/api/admin/status")).andExpect(jsonPath("$.databaseOk").value(true));
+    }
 
     @Test
     void theRightTokenIsAdminWithoutSessionOrCsrf() throws Exception {

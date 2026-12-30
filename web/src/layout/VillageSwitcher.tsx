@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
 import { VillageTag } from '../components/VillageTag';
 import { formatCoords, formatNumber } from '../game/format';
+import { byName } from '../game/villageOrder';
 import {
   loadVillageTagFilter,
   saveVillageTagFilter,
@@ -29,8 +30,8 @@ interface CurrentVillage {
 }
 
 /**
- * Name and coordinates of the current village; opens a sheet with all own villages in the order of
- * `/api/me` (1.3: the one held longest first, tagged "Main village" once there are more). Villages
+ * Name and coordinates of the current village; opens a sheet with all own villages: the one held
+ * longest first (tagged "Main village" once there are more), the others by name. Villages
  * can carry the player's own tag; as soon as one does, words above the list filter by tag. On the
  * PC the list is a small menu under the name, like the gear's (a centred window far
  * from its button); phones keep the sheet from below.
@@ -48,7 +49,9 @@ export function VillageSwitcher({ current }: { current: CurrentVillage | undefin
   const tags = usedVillageTags(me.villages);
   // a tag nobody uses any more (removed or conquered) falls back to "All"
   const filter = chosenTag !== null && tags.includes(chosenTag) ? chosenTag : null;
-  const shown = villagesWithTag(me.villages, filter);
+  // the main village first, the others by name: a long list is searched by name
+  const [main, ...others] = me.villages;
+  const shown = villagesWithTag(main === undefined ? [] : [main, ...byName(others)], filter);
   const currentTag = current === undefined ? null : tagOfVillage(me.villages, current.id);
 
   function chooseTag(tag: string | null) {

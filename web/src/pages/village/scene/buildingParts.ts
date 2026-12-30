@@ -992,6 +992,20 @@ export const BUILDING_PARTS = {
       ['window', false, 'M-83-316h19v51h-19v-51zM-9-316h18v51h-18v-51zM65-316h18v51h-18v-51z'],
     ],
   },
+  // ladders-platform by Delapouite
+  scaffold: {
+    w: 462,
+    h: 480,
+    gap: 18,
+    edge: 'M119-480v199h18v-14h46v14h18v-199h-18v39h-46v-39z m18 57h46v46h-46z m0 64h46v46h-46z m-368 96v46h462v-46z m30 64v199h18v-39h46v39h18v-199h-18v14h-46v-14z m18 32h46v46h-46z m0 64h46v46h-46z',
+    layers: [
+      [
+        'wood',
+        true,
+        'M119-480v199h18v-14h46v14h18v-199h-18v39h-46v-39z m18 57h46v46h-46z m0 64h46v46h-46z m-368 96v46h462v-46z m30 64v199h18v-39h46v39h18v-199h-18v14h-46v-14z m18 32h46v46h-46z m0 64h46v46h-46z',
+      ],
+    ],
+  },
   // claw-hammer by Lorc
   hammer: {
     w: 462.5,

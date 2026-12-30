@@ -8,42 +8,54 @@ import { useWorldEnded } from '../layout/worldEnd';
 import styles from './BuildOrderLine.module.css';
 import { Countdown } from './Countdown';
 import { Icon } from './Icon';
+import { useLineHeights } from './useLineHeights';
 
 /** The list around BuildOrderLines, in running order (an <ol>: the order matters). */
 export function BuildOrderList({ children }: { children: ReactNode }) {
-  return <ol className={styles.list}>{children}</ol>;
+  return (
+    <ol ref={useLineHeights()} className={styles.list}>
+      {children}
+    </ol>
+  );
 }
 
 /**
  * One order of a build queue: building, target level and when it is ready; the running order also
  * gets a countdown and a progress bar. `children` are buttons on the right (the Town Hall's controls).
- * `finished` and `entering` come from useFinishedOrders: a done order folds away, the next slides in.
+ * `finished`, `held` and `entering` come from useFinishedOrders: a done order folds away, the next, which
+ * looks like a waiting one until then, grows into its place.
  */
 export function BuildOrderLine({
   order,
   children,
   finished = false,
+  held = false,
   entering = false,
 }: {
   order: BuildOrder;
   children?: ReactNode;
   finished?: boolean;
+  held?: boolean;
   entering?: boolean;
 }) {
   const { t, language } = useI18n();
   const now = useGameNow();
   // an ended world never gets there: no time then
   const ended = useWorldEnded();
-  const started = hasStarted(order, now);
+  const started = hasStarted(order, now) && !held;
   if (finished) {
     return (
-      <FinishedOrderLine>
+      <FinishedOrderLine id={order.id}>
         {t.buildings[order.building]} <span className={styles.level}>{t.village.level(order.targetLevel)}</span>
       </FinishedOrderLine>
     );
   }
   return (
-    <li className={entering ? `${styles.line} ${styles.entering}` : styles.line}>
+    <li
+      className={entering ? `${styles.line} ${styles.entering}` : styles.line}
+      data-order={order.id}
+      data-motion={entering ? 'entering' : undefined}
+    >
       <span className={styles.icon}>
         <Icon name={order.building} />
       </span>
@@ -99,10 +111,11 @@ export function AutomatedMark() {
  * An order that has just finished: green with a check and "Done", then its line folds away
  * (motion). Hidden from screen readers, which hear the queue as it is now.
  */
-export function FinishedOrderLine({ children }: { children: ReactNode }) {
+export function FinishedOrderLine({ id, children }: { id: number; children: ReactNode }) {
   const t = useT();
   return (
-    <li className={`${styles.line} ${styles.finished}`} aria-hidden="true">
+    // a line of its own beside the order's: the running one had buttons and may be higher
+    <li className={`${styles.line} ${styles.finished}`} data-order={id} data-motion="finished" aria-hidden="true">
       <span className={`${styles.icon} ${styles.doneIcon}`}>
         <Icon name="check" />
       </span>

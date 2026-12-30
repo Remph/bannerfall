@@ -363,7 +363,7 @@
   min-width: 0;
 }
 
-/* a link to another page (2.0 pattern): 44 px to tap, the arrow, no underline (09) */
+/* a link to another page: 44 px to tap, the arrow, no underline */
 .pageLink {
   display: inline-flex;
   align-items: center;

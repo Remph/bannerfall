@@ -1,14 +1,9 @@
 .group {
   display: flex;
+  /* − / count / + and the chip can be wider than a card (320 px phones, large text): the chip takes a second line */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
-}
-
-/* Below 360 px (320 px phones): − / count / + and the chip can be wider than a card, so the chip may take a second line */
-@media (max-width: 359.98px) {
-  .group {
-    flex-wrap: wrap;
-  }
 }
 
 .input {
@@ -44,7 +39,7 @@
 /* "max 42": a link beside the field that fills it (a pill before), full touch height; a minimum
    width keeps the fields of a list in one column */
 .chip {
-  min-width: 5.5rem;
+  min-width: var(--chip-width, 5.5rem);
   min-height: var(--touch-target);
   padding: 0 var(--space-2);
   border: 0;

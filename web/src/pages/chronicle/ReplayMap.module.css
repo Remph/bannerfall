@@ -67,6 +67,9 @@
 .playIcon {
   width: 1.25rem;
   height: 1.25rem;
+}
+
+.playIcon path {
   fill: currentColor;
 }
 
@@ -81,7 +84,7 @@
 }
 
 /*
- * The day stays on one line (2.1.1: "Tag 15 von 15" wrapped at 320 px). Where the row is as narrow
+ * The day stays on one line ("Tag 15 von 15" used to wrap at 320 px). Where the row is as narrow
  * as on a 320 px phone, the day's text and the gaps get smaller, so "Tag 100 von 100" fits too.
  */
 @container replay (max-width: 19.5rem) {

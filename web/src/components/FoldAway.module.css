@@ -1,0 +1,23 @@
+/* The row closes over FOLD_MS (FoldAway.tsx), and with it the gap a grid keeps above it. */
+.leaving {
+  display: grid;
+  overflow: hidden;
+  animation: fold-away 0.25s ease-in-out both;
+}
+
+.leaving > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes fold-away {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--fold-gap, var(--space-1)));
+    opacity: 0;
+  }
+}

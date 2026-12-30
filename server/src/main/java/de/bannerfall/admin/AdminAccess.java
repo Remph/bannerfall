@@ -5,7 +5,6 @@ import de.bannerfall.account.AccountRepository;
 import de.bannerfall.account.Role;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Who may call {@code /api/admin/**} ({@code SecurityConfig}): the host token, or a logged-in
@@ -22,7 +21,10 @@ public class AdminAccess {
         this.accounts = accounts;
     }
 
-    @Transactional(readOnly = true)
+    /**
+     * No transaction here: it would ask for a connection before the host token is looked at, and
+     * the host's status must come while the database is down.
+     */
     public boolean isAdmin(Authentication authentication) {
         if (authentication instanceof HostTokenAuthentication) {
             return true;

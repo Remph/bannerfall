@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   /* rows on the land, lined up with the page title */
   --card-inset: 0;
@@ -7,7 +8,13 @@
 
 .head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
+}
+
+/* one long word: at a large text size it stays inside a small phone */
+.head h1 {
+  font-size: min(2em, 13vw);
 }
 
 .meta {
@@ -54,6 +61,25 @@
   .layout[data-part='moves'] > :is(.send, .troops),
   .layout[data-part='troops'] > :is(.send, .moves) {
     display: none;
+  }
+}
+
+/* Large text on a phone: the three words are wider than the screen and pushed the whole page sideways. They
+   shrink as far as they fit; what still doesn't fit scrolls in its own row. */
+.switchRow {
+  container: parts / inline-size;
+}
+
+@container parts (max-width: 18rem) {
+  .switchRow > * {
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: max(min(1rem, 5.6cqi), 0.7rem);
+  }
+
+  .switchRow button {
+    padding-inline: 0.25rem;
+    white-space: nowrap;
   }
 }
 
@@ -198,15 +224,9 @@
 /* Attack / Support: full width on phones (thumb reach), at the right on wider screens */
 .sendActions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* side by side where both fit, else (320 px phones, large text) one under the other */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr));
   gap: var(--space-2);
-}
-
-/* Below 360 px (320 px phones): the two buttons side by side are wider than the card, so they stack */
-@media (max-width: 359.98px) {
-  .sendActions {
-    grid-template-columns: 1fr;
-  }
 }
 
 .sendActions > button {
@@ -482,7 +502,7 @@
 }
 
 /* how far an own command has come: the track, filled in the map's march colour of its kind
-   (2.1: red attack, green support, blue return, like the lines on the map; tokens.css --march-*) */
+   (red attack, green support, blue return, like the lines on the map; tokens.css --march-*) */
 .moveBar {
   display: block;
   height: 4px;

@@ -98,13 +98,20 @@ function CountedAmount({ target, perHour, max }: { target: number; perHour: numb
 function Amount({ value, max, className }: { value: string; max: string; className?: string }) {
   const t = useT();
   return (
-    <span className={className ? `${styles.amountLine} ${className}` : styles.amountLine}>
-      <span className={styles.amount}>{value}</span>
-      <span className={styles.max} aria-hidden="true">
-        /{max}
+    <>
+      <span className={className ? `${styles.amountLine} ${className}` : styles.amountLine}>
+        <span className={styles.amount}>{value}</span>
+        <span className={styles.max} aria-hidden="true">
+          /{max}
+        </span>
+        <span className="sr-only"> ({t.resources.capacity(max)})</span>
       </span>
-      <span className="sr-only"> ({t.resources.capacity(max)})</span>
-    </span>
+      {/* desktop: the room of the fullest store, so the stocks beside it stand still when a digit comes or goes */}
+      <span className={styles.room} aria-hidden="true">
+        <span className={styles.amount}>{max}</span>
+        <span className={styles.max}>/{max}</span>
+      </span>
+    </>
   );
 }
 

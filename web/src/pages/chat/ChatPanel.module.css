@@ -90,7 +90,7 @@
   font-weight: 700;
 }
 
-/* own messages: the name in the accent colour (2.0: no bar at the left of a line) */
+/* own messages: the name in the accent colour (no bar at the left of a line) */
 .mine .name {
   color: var(--color-accent);
 }

@@ -78,6 +78,7 @@ class ClocksTest {
                     nights and pauses, which worlds in turns don't have: WorldNights WorldSleep
                     the timer of a turn and who may take part: TurnEngine TurnSeats TurnService
                     when the world really ended: VictoryService
+                    how long a failed event waits for its next attempt: EventProcessor
                     """);
 
     @Test

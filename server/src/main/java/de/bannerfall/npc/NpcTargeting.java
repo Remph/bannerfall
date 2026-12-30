@@ -100,7 +100,7 @@ public final class NpcTargeting {
      * @param catapultTargetLevel its level as far as the lord knows (the wall for {@code WALL})
      * @param defenceBonus the Bulwark banner the lord knows of ({@link #bulwark}), 0 without
      * @param defenderStandard the paladin standard the lord expects the defenders to carry ({@link
-     *     #standard}, 1.4)
+     *     #standard})
      * @param attackBonus the War banner of the sending village, 0 without; only with lord banners
      *     on (09-npc-lords §14.7): the lord knows its own villages
      * @param attackerStandard the standard the army takes along, {@link StandardEffect#NONE}

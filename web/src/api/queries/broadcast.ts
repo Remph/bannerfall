@@ -2,6 +2,7 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { withBroadcast } from '../../game/broadcast';
 import { api, expectData } from '../client';
 import type { components } from '../schema';
+import { useWorld } from './world';
 
 /** A popup message of the host as `GET /api/broadcasts` and `/topic/broadcast` send it. */
 export type Broadcast = components['schemas']['BroadcastDto'];
@@ -16,7 +17,10 @@ export function addBroadcast(queryClient: QueryClient, broadcast: Broadcast): vo
 
 export function useBroadcasts() {
   const queryClient = useQueryClient();
+  const phase = useWorld().data?.phase;
   return useQuery({
+    // the server refuses the question until the world opens
+    enabled: phase !== undefined && phase !== 'PREGAME',
     queryKey: broadcastsQueryKey,
     queryFn: async () => {
       const latest = await expectData(api.GET('/api/broadcasts'));

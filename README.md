@@ -104,6 +104,12 @@ Liked a world? Its **seed code** brings back the same map, lords and settings.
 - **Your look.** Day, night or black for OLED, in five colour themes.
 - **Your rules.** A guided setup for each world, and switches for archers, morale, night bonus and more.
 
+## Use of AI
+
+Most of the code was written with an LLM (Claude). I decide what gets built, read and review the source, test the game on my own devices and can change the code myself.
+
+The assets are made by humans: icons, drawings and fonts come from the artists named in the [credits](#license-and-credits) or from me. Many are adapted in code, for example recoloured, outlined, put together anew with a few plain shapes added, or animated, but none are AI-generated.
+
 ## Development
 
 A Spring Boot server (Java 25, PostgreSQL) and a React client (TypeScript, Vite). [Development](docs/development.md) has the setup, the checks and where things are.
@@ -116,6 +122,10 @@ Not affiliated with any existing game. Own name, own numbers, own map.
 
 Bannerfall is free software under the [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version (`AGPL-3.0-or-later`). If you run a modified version of the server for other players, the AGPL requires you to offer them its source code.
 
-The name "Bannerfall" and the bannerfall.de domain are not covered by the license. Third-party dependencies and the bundled web fonts (OFL) keep their own licenses.
+The name "Bannerfall" and the bannerfall.de domain are not covered by the license. Neither is the logo of the developer, Remph, a moon with a flame (`remph-logo-for-light.svg` and `logo-for-dark.svg` in `web/src/pages/about/`): you may pass it on unchanged as part of Bannerfall, for anything else please ask. Third-party dependencies and the bundled web fonts (OFL) keep their own licenses.
+
+The plain signs (arrows, close, settings …) in `web/src/components/plainSigns.ts` and a few signs on the map (`web/src/pages/map/markerDrawings.ts`) are from [Feather](https://feathericons.com) by Cole Bemis, under the [MIT licence](https://github.com/feathericons/feather/blob/v4.29.2/LICENSE). The hills at the horizon, in the game (`web/src/layout/Hills.tsx`), on the login pages and in the header picture above, are from Background Elements Remastered by [Kenney](https://www.kenney.nl), under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), recoloured and flattened. The rises round the village in both pictures are the map's low hill by Skoll, from the same site and under the same license as the medieval icons.
 
 The medieval icons in `web/src/components/medievalIcons.ts` are from [game-icons.net](https://game-icons.net), by Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau and DarkZaitzev, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They are drawn unchanged except for their colour and a slightly cropped frame; each line of that file names the original icon and its artist. The game's banner (the logo, the app icons, the Rally Point in `web/src/pages/village/scene/rallyShapes.ts` and the header picture above) is made from `knight-banner`, `level-end-flag` and `stakes-fence` by Delapouite, from the same site under the same license; it was changed: taken apart, put together anew, coloured and outlined. The buildings and the palisade of the village picture (`buildingParts.ts` and `palisade.ts` in `web/src/pages/village/scene/`), which also stand in the header picture, are made the same way from drawings by Delapouite, Lorc, HeavenlyDog and Caro Asercion, from the same site under the same license; a comment on each part names the original and its artist. So are the villages, keeps, hills, mountains and river waves of the map (`web/src/pages/map/mapParts.ts`), by Delapouite, Lorc and Skoll, the war banners (`web/src/components/bannerParts.ts`), by Delapouite with symbols by Lorc, Delapouite, Skoll and HeavenlyDog, and the symbols on the achievement badges (`web/src/components/badgeParts.ts`), by Lorc, Delapouite and Skoll. The trees, bushes and fences (`plantParts.ts`) and the clouds of the header picture are from Background Elements Remastered by [Kenney](https://www.kenney.nl), under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), recoloured and outlined. The game credits all of them on its About page.
+
+The fonts are Bricolage Grotesque by Mathieu Triay (the game's font, also the name in the header picture) and Almendra by Ana Sanfelippo (the titles of the stitched theme), both under the [SIL Open Font License 1.1](https://openfontlicense.org).

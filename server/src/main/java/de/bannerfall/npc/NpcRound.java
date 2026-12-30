@@ -44,7 +44,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * transaction per village (so a village that fails is rolled back and logged, and the round goes on
  * with the next) – defend, fly the best banners, build and recruit, ship, attack – in a solo world
  * the help step (ask a human of its guild for help, thank, {@link NpcHelp}), then the finish step,
- * fusing banners (lord banners, 09 §14.3), the allies step (2.1, 12-solo-and-allies §5: answer
+ * fusing banners (lord banners, 09 §14.3), the allies step (12-solo-and-allies §5: answer
  * invitations, leave a human's guild) and the guild step.
  */
 @Component

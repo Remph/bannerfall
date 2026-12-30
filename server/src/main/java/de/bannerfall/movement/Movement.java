@@ -367,8 +367,8 @@ public class Movement {
     }
 
     /**
-     * Takes every unit of {@code type} out of the movement (1.4: paladins without a Banner Hall,
-     * {@code PaladinHallMove}); the arrival stays as it is.
+     * Takes every unit of {@code type} out of the movement (paladins without a Banner Hall, {@code
+     * PaladinHallMove}); the arrival stays as it is.
      *
      * @return how many there were
      */

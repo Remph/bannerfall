@@ -40,9 +40,9 @@ import java.util.Map;
  *     {@code warTier}
  * @param oathTier the tier of the Oath banner flying in the target village, capped by the hall like
  *     the Bulwark; null or 0 means none. Not together with {@code bulwarkTier}
- * @param attackerStandard the paladin standard of the attacker's village (1.4, 02-game-rules
- *     §21.18); null means none. It only works with a paladin in the attack, at most at the
- *     attacker's paladin level ({@code attackerLevels})
+ * @param attackerStandard the paladin standard of the attacker's village (02-game-rules §21.18);
+ *     null means none. It only works with a paladin in the attack, at most at the attacker's
+ *     paladin level ({@code attackerLevels})
  * @param attackerStandardTier its tier; null or 0 means none
  * @param defenderStandard the standard of the defending village, for all defenders (the simulator
  *     has one stack); works only with a paladin among the defenders, at most at the defender's
@@ -53,7 +53,7 @@ import java.util.Map;
  *     simulator doesn't know whether the target is a barbarian village (which never gets it)
  * @param morale the attacker's morale in percent (02-game-rules §8.2), 30 to 100; null means 100.
  *     Below the world's floor it counts as the floor; ignored while the world has morale off
- * @param guildBannerLevel the level of the target village owner's guild banner (1.7, 02-game-rules
+ * @param guildBannerLevel the level of the target village owner's guild banner (02-game-rules
  *     §16.4), 0 to 3; null means none. Only level 3 counts (its defence bonus), and only while the
  *     world has guild banners on
  */

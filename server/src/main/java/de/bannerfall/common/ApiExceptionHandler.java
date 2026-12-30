@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.core.MethodParameter;
+import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -150,6 +151,22 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             }
         }
         return super.createResponseEntity(body, headers, status, request);
+    }
+
+    /**
+     * A deadlock, a lock that could not be had or a row that somebody else changed meanwhile: the
+     * transaction was rolled back, and the same request gets through a moment later.
+     */
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    ResponseEntity<ProblemDetail> handleLockConflict(ConcurrencyFailureException e) {
+        log.warn("Lock conflict: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, "1")
+                .body(
+                        problem(
+                                HttpStatus.SERVICE_UNAVAILABLE,
+                                ErrorCode.TRY_AGAIN,
+                                "Something else changed the same data at this moment"));
     }
 
     @ExceptionHandler(Exception.class)

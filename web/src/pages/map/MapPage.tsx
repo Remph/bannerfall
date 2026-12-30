@@ -804,6 +804,7 @@ function MapToolbar({
   const bannerDrops = world !== undefined && world.bannersEnabled && world.bannerDropFactor > 0;
   const inputId = useId();
   const messageId = useId();
+  const legendId = useId();
   const [text, setText] = useState('');
   // The kind of error, not its text: the message is translated while rendering and follows a language switch.
   const [error, setError] = useState<'invalid' | 'offMap' | null>(null);
@@ -973,21 +974,24 @@ function MapToolbar({
       {side ? (
         // the desktop side column: folded unless the player opened it (remembered), so the overview
         // keeps its room on a low window
-        <details
-          className={styles.legendFold}
-          open={legendOpen}
-          onToggle={(event) => {
-            const open = event.currentTarget.open;
-            setLegendOpen(open);
-            saveLegendOpen(open);
-          }}
-        >
-          <summary className={styles.legendSummary}>
+        <>
+          <button
+            type="button"
+            className={styles.legendSummary}
+            aria-expanded={legendOpen}
+            aria-controls={legendId}
+            onClick={() => {
+              setLegendOpen(!legendOpen);
+              saveLegendOpen(!legendOpen);
+            }}
+          >
             {t.map.legendFold}
             <Icon name="chevronDown" className={styles.legendChevron} />
-          </summary>
-          {legend}
-        </details>
+          </button>
+          <div id={legendId} className={styles.legendFold} data-open={legendOpen || undefined}>
+            <div>{legend}</div>
+          </div>
+        </>
       ) : (
         legend
       )}

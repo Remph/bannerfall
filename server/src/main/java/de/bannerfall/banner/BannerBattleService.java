@@ -345,7 +345,7 @@ public class BannerBattleService {
     }
 
     /**
-     * The defenders' thieves take the paladin standard of an attack they beat (1.4, 02-game-rules
+     * The defenders' thieves take the paladin standard of an attack they beat (02-game-rules
      * §21.18, admin setting {@code standardTheftEnabled}): after a lost attack that carried a
      * standard, with at least one of the village owner's own thieves at home alive, one draw
      * against {@code min(maxChance, 1 − (1 − c)^k)}, c by the defender's thief level, without the

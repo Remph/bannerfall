@@ -252,7 +252,7 @@ describe('every theme stays readable (2.0 review)', () => {
     // a won battle is a plain green word, also on an open or hovered report row
     ['success', 'well'],
     ['success', 'success-bg', 'bg'],
-    // the sky header (2.0 frame): the village and the stocks stand on the upper two bands on a desktop
+    // the sky header: the village and the stocks stand on the upper two bands on a desktop
     // and on a phone's slim sky; a phone's stocks lie on the land
     ['text', 'sky-1'],
     ['text', 'sky-2'],
@@ -265,7 +265,7 @@ describe('every theme stays readable (2.0 review)', () => {
     ['sky-caution', 'sky-1'],
     ['sky-caution', 'sky-2'],
     ['sky-caution', 'bg'],
-    // the login sky (step 8): the game's name stands on the lower two bands
+    // the login sky: the game's name stands on the lower two bands
     ['text', 'sky-3'],
   ];
   const cases = palettes.flatMap((palette) => {

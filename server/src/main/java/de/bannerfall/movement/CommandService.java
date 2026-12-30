@@ -607,8 +607,7 @@ public class CommandService {
         // protected player while attacks sent at it as a barbarian village are on the way
         // (PROTECTED_TARGET is checked at send time only).
         // While a turn is planned it stays until the turn starts: ended now, it would tell others
-        // of
-        // the hidden attack, and it would be gone after the attack was taken back.
+        // of the hidden attack, and it would be gone after the attack was taken back.
         boolean planned = turns.active() && !turns.current().running();
         if ((target.getPlayer() != null || nobles) && !planned) {
             playerService.endProtection(playerId, now);

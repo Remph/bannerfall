@@ -52,7 +52,7 @@
   box-shadow: 0 2.5px 0 color-mix(in srgb, var(--color-war) 70%, #000000);
 }
 
-/* pressed (1.6.3: the tap is felt): a main button sinks onto its edge */
+/* pressed, so the tap is felt: a main button sinks onto its edge */
 .primary:active:not(:disabled),
 .attack:active:not(:disabled) {
   transform: translateY(2px);

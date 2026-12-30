@@ -60,7 +60,7 @@ public record BannerCatalog(
 
     /**
      * @param chancePerThief chance one surviving thief steals the banner, per thief level (Hall
-     *     training, 1.4): the first entry is level 1
+     *     training): the first entry is level 1
      * @param maxChance the chance never goes above this
      * @param hallReductionPerLevel the target's Banner Hall makes it harder by this per level
      */

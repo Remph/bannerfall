@@ -697,8 +697,8 @@ public class WorldService {
         WorldSettingsEntity row =
                 repository.findWithLockById(ROW_ID).orElseThrow(WorldService::missingRow);
         // Map size, spread, barbarians, lords, mode and start level are fixed once the content
-        // exists: the same
-        // value is fine (a client sends the whole form), a different one is refused.
+        // exists: the same value is fine (a client sends the whole form), a different one is
+        // refused.
         if (phaseOf(row) != WorldPhase.PREGAME
                 && (changes(update.mapSize(), row.toSettings().mapSize())
                         || (update.mapSpread() != null

@@ -137,7 +137,7 @@ function BattleFacts({ kind, summary }: { kind: ReportItem['kind']; summary: Rep
     return null;
   }
   return (
-    <span className={styles.facts}>
+    <span className={styles.lineFacts}>
       {taken && (
         <span className={styles.fact}>
           {kind === 'DEFENSE' && <span>{t.reports.lineTaken}</span>}

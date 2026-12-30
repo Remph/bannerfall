@@ -56,7 +56,7 @@ export function refreshReports(queryClient: QueryClient): Promise<unknown> {
 /**
  * GET /api/reports?page=&filter=: a page of the player's reports, newest first (page is 0-based),
  * only the filter's kinds unless it is null. The counts per filter come with every page. The
- * old page stays on screen while another page or filter loads (1.4.1: the head above the list and
+ * old page stays on screen while another page or filter loads (the head above the list and
  * the open report next to it don't jump).
  */
 export function useReportPage(page: number, filter: ReportFilter | null = null) {

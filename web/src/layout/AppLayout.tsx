@@ -15,6 +15,7 @@ import { ToastProvider } from '../components/ToastProvider';
 import { VersionTag } from '../components/VersionTag';
 import { useT } from '../i18n';
 import { ChatDock } from '../pages/chat/ChatDock';
+import { loadChatDockOpen } from '../pages/chat/chatDockStorage';
 import { useChatDock } from '../pages/chat/useChatDock';
 import { ChatPanel } from '../pages/chat/ChatPanel';
 import { PregameFrame } from '../pages/pregame/PregameFrame';
@@ -27,6 +28,7 @@ import { ConnectionStrip } from './ConnectionStrip';
 import { ChangelogBanner } from './ChangelogBanner';
 import { NewVersionBanner } from './NewVersionBanner';
 import { HelpRequestStrip } from './HelpRequestStrip';
+import { Hills } from './Hills';
 import { VictoryClockStrip } from './VictoryClockStrip';
 import { WorldEndedBanner } from './WorldEndedBanner';
 import { WorldPausedBanner } from './WorldPausedBanner';
@@ -179,6 +181,8 @@ function GameFrame() {
   const chatEntryRef = useRef<HTMLButtonElement>(null);
   // phones: one slim band on the map and on a page that is scrolled down
   const slim = useSlimSky(onMap);
+  // the map has no right column, but the pages beside it have one: its strips stand where theirs do
+  const columnElsewhere = onMap && wideScreen && (nowMode !== 'none' || loadChatDockOpen());
   const [worldInfoOpen, setWorldInfoOpen] = useState(false);
   // Phones: the resource strip is one slim row unless the player opens the details (remembered).
   const [details, setDetails] = useState(loadResourceDetails);
@@ -192,7 +196,12 @@ function GameFrame() {
     <div
       ref={appRef}
       data-scroll-bar-room=""
-      className={[styles.app, (fullScreen || wide) && styles.appFull, nowMode === 'drawer' && styles.appNowTab]
+      className={[
+        styles.app,
+        (fullScreen || wide) && styles.appFull,
+        nowMode === 'drawer' && styles.appNowTab,
+        columnElsewhere && styles.appColumnElsewhere,
+      ]
         .filter(Boolean)
         .join(' ')}
     >
@@ -210,10 +219,7 @@ function GameFrame() {
           <div className={styles.orbSlot} aria-hidden="true">
             <span className={styles.orb} />
           </div>
-          <svg className={styles.hills} viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true">
-            <path className={styles.hillFar} d="M0 30V15C60 3 110 2 170 12S300 25 400 7V30Z" />
-            <path className={styles.hillNear} d="M0 30V23C80 11 150 25 230 19S340 9 400 21V30Z" />
-          </svg>
+          <Hills className={styles.hills} />
           {/* desktop only: back to the village overview */}
           <Link
             viewTransition

@@ -14,7 +14,7 @@ public interface BannerEventRepository extends JpaRepository<BannerEvent, Long> 
     /**
      * Lines of one kind about banners of these types that went to a player after {@code after}: the
      * drops of the last day, counted per family (village banners and paladin standards have a cap
-     * each, 1.4).
+     * each).
      */
     long countByKindAndToPlayerIdAndHappenedAtAfterAndTypeIn(
             BannerEventKind kind, long toPlayerId, Instant after, Collection<BannerType> types);

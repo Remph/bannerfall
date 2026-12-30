@@ -3,6 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Icon } from './Icon';
 import { MEDIEVAL_ICONS } from './medievalIcons';
+import { PLAIN_SIGNS } from './plainSigns';
 
 describe('Icon', () => {
   afterEach(cleanup);
@@ -23,5 +24,9 @@ describe('Icon', () => {
     const { container } = render(<Icon name="chevronRight" />);
     expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 24 24');
     expect(container.querySelector('path')?.getAttribute('stroke')).toBe('currentColor');
+  });
+
+  it('has no name twice: a medieval icon would hide a plain sign', () => {
+    expect(Object.keys(PLAIN_SIGNS).filter((name) => name in MEDIEVAL_ICONS)).toEqual([]);
   });
 });

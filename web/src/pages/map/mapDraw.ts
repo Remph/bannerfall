@@ -1,4 +1,6 @@
 import type { MapMovement, MapMovementLine, MapVillage } from '../../api/queries/map';
+import { STAR } from '../../components/bannerParts';
+import { PLAIN_SIGNS } from '../../components/plainSigns';
 import type { Coords } from '../../game/coords';
 import { bannerRollBackAt } from '../../game/farm';
 import {
@@ -11,14 +13,7 @@ import {
   lineTouches,
   mergeTouchingBadges,
 } from '../../game/mapLines';
-import {
-  MARKER_PATHS,
-  markerCount,
-  movementMarkers,
-  returnMarker,
-  type Marker,
-  type MarkerKind,
-} from '../../game/mapMovements';
+import { markerCount, movementMarkers, returnMarker, type Marker, type MarkerKind } from '../../game/mapMovements';
 import {
   AXIS_STEP,
   axisValues,
@@ -58,6 +53,7 @@ import {
   type TreeShape,
 } from './mapDrawings';
 import { RIPPLE } from './mapParts';
+import { MARKER_DRAWINGS, MARKER_SIZE, NOTE_SHEET } from './markerDrawings';
 
 /*
  * Draws the map onto a canvas (05-frontend §6). Plain canvas calls, no React: MapPage calls
@@ -68,7 +64,7 @@ import { RIPPLE } from './mapParts';
 /**
  * Long shapes (the rivers, the map edge, movement lines) are cut to the canvas and this much around
  * it (CSS px, more than any line is wide) before they are drawn, so the GPU never gets points
- * thousands of px off the canvas (1.3.1: the likely cause of streaks flashing across the map on a
+ * thousands of px off the canvas (the likely cause of streaks flashing across the map on a
  * phone while it moved). Nothing on the canvas changes.
  */
 const DRAW_MARGIN = 64;
@@ -780,7 +776,10 @@ export function drawKeepMark(ctx: CanvasRenderingContext2D, middle: Point, side:
   drawStar(ctx, middle, Math.max(4, side * 1.2), colors, 1);
 }
 
-/** A five-pointed gold star with a dark edge around `centre`. */
+/** How far the star's points reach from its middle, as the artist drew it. */
+const STAR_REACH = 2.4;
+
+/** The banners' star in gold with a dark edge around `centre`. */
 function drawStar(
   ctx: CanvasRenderingContext2D,
   centre: Point,
@@ -788,20 +787,17 @@ function drawStar(
   colors: MapColors,
   lineWidth: number,
 ): void {
-  const inner = outer * 0.45;
-  ctx.beginPath();
-  Array.from({ length: 10 }, (_, point) => {
-    const radius = point % 2 === 0 ? outer : inner;
-    const angle = -Math.PI / 2 + (point * Math.PI) / 5;
-    return { x: centre.x + radius * Math.cos(angle), y: centre.y + radius * Math.sin(angle) };
-  }).forEach((point, index) => (index === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y)));
-  ctx.closePath();
+  const scale = outer / STAR_REACH;
+  ctx.save();
+  ctx.translate(centre.x, centre.y);
+  ctx.scale(scale, scale);
   ctx.fillStyle = colors.marker;
-  ctx.fill();
-  ctx.lineWidth = lineWidth;
+  ctx.fill(pathOf(STAR));
+  ctx.lineWidth = lineWidth / scale;
   ctx.lineJoin = 'round';
   ctx.strokeStyle = colors.outline;
-  ctx.stroke();
+  ctx.stroke(pathOf(STAR));
+  ctx.restore();
 }
 
 function drawVillageLabels(ctx: CanvasRenderingContext2D, scene: MapScene, range: FieldRange): void {
@@ -891,18 +887,6 @@ function drawNamePlates(ctx: CanvasRenderingContext2D, scene: MapScene): void {
       ctx.fillText(owner, middle.x, top + 18);
     }
   }
-}
-
-/** One Path2D per badge kind, built when first drawn (the map redraws on every pan frame). */
-const markerPaths = new Map<MarkerKind, Path2D>();
-
-function markerPath(kind: MarkerKind): Path2D {
-  let path = markerPaths.get(kind);
-  if (path === undefined) {
-    path = new Path2D(MARKER_PATHS[kind]);
-    markerPaths.set(kind, path);
-  }
-  return path;
 }
 
 /**
@@ -1009,16 +993,23 @@ function drawTroopBadge(
   if (far) {
     return;
   }
-  // the swords or the arrow: the 24 × 24 icon path scaled into the circle
-  const scale = (radius * 1.3) / 24;
+  // the swords or the arrow, scaled into the circle
+  const { canvas, d, line } = MARKER_DRAWINGS[kind];
+  const scale = (radius * MARKER_SIZE) / canvas;
+  const ink = kind === 'noble' ? colors.badgeInkNoble : colors.badgeInk;
   ctx.save();
-  ctx.translate(centre.x - 12 * scale, centre.y - 12 * scale);
+  ctx.translate(centre.x - (canvas / 2) * scale, centre.y - (canvas / 2) * scale);
   ctx.scale(scale, scale);
-  ctx.lineWidth = 2.6;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = kind === 'noble' ? colors.badgeInkNoble : colors.badgeInk;
-  ctx.stroke(markerPath(kind));
+  if (line === undefined) {
+    ctx.fillStyle = ink;
+    ctx.fill(pathOf(d));
+  } else {
+    ctx.lineWidth = line;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = ink;
+    ctx.stroke(pathOf(d));
+  }
   ctx.restore();
 }
 
@@ -1256,6 +1247,7 @@ function drawArrows(
   const margin = Math.max(ARROW_MIN_MARGIN, tile * ARROW_MARGIN_SHARE);
   const spacing = Math.max(ARROW_MIN_SPACING, tile * ARROW_SPACING_SHARE);
   const badgeGap = badgeRadius(tile) * ARROW_BADGE_GAP;
+  const arrowhead = pathOf(PLAIN_SIGNS.chevronRight);
   ctx.lineJoin = 'round';
   for (const arrow of arrows) {
     const dx = arrow.to.x - arrow.from.x;
@@ -1275,17 +1267,17 @@ function drawArrows(
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(Math.atan2(dy, dx));
-      ctx.beginPath();
-      ctx.moveTo(-half * 0.6, -half);
-      ctx.lineTo(half * 0.5, 0);
-      ctx.lineTo(-half * 0.6, half);
+      // the sign's arrowhead: 6 up and 6 down from the middle of its canvas
+      const scale = half / 6;
+      ctx.scale(scale, scale);
+      ctx.translate(-12, -12);
       ctx.globalAlpha = arrow.alpha;
       ctx.strokeStyle = colors.labelHalo;
-      ctx.lineWidth = stroke + LINE_EDGE;
-      ctx.stroke();
+      ctx.lineWidth = (stroke + LINE_EDGE) / scale;
+      ctx.stroke(arrowhead);
       ctx.strokeStyle = arrow.color;
-      ctx.lineWidth = stroke;
-      ctx.stroke();
+      ctx.lineWidth = stroke / scale;
+      ctx.stroke(arrowhead);
       ctx.restore();
     }
   }
@@ -1426,32 +1418,18 @@ function drawNoteMark(ctx: CanvasRenderingContext2D, middle: Point, tile: number
     return;
   }
   const width = Math.max(NOTE_MARK.minWidth, tile * NOTE_MARK.width);
-  const height = width * 1.2;
-  const right = middle.x + tile * NOTE_MARK.edge;
-  const bottom = middle.y + tile * NOTE_MARK.edge;
-  const left = right - width;
-  const top = bottom - height;
-  const fold = width * 0.35;
+  const scale = width / NOTE_SHEET.w;
+  ctx.save();
+  ctx.translate(middle.x + tile * NOTE_MARK.edge, middle.y + tile * NOTE_MARK.edge);
+  ctx.scale(scale, scale);
+  ctx.translate(-NOTE_SHEET.x - NOTE_SHEET.w, -NOTE_SHEET.y - NOTE_SHEET.h);
+  ctx.lineWidth /= scale;
   ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(left, top);
-  ctx.lineTo(right - fold, top);
-  ctx.lineTo(right, top + fold);
-  ctx.lineTo(right, bottom);
-  ctx.lineTo(left, bottom);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  // the folded corner and two lines of writing
-  ctx.beginPath();
-  ctx.moveTo(right - fold, top);
-  ctx.lineTo(right - fold, top + fold);
-  ctx.lineTo(right, top + fold);
-  for (const share of [0.5, 0.72]) {
-    ctx.moveTo(left + width * 0.2, top + height * share);
-    ctx.lineTo(right - width * 0.2, top + height * share);
-  }
-  ctx.stroke();
+  ctx.fill(pathOf(NOTE_SHEET.sheet));
+  ctx.stroke(pathOf(NOTE_SHEET.sheet));
+  ctx.stroke(pathOf(NOTE_SHEET.fold));
+  ctx.stroke(pathOf(NOTE_SHEET.writing));
+  ctx.restore();
 }
 
 /**
@@ -1508,23 +1486,17 @@ function drawMarkedField(ctx: CanvasRenderingContext2D, scene: MapScene, field: 
 }
 
 function drawCrosshair(ctx: CanvasRenderingContext2D, middle: Point, colors: MapColors): void {
-  const path = new Path2D();
-  path.arc(middle.x, middle.y, 7, 0, Math.PI * 2);
-  for (const [dx, dy] of [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ] as const) {
-    path.moveTo(middle.x + dx * 4, middle.y + dy * 4);
-    path.lineTo(middle.x + dx * 13, middle.y + dy * 13);
-  }
+  const path = pathOf(PLAIN_SIGNS.locate);
+  ctx.save();
+  ctx.translate(middle.x - 12, middle.y - 12);
+  ctx.lineCap = 'round';
   ctx.lineWidth = 4;
   ctx.strokeStyle = colors.outline;
   ctx.stroke(path);
   ctx.lineWidth = 2;
   ctx.strokeStyle = colors.marker;
   ctx.stroke(path);
+  ctx.restore();
 }
 
 /** Bands along the top and the left edge with every fifth coordinate (05-frontend §6). */

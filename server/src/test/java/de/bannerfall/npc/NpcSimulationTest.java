@@ -1406,9 +1406,8 @@ abstract class NpcSimulationTest {
     }
 
     /**
-     * A lord that ends with one village or none (the stuck lords of the 1.6 simulation): what its
-     * village holds, what it spent its last days on and what happened to it. Reading aid for the
-     * next run, not a target.
+     * A lord that ends with one village or none (a stuck lord): what its village holds, what it
+     * spent its last days on and what happened to it. Reading aid for the next run, not a target.
      */
     private String oneVillageLines() {
         StringBuilder out = new StringBuilder();

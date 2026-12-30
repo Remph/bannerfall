@@ -15,8 +15,8 @@ import java.util.Map;
  * @param banners all banners of the player, stash and equipped, oldest first; paladin standards
  *     among them
  * @param villages the player's villages with their hall and slots
- * @param paladinsEnabled whether the world has paladins: only they carry standards (1.4,
- *     02-game-rules §21.18)
+ * @param paladinsEnabled whether the world has paladins: only they carry standards (02-game-rules
+ *     §21.18)
  * @param paladinLevel the player's paladin level (Hall training): a standard works at most at this
  *     tier
  * @param standardTheftEnabled the admin setting: the defenders' thieves can take the standard of an

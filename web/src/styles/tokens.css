@@ -99,7 +99,7 @@
   --radius-pill: 0.8rem; /* badges, chips: the same corners, small things come out round */
   --line: 1.5px; /* rows, outlines of quiet buttons and fields */
 
-  /* Look switches (step 9): the fixed list a theme may set besides its colours (styles/looks.css
+  /* Look switches: the fixed list a theme may set besides its colours (styles/looks.css
      sets them for the stitched theme). Pages only use the tokens and never ask which theme is on.
      - --line-style: the style of every row line.
      - --texture: an image laid over the land, the sky and the main button.
@@ -170,7 +170,7 @@
   --march-return: #22679f;
   --march-track: color-mix(in srgb, var(--color-track) 25%, transparent);
 
-  /* chart series (1.5 statistics), in this order; checked for colour blindness against the panel colour */
+  /* chart series, in this order; checked for colour blindness against the panel colour */
   --chart-1: #2a7a4f;
   --chart-2: #2f6fb0;
   --chart-3: #a87508;

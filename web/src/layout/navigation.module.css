@@ -40,6 +40,8 @@
 /* a long name ("Sammelplatz") stays on one line; the "…" is only the last resort on a very narrow window */
 .tabLabel {
   max-width: 100%;
+  /* at a large text size five names are wider than a phone, and the last tab lay off the screen */
+  font-size: min(1em, 3.5vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -576,8 +576,8 @@ public class FarmService {
      * as in {@link BannerBattleService.Loser} (per player for a player's or NPC lord's village, per
      * barbarian village): when a used roll comes back, and the pairs that are taken already. A pair
      * is taken by one of the player's attacks on the way that can win a roll (it uses the roll when
-     * it lands, so a second attack has no chance, 1.2.3) and by an entry this answer gave the
-     * chance to ({@link #claim}), so only the first entry of a pair has it.
+     * it lands, so a second attack has no chance) and by an entry this answer gave the chance to
+     * ({@link #claim}), so only the first entry of a pair has it.
      */
     private final class BannerChances {
 
@@ -678,8 +678,8 @@ public class FarmService {
     }
 
     /**
-     * The morale an attack on {@code owner}'s village would have with today's points (1.6,
-     * 02-game-rules §8.2); null at full strength and at barbarians.
+     * The morale an attack on {@code owner}'s village would have with today's points (02-game-rules
+     * §8.2); null at full strength and at barbarians.
      */
     private Double morale(Player attacker, Player owner) {
         if (attacker == null || owner == null) {

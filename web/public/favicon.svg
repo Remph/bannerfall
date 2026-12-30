@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="37 38 432 432">
   <!-- knight-banner by Delapouite, https://game-icons.net, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/); changed: without its cross, coloured, outlined, tilted -->
   <style>
-    .tile{fill:#1f3d2d}.gold{fill:#f6c843}.red{fill:#c4402f}.edge{fill:none;stroke:#0f1f16;stroke-width:20;stroke-linejoin:round}
+    .gold{fill:#f6c843}.red{fill:#c4402f}.edge{fill:none;stroke:#0f1f16;stroke-width:20;stroke-linejoin:round}
     @media (prefers-color-scheme: dark){.red{fill:#d5523f}.edge{stroke:#0b1510}}
   </style>
-  <rect class="tile" width="512" height="512" rx="112"/>
   <path class="edge" d="M82.05 145.2L85.34 158.37 387.19 83.11 383.91 69.94ZM219.23 52.43L216 96.03 242.56 89.41ZM128.63 163.35L201.54 455.8 291.29 341.44 424.23 400.28 351.31 107.83Z"/>
   <path class="gold" d="M82.05 145.2L85.34 158.37 387.19 83.11 383.91 69.94ZM219.23 52.43L216 96.03 242.56 89.41Z"/>
   <path class="red" d="M128.63 163.35L201.54 455.8 291.29 341.44 424.23 400.28 351.31 107.83Z"/>

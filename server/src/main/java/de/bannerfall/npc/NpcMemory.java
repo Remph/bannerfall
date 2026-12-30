@@ -144,8 +144,8 @@ public record NpcMemory(
      * @param banner the banner the last successful scouting saw flying there (02-game-rules
      *     §21.11); null if none flew there or the village was never scouted. Kept like {@code
      *     buildings} until the next successful scouting
-     * @param standard the paladin standard the last successful scouting saw equipped there (1.4,
-     *     §21.18); kept like {@code banner}
+     * @param standard the paladin standard the last successful scouting saw equipped there
+     *     (§21.18); kept like {@code banner}
      */
     public record Intel(
             Instant at,
@@ -238,9 +238,9 @@ public record NpcMemory(
      *     (09 §6.3). 0 in memory written before this was kept
      * @param shared taken over from a guild mate (09 §13.4): not passed on again; false in memory
      *     written before lord guilds
-     * @param retaliations the retaliations sent for it so far (2.1, 09 §16.4: a variant can send
-     *     more than one); 0 in memory written before. {@code retaliated} is set once they reach the
-     *     template's {@code retaliations}
+     * @param retaliations the retaliations sent for it so far (09 §16.4: a variant can send more
+     *     than one); 0 in memory written before lord variants. {@code retaliated} is set once they
+     *     reach the template's {@code retaliations}
      */
     public record Grudge(
             Instant until,

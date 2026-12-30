@@ -275,6 +275,23 @@ describe('VictoryCard', () => {
     expect(screen.getByText('Sieger')).toBeTruthy();
     // one NPC lord in the top three, the others not
     expect(screen.getAllByText('Graf Ottmar')).toHaveLength(1);
+    expect(screen.queryByText('Diese Welt nochmal spielen')).toBeNull();
+  });
+
+  it('keeps the seed code of an ended world, once the server gives it away', () => {
+    open({
+      ...running,
+      phase: 'ENDED',
+      sides: [],
+      leader: null,
+      winsAt: null,
+      seedCode: 'BF1-abc',
+      result: { reason: 'END_DATE', endedAt: '2026-11-01T18:00:00Z', winner: wolves, sides: [wolves, ada] },
+    });
+
+    expect(screen.getByText('BF1-abc').closest('details')?.querySelector('summary')?.textContent).toBe(
+      'Play this world again',
+    );
   });
 
   it('gives sides with the same points the same place', () => {

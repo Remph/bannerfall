@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type Chronicle, useReplayPage } from '../../api/queries/chronicle';
+import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
 import { legend, replayStates } from '../../game/chronicle';
 import { prefersReducedMotion } from '../../game/motion';
@@ -145,9 +146,7 @@ export function ReplayMap({ chronicle, frame, onFrame, highlight = null, compact
               setPlaying(!running);
             }}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.playIcon}>
-              {running ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M7 4.5v15l12.5-7.5z" />}
-            </svg>
+            <Icon name={running ? 'pause' : 'play'} className={styles.playIcon} />
           </button>
         )}
         <IconButton

@@ -126,9 +126,9 @@ public final class NpcPlanning {
     }
 
     /**
-     * The template's steps up to and including the first one that builds the academy (§5.1, 5,
-     * 2.1): what a village rebuilds before it saves for nobles, so a barracks or wall knocked down
-     * by catapults comes back first. All steps if none builds the academy.
+     * The template's steps up to and including the first one that builds the academy (§5.1, 5):
+     * what a village rebuilds before it saves for nobles, so a barracks or wall knocked down by
+     * catapults comes back first. All steps if none builds the academy.
      */
     static List<Map<BuildingType, Integer>> stepsThroughAcademy(
             List<Map<BuildingType, Integer>> steps) {

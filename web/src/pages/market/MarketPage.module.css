@@ -168,8 +168,16 @@
   font-weight: 600;
 }
 
+/* room for the longest "max": the steppers stand under each other whatever each chip says */
 .amountInput {
   margin-left: auto;
+}
+
+/* narrower phones have no room for more than the words: there it would send every chip to a second line */
+@media (min-width: 360px) {
+  .amountInput {
+    --chip-width: 7.25rem;
+  }
 }
 
 /* ---------- facts: merchants, time, arrival ---------- */

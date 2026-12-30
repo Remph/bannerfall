@@ -9,14 +9,14 @@ package de.bannerfall.world;
 public enum MapSpread {
     /** Neighbours about 3.5 fields apart. */
     CLOSE(0.8),
-    /** About 4.4 fields: the spread before 1.6. */
+    /** About 4.4 fields. */
     NORMAL(1.0),
     /** About 5.8 fields. */
     WIDE(1.3),
     /** About 7.1 fields. */
     VAST(1.6);
 
-    /** The map size and noble range of a {@link #NORMAL} world, the defaults before 1.6. */
+    /** The map size and noble range of a {@link #NORMAL} world, which the other spreads scale. */
     static final int NORMAL_MAP_SIZE = 100;
 
     static final int NORMAL_NOBLE_MAX_DISTANCE = 70;

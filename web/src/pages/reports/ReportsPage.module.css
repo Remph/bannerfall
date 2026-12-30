@@ -229,7 +229,7 @@
   }
 }
 
-/* kind icon; a win or a loss keeps a round tint in green or red (2.0: no well otherwise) */
+/* kind icon; a win or a loss keeps a round tint in green or red (no well otherwise) */
 .kindIcon {
   width: 2.25rem;
   height: 2.25rem;
@@ -827,7 +827,7 @@
 }
 
 /* a battle's third line: the resources taken, the losses */
-.facts {
+.lineFacts {
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 0.75rem;

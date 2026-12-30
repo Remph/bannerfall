@@ -13,6 +13,11 @@ public enum ErrorCode {
     CSRF_TOKEN_INVALID,
     INTERNAL_ERROR,
     /**
+     * Two requests (or a request and the event worker) wanted the same rows at the same moment and
+     * the database let only the other one through (503): nothing was changed, trying again helps.
+     */
+    TRY_AGAIN,
+    /**
      * Unknown path (Spring's own 404). Game objects have their own codes (VILLAGE_NOT_FOUND ...).
      */
     NOT_FOUND,
@@ -355,10 +360,7 @@ public enum ErrorCode {
     PALADIN_SLOTS_FULL,
     /** Recruiting a paladin in a world whose host has set the maximum slots to 0 (409). */
     PALADIN_DISABLED,
-    /**
-     * Recruiting or researching an archer or a mounted archer in a world without archers (1.6,
-     * 409).
-     */
+    /** Recruiting or researching an archer or a mounted archer in a world without archers (409). */
     ARCHERS_DISABLED,
 
     // Banners

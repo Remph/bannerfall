@@ -9,6 +9,7 @@ import {
   refetchDelayMs,
   withFinished,
   type QueuedOrder,
+  nextAfter,
 } from './buildQueue';
 import type { BuildingType } from './gameData';
 
@@ -134,7 +135,7 @@ describe('finished orders (motion)', () => {
         { order: two, index: 1 },
         { order: one, index: 0 },
       ],
-      3,
+      { id: 3, known: true, held: false },
     );
     expect(shown.map(({ order, finished, entering }) => [order.id, finished, entering])).toEqual([
       [1, true, false],
@@ -146,6 +147,38 @@ describe('finished orders (motion)', () => {
 
   it('shows a finished order at the end of a shorter queue', () => {
     const shown = withFinished([], [{ order: at(7, -1), index: 2 }]);
-    expect(shown).toEqual([{ order: at(7, -1), finished: true, entering: false }]);
+    expect(shown).toEqual([{ order: at(7, -1), finished: true, held: false, entering: false }]);
+  });
+
+  it('holds the next order back while the finished one still stands there', () => {
+    const queue = [at(2, 5), at(3, 9)];
+    const done = [{ order: at(1, -1), index: 0 }];
+    const shown = withFinished(queue, done, { id: 2, known: true, held: true });
+    expect(shown.map(({ order, held, entering }) => [order.id, held, entering])).toEqual([
+      [1, false, false],
+      [2, true, false],
+      [3, false, false],
+    ]);
+  });
+
+  it('leaves the next order out until it enters if it was not in the list before', () => {
+    const done = [{ order: at(1, -1), index: 0 }];
+    const ids = (held: boolean) =>
+      withFinished([at(2, 5)], done, { id: 2, known: false, held }).map(({ order }) => order.id);
+    expect(ids(true)).toEqual([1]);
+    expect(ids(false)).toEqual([1, 2]);
+  });
+
+  it('knows which order starts after a finished one', () => {
+    const one = { ...at(1, -1), startAt: at(0, -9).endAt };
+    const waiting = { ...at(2, 5), startAt: one.endAt };
+    const running = { ...at(2, 5), startAt: at(0, -9).endAt };
+    const done = [{ order: one, index: 0 }];
+    expect(nextAfter([one, waiting], [waiting], done)).toEqual({ id: 2, known: true, held: true });
+    expect(nextAfter([one], [waiting], done)).toEqual({ id: 2, known: false, held: true });
+    // the row of another building's order, which ran all along
+    expect(nextAfter([one, running], [running], done)).toBeNull();
+    expect(nextAfter([one], [], done)).toBeNull();
+    expect(nextAfter([waiting], [waiting], [])).toBeNull();
   });
 });

@@ -766,7 +766,7 @@ class NpcHelpFlowTest {
                 .andExpect(jsonPath("$[0].resources.wood").value(wood))
                 .andExpect(jsonPath("$[0].seconds").isNumber());
 
-        // the sheet sends from the nearest village with a free merchant (01)
+        // the sheet sends from the nearest village with a free merchant
         long second = secondVillage(human, 15, 0);
         jdbc.sql("update village set b_market = 0 where id = ?").param(human.villageId).update();
         human.browser

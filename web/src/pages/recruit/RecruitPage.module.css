@@ -22,7 +22,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-1);
-  /* a switch like every other (ui-design-principles-2-0, Controls): the names stand on the
+  /* a switch like every other: the names stand on the
      land over one thin line, the open one is bold with the 4 px line in the action colour */
   border-bottom: var(--line) var(--line-style) var(--color-divider);
 }
@@ -122,7 +122,8 @@
 .tabBadge {
   position: absolute;
   top: 3px;
-  right: 3px;
+  /* at the icon's shoulder; in a narrow tab that is its corner */
+  right: max(3px, calc(50% - 2.35rem));
   min-width: 1.15rem;
   padding: 0 4px;
   border-radius: var(--radius-pill);
@@ -400,9 +401,9 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3) var(--space-3);
-  border-top: 2px var(--line-style) var(--color-divider);
+  margin-top: var(--space-3);
   background: var(--color-well);
-  border-radius: 0 0 var(--radius) var(--radius);
+  border-radius: var(--radius);
 }
 
 .allAction {

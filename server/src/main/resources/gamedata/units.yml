@@ -279,7 +279,7 @@ gamedata:
           requires: { BANNER_HALL: 3 }
     # 02-game-rules §5.6: the two archers, only recruited in a world with archersEnabled. They attack as their own
     # class (attack-type ARCHER), so the defenders' defense-archer counts against them. Numbers adapted from Tribal Wars:
-    # its totals with some wood moved onto clay and iron (like the 1.2.2 wood balance), the mounted archer's attack below
+    # its totals with some wood moved onto clay and iron (as for the spearman and axeman), the mounted archer's attack below
     # light cavalry's.
     ARCHER:
       building: BARRACKS

@@ -98,7 +98,7 @@ export function offerValue(offer: { offerAmount: number; wantAmount: number }): 
 
 /**
  * The next time something on the market changes: a transport arrives, its merchants are home or (with
- * `exchangeResetsAt`, v1.3) a new day of trading with the market starts.
+ * `exchangeResetsAt`) a new day of trading with the market starts.
  */
 export function nextMarketChangeMs(
   transports: readonly { arriveAt: string; returnAt: string; arrived: boolean }[],

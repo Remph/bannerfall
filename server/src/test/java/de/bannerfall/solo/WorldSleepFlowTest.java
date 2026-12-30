@@ -38,11 +38,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * A solo world sleeps while nobody plays and picks up exactly where it stopped (2.1,
- * 12-solo-and-allies §2, §3; 02-game-rules §28): events due while asleep, marches, build queues,
- * the victory hold time and the end date keep the time they had left; pause, play and fast forward.
- * The NPC lords' memory (rounds are events, the attack caps live in the memory) is covered by
- * {@code FrozenTimeTest}.
+ * A solo world sleeps while nobody plays and picks up exactly where it stopped (12-solo-and-allies
+ * §2, §3; 02-game-rules §28): events due while asleep, marches, build queues, the victory hold time
+ * and the end date keep the time they had left; pause, play and fast forward. The NPC lords' memory
+ * (rounds are events, the attack caps live in the memory) is covered by {@code FrozenTimeTest}.
  */
 @IntegrationTest
 class WorldSleepFlowTest {

@@ -172,7 +172,8 @@ export function OverviewMap(props: OverviewMapProps) {
       return false;
     }
     const moved = moveOverview(centre, dxFields, dyFields, size, mapSize);
-    return moved.x !== overview.x || moved.y !== overview.y;
+    // a square of 224.02 x 224 px "moves" by a hair: the buttons would come, take the square's room, and stay
+    return Math.abs(moved.x - overview.x) > 0.1 || Math.abs(moved.y - overview.y) > 0.1;
   }
 
   const movable = [

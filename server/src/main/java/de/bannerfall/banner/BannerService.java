@@ -201,8 +201,7 @@ public class BannerService {
     }
 
     /**
-     * Takes the paladin standard out of the village's slot into the stash (1.4, 02-game-rules
-     * §21.18).
+     * Takes the paladin standard out of the village's slot into the stash (02-game-rules §21.18).
      *
      * @throws GameRuleException {@code NO_BANNER_EQUIPPED} (no standard there), {@code
      *     BANNER_LOCKED} (an attack on its way to the village, or one with a paladin from it)
@@ -322,8 +321,8 @@ public class BannerService {
 
     /**
      * A village changes owner by conquest (02-game-rules §21.6.1): its banner goes, intact, to the
-     * conqueror's stash. An NPC lord takes it into its stash only with lord banners on (1.4,
-     * 09-npc-lords §14.1); otherwise the banner stays in the village, now the lord's and dormant
+     * conqueror's stash. An NPC lord takes it into its stash only with lord banners on
+     * (09-npc-lords §14.1); otherwise the banner stays in the village, now the lord's and dormant
      * ({@link VillageBanners}), until a human takes the village or the banner. Barbarian villages
      * carry none. With banners switched off nothing is taken (§21.9): the banner stays in the
      * village and goes with it to the new owner, asleep until banners are on again. The village's

@@ -52,7 +52,7 @@ public class PointsService {
     /**
      * The villages whose stored points differ from what their building levels are worth, in id
      * order. Empty in a world that was always played with today's numbers; after a change of the
-     * points formula or of a points base (1.2.3: growth 1.2 → 1.15) it is every developed village.
+     * points formula or of a points base it is every developed village.
      */
     @Transactional(readOnly = true)
     public List<Long> findStale() {

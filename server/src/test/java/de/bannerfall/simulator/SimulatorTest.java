@@ -96,7 +96,7 @@ class SimulatorTest {
     @Test
     void thePaladinsLevelCountsAlsoWithUnitLevelsOff() throws Exception {
         setLuckRange(0);
-        // Hall training (2.1.1 values): level 3 is attack 165 and infantry defence 275, the
+        // Hall training: level 3 is attack 165 and infantry defence 275, the
         // spearmen's level is ignored with unit levels off; 20 is the village's base defence
         String levels =
                 ",\"attackerLevels\":{\"PALADIN\":3},"

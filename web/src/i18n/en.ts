@@ -2238,7 +2238,7 @@ export const en = {
     scoutedBuildings: 'Buildings',
     scoutedBanner: 'Banner',
     scoutedStandard: 'Paladin standard in the village',
-    /** Balancing round 2: the owner's own units in support elsewhere or on the way; only when at least 3 in 4 scouts survived. */
+    /** The owner's own units in support elsewhere or on the way; only when at least 3 in 4 scouts survived. */
     scoutedAway: 'Away from the village',
     scoutedAwayNone: 'None of the owner’s troops are away from the village.',
     /** The scouted troops are the defender's table; this says so. */
@@ -3199,6 +3199,9 @@ export const en = {
     /** A solo world. */
     introSolo:
       'Bannerfall is a browser strategy game for a small group of friends, or for you alone: in a solo world you build villages, recruit troops and conquer against computer-controlled NPC lords, win some of them over as allies and outgrow the court of rival lords. The world sleeps while you are away.',
+    /** The row with the developer's logo: these words, and the name in a line of its own below them. */
+    madeBy: 'Made by',
+    maker: 'Remph',
     /** The thanks to the first test players, signed by the developer. */
     testersTitle: 'Thank you',
     testers:
@@ -3209,12 +3212,14 @@ export const en = {
     graphicsTitle: 'Graphics',
     /** The medieval icons, the game's banner and the buildings come from game-icons.net (CC BY 3.0 asks for the artists, a link to the licence and a note on changes). */
     graphics:
-      "The medieval icons, the game's banner (the logo and the Rally Point), the buildings of the village picture and the map, the war banners and the achievement badges are from game-icons.net, drawn by Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau, DarkZaitzev and Caro Asercion, under the Creative Commons Attribution 3.0 licence. The banner is by Delapouite, the buildings and the palisade are by Delapouite, Lorc, HeavenlyDog and Caro Asercion, the hills and mountains on the map by Delapouite, Skoll and Lorc, the war banners by Delapouite with symbols by Lorc, Delapouite, Skoll and HeavenlyDog, the symbols on the badges by Lorc, Delapouite and Skoll; all of them were changed: taken apart, put together anew, coloured and outlined. The trees, bushes and fences are by Kenney (public domain, CC0), recoloured and outlined. The plain signs (arrows, close, settings) and the signs on the map were made for Bannerfall.",
+      "The medieval icons, the game's banner (the logo and the Rally Point), the buildings of the village picture and the map, the war banners and the achievement badges are from game-icons.net, drawn by Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau, DarkZaitzev and Caro Asercion, under the Creative Commons Attribution 3.0 licence. The banner is by Delapouite, the buildings and the palisade are by Delapouite, Lorc, HeavenlyDog and Caro Asercion, the hills and mountains on the map and round the village by Delapouite, Skoll and Lorc, the war banners by Delapouite with symbols by Lorc, Delapouite, Skoll and HeavenlyDog, the symbols on the badges by Lorc, Delapouite and Skoll; all of them were changed: taken apart, put together anew, coloured and outlined. The trees, bushes and fences and the hills at the horizon are by Kenney (public domain, CC0), recoloured, the plants outlined, the hills flattened. The plain signs (arrows, close, settings) and a few signs on the map are from Feather by Cole Bemis, copyright 2013–2023, under the MIT licence.",
     graphicsSource: 'game-icons.net',
     graphicsLicence: 'Licence CC BY 3.0',
+    signsSource: 'Feather',
+    signsLicence: 'MIT licence',
     fontsTitle: 'Fonts',
     fonts:
-      'Bricolage Grotesque and Almendra (the titles of the stitched theme) under the SIL Open Font License 1.1, served from this server.',
+      'Bricolage Grotesque by Mathieu Triay and Almendra by Ana Sanfelippo (the titles of the stitched theme), under the SIL Open Font License 1.1, served from this server.',
     softwareTitle: 'Software',
     software:
       'Built with React, TanStack Query and Vite in the browser, and Spring Boot, Hibernate, Flyway and PostgreSQL on the server, all open source.',
@@ -3971,6 +3976,7 @@ export const en = {
     FORBIDDEN: 'You are not allowed to do that.',
     CSRF_TOKEN_INVALID: 'Your session has expired. Please reload the page.',
     INTERNAL_ERROR: 'Something went wrong on the server. Try again in a moment.',
+    TRY_AGAIN: 'Something else changed at the same moment. Nothing happened, try again.',
     NOT_FOUND: 'This does not exist (anymore).',
     BAD_REQUEST: 'The server did not understand that. Please reload the page.',
     INVALID_INVITE_CODE: 'The invite code is wrong.',

@@ -300,7 +300,7 @@ public final class NpcTemplates {
         }
 
         /**
-         * The build steps for a world where the Banner Hall can be built or not (1.4, 02-game-rules
+         * The build steps for a world where the Banner Hall can be built or not (02-game-rules
          * §21.3): without it the Banner Hall entries are left out, so no step waits on a building
          * the lord can't queue.
          */

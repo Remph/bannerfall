@@ -71,7 +71,7 @@ export function useCommandPreview(villageId: number, request: CommandRequest | u
 }
 
 /**
- * The previews of several commands at once, e.g. one per farm template on the map (1.4: when each
+ * The previews of several commands at once, e.g. one per farm template on the map (when each
  * would arrive, for the night bonus); none are asked for while `enabled` is false.
  */
 export function useCommandPreviews(villageId: number, requests: CommandRequest[], enabled: boolean) {

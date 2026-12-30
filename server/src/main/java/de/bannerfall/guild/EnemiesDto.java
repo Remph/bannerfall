@@ -4,9 +4,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * The enemies the leader of a guild has marked, as every member sees them (1.7, 02-game-rules
- * §16.3). Only marks that still count are listed: targets that are gone, and guild mates (a marked
- * player who joined the guild), are left out. The web app derives the red markers from these ids.
+ * The enemies the leader of a guild has marked, as every member sees them (02-game-rules §16.3).
+ * Only marks that still count are listed: targets that are gone, and guild mates (a marked player
+ * who joined the guild), are left out. The web app derives the red markers from these ids.
  *
  * @param max how many marks a guild may have
  */

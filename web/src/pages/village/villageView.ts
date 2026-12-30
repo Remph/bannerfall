@@ -1,6 +1,6 @@
 /**
  * How the Buildings card on the village page shows the buildings: as the village picture (the
- * default, 1.3) or as the list. Stored per device, like the theme.
+ * default) or as the list. Stored per device, like the theme.
  */
 const STORAGE_KEY = 'bannerfall.villageView';
 

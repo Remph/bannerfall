@@ -16,6 +16,8 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +30,12 @@ import org.springframework.stereotype.Service;
 class AdminStatusService {
 
     private static final Logger log = LoggerFactory.getLogger(AdminStatusService.class);
+
+    /**
+     * How long the database has for a {@code select 1}. The pool alone would wait 30 s for a
+     * connection before it says that there is none.
+     */
+    private static final int PATIENCE_SECONDS = 5;
 
     private final JdbcClient jdbc;
     private final Clock clock;
@@ -72,8 +80,10 @@ class AdminStatusService {
     AdminStatusDto status() {
         Instant now = clock.instant();
         long uptime = Math.max(0, Duration.between(startedAt, now).toSeconds());
+        if (!databaseAnswers()) {
+            return withoutDatabase(now, uptime);
+        }
         try {
-            jdbc.sql("select 1").query(Integer.class).single();
             return new AdminStatusDto(
                     version,
                     now,
@@ -96,22 +106,40 @@ class AdminStatusService {
                     debugLogging.enabled());
         } catch (DataAccessException e) {
             log.warn("Status: the database doesn't answer: {}", e.getMessage());
-            return new AdminStatusDto(
-                    version,
-                    now,
-                    uptime,
-                    false,
-                    0,
-                    0,
-                    0,
-                    0,
-                    world(),
-                    new EventQueueDto(0, null, 0, 0),
-                    cheatsEnabled,
-                    new AbuseStatusDto(0, 0, 0, invariants.last()),
-                    new PushStatusDto(pushSettings.enabled(), 0, 0),
-                    debugLogging.enabled());
+            return withoutDatabase(now, uptime);
         }
+    }
+
+    private boolean databaseAnswers() {
+        CompletableFuture<Boolean> answer = new CompletableFuture<>();
+        Thread.startVirtualThread(() -> {
+            try {
+                jdbc.sql("select 1").query(Integer.class).single();
+                answer.complete(true);
+            } catch (RuntimeException e) {
+                log.warn("Status: the database doesn't answer: {}", e.getMessage());
+                answer.complete(false);
+            }
+        });
+        return answer.completeOnTimeout(false, PATIENCE_SECONDS, TimeUnit.SECONDS).join();
+    }
+
+    private AdminStatusDto withoutDatabase(Instant now, long uptime) {
+        return new AdminStatusDto(
+                version,
+                now,
+                uptime,
+                false,
+                0,
+                0,
+                0,
+                0,
+                world(),
+                new EventQueueDto(0, null, 0, 0),
+                cheatsEnabled,
+                new AbuseStatusDto(0, 0, 0, invariants.last()),
+                new PushStatusDto(pushSettings.enabled(), 0, 0),
+                debugLogging.enabled());
     }
 
     /** From the caches, so it is there without the database too. */

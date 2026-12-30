@@ -116,14 +116,16 @@ function DemolishLine(props: {
           {formatDuration(demolition.durationSeconds)}
         </li>
         {demolition.pop > 0 && (
-          <li className={styles.demolishExtra}>
+          <li className={`${styles.demolishExtra} ${styles.demolishPop}`}>
             <Icon name="population" />
             <span aria-hidden="true">{t.townHall.demolish.frees(demolition.pop)}</span>
             <span className="sr-only">{t.townHall.demolish.freesLong(demolition.pop)}</span>
           </li>
         )}
         {demolition.points > 0 && (
-          <li className={styles.demolishExtra}>{t.townHall.demolish.points(demolition.points)}</li>
+          <li className={`${styles.demolishExtra} ${styles.demolishPoints}`}>
+            {t.townHall.demolish.points(demolition.points)}
+          </li>
         )}
       </ul>
       {blocker !== null && <p className={styles.hint}>{blocker}</p>}

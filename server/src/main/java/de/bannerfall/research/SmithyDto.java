@@ -29,8 +29,8 @@ public record SmithyDto(
 
     /**
      * @param trainedIn where the unit's levels are researched: {@code SMITHY}, or {@code
-     *     BANNER_HALL} for the paladin and the banner thief (Hall training, 1.4; their levels count
-     *     with unit levels off too, and the smithy page offers no research for them)
+     *     BANNER_HALL} for the paladin and the banner thief (Hall training; their levels count with
+     *     unit levels off too, and the smithy page offers no research for them)
      * @param attackType decides which defence value of the defender counts against this unit
      * @param minutesPerField how long the unit takes for one field in this world: {@code minutes
      *     per field ÷ (speed × unitSpeed)}, not rounded

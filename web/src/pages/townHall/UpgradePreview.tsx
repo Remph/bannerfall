@@ -16,7 +16,7 @@ export interface PreviewContext {
   freePop: number;
   queueFull: boolean;
   now: number;
-  /** Without banners and paladins no Banner Hall can be built (1.4: `bannerHallAvailable`). */
+  /** Without banners and paladins no Banner Hall can be built (`bannerHallAvailable`). */
   hallAvailable: boolean;
 }
 

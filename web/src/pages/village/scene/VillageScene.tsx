@@ -16,6 +16,7 @@ import { hasStarted } from '../../../game/buildQueue';
 import { buildingTypes, type BuildingType } from '../../../game/gameData';
 import { useGameNow } from '../../../game/useServerTime';
 import { useT } from '../../../i18n';
+import { MAP_PARTS } from '../../map/mapParts';
 import { buildingTarget } from '../buildingTarget';
 import { Casting } from './casting';
 import { BuildingDrawing, Plot, Scaffold } from './drawings';
@@ -27,6 +28,9 @@ import { ConstructionPlate, Plate } from './Plate';
 import { levelLabel } from './plates';
 import { PLANT_PARTS } from './plantParts';
 import s from './VillageScene.module.css';
+
+/** The rise in the ground, stretched to each mound's size. */
+const { knoll } = MAP_PARTS;
 
 /** How far below its spot a building's plate hangs (the gate's a little less: it stands on the wall). */
 const PLATE_DROP = 8;
@@ -153,7 +157,11 @@ export function VillageScene({
       <rect className={s.grass} width={layout.width} height={layout.height} />
       <g className={s.mounds} aria-hidden="true">
         {layout.mounds.map(([x, y, w, h]) => (
-          <path key={`${x}-${y}`} d={`M${x - w} ${y}Q${x} ${y - 2 * h} ${x + w} ${y}Z`} />
+          <path
+            key={`${x}-${y}`}
+            d={knoll.edge}
+            transform={`translate(${x} ${y}) scale(${(2 * w) / knoll.w} ${h / knoll.h})`}
+          />
         ))}
       </g>
       <ellipse className={s.yard} cx={cx} cy={cy} rx={rx - 8} ry={ry - 8} />
@@ -296,7 +304,7 @@ function Pop({ scope, level, children }: { scope: number; level: number; childre
   );
 }
 
-/** Cloud shadows drifting over the village and a pair of birds crossing now and then: pure decoration. */
+/** Cloud shadows drifting over the village: pure decoration. */
 function Weather({ width, height }: { width: number; height: number }) {
   const drift = { '--drift': `${width + 240}px` } as CSSProperties;
   return (
@@ -309,13 +317,6 @@ function Weather({ width, height }: { width: number; height: number }) {
       <g className={s.cloudB} transform={`translate(-120 ${height * 0.72})`}>
         <ellipse className={s.cloud} cx={0} cy={0} rx={56} ry={18} />
         <ellipse className={s.cloud} cx={38} cy={8} rx={36} ry={13} />
-      </g>
-      <g className={s.birds} transform={`translate(-30 ${height * 0.16})`}>
-        {/* drawn small, then enlarged: at a phone's width they would be a dot otherwise */}
-        <g transform="scale(1.8)">
-          <path className={s.bird} d="M-5 0 Q-2.5 -4 0 0 Q2.5 -4 5 0" />
-          <path className={s.bird} d="M9 7 Q11.5 3 14 7 Q16.5 3 19 7" style={{ animationDelay: '-0.2s' }} />
-        </g>
       </g>
     </g>
   );

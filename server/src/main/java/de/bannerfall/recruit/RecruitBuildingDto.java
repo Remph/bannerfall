@@ -24,8 +24,7 @@ public record RecruitBuildingDto(
         List<DismissOrderDto> dismissQueue) {
 
     /**
-     * @param cost per unit; for the noble the price of the player's next one (1.6, 02-game-rules
-     *     §5.7)
+     * @param cost per unit; for the noble the price of the player's next one (02-game-rules §5.7)
      * @param pop per unit
      * @param secondsPerUnit with the building level and world speed of right now; for a building
      *     that isn't built yet the time at level 1

@@ -10,8 +10,8 @@ import java.util.function.Predicate;
  * the injected {@link RandomSource}, the map from an occupancy check ("is there a village on this
  * field?"), so the class needs neither Spring nor a database.
  *
- * <p>Every radius is multiplied by the world's spread ({@code MapSpread}): 1.0 is the spread of
- * every world before, 1.6 puts the sides 60 % further apart.
+ * <p>Every radius is multiplied by the world's spread ({@code MapSpread}): 1.0 is {@code NORMAL},
+ * 1.6 puts the sides 60 % further apart.
  *
  * <p>Sine and cosine come from {@link StrictMath}: {@code Math} may differ in the last digit from
  * machine to machine, and a seed code (§34) must give the same fields everywhere.

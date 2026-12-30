@@ -22,8 +22,8 @@ import java.util.Map;
  * @param buildQueue the queued upgrades in running order, the first one is running
  * @param unitsHome the village's own units at home; missing types mean 0
  * @param incomingAttacks attacks on the way to this village
- * @param banner the banner flying here, with the tier it works at; null = none (M32, only the owner
- *     sees it)
+ * @param banner the banner flying here, with the tier it works at; null = none (only the owner sees
+ *     it)
  */
 public record VillageDto(
         long id,

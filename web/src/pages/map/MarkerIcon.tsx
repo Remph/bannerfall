@@ -1,16 +1,27 @@
-import { MARKER_PATHS, type MarkerKind } from '../../game/mapMovements';
+import type { MarkerKind } from '../../game/mapMovements';
 import { BUILDING_PARTS } from '../village/scene/buildingParts';
 import styles from './MapPage.module.css';
+import { MARKER_DRAWINGS, MARKER_SIZE, NOTE_SHEET } from './markerDrawings';
+
+/** The badge's radius in its own drawing. */
+const RADIUS = 14;
 
 /**
  * A movement badge as the canvas draws it, for the legend and the village panel: a round
- * badge in the kind's colour with the swords. Decoration only, the text next to it says what it is.
+ * badge in the kind's colour with its swords, sword or arrow. Decoration only, the text next to it says what it is.
  */
 export function MarkerIcon({ kind }: { kind: MarkerKind }) {
+  const { canvas, d, line } = MARKER_DRAWINGS[kind];
+  const scale = (RADIUS * MARKER_SIZE) / canvas;
   return (
-    <svg className={styles.marker} data-kind={kind} viewBox="-3 -3 30 30" aria-hidden="true">
-      <circle cx="12" cy="12" r="14" />
-      <path d={MARKER_PATHS[kind]} transform="translate(2.4 2.4) scale(0.8)" />
+    <svg className={styles.marker} data-kind={kind} viewBox="-15 -15 30 30" aria-hidden="true">
+      <circle r={RADIUS} />
+      <path
+        data-line={line !== undefined || undefined}
+        style={{ strokeWidth: line }}
+        d={d}
+        transform={`scale(${scale}) translate(${-canvas / 2} ${-canvas / 2})`}
+      />
     </svg>
   );
 }
@@ -36,9 +47,9 @@ export function UsedBannerIcon() {
 /** The sheet of paper on a village with the player's own note, for the legend. */
 export function NoteIcon() {
   return (
-    <svg className={styles.noteIcon} viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M4 2 H9.5 L12 4.5 V14 H4 Z" />
-      <path d="M9.5 2 V4.5 H12 M6 9 H10 M6 11.5 H10" />
+    <svg className={styles.noteIcon} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={NOTE_SHEET.sheet} />
+      <path d={NOTE_SHEET.fold + NOTE_SHEET.writing} />
     </svg>
   );
 }

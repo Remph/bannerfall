@@ -6,15 +6,18 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.util.Locale;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * How many units of one type a player owns over all his villages: at home or in a support (stacks),
  * on the way (movements), in training (recruit orders) and waiting to be dismissed. The paladin
  * slots (02-game-rules §5.5) and the noble rank (§5.7) count this way.
+ *
+ * <p>A {@code @Repository}, because it flushes by hand: only there does Spring turn JPA's own lock
+ * errors into the ones the request is answered "try again" for.
  */
-@Service
+@Repository
 public class PlayerUnitCount {
 
     private final JdbcClient jdbc;

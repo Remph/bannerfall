@@ -440,6 +440,26 @@
   padding: 0 var(--space-2) var(--space-2);
 }
 
+/* in step with the finished line above it (BuildOrderLine.module.css, `finish`) */
+.reorderLeaving {
+  overflow: hidden;
+  animation: reorder-leave 1.3s ease-in-out both;
+}
+
+@keyframes reorder-leave {
+  0%,
+  55% {
+    max-height: calc(var(--touch-target) + var(--space-2));
+    padding-bottom: var(--space-2);
+    opacity: 1;
+  }
+  100% {
+    max-height: 0;
+    padding-bottom: 0;
+    opacity: 0;
+  }
+}
+
 /* a quiet text button: the queue's controls stay out of the way until needed */
 .reorderButton {
   min-height: var(--touch-target);
@@ -501,6 +521,86 @@
 
 .demolishShort {
   display: none;
+}
+
+/* Wider screens: a table of its own, head | time | population | points | button, so every button stands under
+   the one above. */
+@media (min-width: 640px) {
+  .list:has(> .demolishRow) {
+    grid-template-columns: minmax(0, 1fr) repeat(4, auto);
+    column-gap: var(--space-3);
+  }
+
+  .list > .demolishRow {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: inherit;
+  }
+
+  .demolishRow > .demolishLine,
+  .demolishLine > .demolishFacts {
+    display: contents;
+  }
+
+  .demolishFacts > li {
+    grid-row: 1;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .demolishFacts > li:first-child {
+    grid-column: 2;
+  }
+
+  .demolishFacts > .demolishPop {
+    grid-column: 3;
+  }
+
+  .demolishFacts > .demolishPoints {
+    grid-column: 4;
+    justify-content: flex-end;
+  }
+
+  .demolishLine > button {
+    grid-row: 1;
+    grid-column: 5;
+  }
+
+  .demolishRow > .rowHead {
+    padding-right: 0;
+  }
+
+  .demolishRow > .maxed {
+    grid-column: 2 / -1;
+  }
+
+  .demolishRow .hint {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}
+
+/* beside the queue on a small PC the facts leave the names no room: the points wait in the confirm sheet */
+@container building-rows (min-width: 1px) and (max-width: 41.99rem) {
+  .demolishFacts > .demolishPoints {
+    display: none;
+  }
+}
+
+/* narrower still, the level stands under the name in every row: next to it only short names had room */
+@media (min-width: 640px) {
+  @container building-rows (max-width: 35.99rem) {
+    .demolishRow .name {
+      flex: 1 1 calc(100% - 1.75rem - var(--space-2));
+    }
+
+    .demolishRow .levels {
+      margin-left: calc(1.75rem + var(--space-2));
+    }
+  }
 }
 
 /* Phones: one slim line per building – head, time, a small "−1" button at the right.

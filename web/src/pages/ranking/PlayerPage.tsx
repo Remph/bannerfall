@@ -23,6 +23,7 @@ import { formatCoords, formatDateTime, formatNumber, formatWhen } from '../../ga
 import { useGameNow } from '../../game/useServerTime';
 import { bracketTag, profileInvite } from '../../game/guilds';
 import { isFemaleLordName, lordVariantKey } from '../../game/lordVariants';
+import { byName } from '../../game/villageOrder';
 import { useI18n } from '../../i18n';
 import { useWorldStill } from '../../layout/worldEnd';
 import { ActionsStayOn } from '../../layout/ActionsStayOn';
@@ -183,7 +184,7 @@ function ProfileView({ profile }: { profile: PlayerProfile }) {
           <p className={styles.empty}>{t.profile.noVillages}</p>
         ) : (
           <ul className={styles.villages}>
-            {profile.villages.map((village) => (
+            {byName(profile.villages).map((village) => (
               <li key={village.id} className={styles.village}>
                 <span className={styles.villageName}>{village.name}</span>
                 <span className={styles.villageMeta}>
@@ -267,7 +268,7 @@ function InviteLord({ lordId, name }: { lordId: number; name: string }) {
   // a paused or ended world takes no invite: the link instead
   const still = useWorldStill();
   const lord = [...(page.data?.allies ?? []), ...(page.data?.lords ?? [])].find((one) => one.playerId === lordId);
-  // outside a solo world no lord can join a player: no trust to show (03)
+  // outside a solo world no lord can join a player: no trust to show
   if (page.data === undefined || lord === undefined || lord.trust === null) {
     return null;
   }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useMyGuild } from '../api/queries/guilds';
 import { guildColor } from '../game/politicalMap';
 import { useEffectiveTheme } from '../theme/useEffectiveTheme';
+import { SWALLOWTAIL } from './bannerParts';
 import styles from './GuildFlag.module.css';
 
 /**
@@ -14,8 +15,8 @@ export function GuildFlag({ guildId, children }: { guildId: number; children?: R
   const own = useMyGuild().data?.guild?.id === guildId;
   return (
     <span className={styles.together}>
-      <svg className={styles.flag} viewBox="0 0 10 14" aria-hidden="true">
-        <path d="M1 1 H9 V13 L5 9.6 L1 13 Z" fill={own ? 'var(--map-mate)' : guildColor(guildId, theme)} />
+      <svg className={styles.flag} viewBox="4 10 40 50" aria-hidden="true">
+        <path d={SWALLOWTAIL.cloth} fill={own ? 'var(--map-mate)' : guildColor(guildId, theme)} />
       </svg>
       {children}
     </span>

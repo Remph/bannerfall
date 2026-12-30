@@ -43,7 +43,7 @@ const DEFAULT_WIDTH = 320;
 const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
 /**
- * A small line chart over days (1.5 statistics, 05-frontend §3), hand-drawn SVG: the game has no
+ * A small line chart over days (05-frontend §3), hand-drawn SVG: the game has no
  * chart library. One value axis from 0, recessive grid, 2 px lines. Tap, drag or the arrow keys
  * pick a day; the line above the plot reads out every line's value on it (the last day until then),
  * so nothing needs hover. With two or more lines the readout names each next to its colour, so it

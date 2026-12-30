@@ -72,6 +72,10 @@ a.link:hover {
   color: var(--color-sky-muted);
 }
 
+.room {
+  display: none;
+}
+
 .detail {
   font-size: var(--font-size-2xs);
   color: var(--color-sky-muted);
@@ -105,13 +109,28 @@ a.link:hover {
     font-size: var(--font-size-sm);
   }
 
-  .compact .amount {
-    font-size: var(--font-size-sm);
-  }
-
   .compact .max,
   .compact .detail {
     display: none;
+  }
+
+  /* the columns measure themselves against the row, in the player's own text size */
+  .bar {
+    container: stocks / inline-size;
+  }
+
+  /* six digits at the largest text size: shrunk just enough to stay in their quarter */
+  .amount,
+  .compact .amount {
+    font-size: min(var(--font-size-sm), 5.9cqi);
+  }
+
+  /* large text on a phone: beside its icon a number ran over the next icon, so the icon goes on top */
+  @container stocks (max-width: 18.45rem) {
+    .compact .item {
+      flex-direction: column;
+      gap: 1px;
+    }
   }
 
   /* "+19.296 je Runde" is wider than a quarter of a small phone */
@@ -178,6 +197,15 @@ a.link:hover {
   .amountLine {
     flex-wrap: nowrap;
     justify-content: flex-start;
+  }
+
+  /* a line of no height under the numbers, as wide as they get */
+  .room {
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: nowrap;
   }
 
   .max {

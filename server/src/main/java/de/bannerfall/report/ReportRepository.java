@@ -149,9 +149,9 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
      * What "Delete barbarian reports" removes (02-game-rules §14): the player's own attack and
      * scout reports on a village that was barbarian then (the defender snapshot has no owner),
      * except those where he gained a banner (found, or stolen by his thieves; the "New banner"
-     * pill, {@code BattleReport.bannersGained}) and, since 1.4.1, those of attacks with nobles.
-     * Copies other players sent stay. Reads the stored JSON, so an unreadable payload counts too
-     * when its defender has no owner. {@code attackerUnits} only holds counts above 0.
+     * pill, {@code BattleReport.bannersGained}) and those of attacks with nobles. Copies other
+     * players sent stay. Reads the stored JSON, so an unreadable payload counts too when its
+     * defender has no owner. {@code attackerUnits} only holds counts above 0.
      */
     String BARBARIAN_WITHOUT_BANNER =
             " and r.kind in ('ATTACK', 'SCOUT') and r.shared_by_id is null"

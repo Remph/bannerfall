@@ -1,6 +1,7 @@
 package de.bannerfall.event;
 
 import de.bannerfall.blitz.WorldNights;
+import de.bannerfall.common.RealTime;
 import de.bannerfall.solo.WorldSleep;
 import de.bannerfall.turn.TurnStore;
 import de.bannerfall.world.WorldService;
@@ -10,8 +11,10 @@ import java.time.Instant;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -48,6 +51,13 @@ public class EventProcessor {
 
     /** After this many failed attempts an event is given up (FAILED). */
     public static final int MAX_ATTEMPTS = 3;
+
+    /**
+     * How long the worker leaves an event alone after its first and after its second failure: what
+     * was in the way (a lock conflict, a database that restarts) needs a moment to pass, and three
+     * attempts within three ticks would all fall into it.
+     */
+    static final List<Duration> PAUSES = List.of(Duration.ofSeconds(1), Duration.ofSeconds(10));
 
     /** A tick that takes longer than this is written to the log (WARN). */
     static final Duration SLOW_TICK = Duration.ofSeconds(5);
@@ -88,6 +98,12 @@ public class EventProcessor {
 
     /** What one run of {@link #processDue} saw, for the lag line of {@link #tick()}. */
     private static final class Run {
+        /**
+         * Events this run leaves alone: they failed in it, or a moment ago ({@link #PAUSES}). They
+         * are still PENDING and would be fetched again and again.
+         */
+        final Set<Long> leftAlone = new HashSet<>();
+
         Instant oldestDue;
 
         void handled(Instant dueAt) {
@@ -97,10 +113,17 @@ public class EventProcessor {
         }
     }
 
+    /**
+     * Failed events and when {@link #tick} tries them again. In memory only: after a restart they
+     * are simply tried at once.
+     */
+    private final Map<Long, Instant> pauses = new ConcurrentHashMap<>();
+
     private final TurnStore turns;
     private final GameEventRepository events;
     private final EventHandlerRegistry handlers;
     private final Clock clock;
+    private final Clock realTime;
     private final StartupGate startupGate;
     private final WorldService worldService;
     private final WorldSleep worldSleep;
@@ -113,6 +136,7 @@ public class EventProcessor {
             GameEventRepository events,
             EventHandlerRegistry handlers,
             Clock clock,
+            @RealTime Clock realTime,
             PlatformTransactionManager transactionManager,
             StartupGate startupGate,
             WorldService worldService,
@@ -126,6 +150,7 @@ public class EventProcessor {
         this.worldService = worldService;
         this.handlers = handlers;
         this.clock = clock;
+        this.realTime = realTime;
         this.startupGate = startupGate;
         this.transaction = new TransactionTemplate(transactionManager);
         this.transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -149,6 +174,7 @@ public class EventProcessor {
             Instant now = clock.instant();
             long started = System.nanoTime();
             Run run = new Run();
+            run.leftAlone.addAll(pausing());
             int processed = processRound(now, run);
             if (!startupGate.isOpen()) {
                 startupGate.open();
@@ -176,6 +202,13 @@ public class EventProcessor {
         return processRound(now, new Run());
     }
 
+    /** The events still in their pause; those whose pause is over are forgotten. */
+    private Set<Long> pausing() {
+        Instant now = realTime.instant();
+        pauses.values().removeIf(until -> !until.isAfter(now));
+        return Set.copyOf(pauses.keySet());
+    }
+
     private int processRound(Instant now, Run run) {
         int processed = 0;
         boolean changed;
@@ -190,7 +223,8 @@ public class EventProcessor {
      * Handles all PENDING events due at {@code until} or earlier, oldest first, including events
      * that handlers schedule meanwhile and that are due as well. Tests call this directly.
      *
-     * <p>An event that fails is tried at most once per call; its next attempt is the next call's.
+     * <p>An event that fails is tried at most once per call; its next attempt is the next call's
+     * ({@link #tick} leaves it alone for a while, see {@link #PAUSES}).
      *
      * <p>In a world in turns the lords' rounds are left out: a round due at the end of a turn
      * belongs to the next one ({@link #processRounds}).
@@ -225,9 +259,6 @@ public class EventProcessor {
 
     private int processDue(Instant until, Run run, Part part) {
         int processed = 0;
-        // Failed in this call but still PENDING (attempts left): they would be fetched again and
-        // again, so they are skipped until the next call.
-        Set<Long> failed = new HashSet<>();
         while (true) {
             if (part == Part.ALL && turns.active()) {
                 // an event of this call opened a world in turns: it stands still from here on
@@ -237,14 +268,14 @@ public class EventProcessor {
             // again for every batch: an event of this call can end the world, and the later ones,
             // which handleLocked leaves PENDING, would be fetched forever.
             Instant limit = notAfterTheFreeze(until);
-            int batch = BATCH_SIZE + failed.size();
+            int batch = BATCH_SIZE + run.leftAlone.size();
             List<Long> due =
                     switch (part) {
                         case ALL -> events.findDueIds(limit, batch);
                         case WITHOUT_ROUNDS -> events.findDueIdsWithoutRounds(limit, batch);
                         case ROUNDS -> events.findDueRounds(limit, batch);
                     };
-            List<Long> ids = due.stream().filter(id -> !failed.contains(id)).toList();
+            List<Long> ids = due.stream().filter(id -> !run.leftAlone.contains(id)).toList();
             if (ids.isEmpty()) {
                 return processed;
             }
@@ -254,7 +285,7 @@ public class EventProcessor {
                 }
                 switch (processOne(id, limit, run)) {
                     case DONE -> processed++;
-                    case FAILED -> failed.add(id);
+                    case FAILED -> run.leftAlone.add(id);
                     case SKIPPED -> {}
                 }
             }
@@ -362,6 +393,7 @@ public class EventProcessor {
                     event.getAttempts(),
                     MAX_ATTEMPTS,
                     event.getLastError());
+            pauses.put(id, realTime.instant().plus(PAUSES.get(event.getAttempts() - 1)));
         }
     }
 

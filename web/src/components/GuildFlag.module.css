@@ -5,7 +5,7 @@
 
 /* as high as the capitals beside it; the outline keeps a pale colour visible on the land by day */
 .flag {
-  width: 0.65em;
+  width: 0.72em;
   height: 0.9em;
   margin-right: 0.3em;
   flex: none;
@@ -14,6 +14,6 @@
 
 .flag path {
   stroke: var(--map-outline);
-  stroke-width: 1;
+  stroke-width: 4;
   stroke-linejoin: round;
 }

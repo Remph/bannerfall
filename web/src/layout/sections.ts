@@ -57,7 +57,7 @@ export const sections: Record<SectionKey, Section> = {
 };
 
 /**
- * Desktop: all sections in one tab row (1.4 order): the village's buildings, then its war pages
+ * Desktop: all sections in the order of the rail: the village's buildings, then its war pages
  * (map, rally point, farm list), then the pages that are the same for every village.
  */
 export const desktopSections: readonly SectionKey[] = [

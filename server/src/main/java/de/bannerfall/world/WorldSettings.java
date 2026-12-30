@@ -28,29 +28,29 @@ import java.util.List;
  * marketExchangeRatio} (02-game-rules §12.1) is what trading with the market costs: {@code ratio}
  * of one resource for 1 of another (0 = no trading with the market). {@code victoryMode}, {@code
  * dominationPercent}, {@code victoryHoldHours}, {@code keepCount} and {@code keepPercent}
- * (02-game-rules §22) decide how the world is won. {@code villageNameLanguage} (v1.3, 02-game-rules
- * §2) is the language of the names the game gives villages. {@code mapSpread} (1.6, §2) is how far
- * apart the sides start: every placement and NPC radius is scaled by it. {@code nightBonusEnabled},
- * {@code nightBonusStartHour}, {@code nightBonusEndHour} and {@code nightBonusFactor}
- * (02-game-rules §8.1) make owned villages defend more strongly against attacks that arrive at
- * night. {@code archersEnabled} (02-game-rules §5.6) lets players and NPC lords recruit the archer
- * and the mounted archer; archers that exist keep fighting when it is switched off. {@code
- * moraleEnabled} and {@code moraleFloor} (1.6, 02-game-rules §8.2, the floor in percent) weaken
- * attacks on much smaller players. {@code noblePriceStep} (1.6, 02-game-rules §5.7) makes every
- * village and noble beyond the free rank raise a player's next noble price by that share of the
- * base price (0 = the flat price). {@code automationVillages} (1.6, 02-game-rules §25) is the
- * number of villages from which a player's villages can work through build plans by themselves (0 =
- * off). {@code guildStartTogether} (02-game-rules §2) places guild mates next to each other at the
- * opening and on a respawn. {@code guildBannersEnabled} (1.7, 02-game-rules §16.4) lets guilds
- * raise a banner whose levels give their members small bonuses. {@code tutorialEnabled}
- * (02-game-rules §27) shows the new players the tutorial and pays its refunds. {@code soloMode}
- * (12-solo-and-allies §1) makes a world for one human and the NPC lords: it sleeps while nobody
- * plays ({@code WorldSleep}) and the lords keep no quiet hours. {@code mode} (13-game-modes §8.1,
- * 02-game-rules §33) is the kind of round; in a {@code BLITZ} the world rests from {@code
- * restStartHour} to {@code restEndHour} every night ({@code WorldNights}). {@code startLevel} is
- * how far built the villages of players and lords start (02-game-rules §33.4). {@code turnPace},
- * {@code turnMinutes}, {@code turnHours} and {@code turnLimit} (02-game-rules §35) are when a turn
- * of a {@code TURNS} world runs by itself and how many there are (0 = no limit).
+ * (02-game-rules §22) decide how the world is won. {@code villageNameLanguage} (02-game-rules §2)
+ * is the language of the names the game gives villages. {@code mapSpread} (§2) is how far apart the
+ * sides start: every placement and NPC radius is scaled by it. {@code nightBonusEnabled}, {@code
+ * nightBonusStartHour}, {@code nightBonusEndHour} and {@code nightBonusFactor} (02-game-rules §8.1)
+ * make owned villages defend more strongly against attacks that arrive at night. {@code
+ * archersEnabled} (02-game-rules §5.6) lets players and NPC lords recruit the archer and the
+ * mounted archer; archers that exist keep fighting when it is switched off. {@code moraleEnabled}
+ * and {@code moraleFloor} (02-game-rules §8.2, the floor in percent) weaken attacks on much smaller
+ * players. {@code noblePriceStep} (02-game-rules §5.7) makes every village and noble beyond the
+ * free rank raise a player's next noble price by that share of the base price (0 = the flat price).
+ * {@code automationVillages} (02-game-rules §25) is the number of villages from which a player's
+ * villages can work through build plans by themselves (0 = off). {@code guildStartTogether}
+ * (02-game-rules §2) places guild mates next to each other at the opening and on a respawn. {@code
+ * guildBannersEnabled} (02-game-rules §16.4) lets guilds raise a banner whose levels give their
+ * members small bonuses. {@code tutorialEnabled} (02-game-rules §27) shows the new players the
+ * tutorial and pays its refunds. {@code soloMode} (12-solo-and-allies §1) makes a world for one
+ * human and the NPC lords: it sleeps while nobody plays ({@code WorldSleep}) and the lords keep no
+ * quiet hours. {@code mode} (13-game-modes §8.1, 02-game-rules §33) is the kind of round; in a
+ * {@code BLITZ} the world rests from {@code restStartHour} to {@code restEndHour} every night
+ * ({@code WorldNights}). {@code startLevel} is how far built the villages of players and lords
+ * start (02-game-rules §33.4). {@code turnPace}, {@code turnMinutes}, {@code turnHours} and {@code
+ * turnLimit} (02-game-rules §35) are when a turn of a {@code TURNS} world runs by itself and how
+ * many there are (0 = no limit).
  *
  * <p>Built by name through {@link Builder}; the canonical constructor is called only by {@link
  * Builder#build()}. {@code WorldSettingsTest} checks by reflection that every setting has its
@@ -282,8 +282,8 @@ public record WorldSettings(
     }
 
     /**
-     * Whether the Banner Hall can be built (02-game-rules §21.3): it trains the paladin since 1.4
-     * and serves the banners, so it is there while either of them is on.
+     * Whether the Banner Hall can be built (02-game-rules §21.3): it trains the paladin and serves
+     * the banners, so it is there while either of them is on.
      */
     public boolean bannerHallAvailable() {
         return bannersEnabled || paladinMaxSlots > 0;
@@ -303,8 +303,8 @@ public record WorldSettings(
     }
 
     /**
-     * The settings by name (1.3: the record has 39 components, and two swapped arguments of the
-     * same type would compile). Starts at the defaults; {@link #build()} is the only place that
+     * The settings by name: in a constructor call with this many arguments two swapped ones of the
+     * same type would go unnoticed. Starts at the defaults; {@link #build()} is the only place that
      * calls the canonical constructor, so a new setting is added here, in {@link #toBuilder()} and
      * where it is read ({@code WorldSettingsEntity.toSettings()}).
      */

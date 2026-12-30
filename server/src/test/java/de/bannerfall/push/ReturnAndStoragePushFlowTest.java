@@ -29,10 +29,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The 1.6 pushes (04-api <i>Push</i>): "notify me when they're back" for one attack, a train and a
- * farm list run, the bell on a movement, and "storage full". The attacker's device is the {@link
- * FakePushService}; a test push sent afterwards proves that nothing else was pushed before it (the
- * world sends on one thread, in order).
+ * The pushes about returning troops and full storage (04-api <i>Push</i>): "notify me when they're
+ * back" for one attack, a train and a farm list run, the bell on a movement, and "storage full".
+ * The attacker's device is the {@link FakePushService}; a test push sent afterwards proves that
+ * nothing else was pushed before it (the world sends on one thread, in order).
  */
 @IntegrationTest
 class ReturnAndStoragePushFlowTest {

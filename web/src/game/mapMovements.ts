@@ -73,20 +73,6 @@ export function nextMovementArrivalMs(movements: readonly MapMovement[]): number
   return next;
 }
 
-/**
- * The drawings of the badges, as SVG path data in a 24 × 24 box (stroked with round caps). The
- * canvas draws them with Path2D, the legend with an <svg>, so both look the same. Crossed swords
- * are the top bar's "troops" icon; the support's single sword is one of its two swords; the return
- * is the rally point's "returning" arrow.
- */
-export const MARKER_PATHS: Record<MarkerKind, string> = {
-  attack: 'M5 19 L19 5 M19 19 L5 5 M4 16 L8 20 M16 20 L20 16',
-  noble: 'M5 19 L19 5 M19 19 L5 5 M4 16 L8 20 M16 20 L20 16',
-  support: 'M5 19 L19 5 M4 16 L8 20',
-  // one unit lower than the rally point's icon, so the arrow sits in the middle of the round badge
-  return: 'M19 20 V13 A5 5 0 0 0 14 8 H5 M9 4 L5 8 L9 12',
-};
-
 /** The order of the legend. */
 export const markerKinds: readonly MarkerKind[] = ['attack', 'noble', 'support', 'return'];
 

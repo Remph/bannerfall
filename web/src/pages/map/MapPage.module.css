@@ -107,6 +107,8 @@
 /* in the desktop side column: the legend as a list below the go-to row, a row line above */
 .toolbarSide {
   padding-inline: 0;
+  /* the folded legend is a line of no height with the gap above it: that is the room at the bottom */
+  padding-bottom: 0;
   border-top: var(--line) var(--line-style) var(--color-divider);
 }
 
@@ -175,24 +177,49 @@
 
   .toolbarSide .legend {
     flex-basis: 100%;
-    margin: var(--space-2) 0 0;
+    margin: 0 0 var(--space-2);
   }
 }
 
-/* the side column's legend: "Legend" next to the buttons, the list below it when opened */
-.legendFold[open] {
+/* the side column's legend: "Legend" next to the buttons, the list under them. It opens over a moment, and the
+   overview above it, which gives it the room, shrinks along instead of at once. */
+.legendFold {
   flex-basis: 100%;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.2s ease-in-out,
+    visibility 0.2s;
+}
+
+.legendFold[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.legendFold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legendFold {
+    transition: none;
+  }
 }
 
 .legendSummary {
   min-height: var(--touch-target);
-  list-style: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   padding: 0 var(--space-2);
+  border: 0;
   border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--color-accent);
+  font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
@@ -201,16 +228,11 @@
   background: var(--color-well);
 }
 
-/* no browser triangle: the chevron after the word turns when the legend opens */
-.legendSummary::-webkit-details-marker {
-  display: none;
-}
-
 .legendChevron {
   transition: transform 0.15s ease;
 }
 
-.legendFold[open] .legendChevron {
+.legendSummary[aria-expanded='true'] .legendChevron {
   transform: rotate(180deg);
 }
 
@@ -798,7 +820,8 @@
   height: 1rem;
   flex: none;
   stroke: var(--map-outline);
-  stroke-width: 1.2;
+  stroke-width: 1.8;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
@@ -817,10 +840,14 @@
 }
 
 .marker path {
+  fill: var(--map-badge-ink);
+}
+
+.marker path[data-line] {
   fill: none;
   stroke: var(--map-badge-ink);
-  stroke-width: 3.2;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .marker[data-kind='noble'] circle {
@@ -828,7 +855,7 @@
 }
 
 .marker[data-kind='noble'] path {
-  stroke: var(--map-badge-ink-noble);
+  fill: var(--map-badge-ink-noble);
 }
 
 .marker[data-kind='support'] circle {
@@ -837,10 +864,6 @@
 
 .marker[data-kind='return'] circle {
   fill: var(--map-return);
-}
-
-.marker[data-kind='return'] path {
-  stroke-linejoin: round;
 }
 
 /* the toolbar switch for the markers: highlighted while they are shown */

@@ -10,6 +10,7 @@ import { BuildOrderLine, BuildOrderList } from '../../components/BuildOrderLine'
 import { Banner } from '../../components/Banner';
 import { Card } from '../../components/Card';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { FoldAway } from '../../components/FoldAway';
 import { Icon } from '../../components/Icon';
 import { RecruitOrderLine, RecruitOrderList } from '../../components/RecruitOrderLine';
 import { SegmentedControl } from '../../components/SegmentedControl';
@@ -119,7 +120,7 @@ function Buildings({ village }: { village: Village }) {
   const [view, setView] = useState<VillageView>(loadVillageView);
   const wide = useMediaQuery(WIDE_PICTURE_QUERY);
   // a world without banners and paladins has no use for the Banner Hall: left out unless one stands
-  // there (1.4: it trains the paladin too)
+  // there (it trains the paladin too)
   const world = useWorld().data;
   const bannersOn = world?.bannersEnabled ?? true;
   const hallOn = world === undefined ? true : bannerHallAvailable(world);
@@ -198,8 +199,15 @@ function QueueSummary({ village }: { village: Village }) {
         <p className={styles.empty}>{t.buildQueue.empty}</p>
       ) : (
         <BuildOrderList>
-          {shown.map(({ order, finished, entering }) => (
-            <BuildOrderLine key={order.id} order={order} finished={finished} entering={entering} />
+          {shown.map(({ order, finished, held, entering }) => (
+            <BuildOrderLine
+              key={order.id}
+              order={order}
+              finished={finished}
+              // behind another order it can't run: that one is done and only waits for the server's word
+              held={held || village.buildQueue.indexOf(order) > 0}
+              entering={entering}
+            />
           ))}
         </BuildOrderList>
       )}
@@ -347,8 +355,8 @@ function TrainingSummary({ villageId }: { villageId: number }) {
     content = (
       <>
         <RecruitOrderList>
-          {shown.map(({ order, finished, entering }) => (
-            <RecruitOrderLine key={order.id} order={order} finished={finished} entering={entering} />
+          {shown.map(({ order, finished, held, entering }) => (
+            <RecruitOrderLine key={order.id} order={order} finished={finished} held={held} entering={entering} />
           ))}
         </RecruitOrderList>
         {waiting > 0 && <p className={styles.waiting}>{t.training.waiting(waiting)}</p>}
@@ -386,26 +394,26 @@ function IncomingAttacksNotice({ village }: { village: Village }) {
   const t = useT();
   // no attack lands in an ended world
   const ended = useWorldEnded();
-  if (village.incomingAttacks === 0 || ended) {
-    return null;
-  }
-  return (
-    <Message
-      sign="troops"
-      tone="war"
-      className={styles.attacks}
-      title={t.village.incomingAttacks(village.incomingAttacks)}
-      text={
-        <Link
-          viewTransition
-          className={styles.attacksLink}
-          to={{ pathname: `/v/${village.id}/rally`, hash: 'incoming' }}
-        >
-          {t.village.toIncoming}
-        </Link>
-      }
-    />
-  );
+  const notice =
+    village.incomingAttacks === 0 || ended ? null : (
+      <Message
+        sign="troops"
+        tone="war"
+        className={styles.attacks}
+        title={t.village.incomingAttacks(village.incomingAttacks)}
+        text={
+          <Link
+            viewTransition
+            className={styles.attacksLink}
+            to={{ pathname: `/v/${village.id}/rally`, hash: 'incoming' }}
+          >
+            {t.village.toIncoming}
+          </Link>
+        }
+      />
+    );
+  // keyed: another village's notice is simply not there
+  return <FoldAway key={village.id}>{notice}</FoldAway>;
 }
 
 /** Shown while the player's beginner protection lasts; disappears on the second it ends. */

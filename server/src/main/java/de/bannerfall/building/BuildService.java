@@ -99,8 +99,8 @@ public class BuildService {
     }
 
     /**
-     * {@link #enqueue(long, long, BuildingType)} for the village automation (1.6, 02-game-rules
-     * §25): the same checks and prices, the order is only marked as the automation's.
+     * {@link #enqueue(long, long, BuildingType)} for the village automation (02-game-rules §25):
+     * the same checks and prices, the order is only marked as the automation's.
      */
     @Transactional
     public BuildOrderDto enqueue(

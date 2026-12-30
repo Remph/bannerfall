@@ -22,7 +22,7 @@ import java.util.Map;
  *     without
  * @param oathBonus the Oath banner the loyalty outlook was counted with, as a fraction, after the
  *     hall's cap; 0 without
- * @param attackerStandard the attacking army's paladin standard as it worked (1.4, 02-game-rules
+ * @param attackerStandard the attacking army's paladin standard as it worked (02-game-rules
  *     §21.18); null without a standard or without a paladin in the army
  * @param defenderStandard the defenders' standard as it worked; null like {@code attackerStandard}
  * @param nightFactor the night bonus the defence was multiplied with (02-game-rules §8.1), e.g.

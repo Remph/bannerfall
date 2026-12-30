@@ -11,7 +11,7 @@ public final class Population {
 
     private Population() {}
 
-    /** Extra farm capacity in % at levels 10–15 (1.2.3: the mid game got too little room). */
+    /** Extra farm capacity in % at levels 10–15 (without it the mid game has too little room). */
     static final double MID_BONUS_PERCENT = 15;
 
     /** Extra farm capacity in % from level 22 on (room for thieves, paladin and Banner Hall). */

@@ -52,8 +52,8 @@ public class VillageBanners {
     }
 
     /**
-     * The effect of the banner in {@code village} with the owner's guild banner added (1.7,
-     * 02-game-rules §16.4); the caller has locked the village.
+     * The effect of the banner in {@code village} with the owner's guild banner added
+     * (02-game-rules §16.4); the caller has locked the village.
      */
     public BannerEffect effectOf(Village village) {
         BannerEffect own = ownEffectOf(village);
@@ -117,13 +117,12 @@ public class VillageBanners {
     }
 
     /**
-     * The paladin standard of {@code village} as its paladins carry it at {@code at} (1.4,
-     * 02-game-rules §21.18): its kind, tier and the tier it works at ({@link
-     * BannerRules#standardTier}, capped by the owner's paladin level then). Empty when none is
-     * equipped there, or when it can't work at all: banners switched off, a village of nobody or of
-     * an NPC lord while lord banners are off, or a standard that isn't the village owner's. A
-     * sleeping one (no Banner Hall) is there with effective tier 0. The caller decides whether a
-     * paladin carries it.
+     * The paladin standard of {@code village} as its paladins carry it at {@code at} (02-game-rules
+     * §21.18): its kind, tier and the tier it works at ({@link BannerRules#standardTier}, capped by
+     * the owner's paladin level then). Empty when none is equipped there, or when it can't work at
+     * all: banners switched off, a village of nobody or of an NPC lord while lord banners are off,
+     * or a standard that isn't the village owner's. A sleeping one (no Banner Hall) is there with
+     * effective tier 0. The caller decides whether a paladin carries it.
      */
     public Optional<CommandBanner.Standard> standard(Village village, Instant at) {
         Player owner = village.getPlayer();

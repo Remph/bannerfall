@@ -725,7 +725,7 @@ class NpcWarfare {
     /**
      * The units this village farms with (§6.2): the template's {@code farm-units}, without the
      * attack units while it gathers them for a retaliation and without the support units while an
-     * attack is on its way here (v1.3: they defend instead of walking away).
+     * attack is on its way here (they defend instead of walking away).
      */
     private static List<UnitType> farmUnits(NpcTurn turn) {
         return turn.template().farmUnits().stream()

@@ -19,6 +19,8 @@ function recorder() {
     strokeRect() {},
     save() {},
     restore() {},
+    translate() {},
+    scale() {},
     beginPath() {},
     rect() {},
     clip() {},

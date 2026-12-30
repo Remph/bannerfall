@@ -392,8 +392,8 @@ public record BattleReport(
      * @param resources the stock before the loot (rounded down); only in the attacker's copy, and
      *     only if scouting succeeded
      * @param buildings every building's level before the battle; like {@code resources}
-     * @param banner the banner flying in the village (M32, 02-game-rules §21.7: besides its owner
-     *     only a successful scout sees it); like {@code resources}, and null if none flies there
+     * @param banner the banner flying in the village (02-game-rules §21.7: besides its owner only a
+     *     successful scout sees it); like {@code resources}, and null if none flies there
      * @param away the village owner's own units away from the village, per unit type: in support
      *     elsewhere and on the way (02-game-rules §7.1); only in the attacker's copy, only if
      *     scouting succeeded and at least 75 % of the scouts survived the scouting phase, else null
@@ -437,8 +437,8 @@ public record BattleReport(
     public record ScoutedBanner(BannerType type, int tier) {}
 
     /**
-     * A paladin standard that an army or a defending stack carried into the battle (1.4,
-     * 02-game-rules §21.18).
+     * A paladin standard that an army or a defending stack carried into the battle (02-game-rules
+     * §21.18).
      *
      * @param tier its own tier
      * @param effectiveTier the tier it worked at (at most the owner's paladin level); 0 = asleep
@@ -471,14 +471,14 @@ public record BattleReport(
      *     owner's in the defenders' copy (02-game-rules §21.7)
      * @param theft what the attacker's banner thieves did (his copy only)
      * @param stolen the village's banner that thieves took (the defenders' copy only)
-     * @param attackStandard the paladin standard the attack carried (1.4, 02-game-rules §21.18;
-     *     both copies, like the War banner)
+     * @param attackStandard the paladin standard the attack carried (02-game-rules §21.18; both
+     *     copies, like the War banner)
      * @param foundStandard the standard the recipient's side found, like {@code found}
      * @param standardTheft the defenders' thieves' roll for the attack's standard after a lost
      *     attack: the full roll in the village owner's copy, in the attacker's copy only when they
      *     took it
-     * @param guildDefenceBonus the defence the village's guild banner gave (1.7, 02-game-rules
-     *     §16.4), as a fraction; seen like {@code defenceBonus}
+     * @param guildDefenceBonus the defence the village's guild banner gave (02-game-rules §16.4),
+     *     as a fraction; seen like {@code defenceBonus}
      */
     public record BannerReport(
             @Schema(nullable = true) Double attackBonus,

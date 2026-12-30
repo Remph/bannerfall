@@ -1,6 +1,6 @@
 /**
  * The orders UI lists follow: 02-game-rules §4.1 and §5.1, the same as the server enums BuildingType
- * and UnitType, except that the Banner Hall shows between the Workshop and the Academy (1.2.2; the
+ * and UnitType, except that the Banner Hall shows between the Workshop and the Academy (the
  * server keeps it last, so nothing stored or computed there changes) and the archers show next
  * to their building's other units: the archer after the axeman, the mounted archer after the light
  * cavalry (the server appends them). Lists the server sends in its own order are sorted with

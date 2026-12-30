@@ -106,19 +106,52 @@ export interface ShownOrder<T> {
   order: T;
   /** Done and about to fold away (the order is no longer in the queue). */
   finished: boolean;
-  /** Just moved up to run, after the one before it finished. */
+  /** Runs now, but the one before it still stands there as done: shown as waiting until that one folds. */
+  held: boolean;
+  /** Takes the place of the one before it, which folds away at the same time. */
   entering: boolean;
+}
+
+/** The order that follows a finished one, and how far it has come. */
+export interface NextOrder {
+  id: number;
+  /** Was it in the list before? One that wasn't (a list of running orders) only shows once it enters. */
+  known: boolean;
+  held: boolean;
+}
+
+/** The order that starts because `done` finished; null if none does (the one there ran already). */
+export function nextAfter<T extends { id: number; startAt?: string; endAt: string }>(
+  before: readonly T[],
+  after: readonly T[],
+  done: readonly FinishedOrder<T>[],
+): NextOrder | null {
+  const first = done[0];
+  const next = first === undefined ? undefined : after[first.index];
+  if (first === undefined || next === undefined) {
+    return null;
+  }
+  const known = before.some((order) => order.id === next.id);
+  if (known && next.startAt !== undefined && Date.parse(next.startAt) < Date.parse(first.order.endAt)) {
+    return null;
+  }
+  return { id: next.id, known, held: true };
 }
 
 /** The queue with the just finished orders back at their places. */
 export function withFinished<T extends { id: number }>(
   queue: readonly T[],
   finished: readonly FinishedOrder<T>[],
-  enteringId: number | null = null,
+  next: NextOrder | null = null,
 ): ShownOrder<T>[] {
-  const shown = queue.map((order) => ({ order, finished: false, entering: order.id === enteringId }));
+  const shown = queue
+    .filter((order) => !(order.id === next?.id && next.held && !next.known))
+    .map((order) => {
+      const isNext = order.id === next?.id;
+      return { order, finished: false, held: isNext && next.held, entering: isNext && !next.held };
+    });
   for (const { order, index } of [...finished].sort((a, b) => a.index - b.index)) {
-    shown.splice(Math.min(index, shown.length), 0, { order, finished: true, entering: false });
+    shown.splice(Math.min(index, shown.length), 0, { order, finished: true, held: false, entering: false });
   }
   return shown;
 }

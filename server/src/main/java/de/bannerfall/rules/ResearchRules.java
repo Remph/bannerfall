@@ -6,9 +6,7 @@ import de.bannerfall.gamedata.UnitLevelDef;
 import java.util.EnumMap;
 import java.util.Map;
 
-/**
- * Research time and place of a unit level (02-game-rules §5.4; Hall training 1.4). Pure functions.
- */
+/** Research time and place of a unit level (02-game-rules §5.4; Hall training). Pure functions. */
 public final class ResearchRules {
 
     /**
@@ -21,7 +19,7 @@ public final class ResearchRules {
 
     /**
      * Where a unit's levels are researched: the Banner Hall trains the levels of its own units (the
-     * paladin and the banner thief, Hall training 1.4), the Smithy those of every other unit.
+     * paladin and the banner thief, Hall training), the Smithy those of every other unit.
      */
     public static BuildingType building(UnitDef unit) {
         return unit.building() == BuildingType.BANNER_HALL

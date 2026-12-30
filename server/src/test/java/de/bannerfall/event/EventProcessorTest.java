@@ -192,6 +192,35 @@ class EventProcessorTest {
     }
 
     @Test
+    void theWorkerLeavesAFailedEventAloneForAWhileBeforeTheNextAttempt() {
+        long bad = schedule(1, start);
+        handler.failFor(1);
+
+        processor.tick();
+        processor.tick();
+        assertThat(event(bad).getAttempts()).isEqualTo(1);
+
+        schedule(2, start); // the others don't wait for it
+        processor.tick();
+        assertThat(handler.handledRefs()).containsExactly(2L);
+
+        clock.advance(EventProcessor.PAUSES.get(0));
+        processor.tick();
+        processor.tick();
+        assertThat(event(bad).getAttempts()).isEqualTo(2);
+
+        clock.advance(EventProcessor.PAUSES.get(1).minusMillis(1));
+        processor.tick();
+        assertThat(event(bad).getAttempts()).isEqualTo(2);
+        assertThat(event(bad).getStatus()).isEqualTo(GameEventStatus.PENDING);
+
+        handler.reset(); // what was in the way is gone
+        clock.advance(Duration.ofMillis(1));
+        processor.tick();
+        assertThat(event(bad).getStatus()).isEqualTo(GameEventStatus.DONE);
+    }
+
+    @Test
     void aFailingHandlerLeavesNoChangesBehind() {
         long id = schedule(1, start);
         handler.failFor(1);

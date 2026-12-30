@@ -189,11 +189,11 @@ public class AchievementService {
     /**
      * The one-time achievements that the game's current state shows: Foreman (a Town Hall of level
      * 10), Scholar (an Academy) and Pioneer (registered before the world opened). They are granted
-     * by their events as well; this is for a world that already ran when v1.1 came, where those
+     * by their events as well; this is for a world that is older than the achievements, where those
      * events lie in the past (02 §19, "start at deploy"). Not on the hot path of the points: login
      * and the achievements page call it. No Pioneer in a Blitz: its opening time moves on with
-     * every night, past players who joined on the first evening. Guilds need no pass, they do not
-     * exist before v1.1.
+     * every night, past players who joined on the first evening. Guilds need no pass: none is older
+     * than the achievements.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void checkMilestones(Player player) {
@@ -246,10 +246,10 @@ public class AchievementService {
     /**
      * Banner Collector and Full Set (02-game-rules §21.8), read from the player's banners: how many
      * he owns now (stash and equipped) and how many of the nine types he has ever owned (the banner
-     * log's lines that gave him a banner, and the banners he holds). Paladin standards (1.4,
-     * §21.18) count for neither. The banner code calls it after a banner came to the player; login
-     * and the achievements page call it too, which is the back-fill on a world that had banners
-     * before the banner achievements existed.
+     * log's lines that gave him a banner, and the banners he holds). Paladin standards (§21.18)
+     * count for neither. The banner code calls it after a banner came to the player; login and the
+     * achievements page call it too, which is the back-fill on a world that had banners before the
+     * banner achievements existed.
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void checkBanners(Player player) {

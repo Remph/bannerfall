@@ -15,7 +15,7 @@ import java.util.List;
  * @param arriveAt null like {@code travelSeconds}
  * @param errors in the order {@code send} checks them (it answers with the first); empty = the
  *     command can be sent
- * @param morale the attacker's morale if the attack arrived with today's points (1.6, 02-game-rules
+ * @param morale the attacker's morale if the attack arrived with today's points (02-game-rules
  *     §8.2), e.g. {@code 0.48}; null at full strength, for a support and against a barbarian
  *     village. The battle reads the points at the arrival.
  * @param dayAdded in a world in turns: the attack would land in the turn it is sent, before its

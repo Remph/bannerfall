@@ -7,6 +7,7 @@ import { Card } from '../../components/Card';
 import { GuildFlag } from '../../components/GuildFlag';
 import { Icon } from '../../components/Icon';
 import { Message } from '../../components/Message';
+import { SeedCode } from '../../components/SeedCode';
 import { formatDateTime, formatGameDateTime, formatNumber, formatShare } from '../../game/format';
 import { bracketTag } from '../../game/guilds';
 import { clockTime, serverNow } from '../../game/serverTime';
@@ -257,6 +258,16 @@ function Ended({ victory }: { victory: Victory }) {
           victory={victory}
           marked={result.winner}
         />
+      )}
+      {victory.seedCode !== null && (
+        <details className={styles.rules}>
+          <summary>
+            {t.worldEnd.again}
+            <Icon name="chevronDown" className={styles.rulesChevron} />
+          </summary>
+          <p>{t.worldEnd.againHint}</p>
+          <SeedCode code={victory.seedCode} />
+        </details>
       )}
     </>
   );

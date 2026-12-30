@@ -2939,6 +2939,8 @@ export const de: Dictionary = {
       'Bannerfall ist ein Browser-Strategiespiel für eine kleine Gruppe von Freunden: Dörfer ausbauen, Truppen ausbilden, sich gegenseitig angreifen und unterstützen, Dörfer erobern, handeln und chatten. Computergesteuerte NPC-Fürsten und Barbarendörfer füllen die Welt, wenn nur wenige mitspielen.',
     introSolo:
       'Bannerfall ist ein Browser-Strategiespiel für eine kleine Gruppe von Freunden oder für dich allein: In einer Solo-Welt baust du Dörfer aus, bildest Truppen aus und eroberst gegen computergesteuerte NPC-Fürsten, gewinnst einige von ihnen als Verbündete und wächst über den Hof der rivalisierenden Fürsten hinaus. Die Welt schläft, solange du weg bist.',
+    madeBy: 'Gemacht von',
+    maker: 'Remph',
     testersTitle: 'Danke',
     testers:
       'Ein großes Dankeschön an die Testspieler Anjum, David und Kai: Ihr habt von der ersten Welt an mitgespielt, Fehler gefunden und Bannerfall mit euren Ideen besser gemacht.',
@@ -2947,12 +2949,14 @@ export const de: Dictionary = {
     original: 'Bannerfall steht in keiner Verbindung zu einem bestehenden Spiel. Name, Zahlen und Texte sind eigen.',
     graphicsTitle: 'Grafiken',
     graphics:
-      'Die mittelalterlichen Symbole, das Banner des Spiels (Logo und Sammelplatz), die Gebäude im Dorfbild und auf der Karte, die Kriegsbanner und die Abzeichen der Erfolge stammen von game-icons.net, gezeichnet von Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau, DarkZaitzev und Caro Asercion, unter der Lizenz Creative Commons Namensnennung 3.0. Das Banner ist von Delapouite, die Gebäude und die Palisade sind von Delapouite, Lorc, HeavenlyDog und Caro Asercion, die Hügel und Berge auf der Karte von Delapouite, Skoll und Lorc, die Kriegsbanner von Delapouite mit Symbolen von Lorc, Delapouite, Skoll und HeavenlyDog, die Symbole auf den Abzeichen von Lorc, Delapouite und Skoll; alles wurde verändert: zerlegt, neu zusammengesetzt, eingefärbt und mit einer Kontur versehen. Die Bäume, Büsche und Zäune sind von Kenney (gemeinfrei, CC0), umgefärbt und mit einer Kontur versehen. Die einfachen Zeichen (Pfeile, Schließen, Einstellungen) und die Zeichen auf der Karte wurden für Bannerfall gemacht.',
+      'Die mittelalterlichen Symbole, das Banner des Spiels (Logo und Sammelplatz), die Gebäude im Dorfbild und auf der Karte, die Kriegsbanner und die Abzeichen der Erfolge stammen von game-icons.net, gezeichnet von Lorc, Delapouite, Skoll, HeavenlyDog, Cathelineau, DarkZaitzev und Caro Asercion, unter der Lizenz Creative Commons Namensnennung 3.0. Das Banner ist von Delapouite, die Gebäude und die Palisade sind von Delapouite, Lorc, HeavenlyDog und Caro Asercion, die Hügel und Berge auf der Karte und rund ums Dorf von Delapouite, Skoll und Lorc, die Kriegsbanner von Delapouite mit Symbolen von Lorc, Delapouite, Skoll und HeavenlyDog, die Symbole auf den Abzeichen von Lorc, Delapouite und Skoll; alles wurde verändert: zerlegt, neu zusammengesetzt, eingefärbt und mit einer Kontur versehen. Die Bäume, Büsche und Zäune und die Hügel am Horizont sind von Kenney (gemeinfrei, CC0), umgefärbt, die Pflanzen mit einer Kontur versehen, die Hügel abgeflacht. Die einfachen Zeichen (Pfeile, Schließen, Einstellungen) und einige Zeichen auf der Karte sind aus Feather von Cole Bemis, Copyright 2013–2023, unter der MIT-Lizenz.',
     graphicsSource: 'game-icons.net',
     graphicsLicence: 'Lizenz CC BY 3.0',
+    signsSource: 'Feather',
+    signsLicence: 'MIT-Lizenz',
     fontsTitle: 'Schriften',
     fonts:
-      'Bricolage Grotesque und Almendra (die Titel des gestickten Designs) unter der SIL Open Font License 1.1, von diesem Server ausgeliefert.',
+      'Bricolage Grotesque von Mathieu Triay und Almendra von Ana Sanfelippo (die Titel des gestickten Designs), unter der SIL Open Font License 1.1, von diesem Server ausgeliefert.',
     softwareTitle: 'Software',
     software:
       'Gebaut mit React, TanStack Query und Vite im Browser sowie Spring Boot, Hibernate, Flyway und PostgreSQL auf dem Server, alles Open Source.',
@@ -3692,6 +3696,7 @@ export const de: Dictionary = {
     FORBIDDEN: 'Das darfst du nicht.',
     CSRF_TOKEN_INVALID: 'Deine Sitzung ist abgelaufen. Bitte lade die Seite neu.',
     INTERNAL_ERROR: 'Auf dem Server ist etwas schiefgelaufen. Versuche es gleich noch einmal.',
+    TRY_AGAIN: 'Gleichzeitig hat sich etwas anderes geändert. Nichts ist passiert, versuche es noch einmal.',
     NOT_FOUND: 'Das gibt es nicht (mehr).',
     BAD_REQUEST: 'Das hat der Server nicht verstanden. Lade die Seite neu.',
     INVALID_INVITE_CODE: 'Der Einladungscode ist falsch.',

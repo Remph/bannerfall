@@ -4,7 +4,7 @@ import lettersSource from './letters-en.ts?raw';
 
 /**
  * English writes a percent without a space ("3.7% of 60%"), as `Intl` formats a share next to it
- * (2.1.1: one text was left with "35 %"). German keeps its space.
+ * (one text used to say "35 %"). German keeps its space.
  */
 describe('English percent style', () => {
   it.each([

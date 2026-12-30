@@ -1,0 +1,8 @@
+.far {
+  fill: var(--color-hill);
+}
+
+/* the land in front, in one with the page under it */
+.near {
+  fill: var(--color-bg);
+}

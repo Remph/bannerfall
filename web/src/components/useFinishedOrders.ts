@@ -1,10 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { finishedOrders, withFinished, type FinishedOrder, type ShownOrder } from '../game/buildQueue';
+import {
+  finishedOrders,
+  nextAfter,
+  withFinished,
+  type FinishedOrder,
+  type NextOrder,
+  type ShownOrder,
+} from '../game/buildQueue';
 import { prefersReducedMotion } from '../game/motion';
 import { gameNow } from '../game/serverTime';
 
 /** How long a finished order stays (green, then folding away; BuildOrderLine.module.css). */
 export const FINISH_MS = 1400;
+
+/** When it begins to fold (55 % of the 1.3 s of `finish`): the next order grows into its place from then on. */
+export const HOLD_MS = 715;
 
 /**
  * A queue whose finished orders stay for a moment as "done" lines that fold away, and whose next
@@ -12,13 +22,13 @@ export const FINISH_MS = 1400;
  * leave at once, as before; with reduced motion so do finished ones. `scope` (the village, the
  * building) starts afresh when it changes.
  */
-export function useFinishedOrders<T extends { id: number; endAt: string }>(
+export function useFinishedOrders<T extends { id: number; startAt?: string; endAt: string }>(
   scope: string | number,
   queue: readonly T[],
 ): ShownOrder<T>[] {
   const previous = useRef({ scope, queue });
   const [finished, setFinished] = useState<FinishedOrder<T>[]>([]);
-  const [entering, setEntering] = useState<number | null>(null);
+  const [entering, setEntering] = useState<NextOrder | null>(null);
   const timers = useRef(new Set<number>());
 
   // before the browser paints: otherwise the finished order is gone for a frame (or the queue
@@ -38,18 +48,23 @@ export function useFinishedOrders<T extends { id: number; endAt: string }>(
     if (done.length === 0) {
       return;
     }
-    // the first order finished: the one now at the top starts
-    const next = done.some(({ index }) => index === 0) ? (queue[0]?.id ?? null) : null;
+    const next = nextAfter(before.queue, queue, done);
     setFinished((current) => [...current, ...done]);
+    const after = (ms: number, action: () => void) => {
+      const timer = window.setTimeout(() => {
+        timers.current.delete(timer);
+        action();
+      }, ms);
+      timers.current.add(timer);
+    };
     if (next !== null) {
       setEntering(next);
+      after(HOLD_MS, () => setEntering((current) => (current?.id === next.id ? { ...next, held: false } : current)));
     }
-    const timer = window.setTimeout(() => {
-      timers.current.delete(timer);
+    after(FINISH_MS, () => {
       setFinished((current) => current.filter((item) => !done.includes(item)));
-      setEntering((current) => (current === next ? null : current));
-    }, FINISH_MS);
-    timers.current.add(timer);
+      setEntering((current) => (current?.id === next?.id ? null : current));
+    });
   }, [scope, queue]);
 
   useEffect(() => {

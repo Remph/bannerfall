@@ -343,8 +343,8 @@ final class BattleReports {
 
     /**
      * The copy for the players whose supports stood in the village (kind DEFENSE): like the
-     * owner's, without the banner the owner found and the banner thieves took from him (M32b,
-     * 02-game-rules §21.1: only the owner and successful scouts learn which banner flies there).
+     * owner's, without the banner the owner found and the banner thieves took from him
+     * (02-game-rules §21.1: only the owner and successful scouts learn which banner flies there).
      */
     static BattleReport forSupporters(Battle battle) {
         return forDefenders(battle, false);

@@ -1,8 +1,43 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { en } from '../../i18n/en';
 import { renderPage } from '../../testing/renderPage';
 import { AboutPage } from './AboutPage';
+import logoForDark from './logo-for-dark.svg?raw';
+import logoForLight from './remph-logo-for-light.svg?raw';
+
+describe('AboutPage: who made the game', () => {
+  afterEach(() => {
+    cleanup();
+    document.documentElement.removeAttribute('data-theme');
+  });
+
+  it.each([
+    ['en', 'Made by'],
+    ['de', 'Gemacht von'],
+  ] as const)('names the maker beside the logo (%s)', (language, madeBy) => {
+    const { container } = renderPage({ path: '/about', url: '/about', element: <AboutPage />, data: [], language });
+    expect(container.querySelector('img')?.nextElementSibling?.textContent).toBe(`${madeBy} ${en.about.maker}`);
+  });
+
+  it('switches the logo with the light and the dark theme', async () => {
+    const { container } = renderPage({ path: '/about', url: '/about', element: <AboutPage />, data: [] });
+    const logo = () => container.querySelector('img')?.getAttribute('src');
+    expect(logo()).toContain('/remph-logo-for-light.svg');
+    document.documentElement.setAttribute('data-theme', 'dark');
+    await waitFor(() => expect(logo()).toContain('/logo-for-dark.svg'));
+  });
+
+  it.each([
+    ['light', logoForLight],
+    ['dark', logoForDark],
+  ])('keeps the title and the creator in the logo for the %s theme, and no foreign stamp', (_theme, svg) => {
+    expect(svg).toContain('>Logo Remph</title>');
+    expect(svg).toMatch(/<dc:creator><cc:Agent><dc:title>Remph<\/dc:title>/);
+    expect(svg).not.toMatch(/c2pa|cabx/i);
+  });
+});
 
 describe('AboutPage: the thanks to the test players (1.6)', () => {
   afterEach(cleanup);
@@ -37,9 +72,16 @@ describe('AboutPage: the credit for the medieval icons (1.6)', () => {
     renderPage({ path: '/about', url: '/about', element: <AboutPage />, data: [] });
     expect(
       screen.getByText(
-        /banner is by Delapouite, the buildings and the palisade are by Delapouite, Lorc, HeavenlyDog and Caro Asercion, the hills and mountains on the map by Delapouite, Skoll and Lorc, the war banners by Delapouite .*, the symbols on the badges by .*; all of them were changed/,
+        /banner is by Delapouite, the buildings and the palisade are by Delapouite, Lorc, HeavenlyDog and Caro Asercion, the hills and mountains on the map and round the village by Delapouite, Skoll and Lorc, the war banners by Delapouite .*, the symbols on the badges by .*; all of them were changed/,
       ),
     ).toBeDefined();
-    expect(screen.getByText(/trees, bushes and fences are by Kenney/)).toBeDefined();
+    expect(screen.getByText(/trees, bushes and fences and the hills at the horizon are by Kenney/)).toBeDefined();
+  });
+
+  it('names the maker of the plain signs with the copyright line their licence asks for', () => {
+    renderPage({ path: '/about', url: '/about', element: <AboutPage />, data: [] });
+    expect(screen.getByText(/Feather by Cole Bemis, copyright 2013–2023, under the MIT licence/)).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Feather' }).getAttribute('href')).toBe('https://feathericons.com');
+    expect(screen.getByRole('link', { name: 'MIT licence' }).getAttribute('href')).toMatch(/feather.*LICENSE$/);
   });
 });

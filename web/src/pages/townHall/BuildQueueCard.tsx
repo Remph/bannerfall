@@ -42,6 +42,7 @@ export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardP
   const cancel = useCancelBuild(village.id);
   const move = useMoveBuild(village.id);
   const [confirming, setConfirming] = useState<BuildOrder | null>(null);
+  const [offered, setOffered] = useState(false);
   // The error itself, not its text: the message is translated while rendering, so it follows a
   // language switch.
   const [error, setError] = useState<{ failure: Error; action: 'move' | 'cancel' } | null>(null);
@@ -102,13 +103,20 @@ export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardP
     return options.up || options.down;
   });
   const reorder = reordering && movable;
+  // the last order that could move starts to run: the button folds away together with the finished line
+  const folding = shown.some(({ finished }) => finished);
+  const first = queue[0];
+  const overdue = first !== undefined && Date.parse(first.endAt) <= now; // done, the server's word is on its way
+  if (offered !== (movable || (offered && (folding || overdue)))) {
+    setOffered(movable);
+  }
   return (
     <Card title={title}>
       {shown.length === 0 ? (
         <p className={styles.empty}>{t.buildQueue.empty}</p>
       ) : (
         <BuildOrderList>
-          {shown.map(({ order, finished, entering }) => {
+          {shown.map(({ order, finished, held, entering }) => {
             if (finished) {
               return <BuildOrderLine key={order.id} order={order} finished />;
             }
@@ -117,9 +125,11 @@ export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardP
             const options = moveOptions(queue, index, now, queueSize);
             const over = Date.parse(order.endAt) <= now; // done, the server applies it any moment
             const paid = queueSize !== undefined && isPaidSlot(index, queueSize);
-            if (!reorder && !hasStarted(order, now)) {
+            // behind another order it can't run: that one is done and only waits for the server's word
+            const waits = held || index > 0;
+            if (!reorder && (waits || !hasStarted(order, now))) {
               return (
-                <li key={order.id} className={styles.waiting}>
+                <li key={order.id} className={styles.waiting} data-order={order.id}>
                   <span className={styles.waitingIcon}>
                     <Icon name={order.building} />
                   </span>
@@ -162,7 +172,7 @@ export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardP
               );
             }
             return (
-              <BuildOrderLine key={order.id} order={order} entering={entering}>
+              <BuildOrderLine key={order.id} order={order} held={waits} entering={entering}>
                 {paid && <span className={styles.paidSlot}>{t.buildQueue.paidSlot}</span>}
                 {!paid && !hasStarted(order, now) && (
                   <>
@@ -196,9 +206,14 @@ export function BuildQueueCard({ village, queueSize, queueMax }: BuildQueueCardP
           })}
         </BuildOrderList>
       )}
-      {movable && (
-        <div className={styles.reorderRow}>
-          <button type="button" className={styles.reorderButton} onClick={() => setReordering(!reorder)}>
+      {(movable || offered) && (
+        <div className={!movable && folding ? `${styles.reorderRow} ${styles.reorderLeaving}` : styles.reorderRow}>
+          <button
+            type="button"
+            className={styles.reorderButton}
+            disabled={!movable}
+            onClick={() => setReordering(!reorder)}
+          >
             {reorder ? (
               t.buildQueue.reorderDone
             ) : (

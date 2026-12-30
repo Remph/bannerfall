@@ -108,14 +108,6 @@
   transition: height 0.18s ease-out;
 }
 
-.hillFar {
-  fill: var(--color-hill);
-}
-
-.hillNear {
-  fill: var(--color-bg);
-}
-
 /* Phones: a pull down on the sky opens the Now sheet (NowSheet), so the sky takes no panning of its own */
 @media (max-width: 1023.98px) {
   .header {
@@ -508,14 +500,22 @@
 }
 
 /* The map has no right column, but its strips stand where they stand on every other page: the same
-   sums, with the room the Now tab already takes (`100%` is the column without it). */
+   sums, with the room the Now tab already takes (`100%` is the column without it; an ended world has no tab). */
 @media (min-width: 1600px) {
-  .appFull.appNowTab .strips > :is(aside, a) {
-    --strip-side: max(0px, (100% + var(--now-tab-width) - var(--content-width) - var(--chat-column-width)) / 2);
+  .appFull.appColumnElsewhere {
+    --tab-room: 0px;
+  }
+
+  .appFull.appColumnElsewhere.appNowTab {
+    --tab-room: var(--now-tab-width);
+  }
+
+  .appFull.appColumnElsewhere .strips > :is(aside, a) {
+    --strip-side: max(0px, (100% + var(--tab-room) - var(--content-width) - var(--chat-column-width)) / 2);
 
     width: auto;
     margin-left: calc(var(--strip-side) + var(--space-3));
-    margin-right: calc(var(--strip-side) + var(--chat-column-width) + var(--space-3) - var(--now-tab-width));
+    margin-right: calc(var(--strip-side) + var(--chat-column-width) + var(--space-3) - var(--tab-room));
   }
 }
 

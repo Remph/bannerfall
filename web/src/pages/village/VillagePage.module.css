@@ -264,6 +264,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* large text on a phone: a long value goes under its name, still at the right. In the narrow columns of a
+   PC the name breaks instead, so every number stays beside its unit. */
+@media (max-width: 639.98px) {
+  .facts > div {
+    flex-wrap: wrap;
+  }
+
+  .facts dd {
+    margin-left: auto;
+  }
+}
+
 /* a fact that leads somewhere (the storage → the warehouse): like the other values, plus a chevron */
 .factLink {
   display: inline-flex;
@@ -323,7 +335,7 @@
   color: var(--color-text-muted);
 }
 
-/* the icon alone, in the sign colour (2.0: no round well behind it) */
+/* the icon alone, in the sign colour (no round well behind it) */
 .unitIcon {
   width: 1.75rem;
   height: 1.75rem;

@@ -328,7 +328,7 @@ function ScoutingCard({ scouting, defenderView }: { scouting: ScoutingReport; de
   );
 }
 
-/** A report without a banner part (1.4: only its stacks carried standards). */
+/** A report without a banner part (only its stacks carried standards). */
 const noBanners: BannerReport = {
   attackBonus: null,
   defenceBonus: null,
